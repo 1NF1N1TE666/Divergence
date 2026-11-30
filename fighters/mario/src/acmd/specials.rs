@@ -1,34 +1,32 @@
 use super::*;
 use config::Special;
 
-const SPECIALN_2_RATES: [f32; 54] = [0.739, 0.642, 0.518, 0.394, 0.318, 0.291, 0.296, 0.345, 0.468, 0.625, 0.694, 0.622, 0.517, 0.531, 0.672, 0.797, 0.846, 0.852, 0.851, 0.853, 0.856, 0.861, 0.866, 0.869, 0.872, 0.872, 0.870, 0.867, 0.871, 0.887, 0.915, 0.945, 0.967, 0.978, 0.984, 0.987, 0.988, 0.986, 0.982, 0.975, 0.965, 0.947, 0.921, 0.897, 0.896, 0.910, 0.925, 0.931, 0.929, 0.923, 0.912, 0.892, 0.861, 0.824];
-const SPECIALN_3_RATES: [f32; 54] = [1.388, 1.683, 2.276, 3.175, 4.070, 4.715, 5.116, 5.106, 4.313, 2.984, 2.132, 2.389, 3.228, 3.625, 3.271, 2.780, 2.568, 2.552, 2.559, 2.544, 2.509, 2.462, 2.416, 2.379, 2.355, 2.350, 2.374, 2.402, 2.366, 2.204, 1.930, 1.637, 1.424, 1.311, 1.256, 1.228, 1.218, 1.231, 1.272, 1.340, 1.421, 1.460, 1.382, 1.201, 1.048, 0.982, 0.971, 0.971, 0.971, 0.971, 0.971, 0.971, 0.971, 0.971];
-const SPECIALS_2_RATES: [f32; 58] = [1.103, 1.149, 1.186, 1.203, 1.192, 1.151, 1.098, 1.063, 1.057, 1.069, 1.081, 1.089, 1.095, 1.110, 1.124, 1.152, 1.218, 1.307, 1.408, 1.541, 1.722, 1.920, 2.085, 2.203, 2.281, 2.314, 2.301, 2.263, 2.188, 2.036, 1.816, 1.611, 1.479, 1.419, 1.420, 1.467, 1.494, 1.448, 1.357, 1.301, 1.318, 1.390, 1.500, 1.662, 1.876, 2.082, 2.204, 2.216, 2.134, 2.008, 1.906, 1.866, 1.867, 1.863, 1.849, 1.886, 2.048, 2.325];
-const SPECIALS_3_RATES: [f32; 58] = [1.170, 1.249, 1.311, 1.346, 1.361, 1.363, 1.335, 1.294, 1.271, 1.293, 1.308, 1.300, 1.284, 1.316, 1.351, 1.308, 1.240, 1.199, 1.209, 1.259, 1.336, 1.398, 1.399, 1.345, 1.300, 1.282, 1.276, 1.267, 1.251, 1.218, 1.170, 1.125, 1.096, 1.083, 1.086, 1.102, 1.117, 1.111, 1.089, 1.075, 1.080, 1.097, 1.125, 1.166, 1.220, 1.271, 1.302, 1.305, 1.284, 1.253, 1.227, 1.217, 1.217, 1.216, 1.213, 1.222, 1.263, 1.332];
 
-const SPECIALHI_2_RATES: [f32; 37] = [0.667, 0.523, 0.413, 0.398, 0.500, 1.225, 1.721, 2.061, 2.437, 2.858, 3.132, 3.066, 2.719, 2.366, 2.214, 2.220, 2.217, 2.115, 1.964, 1.825, 1.711, 1.625, 1.566, 1.518, 1.471, 1.438, 1.426, 1.429, 1.434, 1.450, 1.500, 1.592, 1.707, 1.808, 1.872, 1.923, 1.990];
-const SPECIALHI_3_RATES: [f32; 37] = [1.000, 1.000, 1.000, 1.000, 1.000, 1.000, 1.000, 0.804, 0.634, 0.497, 0.406, 0.377, 0.410, 0.465, 0.488, 0.474, 0.471, 0.490, 0.484, 0.423, 0.453, 0.624, 1.000, 2.257, 2.911, 3.041, 3.031, 3.042, 3.066, 3.143, 3.375, 3.806, 4.349, 4.824, 5.122, 5.359, 5.675];
-const SPECIALAIRHI_3_RATES: [f32; 37] = [1.000, 1.000, 1.000, 1.000, 1.000, 1.000, 1.000, 0.804, 0.635, 0.498, 0.406, 0.377, 0.410, 0.465, 0.488, 0.474, 0.471, 0.490, 0.482, 0.423, 0.453, 0.624, 1.000, 2.217, 2.835, 2.938, 2.910, 2.918, 2.976, 3.128, 3.412, 3.828, 4.374, 4.951, 5.355, 5.537, 5.623];
 unsafe extern "C" fn game_specialn_fast(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    agent.boma().rate_curve(agent, &SPECIALN_2_RATES, 14.0);
+    FT_MOTION_RATE(agent, 0.500);
+    frame(agent.lua_state_agent, 14.0);
     if is_excute(agent) {
         ArticleModule::generate_article(boma, *FIGHTER_MARIO_GENERATE_ARTICLE_FIREBALL, false, -1);
     }
-    agent.boma().rate_curve(agent, &SPECIALN_2_RATES, 43.0);
-    agent.boma().rate_curve(agent, &SPECIALN_2_RATES, 54.0);
+    FT_MOTION_RATE(agent, 0.900);
+    frame(agent.lua_state_agent, 43.0);
+    frame(agent.lua_state_agent, 54.0);
 }
 
 unsafe extern "C" fn game_specialn_orb(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    agent.boma().rate_curve(agent, &SPECIALN_3_RATES, 14.0);
+    FT_MOTION_RATE(agent, 3.300);
+    frame(agent.lua_state_agent, 14.0);
     if is_excute(agent) {
         ArticleModule::generate_article(boma, *FIGHTER_MARIO_GENERATE_ARTICLE_FIREBALL, false, -1);
     }
-    agent.boma().rate_curve(agent, &SPECIALN_3_RATES, 43.0);
-    agent.boma().rate_curve(agent, &SPECIALN_3_RATES, 54.0);
+    FT_MOTION_RATE(agent, 2.007);
+    frame(agent.lua_state_agent, 43.0);
+    FT_MOTION_RATE(agent, 1.000);
+    frame(agent.lua_state_agent, 54.0);
 }
 
 unsafe extern "C" fn effect_specialn_orb(agent: &mut L2CAgentBase) {
@@ -116,20 +114,34 @@ unsafe extern "C" fn game_specials_shocking(agent: &mut L2CAgentBase) {
         ArticleModule::generate_article(boma, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE, false, -1);
         notify_event_msc_cmd!(agent, Hash40::new_raw(0x2127e37c07), *GROUND_CLIFF_CHECK_KIND_ALWAYS);
     }
-    agent.boma().rate_curve(agent, &SPECIALS_2_RATES, 12.0);
+    FT_MOTION_RATE(agent, 1.120);
+    if ArticleModule::is_exist(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE) {
+        ArticleModule::set_rate(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE, 1.0 / 1.120);
+    }
+    frame(agent.lua_state_agent, 12.0);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_MARIO_STATUS_SPECIAL_S_FLAG_SPECIAL_FALL);
         ATTACK(agent, 0, 0, Hash40::new("top"), 11.2, 361, 105, 0, 30, 8.5, 0.0, 6.7, 13.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_F, false, 6, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_OBJECT);
         ATTACK(agent, 1, 0, Hash40::new("top"), 11.2, 361, 105, 0, 30, 5.0, 0.0, 6.7, 7.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_F, false, 6, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_OBJECT);
     }
-    agent.boma().rate_curve(agent, &SPECIALS_2_RATES, 16.0);
+    if ArticleModule::is_exist(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE) {
+        ArticleModule::set_rate(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE, 1.0 / 1.120);
+    }
+    frame(agent.lua_state_agent, 16.0);
     if is_excute(agent) {
         notify_event_msc_cmd!(agent, Hash40::new_raw(0x2127e37c07), *GROUND_CLIFF_CHECK_KIND_ALWAYS_BOTH_SIDES);
         AttackModule::clear_all(boma);
         WorkModule::off_flag(boma, *FIGHTER_MARIO_STATUS_SPECIAL_S_FLAG_SPECIAL_FALL);
     }
-    agent.boma().rate_curve(agent, &SPECIALS_2_RATES, 36.0);
-    agent.boma().rate_curve(agent, &SPECIALS_2_RATES, 58.0);
+    FT_MOTION_RATE(agent, 1.800);
+    if ArticleModule::is_exist(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE) {
+        ArticleModule::set_rate(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE, 1.0 / 1.800);
+    }
+    frame(agent.lua_state_agent, 36.0);
+    if ArticleModule::is_exist(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE) {
+        ArticleModule::set_rate(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE, 1.0 / 1.800);
+    }
+    frame(agent.lua_state_agent, 58.0);
 }
 
 unsafe extern "C" fn game_specials_gust(agent: &mut L2CAgentBase) {
@@ -139,39 +151,65 @@ unsafe extern "C" fn game_specials_gust(agent: &mut L2CAgentBase) {
         ArticleModule::generate_article(boma, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE, false, -1);
         notify_event_msc_cmd!(agent, Hash40::new_raw(0x2127e37c07), *GROUND_CLIFF_CHECK_KIND_ALWAYS);
     }
-    agent.boma().rate_curve(agent, &SPECIALS_3_RATES, 6.0);
+    FT_MOTION_RATE(agent, 1.300);
+    if ArticleModule::is_exist(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE) {
+        ArticleModule::set_rate(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE, 1.0 / 1.300);
+    }
+    frame(agent.lua_state_agent, 6.0);
     if is_excute(agent) {
         SEARCH(agent, 0, 0, Hash40::new("top"), 8.0, 0.0, 6.5, 2.5, Some(0.0), Some(6.5), Some(8.0), *COLLISION_KIND_MASK_ATTACK, *HIT_STATUS_MASK_NORMAL, 60, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false);
         WorkModule::set_float(boma, 9.0, *FIGHTER_MARIO_STATUS_SPECIAL_S_WORK_ID_FLOAT_REFLECT_MOTION_FRAME);
     }
-    agent.boma().rate_curve(agent, &SPECIALS_3_RATES, 9.0);
+    if ArticleModule::is_exist(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE) {
+        ArticleModule::set_rate(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE, 1.0 / 1.300);
+    }
+    frame(agent.lua_state_agent, 9.0);
     if is_excute(agent) {
         search!(agent, *MA_MSC_CMD_SEARCH_SEARCH_SCH_CLR_ALL);
         shield!(agent, *MA_MSC_CMD_SHIELD_ON, *COLLISION_KIND_REFLECTOR, *FIGHTER_MARIO_REFLECTOR_KIND_MANTLE, *FIGHTER_REFLECTOR_GROUP_EXTEND);
     }
-    agent.boma().rate_curve(agent, &SPECIALS_3_RATES, 12.0);
+    if ArticleModule::is_exist(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE) {
+        ArticleModule::set_rate(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE, 1.0 / 1.300);
+    }
+    frame(agent.lua_state_agent, 12.0);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_MARIO_STATUS_SPECIAL_S_FLAG_SPECIAL_FALL);
         ATTACK(agent, 0, 0, Hash40::new("top"), 5.0, 160, 100, 80, 0, 6.0, 0.0, 6.7, 10.0, None, None, None, 0.5, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_F, false, 2, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_turn"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_MARIO_MANT, *ATTACK_REGION_OBJECT);
         ATTACK(agent, 1, 0, Hash40::new("top"), 5.0, 160, 100, 80, 0, 4.0, 0.0, 6.7, 5.0, None, None, None, 0.5, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_F, false, 2, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_turn"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_MARIO_MANT, *ATTACK_REGION_OBJECT);
     }
-    agent.boma().rate_curve(agent, &SPECIALS_3_RATES, 14.0);
+    if ArticleModule::is_exist(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE) {
+        ArticleModule::set_rate(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE, 1.0 / 1.300);
+    }
+    frame(agent.lua_state_agent, 14.0);
     if is_excute(agent) {
         ATTACK(agent, 0, 1, Hash40::new("top"), 0.0, 361, 115, 0, 60, 8.0, 0.0, 6.7, 10.0, Some(0.0), Some(6.7), Some(3.0), 0.0, 0.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, true, true, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_OBJECT);
         ATTACK(agent, 1, 1, Hash40::new("top"), 0.0, 361, 115, 0, 36, 12.0, 0.0, 6.7, 21.0, Some(0.0), Some(6.7), Some(4.0), 0.0, 0.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, true, true, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_OBJECT);
     }
-    agent.boma().rate_curve(agent, &SPECIALS_3_RATES, 17.0);
+    if ArticleModule::is_exist(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE) {
+        ArticleModule::set_rate(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE, 1.0 / 1.300);
+    }
+    frame(agent.lua_state_agent, 17.0);
     if is_excute(agent) {
         notify_event_msc_cmd!(agent, Hash40::new_raw(0x2127e37c07), *GROUND_CLIFF_CHECK_KIND_ALWAYS_BOTH_SIDES);
         AttackModule::clear_all(boma);
     }
-    agent.boma().rate_curve(agent, &SPECIALS_3_RATES, 23.0);
+    if ArticleModule::is_exist(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE) {
+        ArticleModule::set_rate(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE, 1.0 / 1.300);
+    }
+    frame(agent.lua_state_agent, 23.0);
     if is_excute(agent) {
         shield!(agent, *MA_MSC_CMD_SHIELD_OFF, *COLLISION_KIND_REFLECTOR, *FIGHTER_MARIO_REFLECTOR_KIND_MANTLE, *FIGHTER_REFLECTOR_GROUP_EXTEND);
         WorkModule::off_flag(boma, *FIGHTER_MARIO_STATUS_SPECIAL_S_FLAG_SPECIAL_FALL);
     }
-    agent.boma().rate_curve(agent, &SPECIALS_3_RATES, 36.0);
-    agent.boma().rate_curve(agent, &SPECIALS_3_RATES, 58.0);
+    FT_MOTION_RATE(agent, 1.200);
+    if ArticleModule::is_exist(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE) {
+        ArticleModule::set_rate(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE, 1.0 / 1.200);
+    }
+    frame(agent.lua_state_agent, 36.0);
+    if ArticleModule::is_exist(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE) {
+        ArticleModule::set_rate(agent.module_accessor, *FIGHTER_MARIO_GENERATE_ARTICLE_MANTLE, 1.0 / 1.200);
+    }
+    frame(agent.lua_state_agent, 58.0);
 }
 
 unsafe extern "C" fn effect_specials_shocking(agent: &mut L2CAgentBase) {
@@ -313,37 +351,45 @@ unsafe extern "C" fn expression_specials_gust(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn game_specialhi_super(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    agent.boma().rate_curve(agent, &SPECIALHI_2_RATES, 2.0);
+    FT_MOTION_RATE(agent, 0.595);
+    frame(agent.lua_state_agent, 2.0);
     if is_excute(agent) {
         HitModule::set_whole(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_2_RATES, 3.0);
+    FT_MOTION_RATE(agent, 0.413);
+    frame(agent.lua_state_agent, 3.0);
     if is_excute(agent) {
         HitModule::set_whole(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_2_RATES, 4.0);
+    FT_MOTION_RATE(agent, 0.398);
+    frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
         HitModule::set_whole(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
         SA_SET(agent, *SITUATION_KIND_AIR);
         WorkModule::on_flag(boma, *FIGHTER_STATUS_SUPER_JUMP_PUNCH_FLAG_REVERSE_LR);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_2_RATES, 5.0);
+    FT_MOTION_RATE(agent, 0.500);
+    frame(agent.lua_state_agent, 5.0);
     if is_excute(agent) {
         HitModule::set_whole(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
     }
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_STATUS_SUPER_JUMP_PUNCH_FLAG_MOVE_TRANS);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_2_RATES, 6.0);
+    FT_MOTION_RATE(agent, 1.225);
+    frame(agent.lua_state_agent, 6.0);
     if is_excute(agent) {
         notify_event_msc_cmd!(agent, Hash40::new_raw(0x2127e37c07), *GROUND_CLIFF_CHECK_KIND_ALWAYS);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_2_RATES, 12.0);
+    FT_MOTION_RATE(agent, 2.546);
+    frame(agent.lua_state_agent, 12.0);
     if is_excute(agent) {
         WorkModule::off_flag(boma, *FIGHTER_STATUS_SUPER_JUMP_PUNCH_FLAG_MOVE_TRANS);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_2_RATES, 20.0);
-    agent.boma().rate_curve(agent, &SPECIALHI_2_RATES, 37.0);
+    FT_MOTION_RATE(agent, 2.205);
+    frame(agent.lua_state_agent, 20.0);
+    FT_MOTION_RATE(agent, 1.615);
+    frame(agent.lua_state_agent, 37.0);
 }
 
 unsafe extern "C" fn game_specialhi_explosive(agent: &mut L2CAgentBase) {
@@ -352,19 +398,19 @@ unsafe extern "C" fn game_specialhi_explosive(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_STATUS_SUPER_JUMP_PUNCH_FLAG_REVERSE_LR);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_3_RATES, 2.0);
+    frame(agent.lua_state_agent, 2.0);
     if is_excute(agent) {
         HitModule::set_whole(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_3_RATES, 3.0);
+    frame(agent.lua_state_agent, 3.0);
     if is_excute(agent) {
         HitModule::set_whole(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_3_RATES, 4.0);
+    frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
         HitModule::set_whole(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_3_RATES, 5.0);
+    frame(agent.lua_state_agent, 5.0);
     if is_excute(agent) {
         HitModule::set_whole(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
         SA_SET(agent, *SITUATION_KIND_AIR);
@@ -373,32 +419,38 @@ unsafe extern "C" fn game_specialhi_explosive(agent: &mut L2CAgentBase) {
         ATTACK(agent, 2, 0, Hash40::new("top"), 8.0, 90, 100, 150, 0, 4.0, 0.0, 6.3, 9.2, None, None, None, 2.0, 0.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, true, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_BOMB, *ATTACK_REGION_PUNCH);
         AttackModule::set_no_damage_fly_smoke_all(boma, true, false);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_3_RATES, 6.0);
+    frame(agent.lua_state_agent, 6.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_3_RATES, 7.0);
+    frame(agent.lua_state_agent, 7.0);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_STATUS_SUPER_JUMP_PUNCH_FLAG_MOVE_TRANS);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_3_RATES, 17.0);
+    FT_MOTION_RATE(agent, 0.503);
+    frame(agent.lua_state_agent, 17.0);
     if is_excute(agent) {
         notify_event_msc_cmd!(agent, Hash40::new_raw(0x2127e37c07), *GROUND_CLIFF_CHECK_KIND_ALWAYS_BOTH_SIDES);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_3_RATES, 19.0);
+    FT_MOTION_RATE(agent, 0.487);
+    frame(agent.lua_state_agent, 19.0);
     if is_excute(agent) {
         WorkModule::off_flag(boma, *FIGHTER_STATUS_SUPER_JUMP_PUNCH_FLAG_MOVE_TRANS);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_3_RATES, 22.0);
+    FT_MOTION_RATE(agent, 0.500);
+    frame(agent.lua_state_agent, 22.0);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("top"), 13.0, 70, 102, 0, 38, 6.75, 0.0, 13.5, 1.75, None, None, None, 3.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_PUNCH);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_3_RATES, 23.0);
+    FT_MOTION_RATE(agent, 1.000);
+    frame(agent.lua_state_agent, 23.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    agent.boma().rate_curve(agent, &SPECIALHI_3_RATES, 24.0);
-    agent.boma().rate_curve(agent, &SPECIALHI_3_RATES, 37.0);
+    FT_MOTION_RATE(agent, 2.257);
+    frame(agent.lua_state_agent, 24.0);
+    FT_MOTION_RATE(agent, 3.903);
+    frame(agent.lua_state_agent, 37.0);
 }
 
 unsafe extern "C" fn game_specialairhi_explosive(agent: &mut L2CAgentBase) {
@@ -410,19 +462,19 @@ unsafe extern "C" fn game_specialairhi_explosive(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_STATUS_SUPER_JUMP_PUNCH_FLAG_REVERSE_LR);
     }
-    agent.boma().rate_curve(agent, &SPECIALAIRHI_3_RATES, 2.0);
+    frame(agent.lua_state_agent, 2.0);
     if is_excute(agent) {
         HitModule::set_whole(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
     }
-    agent.boma().rate_curve(agent, &SPECIALAIRHI_3_RATES, 3.0);
+    frame(agent.lua_state_agent, 3.0);
     if is_excute(agent) {
         HitModule::set_whole(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
     }
-    agent.boma().rate_curve(agent, &SPECIALAIRHI_3_RATES, 4.0);
+    frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
         HitModule::set_whole(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
     }
-    agent.boma().rate_curve(agent, &SPECIALAIRHI_3_RATES, 5.0);
+    frame(agent.lua_state_agent, 5.0);
     if is_excute(agent) {
         HitModule::set_whole(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
         SA_SET(agent, *SITUATION_KIND_AIR);
@@ -431,32 +483,38 @@ unsafe extern "C" fn game_specialairhi_explosive(agent: &mut L2CAgentBase) {
         ATTACK(agent, 2, 0, Hash40::new("top"), 8.0, 90, 100, 150, 0, 4.0, 0.0, 6.3, 9.2, None, None, None, 2.0, 0.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, true, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_BOMB, *ATTACK_REGION_PUNCH);
         AttackModule::set_no_damage_fly_smoke_all(boma, true, false);
     }
-    agent.boma().rate_curve(agent, &SPECIALAIRHI_3_RATES, 6.0);
+    frame(agent.lua_state_agent, 6.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    agent.boma().rate_curve(agent, &SPECIALAIRHI_3_RATES, 7.0);
+    frame(agent.lua_state_agent, 7.0);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_STATUS_SUPER_JUMP_PUNCH_FLAG_MOVE_TRANS);
     }
-    agent.boma().rate_curve(agent, &SPECIALAIRHI_3_RATES, 17.0);
+    FT_MOTION_RATE(agent, 0.503);
+    frame(agent.lua_state_agent, 17.0);
     if is_excute(agent) {
         notify_event_msc_cmd!(agent, Hash40::new_raw(0x2127e37c07), *GROUND_CLIFF_CHECK_KIND_ALWAYS_BOTH_SIDES);
     }
-    agent.boma().rate_curve(agent, &SPECIALAIRHI_3_RATES, 19.0);
+    FT_MOTION_RATE(agent, 0.486);
+    frame(agent.lua_state_agent, 19.0);
     if is_excute(agent) {
         WorkModule::off_flag(boma, *FIGHTER_STATUS_SUPER_JUMP_PUNCH_FLAG_MOVE_TRANS);
     }
-    agent.boma().rate_curve(agent, &SPECIALAIRHI_3_RATES, 22.0);
+    FT_MOTION_RATE(agent, 0.500);
+    frame(agent.lua_state_agent, 22.0);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("top"), 13.0, 70, 102, 0, 38, 6.75, 0.0, 13.5, 1.75, None, None, None, 3.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_PUNCH);
     }
-    agent.boma().rate_curve(agent, &SPECIALAIRHI_3_RATES, 23.0);
+    FT_MOTION_RATE(agent, 1.000);
+    frame(agent.lua_state_agent, 23.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    agent.boma().rate_curve(agent, &SPECIALAIRHI_3_RATES, 24.0);
-    agent.boma().rate_curve(agent, &SPECIALAIRHI_3_RATES, 37.0);
+    FT_MOTION_RATE(agent, 2.217);
+    frame(agent.lua_state_agent, 24.0);
+    FT_MOTION_RATE(agent, 3.907);
+    frame(agent.lua_state_agent, 37.0);
 }
 
 unsafe extern "C" fn effect_specialhi_super(agent: &mut L2CAgentBase) {

@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<struct>
+  <list hash="param_special_n">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="loop_start_frame">0</float>
+      <int hash="loop_max">1</int>
+      <int hash="loop_trigger_count">3</int>
+    </struct>
+    <struct index="2">
+      <float hash="loop_start_frame">15</float>
+      <int hash="loop_max">3</int>
+      <int hash="loop_trigger_count">3</int>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_food">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="life">110</int>
+      <float hash="bound_speed_mul">0.25</float>
+      <int hash="0x0f7359a5f2">30</int>
+      <float hash="front_speed_mul_x">1.8</float>
+      <float hash="front_speed_mul_y">0.7</float>
+      <float hash="back_speed_mul_x">0.3</float>
+      <float hash="back_speed_mul_y">1.3</float>
+      <float hash="speed_x_1">0.36</float>
+      <float hash="speed_y_1">1.1475</float>
+      <float hash="accel_y_1">0.035</float>
+      <float hash="limit_speed_y_1">2.5</float>
+      <float hash="rot_speed_1">6</float>
+      <float hash="speed_x_2">0.375</float>
+      <float hash="speed_y_2">1.1659</float>
+      <float hash="accel_y_2">0.035</float>
+      <float hash="limit_speed_y_2">3</float>
+      <float hash="rot_speed_2">1</float>
+      <float hash="speed_x_3">0.3333</float>
+      <float hash="speed_y_3">1.0271</float>
+      <float hash="accel_y_3">0.035</float>
+      <float hash="limit_speed_y_3">3</float>
+      <float hash="rot_speed_3">5</float>
+      <float hash="speed_x_4">0.375</float>
+      <float hash="speed_y_4">1.1327</float>
+      <float hash="accel_y_4">0.035</float>
+      <float hash="limit_speed_y_4">3</float>
+      <float hash="rot_speed_4">8</float>
+      <float hash="speed_x_5">0.5</float>
+      <float hash="speed_y_5">1.2375</float>
+      <float hash="accel_y_5">0.035</float>
+      <float hash="limit_speed_y_5">3</float>
+      <float hash="rot_speed_5">4</float>
+      <float hash="scale_sausage">3.8</float>
+      <float hash="scale_steak">2.55</float>
+      <float hash="scale_fried_prawns">2.8</float>
+      <float hash="scale_fish">2.55</float>
+    </struct>
+    <struct index="2">
+      <int hash="life">70</int>
+      <float hash="bound_speed_mul">0.25</float>
+      <int hash="0x0f7359a5f2">30</int>
+      <float hash="front_speed_mul_x">1.8</float>
+      <float hash="front_speed_mul_y">0.7</float>
+      <float hash="back_speed_mul_x">0.3</float>
+      <float hash="back_speed_mul_y">1.3</float>
+      <float hash="speed_x_1">1.2</float>
+      <float hash="speed_y_1">0.5525</float>
+      <float hash="accel_y_1">0.06</float>
+      <float hash="limit_speed_y_1">2.5</float>
+      <float hash="rot_speed_1">25</float>
+      <float hash="speed_x_2">1.3875</float>
+      <float hash="speed_y_2">0.6477</float>
+      <float hash="accel_y_2">0.055</float>
+      <float hash="limit_speed_y_2">2.5</float>
+      <float hash="rot_speed_2">30</float>
+      <float hash="speed_x_3">1.4583</float>
+      <float hash="speed_y_3">0.6021</float>
+      <float hash="accel_y_3">0.05</float>
+      <float hash="limit_speed_y_3">2.5</float>
+      <float hash="rot_speed_3">20</float>
+      <float hash="speed_x_4">1.875</float>
+      <float hash="speed_y_4">0.6942</float>
+      <float hash="accel_y_4">0.045</float>
+      <float hash="limit_speed_y_4">2.5</float>
+      <float hash="rot_speed_4">15</float>
+      <float hash="speed_x_5">3.125</float>
+      <float hash="speed_y_5">0.7875</float>
+      <float hash="accel_y_5">0.04</float>
+      <float hash="limit_speed_y_5">10</float>
+      <float hash="rot_speed_5">12</float>
+      <float hash="scale_sausage">0.8</float>
+      <float hash="scale_steak">0.8</float>
+      <float hash="scale_fried_prawns">0.8</float>
+      <float hash="scale_fish">0.8</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_s">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="panel_1">8</int>
+      <int hash="panel_2">0</int>
+      <int hash="panel_3">0</int>
+      <int hash="panel_4">0</int>
+      <int hash="panel_5">0</int>
+      <int hash="panel_6">0</int>
+      <int hash="panel_7">0</int>
+      <int hash="panel_8">0</int>
+      <int hash="panel_9">2</int>
+    </struct>
+    <struct index="2">
+      <int hash="panel_1">1</int>
+      <int hash="panel_2">2</int>
+      <int hash="panel_3">3</int>
+      <int hash="panel_4">3</int>
+      <int hash="panel_5">2</int>
+      <int hash="panel_6">2</int>
+      <int hash="panel_7">1</int>
+      <int hash="panel_8">1</int>
+      <int hash="panel_9">1</int>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_hi">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="stick_min">0</float>
+      <float hash="stick_mul">0</float>
+      <float hash="limit_y_mul">0.3</float>
+      <float hash="landing_frame">45</float>
+      <float hash="pass_speed_mul">1.1</float>
+    </struct>
+    <struct index="2">
+      <float hash="stick_min">0.25</float>
+      <float hash="stick_mul">30</float>
+      <float hash="limit_y_mul">1.6</float>
+      <float hash="landing_frame">40</float>
+      <float hash="pass_speed_mul">1.1</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_lw">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="air_speed_mul_x">1</float>
+      <float hash="air_accel_x">0.01</float>
+      <float hash="air_accel_y">0.05</float>
+      <float hash="air_limit_speed_y">1.2</float>
+      <float hash="attack_mul">1.4286</float>
+      <float hash="absorb_power_max">6.4</float>
+      <float hash="gauge_threshold_0">1</float>
+      <float hash="gauge_threshold_1">1</float>
+      <float hash="attack_min">8.8889</float>
+      <float hash="attack_scale">0.75</float>
+      <float hash="gauge_up_0">3</float>
+      <float hash="gauge_up_1">3</float>
+    </struct>
+    <struct index="2">
+      <float hash="air_speed_mul_x">1</float>
+      <float hash="air_accel_x">0.0025</float>
+      <float hash="air_accel_y">0.04</float>
+      <float hash="air_limit_speed_y">1.2</float>
+      <float hash="attack_mul">1.7857</float>
+      <float hash="absorb_power_max">12</float>
+      <float hash="gauge_threshold_0">10</float>
+      <float hash="gauge_threshold_1">20</float>
+      <float hash="attack_min">13.3333</float>
+      <float hash="attack_scale">1.85</float>
+      <float hash="gauge_up_0">2</float>
+      <float hash="gauge_up_1">3</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+</struct>

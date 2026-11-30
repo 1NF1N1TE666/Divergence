@@ -215,9 +215,7 @@ pub unsafe fn bounce_collision(fighter: &mut L2CFighterCommon) {
         return;
     }
     VarModule::on_flag(fighter.battle_object, vars::common::status::BOUNCE_RELEASED);
-    if fighter.is_status(*FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_D) {
-        floor_rebound(fighter);
-    }
+    rebound_floor(fighter);
     bounce_di(fighter);
     asdi(fighter, 1.0);
 }
@@ -225,9 +223,9 @@ pub unsafe fn bounce_collision(fighter: &mut L2CFighterCommon) {
 // claude code: a spike on a grounded fighter never goes through a floor bounce: vanilla turns it into a
 // DAMAGE_FLY_METEOR launch straight up off the ground at its own (killing) speed, with the status's
 // FIGHTER_STATUS_DAMAGE_FLAG_GROUND on (seen in game 2026-11-27 trace: ground hit, METEOR, speed (0, 5.42)).
-// it gets the same rebound as a floor bounce (floor_rebound): on the first airborne frame of the launch,
-// the upward speed is set to their fall speed and the sideways speed is left alone. once per launch
-// (GROUND_METEOR_REBOUND). runs every frame from sys_line_system_control_fighter (opff.rs)
+// it gets the same floor as a floor bounce (rebound_floor): on the first airborne frame of the launch,
+// the upward speed is raised to their fall speed if it scaled lower, and the sideways speed is left alone.
+// once per launch (GROUND_METEOR_REBOUND). runs every frame from sys_line_system_control_fighter (opff.rs)
 pub unsafe fn ground_meteor_rebound(fighter: &mut L2CFighterCommon) {
     if !fighter.is_status(*FIGHTER_STATUS_KIND_DAMAGE_FLY_METEOR)
     || !fighter.is_situation(*SITUATION_KIND_AIR)
@@ -241,18 +239,30 @@ pub unsafe fn ground_meteor_rebound(fighter: &mut L2CFighterCommon) {
         // going down off the ground (off a ledge): no rebound to set
         return;
     }
-    floor_rebound(fighter);
+    rebound_floor(fighter);
 }
 
-// claude code: a floor bounce rebounds up at the bounced fighter's own fall speed (`air_speed_y_stable`),
-// whatever hit them and however fast they came down (2026-11-27, Grant's design). only the vertical speed
-// is set: the launch's horizontal momentum carries through the bounce untouched. a string off the floor
-// lasts until the attacker drops it or the fighter DIs, drift DIs and SDIs/ASDIs out, not on how hard the
-// move hit
-unsafe fn floor_rebound(fighter: &mut L2CFighterCommon) {
+// claude code: every bounce (floor, wall, ceiling) and every grounded spike rebounds at vanilla's scaled
+// speed, but never slower than the bounced fighter's own fall speed (`air_speed_y_stable`) away from the
+// surface (2026-11-28, Grant's design; replaces the 2026-11-27 fixed fall-speed rebound). only the speed
+// off the surface is floored: floor = up, ceiling = down, wall = sideways, keeping the rebound's own
+// side. the other axis carries through untouched. a wall rebound with no sideways speed at all has no
+// side to push toward and is left alone
+unsafe fn rebound_floor(fighter: &mut L2CFighterCommon) {
     let fall_speed = fighter.get_param_float("air_speed_y_stable", "");
     let speed_x = fighter.get_speed_x(*FIGHTER_KINETIC_ENERGY_ID_DAMAGE);
-    fighter.set_speed(Vector2f::new(speed_x, fall_speed), *FIGHTER_KINETIC_ENERGY_ID_DAMAGE);
+    let speed_y = fighter.get_speed_y(*FIGHTER_KINETIC_ENERGY_ID_DAMAGE);
+    let status = fighter.status();
+    let speed = if status == *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_D || status == *FIGHTER_STATUS_KIND_DAMAGE_FLY_METEOR {
+        Vector2f::new(speed_x, speed_y.max(fall_speed))
+    } else if status == *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_U {
+        Vector2f::new(speed_x, speed_y.min(-fall_speed))
+    } else if status == *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_LR && speed_x != 0.0 {
+        Vector2f::new(speed_x.signum() * speed_x.abs().max(fall_speed), speed_y)
+    } else {
+        return;
+    };
+    fighter.set_speed(speed, *FIGHTER_KINETIC_ENERGY_ID_DAMAGE);
 }
 
 // claude code: every launch that lands while still in hitstun floor-bounces, not just spikes. vanilla's
@@ -264,8 +274,8 @@ unsafe fn floor_rebound(fighter: &mut L2CFighterCommon) {
 // (knockback + gravity, from its last airborne frame) to the knockback energy first, so the landing
 // looks like a spike to the check and vanilla bounces it the same way. gravity is zeroed with it (its
 // share is in the knockback energy now). the "last bounce wasn't off the floor" rule is dropped too, so
-// floor bounces can chain; `damage_fly_reflect_max` still caps the total. the rebound itself is set to
-// the fighter's fall speed as the freeze ends (floor_rebound)
+// floor bounces can chain; `damage_fly_reflect_max` still caps the total. the rebound scales as vanilla's,
+// floored at the fighter's fall speed as the freeze ends (rebound_floor)
 unsafe fn launch_statuses() -> [i32; 6] {
     [
         *FIGHTER_STATUS_KIND_DAMAGE_FLY,

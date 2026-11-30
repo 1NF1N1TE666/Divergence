@@ -517,7 +517,6 @@ pub trait BomaExt {
     unsafe fn get_player_idx_from_boma(&mut self) -> i32;
     unsafe fn set_command_input_button(&mut self, command: usize, buttons: u8);
     unsafe fn clone_command_input(&mut self, command: usize, replace_command: usize);
-    unsafe fn rate_curve(&mut self, agent: &mut L2CAgentBase, rates: &[f32], until: f32);
 }
 
 impl BomaExt for BattleObjectModuleAccessor {
@@ -1242,16 +1241,6 @@ impl BomaExt for BattleObjectModuleAccessor {
     // and returns there. Frames already passed are re-set instantly, so every call can start
     // from 0. Frames past the end of `rates` keep the last rate. `agent` is the script's own:
     // both commands wait and run on its lua state
-    unsafe fn rate_curve(&mut self, agent: &mut L2CAgentBase, rates: &[f32], until: f32) {
-        let lua_state = agent.lua_state_agent;
-        let mut f = 0;
-        while (f as f32) < until {
-            smash::app::sv_animcmd::frame(lua_state, f as f32);
-            smash_script::macros::FT_MOTION_RATE(agent, rates[f.min(rates.len() - 1)]);
-            f += 1;
-        }
-        smash::app::sv_animcmd::frame(lua_state, until);
-    }
 }
 
 pub trait LuaUtil {
