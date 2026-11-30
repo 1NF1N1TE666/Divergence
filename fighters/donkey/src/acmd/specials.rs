@@ -5,8 +5,9 @@ use config::Special;
 unsafe extern "C" fn game_specialn_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    FT_MOTION_RATE(agent, 0.750);
+    FT_MOTION_RATE(agent, 0.77777);
     frame(agent.lua_state_agent, 19.0);
+    FT_MOTION_RATE(agent, 0.5);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("arml"), 10.0, 361, 70, 0, 45, 6.325, 8.0, 0.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
         ATTACK(agent, 1, 0, Hash40::new("arml"), 10.0, 361, 70, 0, 45, 4.6, -1.0, 0.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
@@ -19,11 +20,13 @@ unsafe extern "C" fn game_specialn_c2(agent: &mut L2CAgentBase) {
         AttackModule::add_power(boma, 2, power_add as f32, false);
     }
     frame(agent.lua_state_agent, 21.0);
+    FT_MOTION_RATE(agent, 0.75925);
     if is_excute(agent) {
         HIT_RESET_ALL(agent);
         AttackModule::clear_all(boma);
     }
     frame(agent.lua_state_agent, 75.0);
+    FT_MOTION_RATE(agent, 0.75);
 }
 
 unsafe extern "C" fn game_specialn_c3(agent: &mut L2CAgentBase) {
@@ -42,48 +45,45 @@ unsafe extern "C" fn game_specialn_c3(agent: &mut L2CAgentBase) {
         let power_add = WorkModule::get_int(boma, *FIGHTER_DONKEY_STATUS_SPECIAL_N_WORK_INT_POWER_ADD);
         AttackModule::add_power(boma, 1, power_add as f32, false);
     }
-    FT_MOTION_RATE(agent, 0.999);
     frame(agent.lua_state_agent, 20.0);
     if is_excute(agent) {
         HitModule::set_status_all(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
     }
-    FT_MOTION_RATE(agent, 1.001);
     frame(agent.lua_state_agent, 21.0);
     if is_excute(agent) {
         AttackModule::clear(boma, 0, false);
         ATTACK(agent, 1, 0, Hash40::new("top"), 0.0, 40, 70, 0, 90, 8.0, 0.0, 9.0, 30.0, Some(0.0), Some(9.0), Some(16.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
     }
-    FT_MOTION_RATE(agent, 1.010);
     frame(agent.lua_state_agent, 22.0);
     if is_excute(agent) {
         agent.clear_lua_stack();
         lua_args!(agent, 1, 2.0, 0.08, 300.0, 1.0, 30.0, 8.0, 28.0, 30.0);
         sv_animcmd::AREA_WIND_2ND_RAD(lua_state);
     }
-    FT_MOTION_RATE(agent, 0.995);
     frame(agent.lua_state_agent, 24.0);
     if is_excute(agent) {
         ATTACK(agent, 1, 0, Hash40::new("top"), 0.0, 40, 70, 0, 70, 11.0, 0.0, 9.0, 38.0, Some(0.0), Some(9.0), Some(16.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
     }
-    FT_MOTION_RATE(agent, 1.000);
     frame(agent.lua_state_agent, 28.0);
+    FT_MOTION_RATE(agent, 1.5);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    FT_MOTION_RATE(agent, 1.530);
     frame(agent.lua_state_agent, 30.0);
+    FT_MOTION_RATE(agent, 1.6);
     if is_excute(agent) {
         AreaModule::erase_wind(boma, 1);
     }
-    FT_MOTION_RATE(agent, 1.603);
     frame(agent.lua_state_agent, 75.0);
+    FT_MOTION_RATE(agent, 1.603);
 }
 
 unsafe extern "C" fn game_specialairn_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    FT_MOTION_RATE(agent, 0.750);
+    FT_MOTION_RATE(agent, 0.77777);
     frame(agent.lua_state_agent, 19.0);
+    FT_MOTION_RATE(agent, 0.5);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("arml"), 6.0, 361, 65, 0, 60, 6.325, 8.0, 0.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
         ATTACK(agent, 1, 0, Hash40::new("arml"), 6.0, 361, 65, 0, 60, 4.6, -1.0, 0.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
@@ -96,11 +96,13 @@ unsafe extern "C" fn game_specialairn_c2(agent: &mut L2CAgentBase) {
         AttackModule::add_power(boma, 2, power_add as f32, false);
     }
     frame(agent.lua_state_agent, 21.0);
+    FT_MOTION_RATE(agent, 0.75925);
     if is_excute(agent) {
         HIT_RESET_ALL(agent);
         AttackModule::clear_all(boma);
     }
     frame(agent.lua_state_agent, 75.0);
+    FT_MOTION_RATE(agent, 0.75);
 }
 
 unsafe extern "C" fn game_specialairn_c3(agent: &mut L2CAgentBase) {
@@ -119,48 +121,44 @@ unsafe extern "C" fn game_specialairn_c3(agent: &mut L2CAgentBase) {
         let power_add = WorkModule::get_int(boma, *FIGHTER_DONKEY_STATUS_SPECIAL_N_WORK_INT_POWER_ADD);
         AttackModule::add_power(boma, 1, power_add as f32, false);
     }
-    FT_MOTION_RATE(agent, 0.999);
     frame(agent.lua_state_agent, 20.0);
     if is_excute(agent) {
         HitModule::set_status_all(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
     }
-    FT_MOTION_RATE(agent, 1.001);
     frame(agent.lua_state_agent, 21.0);
     if is_excute(agent) {
         AttackModule::clear(boma, 0, false);
         ATTACK(agent, 1, 0, Hash40::new("top"), 0.0, 40, 52, 0, 105, 8.0, 0.0, 9.0, 30.0, Some(0.0), Some(9.0), Some(16.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
     }
-    FT_MOTION_RATE(agent, 1.011);
     frame(agent.lua_state_agent, 22.0);
     if is_excute(agent) {
         agent.clear_lua_stack();
         lua_args!(agent, 1, 2.0, 0.08, 300.0, 1.0, 30.0, 8.0, 32.0, 30.0);
         sv_animcmd::AREA_WIND_2ND_RAD(lua_state);
     }
-    FT_MOTION_RATE(agent, 0.994);
     frame(agent.lua_state_agent, 24.0);
     if is_excute(agent) {
         ATTACK(agent, 1, 0, Hash40::new("top"), 0.0, 40, 52, 0, 85, 11.0, 0.0, 9.0, 38.0, Some(0.0), Some(9.0), Some(16.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
     }
-    FT_MOTION_RATE(agent, 1.000);
     frame(agent.lua_state_agent, 28.0);
+    FT_MOTION_RATE(agent, 1.59574);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    FT_MOTION_RATE(agent, 1.603);
     frame(agent.lua_state_agent, 30.0);
     if is_excute(agent) {
         AreaModule::erase_wind(boma, 1);
     }
-    FT_MOTION_RATE(agent, 1.600);
     frame(agent.lua_state_agent, 75.0);
+    FT_MOTION_RATE(agent, 1.603);
 }
 
 unsafe extern "C" fn game_specialnmax_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    FT_MOTION_RATE(agent, 0.750);
+    FT_MOTION_RATE(agent, 0.77777);
     frame(agent.lua_state_agent, 19.0);
+    FT_MOTION_RATE(agent, 0.5);
     if is_excute(agent) {
         WorkModule::set_int(boma, 3, *FIGHTER_DONKEY_STATUS_SPECIAL_N_WORK_INT_IGNORE_CRITICAL_ATTACK_ID);
         ATTACK(agent, 0, 0, Hash40::new("arml"), 15.0, 361, 77, 0, 73, 5.75, 8.0, 0.0, 0.0, None, None, None, 0.8, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_PUNCH);
@@ -169,10 +167,12 @@ unsafe extern "C" fn game_specialnmax_c2(agent: &mut L2CAgentBase) {
         ATTACK(agent, 3, 0, Hash40::new("waist"), 8.0, 361, 47, 0, 73, 3.45, 1.0, 0.0, 0.0, None, None, None, 0.8, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_PUNCH);
     }
     frame(agent.lua_state_agent, 21.0);
+    FT_MOTION_RATE(agent, 0.75925);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
     frame(agent.lua_state_agent, 75.0);
+    FT_MOTION_RATE(agent, 0.75);
 }
 
 unsafe extern "C" fn game_specialnmax_c3(agent: &mut L2CAgentBase) {
@@ -199,7 +199,6 @@ unsafe extern "C" fn game_specialnmax_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         ATTACK(agent, 1, 0, Hash40::new("top"), 0.0, 40, 130, 0, 110, 14.0, 0.0, 9.0, 48.0, Some(0.0), Some(9.0), Some(14.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
     }
-    FT_MOTION_RATE(agent, 1.002);
     frame(agent.lua_state_agent, 27.0);
     if is_excute(agent) {
         AreaModule::erase_wind(boma, 1);
@@ -207,30 +206,29 @@ unsafe extern "C" fn game_specialnmax_c3(agent: &mut L2CAgentBase) {
         lua_args!(agent, 0, 3.0, 10.0, 300.0, 1.0, 45.0, 8.0, 90.0, 50.0, 30.0);
         sv_animcmd::AREA_WIND_2ND(lua_state);
     }
-    FT_MOTION_RATE(agent, 0.996);
     frame(agent.lua_state_agent, 28.0);
     if is_excute(agent) {
         ATTACK(agent, 1, 0, Hash40::new("top"), 0.0, 40, 110, 0, 97, 16.0, 0.0, 9.0, 70.0, Some(0.0), Some(9.0), Some(16.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
     }
-    FT_MOTION_RATE(agent, 1.000);
     frame(agent.lua_state_agent, 32.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    FT_MOTION_RATE(agent, 1.152);
     frame(agent.lua_state_agent, 35.0);
+    FT_MOTION_RATE(agent, 1.65);
     if is_excute(agent) {
         AreaModule::erase_wind(boma, 0);
     }
-    FT_MOTION_RATE(agent, 1.634);
     frame(agent.lua_state_agent, 75.0);
+    FT_MOTION_RATE(agent, 1.634);
 }
 
 unsafe extern "C" fn game_specialairnmax_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    FT_MOTION_RATE(agent, 0.750);
+    FT_MOTION_RATE(agent, 0.77777);
     frame(agent.lua_state_agent, 19.0);
+    FT_MOTION_RATE(agent, 0.5);
     if is_excute(agent) {
         WorkModule::set_int(boma, 3, *FIGHTER_DONKEY_STATUS_SPECIAL_N_WORK_INT_IGNORE_CRITICAL_ATTACK_ID);
         ATTACK(agent, 0, 0, Hash40::new("arml"), 13.5, 361, 76, 0, 70, 5.75, 8.0, 0.0, 0.0, None, None, None, 0.8, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_PUNCH);
@@ -239,10 +237,12 @@ unsafe extern "C" fn game_specialairnmax_c2(agent: &mut L2CAgentBase) {
         ATTACK(agent, 3, 0, Hash40::new("waist"), 13.125, 361, 47, 0, 70, 3.45, 1.0, 0.0, 0.0, None, None, None, 0.8, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_PUNCH);
     }
     frame(agent.lua_state_agent, 21.0);
+    FT_MOTION_RATE(agent, 0.75925);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
     frame(agent.lua_state_agent, 75.0);
+    FT_MOTION_RATE(agent, 0.75);
 }
 
 unsafe extern "C" fn game_specialairnmax_c3(agent: &mut L2CAgentBase) {
@@ -259,19 +259,16 @@ unsafe extern "C" fn game_specialairnmax_c3(agent: &mut L2CAgentBase) {
         AttackModule::clear(boma, 0, false);
         ATTACK(agent, 1, 0, Hash40::new("top"), 0.0, 40, 122, 0, 130, 10.0, 0.0, 9.0, 36.0, Some(0.0), Some(9.0), Some(12.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
     }
-    FT_MOTION_RATE(agent, 1.011);
     frame(agent.lua_state_agent, 22.0);
     if is_excute(agent) {
         agent.clear_lua_stack();
         lua_args!(agent, 1, 2.0, 0.08, 300.0, 1.0, 30.0, 8.0, 32.0, 30.0);
         sv_animcmd::AREA_WIND_2ND_RAD(lua_state);
     }
-    FT_MOTION_RATE(agent, 0.994);
     frame(agent.lua_state_agent, 24.0);
     if is_excute(agent) {
         ATTACK(agent, 1, 0, Hash40::new("top"), 0.0, 40, 103, 0, 115, 12.0, 0.0, 9.0, 48.0, Some(0.0), Some(9.0), Some(14.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
     }
-    FT_MOTION_RATE(agent, 0.923);
     frame(agent.lua_state_agent, 27.0);
     if is_excute(agent) {
         AreaModule::erase_wind(boma, 1);
@@ -279,18 +276,18 @@ unsafe extern "C" fn game_specialairnmax_c3(agent: &mut L2CAgentBase) {
         lua_args!(agent, 0, 3.0, 10.0, 300.0, 1.0, 50.0, 8.0, 100.0, 50.0, 30.0);
         sv_animcmd::AREA_WIND_2ND(lua_state);
     }
-    FT_MOTION_RATE(agent, 1.231);
     frame(agent.lua_state_agent, 28.0);
+    FT_MOTION_RATE(agent, 1.42857);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    FT_MOTION_RATE(agent, 1.424);
     frame(agent.lua_state_agent, 35.0);
+    FT_MOTION_RATE(agent, 1.625);
     if is_excute(agent) {
         AreaModule::erase_wind(boma, 0);
     }
-    FT_MOTION_RATE(agent, 1.631);
     frame(agent.lua_state_agent, 75.0);
+    FT_MOTION_RATE(agent, 1.631);
 }
 
 unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
@@ -321,11 +318,12 @@ unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
         ATTACK(agent, 2, 0, Hash40::new("top"), 8.0, 45, 150, 0, 0, 8.0, 0.0, 3.0, 11.0, Some(0.0), Some(3.0), Some(8.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 25, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_bury"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_HEAD);
     }
     frame(agent.lua_state_agent, 27.0);
+    FT_MOTION_RATE(agent, 1.40476);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    FT_MOTION_RATE(agent, 1.400);
     frame(agent.lua_state_agent, 69.0);
+    FT_MOTION_RATE(agent, 1.4);
 }
 
 unsafe extern "C" fn game_specialairs_c2(agent: &mut L2CAgentBase) {
@@ -362,64 +360,66 @@ unsafe extern "C" fn game_specialairs_c2(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 2.29411);
     if is_excute(agent) {
         damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_ALWAYS, 0);
     }
-    FT_MOTION_RATE(agent, 2.278);
     frame(agent.lua_state_agent, 18.0);
+    FT_MOTION_RATE(agent, 1.5);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 1.400);
     frame(agent.lua_state_agent, 20.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_DONKEY_STATUS_SPECIAL_S_FLAG_FALL_START);
         ATTACK(agent, 0, 0, Hash40::new("top"), 13.0, 270, 40, 0, 40, 5.0, 0.0, 5.0, 19.0, Some(0.0), Some(5.0), Some(7.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 25, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_G, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_bury"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_HEAD);
         ATTACK(agent, 1, 0, Hash40::new("top"), 13.0, 270, 40, 0, 40, 3.0, 0.0, 13.0, 18.0, Some(0.0), Some(13.0), Some(9.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 25, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_G, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_bury"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_HEAD);
         ATTACK(agent, 2, 0, Hash40::new("top"), 9.0, 70, 40, 0, 15, 10.0, 0.0, 11.0, 14.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 25, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_HEAD);
     }
-    FT_MOTION_RATE(agent, 1.200);
     frame(agent.lua_state_agent, 22.0);
+    FT_MOTION_RATE(agent, 1.25);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    FT_MOTION_RATE(agent, 1.251);
     frame(agent.lua_state_agent, 30.0);
+    FT_MOTION_RATE(agent, 1.17948);
     if is_excute(agent) {
         damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
     }
-    FT_MOTION_RATE(agent, 1.190);
     frame(agent.lua_state_agent, 69.0);
+    FT_MOTION_RATE(agent, 1.19);
 }
 
 unsafe extern "C" fn game_specialairs_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 2.29411);
     if is_excute(agent) {
         damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_ALWAYS, 0);
     }
-    FT_MOTION_RATE(agent, 2.267);
     frame(agent.lua_state_agent, 18.0);
+    FT_MOTION_RATE(agent, 1.5);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 1.494);
     frame(agent.lua_state_agent, 20.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_DONKEY_STATUS_SPECIAL_S_FLAG_FALL_START);
         ATTACK(agent, 0, 0, Hash40::new("top"), 13.0, 270, 40, 0, 30, 6.5, 0.0, 5.0, 8.8, Some(0.0), Some(5.0), Some(1.4), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 25, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_bury"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_HEAD);
         ATTACK(agent, 2, 0, Hash40::new("top"), 9.0, 70, 40, 0, 15, 10.0, 0.0, 11.0, 14.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 25, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_HEAD);
     }
-    FT_MOTION_RATE(agent, 1.200);
     frame(agent.lua_state_agent, 22.0);
+    FT_MOTION_RATE(agent, 1.25);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    FT_MOTION_RATE(agent, 1.319);
     frame(agent.lua_state_agent, 30.0);
+    FT_MOTION_RATE(agent, 1.17948);
     if is_excute(agent) {
         damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
     }
-    FT_MOTION_RATE(agent, 1.175);
     frame(agent.lua_state_agent, 69.0);
+    FT_MOTION_RATE(agent, 1.175);
 }
 
 unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
@@ -430,55 +430,54 @@ unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
         GroundModule::correct(boma, GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
         StatusModule::change_status_request_from_script(boma, *FIGHTER_STATUS_KIND_SPECIAL_HI, true);
     }
-    FT_MOTION_RATE(agent, 0.501);
     frame(agent.lua_state_agent, 1.0);
+    FT_MOTION_RATE(agent, 0.41379);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 0.417);
     frame(agent.lua_state_agent, 30.0);
+    FT_MOTION_RATE(agent, 0.40476);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_DONKEY_STATUS_SPECIAL_HI_FLAG_YACL_DEFAULT);
         WorkModule::on_flag(boma, *FIGHTER_DONKEY_STATUS_SPECIAL_HI_FLAG_GROUND_SPINEND);
     }
-    FT_MOTION_RATE(agent, 0.400);
     frame(agent.lua_state_agent, 114.0);
+    FT_MOTION_RATE(agent, 0.4);
 }
 
 unsafe extern "C" fn game_specialairhi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 0.33333);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 0.400);
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
         HIT_NODE(agent, Hash40::new("armr"), *HIT_STATUS_XLU);
         HIT_NODE(agent, Hash40::new("arml"), *HIT_STATUS_XLU);
     }
-    FT_MOTION_RATE(agent, 0.340);
     frame(agent.lua_state_agent, 7.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 0.421);
     frame(agent.lua_state_agent, 8.0);
+    FT_MOTION_RATE(agent, 0.47916);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_DONKEY_STATUS_SPECIAL_HI_FLAG_CLIFF_CHECK);
     }
-    FT_MOTION_RATE(agent, 0.496);
     frame(agent.lua_state_agent, 56.0);
+    FT_MOTION_RATE(agent, 0.5);
     if is_excute(agent) {
         HitModule::set_status_all(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
     }
-    FT_MOTION_RATE(agent, 0.438);
     frame(agent.lua_state_agent, 68.0);
+    FT_MOTION_RATE(agent, 0.38461);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 0.385);
     frame(agent.lua_state_agent, 70.0);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 0.391);
     frame(agent.lua_state_agent, 94.0);
+    FT_MOTION_RATE(agent, 0.385);
 }
 
 unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
@@ -494,6 +493,7 @@ unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
         ATTACK(agent, 0, 0, Hash40::new("armr"), 2.857, 116, 50, 30, 0, 4.0, 5.5, -1.0, -1.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_G, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_rush"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_BODY);
     }
     frame(agent.lua_state_agent, 20.0);
+    FT_MOTION_RATE(agent, 0.71052);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
         ATTACK(agent, 0, 0, Hash40::new("top"), 0.0, 150, 60, 0, 38, 9.0, 0.0, 12.0, 15.0, Some(0.0), Some(12.0), Some(-5.0), 0.1, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
@@ -503,35 +503,35 @@ unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
         lua_args!(agent, 0, 3.0, 160.0, 300.0, 1.0, 6.0, 14.0, 120.0, 28.0, 30.0);
         sv_animcmd::AREA_WIND_2ND(lua_state);
     }
-    FT_MOTION_RATE(agent, 0.700);
     frame(agent.lua_state_agent, 57.0);
     if is_excute(agent) {
         damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
     }
-    FT_MOTION_RATE(agent, 0.706);
     frame(agent.lua_state_agent, 58.0);
+    FT_MOTION_RATE(agent, 0.66666);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
         HitModule::set_status_all(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
     }
-    FT_MOTION_RATE(agent, 0.700);
     frame(agent.lua_state_agent, 61.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_DONKEY_STATUS_SPECIAL_HI_FLAG_YACL_DEFAULT);
         WorkModule::on_flag(boma, *FIGHTER_DONKEY_STATUS_SPECIAL_HI_FLAG_GROUND_SPINEND);
         ATTACK(agent, 0, 0, Hash40::new("top"), 15.0, 66, 76, 0, 60, 12.0, 0.0, 15.0, 23.0, Some(0.0), Some(13.5), Some(-4.0), 2.6, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_BODY);
     }
     frame(agent.lua_state_agent, 62.0);
+    FT_MOTION_RATE(agent, 0.5);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    FT_MOTION_RATE(agent, 0.808);
     frame(agent.lua_state_agent, 64.0);
+    FT_MOTION_RATE(agent, 0.7);
     if is_excute(agent) {
         AreaModule::erase_wind(boma, 0);
     }
-    FT_MOTION_RATE(agent, 0.696);
     frame(agent.lua_state_agent, 114.0);
+    FT_MOTION_RATE(agent, 0.696);
 }
 
 unsafe extern "C" fn game_specialairhi_c3(agent: &mut L2CAgentBase) {
@@ -542,17 +542,18 @@ unsafe extern "C" fn game_specialairhi_c3(agent: &mut L2CAgentBase) {
         ATTACK(agent, 0, 0, Hash40::new("top"), 1.5, 75, 5, 0, 62, 10.0, 0.0, 8.0, -4.0, Some(0.0), Some(8.0), Some(4.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_rush"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_BODY);
     }
     frame(agent.lua_state_agent, 7.0);
+    FT_MOTION_RATE(agent, 0.45454);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    FT_MOTION_RATE(agent, 0.420);
     frame(agent.lua_state_agent, 18.0);
+    FT_MOTION_RATE(agent, 0.41666);
     if is_excute(agent) {
         damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_ALWAYS, 0);
-        ATTACK(agent, 0, 0, Hash40::new("top"), 0.0, 90, 100, 1, 0, 4.0, 0.0, 8.0, 0.0, Some(0.0), Some(8.0), Some(0.0), 0.1, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 4, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
-        ATTACK(agent, 1, 0, Hash40::new("top"), 0.0, 130, 100, 30, 0, 6.0, 0.0, -5.0, 5.0, Some(0.0), Some(-5.0), Some(-5.0), 0.1, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 4, false, false, false, false, true, *COLLISION_SITUATION_MASK_G, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
-        ATTACK(agent, 2, 0, Hash40::new("top"), 0.0, 140, 50, 0, 90, 6.0, 0.0, -5.0, 30.0, Some(0.0), Some(-5.0), Some(-30.0), 0.1, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 4, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
-        ATTACK(agent, 3, 0, Hash40::new("top"), 0.0, 220, 50, 0, 70, 6.0, 0.0, 20.0, 30.0, Some(0.0), Some(20.0), Some(-30.0), 0.1, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 4, false, false, false, false, true, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
+        ATTACK(agent, 0, 0, Hash40::new("top"), 0.0, 90, 100, 1, 0, 4.0, 0.0, 8.0, 0.0, Some(0.0), Some(8.0), Some(0.0), 0.1, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 4, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
+        ATTACK(agent, 1, 0, Hash40::new("top"), 0.0, 130, 100, 30, 0, 6.0, 0.0, -5.0, 5.0, Some(0.0), Some(-5.0), Some(-5.0), 0.1, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 4, false, false, true, true, true, *COLLISION_SITUATION_MASK_G, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
+        ATTACK(agent, 2, 0, Hash40::new("top"), 0.0, 140, 50, 0, 90, 6.0, 0.0, -5.0, 30.0, Some(0.0), Some(-5.0), Some(-30.0), 0.1, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 4, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
+        ATTACK(agent, 3, 0, Hash40::new("top"), 0.0, 220, 50, 0, 70, 6.0, 0.0, 20.0, 30.0, Some(0.0), Some(20.0), Some(-30.0), 0.1, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 4, false, false, true, true, true, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
         agent.clear_lua_stack();
         lua_args!(agent, 0, 3.0, 160.0, 300.0, 1.0, 0.0, 10.0, 82.0, 40.0, 30.0);
         sv_animcmd::AREA_WIND_2ND(lua_state);
@@ -565,73 +566,72 @@ unsafe extern "C" fn game_specialairhi_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
     }
-    FT_MOTION_RATE(agent, 0.421);
     frame(agent.lua_state_agent, 54.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    FT_MOTION_RATE(agent, 0.420);
     frame(agent.lua_state_agent, 55.0);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("top"), 12.0, 62, 80, 0, 55, 14.0, 0.0, 10.0, -6.0, Some(0.0), Some(10.0), Some(3.0), 1.2, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_BODY);
     }
     frame(agent.lua_state_agent, 56.0);
+    FT_MOTION_RATE(agent, 0.5);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_DONKEY_STATUS_SPECIAL_HI_FLAG_YACL_DEFAULT);
         AttackModule::clear_all(boma);
         HitModule::set_status_all(boma, HitStatus(*HIT_STATUS_NORMAL), 0);
     }
-    FT_MOTION_RATE(agent, 0.584);
     frame(agent.lua_state_agent, 58.0);
+    FT_MOTION_RATE(agent, 0.6);
     if is_excute(agent) {
         AreaModule::erase_wind(boma, 0);
     }
-    FT_MOTION_RATE(agent, 0.677);
     frame(agent.lua_state_agent, 68.0);
+    FT_MOTION_RATE(agent, 0.57692);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 0.589);
     frame(agent.lua_state_agent, 94.0);
+    FT_MOTION_RATE(agent, 0.589);
 }
 
 unsafe extern "C" fn game_speciallwstart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    FT_MOTION_RATE(agent, 0.558);
     frame(agent.lua_state_agent, 1.0);
+    FT_MOTION_RATE(agent, 0.625);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 0.655);
     frame(agent.lua_state_agent, 9.0);
+    FT_MOTION_RATE(agent, 0.655);
 }
 
 unsafe extern "C" fn game_speciallwstart_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    FT_MOTION_RATE(agent, 0.308);
     frame(agent.lua_state_agent, 1.0);
+    FT_MOTION_RATE(agent, 0.5);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 0.462);
     frame(agent.lua_state_agent, 9.0);
+    FT_MOTION_RATE(agent, 0.462);
 }
 
 unsafe extern "C" fn game_speciallwloop_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    FT_MOTION_RATE(agent, 0.707);
     frame(agent.lua_state_agent, 1.0);
+    FT_MOTION_RATE(agent, 0.75);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 0.823);
     frame(agent.lua_state_agent, 5.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         ATTACK(agent, 4, 0, Hash40::new("top"), 7.0, 88, 104, 0, 41, 4.754, 0.0, 2.0, 14.0, None, None, None, 2.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 1, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_G, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_paralyze"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_NONE);
         agent.clear_lua_stack();
         lua_args!(agent, 4, 0.58);
         sv_animcmd::ATK_SET_SHIELD_SETOFF_MUL(lua_state);
     }
-    FT_MOTION_RATE(agent, 1.000);
     frame(agent.lua_state_agent, 7.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
@@ -653,12 +653,12 @@ unsafe extern "C" fn game_speciallwloop_c2(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn game_speciallwloop_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    FT_MOTION_RATE(agent, 0.707);
     frame(agent.lua_state_agent, 1.0);
+    FT_MOTION_RATE(agent, 0.75);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 0.823);
     frame(agent.lua_state_agent, 5.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         ATTACK(agent, 4, 0, Hash40::new("top"), 4.0, 110, 130, 22, 0, 3.962, 0.0, 2.0, 21.0, Some(0.0), Some(18.0), Some(21.0), 0.5, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_NONE);
         ATTACK(agent, 5, 0, Hash40::new("top"), 4.0, 110, 130, 22, 0, 3.169, 0.0, 2.0, 13.0, Some(0.0), Some(0.0), Some(13.0), 0.5, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_NONE);
@@ -666,7 +666,6 @@ unsafe extern "C" fn game_speciallwloop_c3(agent: &mut L2CAgentBase) {
         lua_args!(agent, 4, 5, 0.58);
         sv_animcmd::ATK_SET_SHIELD_SETOFF_MUL(lua_state);
     }
-    FT_MOTION_RATE(agent, 1.000);
     frame(agent.lua_state_agent, 7.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
@@ -689,27 +688,27 @@ unsafe extern "C" fn game_speciallwloop_c3(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn game_speciallwend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 1.31428);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 1.300);
     frame(agent.lua_state_agent, 36.0);
+    FT_MOTION_RATE(agent, 1.3);
 }
 
 unsafe extern "C" fn game_specialairlw_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 0.8);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 0.807);
     frame(agent.lua_state_agent, 16.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 0.941);
     frame(agent.lua_state_agent, 18.0);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("handr"), 7.0, 85, 100, 20, 0, 4.5, 4.0, 0.0, 2.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_PUNCH);
     }
-    FT_MOTION_RATE(agent, 1.000);
     frame(agent.lua_state_agent, 21.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
@@ -728,18 +727,18 @@ unsafe extern "C" fn game_specialairlw_c2(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn game_specialairlw_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 0.53333);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 0.519);
     frame(agent.lua_state_agent, 16.0);
+    FT_MOTION_RATE(agent, 0.5);
     if is_excute(agent) {
     }
-    FT_MOTION_RATE(agent, 0.851);
     frame(agent.lua_state_agent, 18.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("handr"), 5.0, 90, 100, 36, 0, 8.0, 4.0, 0.0, 2.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_PUNCH);
     }
-    FT_MOTION_RATE(agent, 1.000);
     frame(agent.lua_state_agent, 21.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);

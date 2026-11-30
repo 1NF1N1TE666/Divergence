@@ -18,11 +18,11 @@ unsafe extern "C" fn game_specialn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
+    FT_MOTION_RATE(agent, 0.7);
     if is_excute(agent) {
         ArticleModule::remove_exist(boma, *FIGHTER_GANON_GENERATE_ARTICLE_SWORD, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL));
         draw_sword(boma);
     }
-    FT_MOTION_RATE(agent, 0.7);
     frame(lua_state, 11.0);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_GANON_STATUS_WORK_ID_FLAG_GANON_PUNCH_TURN);
@@ -33,11 +33,11 @@ unsafe extern "C" fn game_specialn_blade(agent: &mut L2CAgentBase) {
     frame(lua_state, 61.0);
     FT_MOTION_RATE(agent, 0.8);
     frame(lua_state, 66.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("top"), 0.0, 20, 100, 30, 0, 6.0, 0.0, 8.0, 5.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_F, false, 0, 0.0, 2, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
         ADD_SPEED_NO_LIMIT(agent, 0.8, 0.0);
     }
-    FT_MOTION_RATE(agent, 1.0);
     frame(lua_state, 68.0);
     if is_excute(agent) {
         damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
@@ -77,24 +77,25 @@ unsafe extern "C" fn game_specialnturn_blade(agent: &mut L2CAgentBase) {
         draw_sword(boma);
     }
     frame(lua_state, 11.0);
+    FT_MOTION_RATE(agent, 0.7);
     if is_excute(agent) {
         REVERSE_LR(agent);
         damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_ALWAYS, 0);
     }
-    FT_MOTION_RATE(agent, 0.7);
     frame(lua_state, 51.0);
     FT_MOTION_RATE(agent, 1.5);
     frame(lua_state, 61.0);
-    FT_MOTION_RATE(agent, 0.8);
+    FT_MOTION_RATE(agent, 1.0);
     frame(lua_state, 63.0);
+    FT_MOTION_RATE(agent, 0.66666);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("top"), 0.0, 20, 100, 30, 0, 6.0, 0.0, 8.0, -2.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_F, false, 0, 0.0, 2, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
     }
     frame(lua_state, 66.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         ADD_SPEED_NO_LIMIT(agent, 0.8, 0.0);
     }
-    FT_MOTION_RATE(agent, 1.0);
     frame(lua_state, 68.0);
     if is_excute(agent) {
         damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
@@ -130,11 +131,11 @@ unsafe extern "C" fn game_specialairn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
+    FT_MOTION_RATE(agent, 0.7);
     if is_excute(agent) {
         ArticleModule::remove_exist(boma, *FIGHTER_GANON_GENERATE_ARTICLE_SWORD, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL));
         draw_sword(boma);
     }
-    FT_MOTION_RATE(agent, 0.7);
     frame(lua_state, 11.0);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_GANON_STATUS_WORK_ID_FLAG_GANON_PUNCH_TURN);
@@ -142,18 +143,19 @@ unsafe extern "C" fn game_specialairn_blade(agent: &mut L2CAgentBase) {
     frame(lua_state, 51.0);
     FT_MOTION_RATE(agent, 1.5);
     frame(lua_state, 61.0);
-    FT_MOTION_RATE(agent, 0.8);
+    FT_MOTION_RATE(agent, 1.0);
     frame(lua_state, 63.0);
+    FT_MOTION_RATE(agent, 0.66666);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("top"), 0.0, 20, 100, 30, 0, 6.0, 0.0, 8.0, 5.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_F, false, 0, 0.0, 2, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
     }
     frame(lua_state, 66.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_GANON_STATUS_WORK_ID_FLAG_GANON_PUNCH_DIR_DECIDE);
         WorkModule::set_int(boma, 1, *FIGHTER_GANON_STATUS_WORK_ID_INT_GANON_PUNCH_AIR_PHASE);
         ADD_SPEED_NO_LIMIT(agent, 0.8, 0.0);
     }
-    FT_MOTION_RATE(agent, 1.0);
     frame(lua_state, 69.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
@@ -190,25 +192,26 @@ unsafe extern "C" fn game_specialairnturn_blade(agent: &mut L2CAgentBase) {
         draw_sword(boma);
     }
     frame(lua_state, 11.0);
+    FT_MOTION_RATE(agent, 0.7);
     if is_excute(agent) {
         REVERSE_LR(agent);
     }
-    FT_MOTION_RATE(agent, 0.7);
     frame(lua_state, 51.0);
     FT_MOTION_RATE(agent, 1.5);
     frame(lua_state, 61.0);
-    FT_MOTION_RATE(agent, 0.8);
+    FT_MOTION_RATE(agent, 1.0);
     frame(lua_state, 63.0);
+    FT_MOTION_RATE(agent, 0.66666);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("top"), 0.0, 20, 100, 30, 0, 6.0, 0.0, 8.0, -2.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_F, false, 0, 0.0, 2, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
     }
     frame(lua_state, 66.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_GANON_STATUS_WORK_ID_FLAG_GANON_PUNCH_DIR_DECIDE);
         WorkModule::set_int(boma, 1, *FIGHTER_GANON_STATUS_WORK_ID_INT_GANON_PUNCH_AIR_PHASE);
         ADD_SPEED_NO_LIMIT(agent, 0.8, 0.0);
     }
-    FT_MOTION_RATE(agent, 1.0);
     frame(lua_state, 69.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
@@ -251,10 +254,10 @@ unsafe extern "C" fn game_specialn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 11.0);
+    FT_MOTION_RATE(agent, 0.4);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_GANON_STATUS_WORK_ID_FLAG_GANON_PUNCH_TURN);
     }
-    FT_MOTION_RATE(agent, 0.4);
     frame(lua_state, 61.0);
     FT_MOTION_RATE(agent, 1.0);
     frame(lua_state, 70.0);
@@ -278,10 +281,10 @@ unsafe extern "C" fn game_specialnturn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 11.0);
+    FT_MOTION_RATE(agent, 0.4);
     if is_excute(agent) {
         REVERSE_LR(agent);
     }
-    FT_MOTION_RATE(agent, 0.4);
     frame(lua_state, 61.0);
     FT_MOTION_RATE(agent, 1.0);
     frame(lua_state, 70.0);
@@ -305,10 +308,10 @@ unsafe extern "C" fn game_specialairn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 11.0);
+    FT_MOTION_RATE(agent, 0.4);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_GANON_STATUS_WORK_ID_FLAG_GANON_PUNCH_TURN);
     }
-    FT_MOTION_RATE(agent, 0.4);
     frame(lua_state, 61.0);
     FT_MOTION_RATE(agent, 1.0);
     frame(lua_state, 66.0);
@@ -338,10 +341,10 @@ unsafe extern "C" fn game_specialairnturn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 11.0);
+    FT_MOTION_RATE(agent, 0.4);
     if is_excute(agent) {
         REVERSE_LR(agent);
     }
-    FT_MOTION_RATE(agent, 0.4);
     frame(lua_state, 61.0);
     FT_MOTION_RATE(agent, 1.0);
     frame(lua_state, 66.0);
@@ -1089,11 +1092,11 @@ unsafe extern "C" fn game_specialairsstart_wave(agent: &mut L2CAgentBase) {
         macros::ATTACK_ABS(agent, *FIGHTER_ATTACK_ABSOLUTE_KIND_CATCH, 0, 4.0, 0, 10, 0, 100, 0.0, 1.0, *ATTACK_LR_CHECK_F, 0.0, true, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_NONE);
     }
     frame(lua_state, 1.0);
-    FT_MOTION_RATE(agent, 0.8);
+    FT_MOTION_RATE(agent, 0.75);
     frame(lua_state, 5.0);
     FT_MOTION_RATE(agent, 1.6);
     frame(lua_state, 10.0);
-    FT_MOTION_RATE(agent, 0.8);
+    FT_MOTION_RATE(agent, 0.77777);
     frame(lua_state, 19.0);
     FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
@@ -1183,6 +1186,7 @@ unsafe extern "C" fn game_specialsstart_chain(agent: &mut L2CAgentBase) {
     frame(lua_state, 4.0);
     FT_MOTION_RATE(agent, 1.5);
     frame(lua_state, 14.0);
+    FT_MOTION_RATE(agent, 1.66666);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("top"), 0.0, 30, 100, 20, 0, 6.0, 0.0, 8.0, 4.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_F, false, 0, 0.0, 2, false, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
     }
@@ -1191,10 +1195,12 @@ unsafe extern "C" fn game_specialsstart_chain(agent: &mut L2CAgentBase) {
         lua_bind::FighterAreaModuleImpl::enable_fix_jostle_area_xy(boma, 6.8, 6.7, 7.5, 3.8);
     }
     frame(lua_state, 17.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
     frame(lua_state, 18.0);
+    FT_MOTION_RATE(agent, 1.54545);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("top"), 1.2, 368, 50, 20, 0, 8.0, 0.0, 7.5, 10.0, Some(0.0), Some(7.5), Some(5.0), 0.8, 0.5, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 2, false, false, false, true, true, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BODY);
         ATTACK(agent, 1, 0, Hash40::new("top"), 1.2, 368, 100, 30, 0, 8.0, 0.0, 7.5, 10.0, Some(0.0), Some(7.5), Some(5.0), 0.8, 0.5, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 2, false, false, false, true, true, *COLLISION_SITUATION_MASK_G, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BODY);
@@ -1218,10 +1224,12 @@ unsafe extern "C" fn game_specialsstart_chain(agent: &mut L2CAgentBase) {
         AttackModule::set_vec_target_pos(boma, 1, Hash40::new("top"), &Vector2f { x: 14.0, y: 9.0 }, 3, false);
     }
     frame(lua_state, 29.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
     frame(lua_state, 30.0);
+    FT_MOTION_RATE(agent, 1.5);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("top"), 5.0, 30, 90, 0, 60, 9.0, 0.0, 10.0, 9.0, None, None, None, 2.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 1, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_purple"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BODY);
     }
@@ -1243,11 +1251,10 @@ unsafe extern "C" fn game_specialairsstart_chain(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
-    FT_MOTION_RATE(agent, 0.8);
+    FT_MOTION_RATE(agent, 0.66666);
     frame(lua_state, 4.0);
     FT_MOTION_RATE(agent, 1.2);
     frame(lua_state, 19.0);
-    FT_MOTION_RATE(agent, 1.2);
     if is_excute(agent) {
         ADD_SPEED_NO_LIMIT(agent, 2.5, 0.0);
         ATTACK(agent, 0, 0, Hash40::new("top"), 1.2, 368, 50, 20, 0, 9.0, 0.0, 9.5, 10.0, Some(0.0), Some(9.5), Some(5.0), 0.8, 0.5, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 2, false, false, false, true, true, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BODY);
@@ -1565,15 +1572,15 @@ unsafe extern "C" fn game_specialhi_vault(agent: &mut L2CAgentBase) {
         notify_event_msc_cmd!(agent, Hash40::new_raw(0x2127e37c07), *GROUND_CLIFF_CHECK_KIND_ALWAYS);
     }
     frame(lua_state, 29.0);
+    FT_MOTION_RATE(agent, 3.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
     }
-    FT_MOTION_RATE(agent, 3.0);
     frame(lua_state, 32.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         ADD_SPEED_NO_LIMIT(agent, 0.0, 3.0);
     }
-    FT_MOTION_RATE(agent, 1.0);
     frame(lua_state, 34.0);
     if is_excute(agent) {
         CATCH(agent, 0, Hash40::new("top"), 4.5, 0.0, 15.5, 6.0, None, None, None, *FIGHTER_STATUS_KIND_CLUNG_GANON, *COLLISION_SITUATION_MASK_GA);
@@ -1814,19 +1821,19 @@ unsafe extern "C" fn game_speciallw_dropkick(agent: &mut L2CAgentBase) {
         lua_bind::FighterAreaModuleImpl::enable_fix_jostle_area_xy(boma, 3.0, 6.0, 8.5, 9.5);
     }
     frame(lua_state, 11.0);
+    FT_MOTION_RATE(agent, 5.0);
     if is_excute(agent) {
         WHOLE_HIT(agent, *HIT_STATUS_NORMAL);
         ADD_SPEED_NO_LIMIT(agent, 0.0, -1.6);
     }
-    FT_MOTION_RATE(agent, 5.0);
     frame(lua_state, 13.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         lua_bind::FighterAreaModuleImpl::enable_fix_jostle_area_xy(boma, 2.0, 6.0, 8.5, 10.0);
         ADD_SPEED_NO_LIMIT(agent, 2.0, -0.4);
         let energy = KineticModule::get_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_MOTION) as *mut app::FighterKineticEnergyMotion;
         lua_bind::FighterKineticEnergyMotion::set_angle_whole(energy, -30.0, 1);
     }
-    FT_MOTION_RATE(agent, 1.0);
     frame(lua_state, 15.0);
     if is_excute(agent) {
         ADD_SPEED_NO_LIMIT(agent, -1.2, 0.0);
@@ -1910,11 +1917,11 @@ unsafe extern "C" fn game_speciallw_assault(agent: &mut L2CAgentBase) {
         WorkModule::on_flag(boma, *FIGHTER_GANON_STATUS_WORK_ID_FLAG_GANON_KICK_WALL_CHECK);
     }
     frame(lua_state, 26.0);
+    FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
         ATK_POWER(agent, 0, 8.0);
         ATK_POWER(agent, 1, 9.333);
     }
-    FT_MOTION_RATE(agent, 1.0);
     frame(lua_state, 35.0);
     if is_excute(agent) {
         lua_bind::FighterAreaModuleImpl::enable_fix_jostle_area_xy(boma, 8.0, 8.0, 8.0, 4.0);
