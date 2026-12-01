@@ -31,9 +31,10 @@ unsafe fn is_edge_slip_status(boma: &mut BattleObjectModuleAccessor) -> bool {
 }
 
 // claude code: slippery ground moves. the "stop at the edge" ground corrections become plain ground
-// correction, so every grounded move can slide off edges
-unsafe fn slide_off_correct_kind(kind: i32) -> i32 {
-    if is_edge_stop_kind(kind) {
+// correction, so every grounded move can slide off edges. a command grab holding someone keeps its
+// edge stop (is_command_grab_holding)
+unsafe fn slide_off_correct_kind(boma: &mut BattleObjectModuleAccessor, kind: i32) -> i32 {
+    if is_edge_stop_kind(kind) && !is_command_grab_holding(boma) {
         *GROUND_CORRECT_KIND_GROUND
     } else {
         kind
@@ -59,10 +60,41 @@ unsafe fn note_edge_stop(boma: &mut BattleObjectModuleAccessor, kind: i32) {
     }
 }
 
-// claude code: the common ground attacks and throws that keep going after sliding off an edge (grabs
-// themselves slide off but just fall)
-pub fn is_slide_off_kind(status_kind: i32) -> bool {
+// claude code: the grab statuses that hold an opponent (pulling them in, holding, CPU pummels). these
+// keep hold off an edge and play out like a throw. grabs themselves slide off but just fall
+pub fn is_hold_kind(status_kind: i32) -> bool {
     [
+        *FIGHTER_STATUS_KIND_CATCH_PULL,
+        *FIGHTER_STATUS_KIND_CATCH_DASH_PULL,
+        *FIGHTER_STATUS_KIND_CATCH_WAIT,
+        *FIGHTER_STATUS_KIND_CATCH_ATTACK
+    ].contains(&status_kind)
+}
+
+// claude code: command grabs stop at edges on the ground instead of sliding off. a fighter holding
+// someone through the capture link in a status that isn't a common grab hold or throw is in a command
+// grab (startups, before anything is caught, still slide off and restart as their aerial version)
+pub unsafe fn is_command_grab_holding(boma: &mut BattleObjectModuleAccessor) -> bool {
+    if !boma.is_fighter() || is_slide_off_kind(boma.status()) {
+        return false;
+    }
+    LinkModule::get_node_object_id(boma, *LINK_NO_CAPTURE) as u32 != *BATTLE_OBJECT_ID_INVALID as u32
+}
+
+// claude code: the statuses of an opponent being held or thrown, told they're still grounded while the
+// one holding them is off an edge
+pub fn is_held_kind(status_kind: i32) -> bool {
+    [
+        *FIGHTER_STATUS_KIND_CAPTURE_PULLED,
+        *FIGHTER_STATUS_KIND_CAPTURE_WAIT,
+        *FIGHTER_STATUS_KIND_CAPTURE_DAMAGE,
+        *FIGHTER_STATUS_KIND_THROWN
+    ].contains(&status_kind)
+}
+
+// claude code: the common ground attacks, throws and grab holds that keep going after sliding off an edge
+pub fn is_slide_off_kind(status_kind: i32) -> bool {
+    is_hold_kind(status_kind) || [
         *FIGHTER_STATUS_KIND_ATTACK,
         *FIGHTER_STATUS_KIND_ATTACK_100,
         *FIGHTER_STATUS_KIND_ATTACK_DASH,
@@ -88,16 +120,18 @@ pub unsafe fn is_slide_off_air(boma: &mut BattleObjectModuleAccessor) -> bool {
     }
     let status_kind = boma.status();
     (VarModule::is_flag(boma.object(), vars::common::instance::SLIDE_OFF_AIR) && is_slide_off_kind(status_kind))
-    || (VarModule::is_flag(boma.object(), vars::common::instance::SLIDE_OFF_THROWN) && status_kind == *FIGHTER_STATUS_KIND_THROWN)
+    || (VarModule::is_flag(boma.object(), vars::common::instance::SLIDE_OFF_THROWN) && is_held_kind(status_kind))
 }
 
-// claude code: keeps a throw's opponent attached off an edge. the throw takes the air-throw flag HDR's
-// Kirby throws use, and the opponent is told they're still grounded too, like the thrower
+// claude code: keeps a held or thrown opponent attached off an edge. a throw takes the air-throw flag
+// HDR's Kirby throws use, and the opponent is told they're still grounded too, like the one holding them
 unsafe fn hold_thrown_opponent(boma: &mut BattleObjectModuleAccessor) {
-    if !boma.is_status(*FIGHTER_STATUS_KIND_THROW) {
+    let status_kind = boma.status();
+    if status_kind == *FIGHTER_STATUS_KIND_THROW {
+        boma.on_flag(*FIGHTER_STATUS_THROW_FLAG_START_AIR);
+    } else if !is_hold_kind(status_kind) {
         return;
     }
-    boma.on_flag(*FIGHTER_STATUS_THROW_FLAG_START_AIR);
     let opponent_id = LinkModule::get_node_object_id(boma, *LINK_NO_CAPTURE) as u32;
     if opponent_id == *BATTLE_OBJECT_ID_INVALID as u32 {
         return;
@@ -152,7 +186,7 @@ pub unsafe fn slide_off_ground_globals(fighter: &mut L2CFighterCommon) {
 // claude code: runs a slid-off move in the air (function_hooks/lua_bind_hook.rs). attacks end in a fall
 // once they can be cancelled, throws play out. touching down, attacks land and throws carry on grounded
 pub unsafe extern "C" fn slide_off_air(fighter: &mut L2CFighterCommon) {
-    if !fighter.is_status(*FIGHTER_STATUS_KIND_THROWN) {
+    if !is_held_kind(fighter.status()) {
         VarModule::off_flag(fighter.battle_object, vars::common::instance::SLIDE_OFF_THROWN);
     }
     if !VarModule::is_flag(fighter.battle_object, vars::common::instance::SLIDE_OFF_AIR) {
@@ -163,7 +197,8 @@ pub unsafe extern "C" fn slide_off_air(fighter: &mut L2CFighterCommon) {
         VarModule::off_flag(fighter.battle_object, vars::common::instance::SLIDE_OFF_AIR);
         return;
     }
-    let is_throw = status_kind == *FIGHTER_STATUS_KIND_THROW;
+    // throws and grab holds carry on grounded on touching down
+    let is_throw = status_kind == *FIGHTER_STATUS_KIND_THROW || is_hold_kind(status_kind);
     if GroundModule::is_touch(fighter.module_accessor, *GROUND_TOUCH_FLAG_DOWN as u32) {
         VarModule::off_flag(fighter.battle_object, vars::common::instance::SLIDE_OFF_AIR);
         if is_throw {
@@ -174,7 +209,8 @@ pub unsafe extern "C" fn slide_off_air(fighter: &mut L2CFighterCommon) {
         }
         return;
     }
-    if !is_throw
+    // attacks and throws fall once cancellable (a throw's opponent is gone by then). holds play out
+    if !is_hold_kind(status_kind)
     && (MotionModule::is_end(fighter.module_accessor) || CancelModule::is_enable_cancel(fighter.module_accessor)) {
         fighter.change_status_req(*FIGHTER_STATUS_KIND_FALL, false);
         return;
@@ -190,6 +226,16 @@ pub unsafe extern "C" fn slide_off_air(fighter: &mut L2CFighterCommon) {
 pub unsafe extern "C" fn slide_off_own_status(fighter: &mut L2CFighterCommon) {
     let object = fighter.battle_object;
     let started = VarModule::is_flag(object, vars::common::status::SLID_OFF_OWN_STATUS);
+    // a command grab that catches someone partway through a status already had its edge stop turned
+    // into plain ground correction when the status began: it gets the edge stop back once it holds them
+    if !started
+    && VarModule::is_flag(object, vars::common::status::EDGE_STOP_SLIPPED)
+    && fighter.is_situation(*SITUATION_KIND_GROUND)
+    && GroundModule::get_correct(fighter.module_accessor) == *GROUND_CORRECT_KIND_GROUND
+    && is_command_grab_holding(fighter.boma()) {
+        GroundModule::correct(fighter.module_accessor, GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND_CLIFF_STOP));
+        return;
+    }
     if VarModule::is_flag(object, vars::common::instance::SLIDE_OFF_AIR)
     || modes::is_airborne(fighter.boma())
     || modes::is_faux_ground(fighter.boma())
@@ -197,6 +243,14 @@ pub unsafe extern "C" fn slide_off_own_status(fighter: &mut L2CFighterCommon) {
         return;
     }
     if !started {
+        // a grab hold that slid off without asking for a status keeps hold and falls, like a throw
+        let status_kind = fighter.status();
+        if is_hold_kind(status_kind)
+        && fighter.is_situation(*SITUATION_KIND_AIR)
+        && GroundModule::get_correct(fighter.module_accessor) != *GROUND_CORRECT_KIND_AIR {
+            start_slide_off_air(fighter.boma());
+            return;
+        }
         // one frame's grace: a status that handles leaving the ground itself (vanilla specials switch
         // to their air version) will have put itself on air correction by then and is left alone
         if !fighter.is_situation(*SITUATION_KIND_AIR)
@@ -231,6 +285,10 @@ unsafe fn slide_off_request(boma: &mut BattleObjectModuleAccessor, status_kind: 
             return Err(());
         }
         VarModule::off_flag(boma.object(), vars::common::instance::SLIDE_OFF_AIR);
+        // a hold ending (grab timer, opponent breaking out) lets go the vanilla way
+        if status_kind == *FIGHTER_STATUS_KIND_CATCH_CUT && is_hold_kind(boma.status()) {
+            return Err(());
+        }
         if [
             *FIGHTER_STATUS_KIND_FALL,
             *FIGHTER_STATUS_KIND_WAIT,
@@ -258,13 +316,21 @@ unsafe fn slide_off_request(boma: &mut BattleObjectModuleAccessor, status_kind: 
         }
         return Err(());
     }
-    if status_kind != *FIGHTER_STATUS_KIND_FALL {
+    // a hold that slid off asks to let go with CATCH_JUMP (vanilla CatchPull/CatchWait/CatchAttack
+    // mains, on SITUATION_KIND_AIR): it keeps hold instead. its looping motion can read as ended, so
+    // that check is skipped for holds
+    // throws ask for CATCH_JUMP in the air too (grabdbg log 2026-12-01: THROW 0x40 -> CATCH_JUMP 0x3f)
+    let current = boma.status();
+    let is_hold = is_hold_kind(current);
+    let lets_go = is_hold || boma.is_status(*FIGHTER_STATUS_KIND_THROW);
+    if status_kind != *FIGHTER_STATUS_KIND_FALL
+    && !(lets_go && status_kind == *FIGHTER_STATUS_KIND_CATCH_JUMP) {
         return Err(());
     }
     if !boma.is_situation(*SITUATION_KIND_AIR) {
         return Err(());
     }
-    if is_slide_off_kind(boma.status()) && !MotionModule::is_end(boma) {
+    if is_hold || (is_slide_off_kind(boma.status()) && !MotionModule::is_end(boma)) {
         start_slide_off_air(boma);
         return Ok(None);
     }
@@ -403,6 +469,7 @@ unsafe fn filter_common_request(boma: &mut BattleObjectModuleAccessor, status_ki
     }
     // claude code: a tether latched onto a wall doesn't grab a ledge (general_statuses/lasso.rs)
     let status_kind = general_statuses::lasso::ledge_request(boma, status_kind)?;
+    let status_kind = standard_grab_request(boma, status_kind);
     // claude code: slippery ground moves (see slide_off_request)
     if let Ok(result) = slide_off_request(boma, status_kind) {
         return result;
@@ -426,6 +493,18 @@ unsafe fn filter_common_request(boma: &mut BattleObjectModuleAccessor, status_ki
         return Some(*FIGHTER_STATUS_KIND_FALL);
     }
     Some(status_kind)
+}
+
+// claude code: dash grabs and pivot grabs are the standing grab. a pivot grab turns the fighter around
+// first, so the standing grab comes out facing back
+unsafe fn standard_grab_request(boma: &mut BattleObjectModuleAccessor, status_kind: i32) -> i32 {
+    if [
+        *FIGHTER_STATUS_KIND_CATCH_DASH,
+        *FIGHTER_STATUS_KIND_CATCH_TURN
+    ].contains(&status_kind) {
+        return *FIGHTER_STATUS_KIND_CATCH;
+    }
+    status_kind
 }
 
 // claude code: crash guard. Ultimate runs a status change within the same frame, so two statuses that
@@ -468,7 +547,8 @@ unsafe fn correct_hook(boma: &mut BattleObjectModuleAccessor, kind: GroundCorrec
     }
     if boma.is_fighter() {
         note_edge_stop(boma, kind.0);
-        return original!()(boma, GroundCorrectKind(slide_off_correct_kind(kind.0)));
+        let kind = slide_off_correct_kind(boma, kind.0);
+        return original!()(boma, GroundCorrectKind(kind));
     }
     original!()(boma, kind)
 }
@@ -482,7 +562,8 @@ unsafe fn set_correct_hook(boma: &mut BattleObjectModuleAccessor, kind: GroundCo
     }
     if boma.is_fighter() {
         note_edge_stop(boma, kind.0);
-        return original!()(boma, GroundCorrectKind(slide_off_correct_kind(kind.0)));
+        let kind = slide_off_correct_kind(boma, kind.0);
+        return original!()(boma, GroundCorrectKind(kind));
     }
     original!()(boma, kind)
 }
@@ -511,7 +592,7 @@ unsafe fn init_settings_hook(boma: &mut BattleObjectModuleAccessor, mut situatio
             kinetic_type = *FIGHTER_KINETIC_TYPE_MOTION_IGNORE_NORMAL;
         }
         JostleModule::set_team(boma, 0);
-        ground_correct_kind = slide_off_correct_kind(ground_correct_kind as i32) as u32;
+        ground_correct_kind = slide_off_correct_kind(boma, ground_correct_kind as i32) as u32;
     }
 
     if VarModule::has_var_module(boma.object()) {

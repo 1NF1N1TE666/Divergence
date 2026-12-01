@@ -8,6 +8,10 @@ unsafe fn attack_replace(lua_state: u64) {
     // claude code: divergent variants rewrite their own hitboxes (divergent_variants.rs)
     crate::fighters::common::divergent_variants::rewrite_attack(sv_system::battle_object_module_accessor(lua_state), &mut hitbox_params);
     let is_autolink = hitbox_params[4].get_i32() >= 362;
+    // reverse hits only on hitboxes that already check by position or facing (F, B, POS);
+    // SPEED and other kinds (projectiles etc.) keep their own direction
+    let lr_check = hitbox_params[18].get_i32();
+    let can_reverse = lr_check == *ATTACK_LR_CHECK_F || lr_check == *ATTACK_LR_CHECK_B || lr_check == *ATTACK_LR_CHECK_POS;
     // claude code: aura mode, damage times Aura, and a projectile's size takes it (modes.rs)
     let boma = &mut *sv_system::battle_object_module_accessor(lua_state);
     let aura = modes::power_mul(boma);
@@ -15,7 +19,7 @@ unsafe fn attack_replace(lua_state: u64) {
     for i in 0..36 {
         if i == 3 {
             l2c_agent.push_lua_stack(&mut L2CValue::new_num(hitbox_params[i].get_f32() * 1.2 * aura));
-        } else if i == 18 && !is_autolink {
+        } else if i == 18 && !is_autolink && can_reverse {
             l2c_agent.push_lua_stack(&mut L2CValue::new_int(*ATTACK_LR_CHECK_POS as u64));
         } else {
             l2c_agent.push_lua_stack(&mut hitbox_params[i].clone());

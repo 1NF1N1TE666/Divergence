@@ -122,15 +122,20 @@ unsafe fn check_asdi(fighter: &mut L2CFighterCommon, sdi_mul: f32) {
     || fighter.global_table[PREV_STATUS_KIND] == FIGHTER_STATUS_KIND_THROWN {
         return;
     }
-    // claude code: not on electric hits
-    fighter.clear_lua_stack();
-    lua_args!(fighter, hash40("attr"));
-    sv_information::damage_log_value(fighter.lua_state_agent);
-    let attr = fighter.pop_lua_stack(1).get_u64();
-    if attr == hash40("collision_attr_elec") {
+    // claude code: not on electric or paralyze hits
+    let attr = damage_attr(fighter);
+    if attr == hash40("collision_attr_elec") || attr == hash40("collision_attr_paralyze") {
         return;
     }
     asdi(fighter, sdi_mul);
+}
+
+// claude code: the last hit's collision attribute (damage log)
+unsafe fn damage_attr(fighter: &mut L2CFighterCommon) -> u64 {
+    fighter.clear_lua_stack();
+    lua_args!(fighter, hash40("attr"));
+    sv_information::damage_log_value(fighter.lua_state_agent);
+    fighter.pop_lua_stack(1).get_u64()
 }
 
 // claude code: the ASDI nudge itself, shared by hits (check_asdi) and bounces (bounce_release)
@@ -411,8 +416,9 @@ pub unsafe fn exec_damage_elec_hit_stop_hook(fighter: &mut L2CFighterCommon) {
             return;
         }
         // claude code: held SDI (general_statuses/mod.rs) in place of vanilla's flick SDI. a bounce's
-        // freeze has its own (bounce_sdi)
-        if !is_paralyze && !is_bounce_status(fighter.status()) {
+        // freeze has its own (bounce_sdi). none on paralyze hits: their long freeze let SDI walk out of it
+        if !is_paralyze && !is_bounce_status(fighter.status())
+        && damage_attr(fighter) != hash40("collision_attr_paralyze") {
             let sdi_mul = hashmap["stop_delay_"].get_f32();
             if let Some((x, y)) = general_statuses::held_sdi(fighter, sdi_mul) {
                 general_statuses::apply_sdi(fighter, x, y);
