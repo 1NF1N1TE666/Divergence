@@ -266,6 +266,43 @@ unsafe extern "C" fn game_specialhilandingfall_c3(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn game_specialhidrop_c3(agent: &mut L2CAgentBase) {
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    FT_MOTION_RATE(agent, 0.8);
+    frame(lua_state, 16.0);
+    FT_MOTION_RATE(agent, 0.6);
+    frame(lua_state, 30.0);
+    if is_excute(agent) {
+        SET_SPEED_EX(agent, 0.0, -4.0, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN);
+    }
+}
+
+unsafe extern "C" fn game_specialhifall_c3(agent: &mut L2CAgentBase) {
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 8.0, 361, 50, 0, 40, 7.0, 0.0, 6.5, 0.0, None, None, None, 0.7, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_G, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_bury"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_HEAD);
+        ATTACK(agent, 1, 0, Hash40::new("top"), 8.0, 361, 80, 0, 60, 7.0, 0.0, 6.5, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_HEAD);
+    }
+    loop {
+        if is_excute(agent) {
+            SET_SPEED_EX(agent, 0.0, -6.0, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN);
+        }
+        wait(lua_state, 1.0);
+    }
+}
+
+unsafe extern "C" fn effect_specialhifall_c3(agent: &mut L2CAgentBase) {
+    let lua_state = agent.lua_state_agent;
+    loop {
+        if is_excute(agent) {
+            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("rot"), 0, 0, 0, -90, 0, 0, 1.0, true);
+            LAST_EFFECT_SET_COLOR(agent, 0.55, 0.85, 1.0);
+        }
+        wait(lua_state, 4.0);
+    }
+}
+
 unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -405,20 +442,20 @@ unsafe extern "C" fn game_specialsdischarge_c3(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn game_specialsend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    FT_MOTION_RATE(agent, 1.65853);
-    frame(agent.lua_state_agent, 42.0);
-    FT_MOTION_RATE(agent, 0.77777);
-    frame(agent.lua_state_agent, 51.0);
+    FT_MOTION_RATE(agent, 3.0);
+    frame(lua_state, 15.0);
+    FT_MOTION_RATE(agent, 1.0);
+    frame(lua_state, 28.0);
     FT_MOTION_RATE(agent, 0.8);
 }
 
 unsafe extern "C" fn game_specialairsend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    FT_MOTION_RATE(agent, 1.30434);
-    frame(agent.lua_state_agent, 24.0);
-    FT_MOTION_RATE(agent, 0.83333);
-    frame(agent.lua_state_agent, 30.0);
+    FT_MOTION_RATE(agent, 2.0);
+    frame(lua_state, 1.0);
+    FT_MOTION_RATE(agent, 1.6);
+    frame(lua_state, 15.0);
     FT_MOTION_RATE(agent, 0.8);
 }
 
@@ -897,6 +934,9 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Up, "effect_specialhi", 2 => effect_specialhi_c2, 3 => effect_specialhi_c3);
     config::custom_acmd!(agent, Special::Up, "effect_specialairhi", 2 => effect_specialairhi_c2, 3 => effect_specialairhi_c3);
     config::custom_acmd!(agent, Special::Up, "game_specialhilandingfall", 2 => game_specialhilandingfall_c2, 3 => game_specialhilandingfall_c3, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Up, "game_specialhidrop", 3 => game_specialhidrop_c3, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Up, "game_specialhifall", 3 => game_specialhifall_c3, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Up, "effect_specialhifall", 3 => effect_specialhifall_c3, _ => acmd_stub);
 
     config::custom_acmd!(agent, Special::Down, "game_speciallw", 2 => game_speciallw_c2, 3 => game_speciallw_c3);
     config::custom_acmd!(agent, Special::Down, "game_specialairlw", 2 => game_specialairlw_c2, 3 => game_specialairlw_c3);

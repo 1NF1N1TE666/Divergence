@@ -23,14 +23,14 @@ use config::Special;
 
 
 const DASH_SPEEDS: [f32; 37] = [
-    4.765, 4.607, 4.449, 4.185, 3.922, 3.658, 3.394, 3.164, 2.966, 2.768,
-    2.57, 2.359, 2.133, 1.907, 1.681, 1.516, 1.351, 1.186, 1.063, 0.939,
-    0.816, 0.692, 0.631, 0.57, 0.51, 0.449, 0.388, 0.327, 0.28, 0.247,
-    0.214, 0.181, 0.148, 0.115, 0.082, 0.049, 0.016,
+    4.884, 4.722, 4.56, 4.289, 4.02, 3.749, 3.478, 3.243, 3.04, 2.837,
+    2.634, 2.418, 2.186, 1.954, 1.723, 1.554, 1.385, 1.216, 1.089, 0.962,
+    0.836, 0.709, 0.647, 0.584, 0.523, 0.46, 0.398, 0.335, 0.287, 0.253,
+    0.219, 0.186, 0.152, 0.118, 0.084, 0.05, 0.016,
 ];
 
 const GROUND_HOP_SPEEDS: [f32; 8] = [
-    0.0, -3.772, -4.321, -4.134, -2.618, -0.121, 0.0, 0.0,
+    0.0, -3.592, -4.115, -3.937, -2.493, -0.115, 0.0, 0.0,
 ];
 
 const AIR_HOP_SPEEDS: [f32; 10] = [
@@ -756,8 +756,9 @@ unsafe extern "C" fn game_specialsstart_heavy(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn game_specialsstart_windup(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 0.5);
     frame(agent.lua_state_agent, 2.0);
-    FT_MOTION_RATE(agent, 2.5);
+    FT_MOTION_RATE(agent, 2.625);
     if is_excute(agent) {
         dash_start(agent);
     }
@@ -1388,7 +1389,7 @@ unsafe extern "C" fn effect_specialairhi_explosive(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("captain_fd_hold"), Hash40::new("havel"), 0, 0, 0, 0, 45, 0, 0.8, true);
+        EFFECT_FOLLOW(agent, Hash40::new("captain_fd_hold"), Hash40::new("havel"), 0, 0, 0, 0, 45, 0, 1.0, true);
         EffectModule::enable_sync_init_pos_last(boma);
         LAST_EFFECT_SET_RATE(agent, 0.5);
         LANDING_EFFECT(agent, Hash40::new("null"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
@@ -1718,11 +1719,13 @@ unsafe extern "C" fn game_speciallwendair_lightning(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn game_speciallwend_lightning(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 2.0909);
     frame(agent.lua_state_agent, 2.0);
-    FT_MOTION_RATE(agent, 1.82758);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_CAPTAIN_STATUS_WORK_ID_FLAG_FALCON_KICK_SP_BRAKE);
     }
+    frame(agent.lua_state_agent, 22.0);
+    FT_MOTION_RATE(agent, 1.0);
     frame(agent.lua_state_agent, 31.0);
     FT_MOTION_RATE(agent, 1.0625);
     if is_excute(agent) {
