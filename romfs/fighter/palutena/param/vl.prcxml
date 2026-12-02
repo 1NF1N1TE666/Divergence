@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<struct>
+  <list hash="param_special_n">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="special_n_auto_target_deg_angle">90</float>
+      <float hash="special_n_auto_target_distance">11</float>
+      <hash40 hash="special_n_auto_target_base_joint">bust</hash40>
+      <float hash="special_n_auto_target_start_x_offset">-0.4</float>
+      <float hash="special_n_auto_target_start_y_offset">0.4</float>
+      <float hash="special_n_speed_x_mul">0.6</float>
+      <float hash="special_n_speed_y_mul">1</float>
+      <float hash="special_n_speed_y_add">0</float>
+      <int hash="special_n_discharge_frame">23</int>
+      <int hash="special_n_shootspan_frame">6</int>
+    </struct>
+    <struct index="2">
+      <float hash="special_n_auto_target_deg_angle">90</float>
+      <float hash="special_n_auto_target_distance">11</float>
+      <hash40 hash="special_n_auto_target_base_joint">bust</hash40>
+      <float hash="special_n_auto_target_start_x_offset">-0.4</float>
+      <float hash="special_n_auto_target_start_y_offset">0.4</float>
+      <float hash="special_n_speed_x_mul">0.9</float>
+      <float hash="special_n_speed_y_mul">1</float>
+      <float hash="special_n_speed_y_add">0</float>
+      <int hash="special_n_discharge_frame">23</int>
+      <int hash="special_n_shootspan_frame">6</int>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_s">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="special_s_speed_x_mul">0.8</float>
+      <float hash="special_s_speed_y_mul">1</float>
+      <float hash="special_s_speed_y_add">0</float>
+      <float hash="special_s_generate_range">45</float>
+      <float hash="special_s_flick_generate_range">75</float>
+    </struct>
+    <struct index="2">
+      <float hash="special_s_speed_x_mul">0.8</float>
+      <float hash="special_s_speed_y_mul">1</float>
+      <float hash="special_s_speed_y_add">0</float>
+      <float hash="special_s_generate_range">45</float>
+      <float hash="special_s_flick_generate_range">75</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+</struct>

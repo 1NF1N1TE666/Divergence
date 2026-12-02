@@ -480,10 +480,16 @@ pub fn has_params(kind: i32) -> bool {
 // Divergence's value for this param, if the fighter (or the weapon's owner) has one and isn't on a custom
 // moveset's slot
 pub unsafe fn slot_param(boma: *mut BattleObjectModuleAccessor, param_type: u64, param_hash: u64) -> Option<Param> {
-    if PARAMS.is_empty() {
+    if PARAMS.is_empty() && OVERRIDES.is_empty() {
         return None;
     }
     let owner = fighter_of(boma)?;
+    if let Some(value) = param_override(boma, owner, param_type, param_hash) {
+        return Some(value);
+    }
+    if PARAMS.is_empty() {
+        return None;
+    }
     let kind = utility::get_kind(&mut *owner);
     let params = PARAMS.iter().find(|params| params.kind == kind)?;
     let key = (param_type, param_hash);
@@ -496,6 +502,30 @@ pub unsafe fn slot_param(boma: *mut BattleObjectModuleAccessor, param_type: u64,
         return None;
     }
     Some(value)
+}
+
+// claude code: a fighter's own say over a param, asked before its slotted rows: for values one object
+// needs and another of the same list doesn't (Palutena's reflection board is Counter's and Reflect
+// Barrier's, one list row for both). boma is what asked (the fighter or one of its weapons), owner the
+// fighter. None leaves the param to the usual rules
+pub type ParamOverride = unsafe fn(boma: *mut BattleObjectModuleAccessor, owner: *mut BattleObjectModuleAccessor, param_type: u64, param_hash: u64) -> Option<Param>;
+
+static mut OVERRIDES: Vec<(i32, ParamOverride)> = Vec::new();
+
+pub fn register_param_override(kind: i32, function: ParamOverride) {
+    unsafe {
+        OVERRIDES.retain(|(other, _)| *other != kind);
+        OVERRIDES.push((kind, function));
+    }
+}
+
+unsafe fn param_override(boma: *mut BattleObjectModuleAccessor, owner: *mut BattleObjectModuleAccessor, param_type: u64, param_hash: u64) -> Option<Param> {
+    if OVERRIDES.is_empty() {
+        return None;
+    }
+    let kind = utility::get_kind(&mut *owner);
+    let (_, function) = OVERRIDES.iter().find(|(other, _)| *other == kind)?;
+    function(boma, owner, param_type, param_hash)
 }
 
 // claude code: Sm4sh custom specials, chosen per costume slot in config.toml ([customs.<fighter>],
@@ -539,7 +569,8 @@ impl Special {
     const NAMES: [&'static str; 4] = ["neutral", "side", "up", "down"];
 }
 
-// one ported custom. number: 2 or 3, as in the config. statuses: swaps the statuses it changes, one
+// one ported custom. number: 2 or 3, as in the config (1 only for a fighter whose custom 1 isn't its
+// Divergence special; it then applies on slots with a customs config alone). statuses: swaps the statuses it changes, one
 // custom_status call each
 pub struct Custom {
     pub name: &'static str,
@@ -576,6 +607,26 @@ unsafe fn registered(fighter: *mut BattleObjectModuleAccessor) -> Option<&'stati
     REGISTERED.iter().find(|registered| registered.kind == kind)
 }
 
+// claude code: true when this fighter, or the fighter that owns this weapon, has its costume slot in
+// [customs.<fighter>] and its customs are on (a ported fighter, not a custom moveset's slot). custom_number
+// answers 1 both for "no config" and "custom 1 picked"; a fighter whose custom 1 differs from its
+// Divergence special (Palutena: Sm4sh's side B, Reflect Barrier, in place of Explosive Flame) asks this
+pub unsafe fn has_customs(boma: *mut BattleObjectModuleAccessor) -> bool {
+    let owner = match fighter_of(boma) {
+        Some(owner) => owner,
+        None => return false
+    };
+    let registered = match registered(owner) {
+        Some(registered) => registered,
+        None => return false
+    };
+    if is_custom(owner, registered.fighter) {
+        return false;
+    }
+    let slot = (*owner).get_int(*FIGHTER_INSTANCE_WORK_ID_INT_COLOR);
+    config().custom_slots.iter().any(|request| request.fighter == registered.fighter && request.slot as i32 == slot)
+}
+
 // which custom this fighter, or the fighter that owns this weapon, plays for a special (1 = the usual).
 // 1 for any fighter without ported customs
 pub unsafe fn custom_number(boma: *mut BattleObjectModuleAccessor, special: Special) -> u8 {
@@ -605,7 +656,8 @@ struct Swapped {
     special: Special,
     status: i32,
     line: i32,
-    original: L2CValue
+    original: L2CValue,
+    installed: u64
 }
 
 static mut SWAPPED: Vec<Swapped> = Vec::new();
@@ -614,8 +666,50 @@ static mut SWAPPED: Vec<Swapped> = Vec::new();
 pub unsafe fn custom_status(fighter: &mut L2CFighterCommon, special: Special, status: i32, line: i32, function: *const ()) {
     let object = (*fighter.battle_object).battle_object_id;
     let original = fighter.sv_get_status_func(&status.into(), &line.into());
-    SWAPPED.push(Swapped { object, special, status, line, original });
+    SWAPPED.push(Swapped { object, special, status, line, original, installed: function as u64 });
     fighter.sv_set_status_func(status.into(), line.into(), &mut *(function as *mut skyline::libc::c_void));
+}
+
+// a status script as the game set it up, before any custom swapped it (the oldest swap's original)
+pub unsafe fn unswapped_status(fighter: &mut L2CFighterCommon, status: i32, line: i32) -> L2CValue {
+    let object = (*fighter.battle_object).battle_object_id;
+    match SWAPPED.iter().find(|swapped| swapped.object == object && swapped.status == status && swapped.line == line) {
+        Some(swapped) => swapped.original.clone(),
+        None => fighter.sv_get_status_func(&status.into(), &line.into())
+    }
+}
+
+unsafe extern "C" fn no_status_script(_fighter: &mut L2CFighterCommon) -> L2CValue {
+    0.into()
+}
+
+// every script line a status can have
+unsafe fn status_lines() -> [i32; 17] {
+    [
+        *LUA_SCRIPT_STATUS_FUNC_STATUS_PRE, *LUA_SCRIPT_STATUS_FUNC_STATUS_MAIN, *LUA_SCRIPT_STATUS_FUNC_STATUS_END,
+        *LUA_SCRIPT_STATUS_FUNC_INIT_STATUS, *LUA_SCRIPT_STATUS_FUNC_EXEC_STATUS, *LUA_SCRIPT_STATUS_FUNC_EXEC_STOP,
+        *LUA_SCRIPT_STATUS_FUNC_EXEC_STATUS_POST, *LUA_SCRIPT_STATUS_FUNC_EXIT_STATUS, *LUA_SCRIPT_STATUS_FUNC_MAP_CORRECTION,
+        *LUA_SCRIPT_STATUS_FUNC_FIX_CAMERA, *LUA_SCRIPT_STATUS_FUNC_FIX_POS_SLOW, *LUA_SCRIPT_STATUS_FUNC_CHECK_DAMAGE,
+        *LUA_SCRIPT_STATUS_FUNC_CHECK_ATTACK, *LUA_SCRIPT_STATUS_FUNC_ON_CHANGE_LR, *LUA_SCRIPT_STATUS_FUNC_LEAVE_STOP,
+        *LUA_SCRIPT_STATUS_FUNC_NOTIFY_EVENT_GIMMICK, *LUA_SCRIPT_STATUS_FUNC_CALC_PARAM,
+    ]
+}
+
+// claude code: for Custom::statuses. status `to` runs every script of status `from` (as the game set it
+// up), so a special can play another status whole, e.g. a side special's from the neutral input. a line
+// `from` lacks becomes a script that does nothing, so none of `to`'s own is left running
+pub unsafe fn copy_status(fighter: &mut L2CFighterCommon, special: Special, from: i32, to: i32) {
+    for line in status_lines() {
+        let source = unswapped_status(fighter, from, line);
+        if source.val_type == smash::lib::L2CValueType::Pointer {
+            custom_status(fighter, special, to, line, source.get_ptr() as *const ());
+            continue;
+        }
+        let current = fighter.sv_get_status_func(&to.into(), &line.into());
+        if current.val_type == smash::lib::L2CValueType::Pointer {
+            custom_status(fighter, special, to, line, no_status_script as *const ());
+        }
+    }
 }
 
 // WAZA_CUSTOMIZE_CONTROL: waza_customize runs this once it has written the numbers
@@ -638,20 +732,46 @@ unsafe extern "C" fn customs_control(fighter: &mut L2CFighterCommon) -> L2CValue
     }
     let number = (to - special as i32 * 4 + 1) as u8;
     let custom = registered(fighter.module_accessor).and_then(|registered| registered.custom(special, number));
+    if let Some(custom) = custom {
+        crate::log(&format!("[Divergence] customs: object {:#x} {} -> {} ({})", object, Special::NAMES[special as usize], number, custom.name));
+    }
     if let Some(statuses) = custom.and_then(|custom| custom.statuses) {
         statuses(fighter);
     }
     0.into()
 }
 
-// a match starts. the numbers wait for the first frame (frame), when the fighter's scripts are running
+// claude code: a match starts, or training resets (on_start runs for both). the numbers wait for the first
+// frame (frame), when the fighter's scripts are running. on a reset the status table still holds this
+// fighter's swaps: they go back (newest first), else copy_status would copy a custom's script as the
+// "game's" one (Explosive Flame played Angelic Missile). on a new match the lua2cpp nro loaded anew and
+// rebuilt the table: a record whose script is no longer in its line is stale and only dropped (putting
+// stale pointers back crashed Autoreticle, 2026-12-02)
 unsafe extern "C" fn customs_start(fighter: &mut L2CFighterCommon) {
     let registered = match registered(fighter.module_accessor) {
         Some(registered) if !is_custom(fighter.module_accessor, registered.fighter) => registered,
         _ => return
     };
     let object = (*fighter.battle_object).battle_object_id;
-    SWAPPED.retain(|swapped| swapped.object != object);
+    let (mut restored, mut dropped) = (0, 0);
+    while let Some(index) = SWAPPED.iter().rposition(|swapped| swapped.object == object) {
+        let swapped = SWAPPED.remove(index);
+        let current = fighter.sv_get_status_func(&swapped.status.into(), &swapped.line.into());
+        let live = current.val_type == smash::lib::L2CValueType::Pointer && current.get_ptr() as u64 == swapped.installed;
+        if !live {
+            dropped += 1;
+            continue;
+        }
+        restored += 1;
+        if swapped.original.val_type == smash::lib::L2CValueType::Pointer {
+            fighter.sv_set_status_func(swapped.status.into(), swapped.line.into(), &mut *(swapped.original.get_ptr() as *mut skyline::libc::c_void));
+        } else {
+            fighter.sv_delete_status_func(&swapped.status.into(), &swapped.line.into());
+        }
+    }
+    if restored + dropped > 0 {
+        crate::log(&format!("[Divergence] customs: {} start, {} swapped scripts put back, {} stale dropped", registered.fighter, restored, dropped));
+    }
     fighter.global_table[WAZA_CUSTOMIZE_CONTROL].assign(&L2CValue::Ptr(customs_control as *const () as _));
     VarModule::on_flag(fighter.battle_object, vars::common::instance::CUSTOMS_PENDING);
 }

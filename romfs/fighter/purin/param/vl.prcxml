@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<struct>
+  <list hash="param_special_n">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="charge_max">35</float>
+      <int hash="life_min">27</int>
+      <int hash="life_max">120</int>
+      <float hash="x_spd_min">4</float>
+      <float hash="air_x_spd_min">1</float>
+      <float hash="air_x_brake">0.05</float>
+      <float hash="x_spd_max">4</float>
+      <float hash="x_spd_max_slope">6.5</float>
+      <float hash="y_acl">0.07</float>
+      <float hash="y_spd_max">1.2</float>
+      <float hash="attack_speed">3</float>
+      <float hash="attack_base1">0.1364</float>
+      <float hash="attack_base2">0.1133</float>
+      <float hash="cliff_x_spd">4</float>
+      <int hash="turn_frame_rate">4</int>
+      <int hash="turn_effect_frame">8</int>
+      <float hash="turn_speed_mul">0.75</float>
+      <float hash="fric_mul">0.9</float>
+      <float hash="up_slope_mul">0.08</float>
+      <float hash="down_slope_mul">0.2</float>
+      <float hash="wall_turn_speed_mul">0.75</float>
+      <int hash="crown_effect_frame">10</int>
+      <float hash="hit_x_spd">-0.13</float>
+      <float hash="hit_y_spd">2.7</float>
+      <int hash="landing_frame">20</int>
+      <float hash="hit_y_accel">0.17</float>
+      <float hash="hit_deg_speed_min">5</float>
+      <float hash="hit_deg_speed_max">30</float>
+      <float hash="hit_speed_y_max">2</float>
+      <float hash="end_x_spd_mul">0.6</float>
+      <float hash="end_spd_y_mul">0.8</float>
+      <int hash="charge_frame_limit">100</int>
+    </struct>
+    <struct index="2">
+      <float hash="charge_max">140</float>
+      <int hash="life_min">7</int>
+      <int hash="life_max">30</int>
+      <float hash="x_spd_min">0.8</float>
+      <float hash="air_x_spd_min">1</float>
+      <float hash="air_x_brake">0.05</float>
+      <float hash="x_spd_max">5.3333</float>
+      <float hash="x_spd_max_slope">6.5</float>
+      <float hash="y_acl">0.07</float>
+      <float hash="y_spd_max">1.2</float>
+      <float hash="attack_speed">3</float>
+      <float hash="attack_base1">1.7727</float>
+      <float hash="attack_base2">3.4</float>
+      <float hash="cliff_x_spd">3.5</float>
+      <int hash="turn_frame_rate">4</int>
+      <int hash="turn_effect_frame">8</int>
+      <float hash="turn_speed_mul">0.25</float>
+      <float hash="fric_mul">0.9</float>
+      <float hash="up_slope_mul">0.08</float>
+      <float hash="down_slope_mul">0.2</float>
+      <float hash="wall_turn_speed_mul">0.75</float>
+      <int hash="crown_effect_frame">10</int>
+      <float hash="hit_x_spd">-0.13</float>
+      <float hash="hit_y_spd">2.7</float>
+      <int hash="landing_frame">26</int>
+      <float hash="hit_y_accel">0.17</float>
+      <float hash="hit_deg_speed_min">5</float>
+      <float hash="hit_deg_speed_max">30</float>
+      <float hash="hit_speed_y_max">2</float>
+      <float hash="end_x_spd_mul">0.8</float>
+      <float hash="end_spd_y_mul">0.8</float>
+      <int hash="charge_frame_limit">205</int>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_lw">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="sleep_time">1</float>
+      <int hash="hit_cancel_frame">184</int>
+      <int hash="critical_frame">30</int>
+      <int hash="critical_slow_rate">4</int>
+      <float hash="critical_zoom_rate">5</float>
+      <int hash="critical_zoom_in_frame">3</int>
+      <float hash="critical_camera_offset_x">0</float>
+      <float hash="critical_camera_offset_y">0</float>
+      <int hash="critical_1_on_1">1</int>
+      <int hash="critical_bg_only_frame">25</int>
+    </struct>
+    <struct index="2">
+      <float hash="sleep_time">1</float>
+      <int hash="hit_cancel_frame">184</int>
+      <int hash="critical_frame">0</int>
+      <int hash="critical_slow_rate">1</int>
+      <float hash="critical_zoom_rate">1</float>
+      <int hash="critical_zoom_in_frame">0</int>
+      <float hash="critical_camera_offset_x">0</float>
+      <float hash="critical_camera_offset_y">0</float>
+      <int hash="critical_1_on_1">0</int>
+      <int hash="critical_bg_only_frame">0</int>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_s">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="angle">20</int>
+      <float hash="stick_y_min">0.2</float>
+      <float hash="stick_y_max">0.5</float>
+      <float hash="accel">3</float>
+      <float hash="brake">0.85</float>
+    </struct>
+    <struct index="2">
+      <int hash="angle">20</int>
+      <float hash="stick_y_min">0.2</float>
+      <float hash="stick_y_max">0.5</float>
+      <float hash="accel">3</float>
+      <float hash="brake">0.85</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_hi">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="air_accel_x_mul">0.04</float>
+      <float hash="air_speed_x_max">0.3</float>
+    </struct>
+    <struct index="2">
+      <float hash="air_accel_x_mul">0.04</float>
+      <float hash="air_speed_x_max">0.3</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+</struct>
