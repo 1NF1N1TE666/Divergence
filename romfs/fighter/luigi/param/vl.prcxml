@@ -154,9 +154,9 @@
       <float hash="accel_x">0.004</float>
       <float hash="air_accel_x">0.01</float>
       <float hash="limit_x">0.1737</float>
-      <float hash="air_limit_x">0.95</float>
-      <float hash="buoyancy">0.8667</float>
-      <float hash="buoyancy_max">0.85</float>
+      <float hash="air_limit_x">0.1615</float>
+      <float hash="buoyancy">0.8821</float>
+      <float hash="buoyancy_max">1.1333</float>
       <float hash="limit_x_dec">0.045</float>
       <float hash="air_y_spd_mul">1</float>
     </struct>
@@ -164,9 +164,9 @@
       <float hash="accel_x">0.08</float>
       <float hash="air_accel_x">0.2</float>
       <float hash="limit_x">0.6368</float>
-      <float hash="air_limit_x">0.45</float>
-      <float hash="buoyancy">0.4333</float>
-      <float hash="buoyancy_max">0.85</float>
+      <float hash="air_limit_x">0.5923</float>
+      <float hash="buoyancy">0.4179</float>
+      <float hash="buoyancy_max">0.5667</float>
       <float hash="limit_x_dec">0.045</float>
       <float hash="air_y_spd_mul">0.9</float>
     </struct>

@@ -53,6 +53,7 @@ const CUSTOMS: &[Custom] = &[
 
 const CUSTOM_LISTS: &[(&str, Special)] = &[
     ("param_food", Special::Neutral),
+    ("param_absorber", Special::Down),
 ];
 
 pub fn install() {

@@ -49,8 +49,8 @@
   <list hash="param_special_n">
     <hash40 index="0">dummy</hash40>
     <struct index="1">
-      <int hash="max_charge_frame">63</int>
-      <float hash="max_attack_add">5</float>
+      <int hash="max_charge_frame">55</int>
+      <float hash="max_attack_add">4.5</float>
       <float hash="add_motion_rate">0.0157</float>
       <int hash="critical_frame">35</int>
       <int hash="critical_slow_rate">2</int>
@@ -62,8 +62,8 @@
       <int hash="critical_bg_only_frame">22</int>
     </struct>
     <struct index="2">
-      <int hash="max_charge_frame">110</int>
-      <float hash="max_attack_add">10</float>
+      <int hash="max_charge_frame">55</int>
+      <float hash="max_attack_add">9</float>
       <float hash="add_motion_rate">0.009</float>
       <int hash="critical_frame">35</int>
       <int hash="critical_slow_rate">2</int>
@@ -81,12 +81,12 @@
     <struct index="1">
       <float hash="landing_frame">10</float>
       <float hash="length">15</float>
-      <float hash="offs">6.1</float>
+      <float hash="offs">8.4462</float>
       <float hash="offs_y">5</float>
     </struct>
     <struct index="2">
       <float hash="landing_frame">10</float>
-      <float hash="length">15</float>
+      <float hash="length">12.1875</float>
       <float hash="offs">6.1</float>
       <float hash="offs_y">5</float>
     </struct>

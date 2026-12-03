@@ -141,7 +141,7 @@
   <list hash="param_special_lw">
     <hash40 index="0">dummy</hash40>
     <struct index="1">
-      <float hash="air_speed_mul_x">1</float>
+      <float hash="air_speed_mul_x">1.3</float>
       <float hash="air_accel_x">0.01</float>
       <float hash="air_accel_y">0.05</float>
       <float hash="air_limit_speed_y">1.2</float>
@@ -167,6 +167,24 @@
       <float hash="attack_scale">1.85</float>
       <float hash="gauge_up_0">2</float>
       <float hash="gauge_up_1">3</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_absorber">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <hash40 hash="node">top</hash40>
+      <float hash="offset_x">0</float>
+      <float hash="offset_y">5</float>
+      <float hash="offset_z">8</float>
+      <float hash="radius">19</float>
+    </struct>
+    <struct index="2">
+      <hash40 hash="node">top</hash40>
+      <float hash="offset_x">0</float>
+      <float hash="offset_y">6.5</float>
+      <float hash="offset_z">8</float>
+      <float hash="radius">5.1818</float>
     </struct>
     <hash40 index="3">dummy</hash40>
   </list>

@@ -56,12 +56,6 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Celestial Firework", special: Special::Down, number: 3, statuses: Some(status::celestial_firework::celestial_firework) },
 ];
 
-// claude code: one voice line per custom, played every time (Grant, 2026-12-02: the weighted Sm4sh seq rolls mixed in
-// shared grunts 002/003 and Counter's special_l01, so lines repeated across moves). Each is the custom's own top line in
-// Sm4sh soundseq_Palutena.sqb. The seq ids read from the Sm4sh scripts have c2 and c3 swapped inside each slot (Grant's
-// ear, round 4: Missile played Super Speed's line, Glide and Rocket swapped, Lightweight played Firework's), like the
-// H2/H3 SE names. By ear: N3 0x09 (N02), S2 0x0D (S02), S3 0x0E (S04), Hi2 0x0C (H03), Hi3 0x0B (H04), Lw2 0x12 (final01,
-// Sm4sh's copy: Ult final01 stayed silent from PLAY_SE), Lw3 0x11 (L03). Missing lines live in romfs vc_palutena
 pub const VOICE_N3: &str = "vc_palutena_special_n01_sm4sh";
 pub const VOICE_S2: &str = "vc_palutena_special_s02";
 pub const VOICE_S3: &str = "vc_palutena_special_s04";

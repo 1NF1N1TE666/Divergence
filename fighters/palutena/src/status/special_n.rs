@@ -30,7 +30,12 @@ const HOLD_MAX: i32 = 180;
 // backlight2 (a flash spreading from her centre) and the start sound se_palutena_special_n03 (= Sm4sh N3_01, which
 // Ult plays as Autoreticle's lock-on) are out (Grant, 2026-12-02)
 const PILLAR: &str = "palutena_pressure";
-const PILLAR_EVERY: i32 = 20;
+// The pillar's columns and flares live 28 frames from one burst, so a respawn every 20 pulsed. Now each pillar plays at
+// PILLAR_RATE (56 frames) and a new one starts every half life at PILLAR_ALPHA, so two overlap and fade in and out
+// against each other in place of one flashing.
+const PILLAR_EVERY: i32 = 28;
+const PILLAR_RATE: f32 = 0.5;
+const PILLAR_ALPHA: f32 = 0.6;
 const PILLARS: [(f32, f32); 4] = [(-11.0, 1.0), (11.0, 1.0), (-21.0, 1.0), (21.0, 1.0)];
 
 #[derive(Clone, Copy, PartialEq)]
@@ -67,12 +72,12 @@ unsafe fn set_motion(fighter: &mut L2CFighterCommon, inherit: bool) {
     }
 }
 
-// Sm4sh's three light boxes (1% x Autoreticle's Ultimate damage ratio 3.5 / 2.9, kbg x 41 / 42): no flinch,
-// a set push, air and ground targets apart
+// Sm4sh's three light boxes (1% x Autoreticle's Ultimate damage ratio 3.5 / 2.9, kbg x 41 / 42, then kbg x1.5 for
+// 50% more push, Grant 2026-12-02): no flinch, a set push, air and ground targets apart
 unsafe fn light_boxes(fighter: &mut L2CFighterCommon) {
-    macros::ATTACK(fighter, 0, 0, Hash40::new("top"), 1.2, 24, 98, 9, 0, 25.0, 0.0, 45.0, 0.0, Some(0.0), Some(23.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 5, false, true, true, false, false, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
-    macros::ATTACK(fighter, 1, 0, Hash40::new("top"), 1.2, 24, 98, 5, 0, 25.0, 0.0, 70.0, 0.0, Some(0.0), Some(15.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 5, false, true, true, false, false, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
-    macros::ATTACK(fighter, 2, 0, Hash40::new("top"), 1.2, 24, 98, 19, 0, 25.0, 0.0, 45.0, 0.0, Some(0.0), Some(23.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 5, false, true, true, false, false, *COLLISION_SITUATION_MASK_G, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
+    macros::ATTACK(fighter, 0, 0, Hash40::new("top"), 1.2, 24, 147, 9, 0, 25.0, 0.0, 45.0, 0.0, Some(0.0), Some(23.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 5, false, true, true, false, false, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
+    macros::ATTACK(fighter, 1, 0, Hash40::new("top"), 1.2, 24, 147, 5, 0, 25.0, 0.0, 70.0, 0.0, Some(0.0), Some(15.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 5, false, true, true, false, false, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
+    macros::ATTACK(fighter, 2, 0, Hash40::new("top"), 1.2, 24, 147, 19, 0, 25.0, 0.0, 45.0, 0.0, Some(0.0), Some(23.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 5, false, true, true, false, false, *COLLISION_SITUATION_MASK_G, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
 }
 
 // claude code: every pillar version spawned with EFFECT_FOLLOW on top plus an x offset showed at her centre in game
@@ -82,7 +87,9 @@ unsafe fn pillars(boma: *mut BattleObjectModuleAccessor) {
     let rot = Vector3f { x: 0.0, y: 0.0, z: 0.0 };
     for (x, scale) in PILLARS {
         let pos = Vector3f { x: base.x + x, y: base.y, z: base.z };
-        EffectModule::req(boma, Hash40::new(PILLAR), &pos, &rot, scale, 0, -1, false, 0);
+        let handle = EffectModule::req(boma, Hash40::new(PILLAR), &pos, &rot, scale, 0, -1, false, 0) as u32;
+        EffectModule::set_rate(boma, handle, PILLAR_RATE);
+        EffectModule::set_alpha(boma, handle, PILLAR_ALPHA);
     }
 }
 

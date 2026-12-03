@@ -103,10 +103,10 @@
   <list hash="param_special_s">
     <hash40 index="0">dummy</hash40>
     <struct index="1">
-      <int hash="angle">20</int>
+      <int hash="angle">0</int>
       <float hash="stick_y_min">0.2</float>
       <float hash="stick_y_max">0.5</float>
-      <float hash="accel">3</float>
+      <float hash="accel">0.2308</float>
       <float hash="brake">0.85</float>
     </struct>
     <struct index="2">
@@ -114,7 +114,7 @@
       <float hash="stick_y_min">0.2</float>
       <float hash="stick_y_max">0.5</float>
       <float hash="accel">3</float>
-      <float hash="brake">0.85</float>
+      <float hash="brake">0.9562</float>
     </struct>
     <hash40 index="3">dummy</hash40>
   </list>

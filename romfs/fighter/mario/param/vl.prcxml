@@ -40,11 +40,11 @@
       <float hash="special_s_start_mul_spd_x">1</float>
     </struct>
     <struct index="2">
-      <float hash="special_s_start_air_acl_x">0.002</float>
-      <float hash="special_s_attack_spd_y">0.6</float>
+      <float hash="special_s_start_air_acl_x">0.0025</float>
+      <float hash="special_s_attack_spd_y">0.7</float>
       <float hash="special_s_attack_acl_y">0.029</float>
       <float hash="special_s_attack_max_y">0.9</float>
-      <float hash="special_s_start_mul_spd_x">1.5</float>
+      <float hash="special_s_start_mul_spd_x">2.5</float>
     </struct>
     <hash40 index="3">dummy</hash40>
   </list>
