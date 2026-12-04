@@ -112,6 +112,7 @@ pub mod vars {
             pub const MONADO_WHEEL: i32 = 0x0061; // B held past circle_menu_frame, the stick picks
             pub const MONADO_ICON_SHOWN: i32 = 0x0062; // the HUD art icon is in (mode_all_in played)
             pub const MONADO_HUD_SET: i32 = 0x0063; // the HUD part is on and lifted for this fighter (first frame after a reset)
+            pub const MONADO_B_SPENT: i32 = 0x0064; // this B hold went to an up-B, no pick from it until B is let go
 
             // ints
             pub const LEFT_STICK_FLICK_X: i32 = 0x0003;

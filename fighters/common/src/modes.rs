@@ -1494,25 +1494,31 @@ unsafe fn close_menu(boma: &mut BattleObjectModuleAccessor) {
     wheel_close(boma);
 }
 
-// the pick: shield + B (not up-B) starts it; B let go before circle_menu_frame is a tap; held longer,
+// the pick: shield + B both held (not up-B) starts it, from any status; B let go before circle_menu_frame is a tap; held longer,
 // the wheel opens and letting go starts the art the stick points at
 unsafe fn monado_menu(boma: &mut BattleObjectModuleAccessor) {
     let object = boma.object();
     if !VarModule::is_flag(object, vars::common::instance::MONADO_MENU) {
-        // the guard button held and B pressed (or both together): in shield, or in the air out of a jump or
-        // a fall. the buffered guard / B presses are cleared so no air dodge or special comes after
-        if (boma.is_status_one_of(&[*FIGHTER_STATUS_KIND_GUARD_ON, *FIGHTER_STATUS_KIND_GUARD])
-            || boma.is_status_one_of(&pick_air_statuses()))
-        && boma.is_button_on(Buttons::Guard)
-        && boma.is_button_trigger(Buttons::Special)
-        && !boma.is_cat_flag(Cat1::SpecialHi) {
-            ControlModule::clear_command(boma, true);
-            VarModule::on_flag(object, vars::common::instance::MONADO_MENU);
-            crate::log(&format!("[monado] pick start, status {:#x}, buttons {:#x}", StatusModule::status_kind(boma), ControlModule::get_button(boma)));
-            VarModule::set_int(object, vars::common::instance::MONADO_MENU_FRAME, 0);
-            VarModule::set_int(object, vars::common::instance::MONADO_SELECT, 0);
-            lock_shield(boma, true);
+        // guard and B both held, in any order and from any status (hitstun included), starts a pick. the
+        // buffered guard / B presses are cleared so no air dodge or special comes after. a B press that
+        // went to an up-B is spent: holding B on through the up-B and adding guard opens nothing
+        if !boma.is_button_on(Buttons::Special) {
+            VarModule::off_flag(object, vars::common::instance::MONADO_B_SPENT);
         }
+        if !boma.is_button_on(Buttons::Guard) || !boma.is_button_on(Buttons::Special)
+        || VarModule::is_flag(object, vars::common::instance::MONADO_B_SPENT) {
+            return;
+        }
+        if boma.is_cat_flag(Cat1::SpecialHi) {
+            VarModule::on_flag(object, vars::common::instance::MONADO_B_SPENT);
+            return;
+        }
+        ControlModule::clear_command(boma, true);
+        VarModule::on_flag(object, vars::common::instance::MONADO_MENU);
+        crate::log(&format!("[monado] pick start, status {:#x}, buttons {:#x}", StatusModule::status_kind(boma), ControlModule::get_button(boma)));
+        VarModule::set_int(object, vars::common::instance::MONADO_MENU_FRAME, 0);
+        VarModule::set_int(object, vars::common::instance::MONADO_SELECT, 0);
+        lock_shield(boma, true);
         return;
     }
     if boma.is_button_on(Buttons::Special) {
