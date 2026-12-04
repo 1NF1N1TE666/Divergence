@@ -13,7 +13,7 @@ use super::*;
 use smash_rs::cpp::simd::Vector4;
 
 const WALL_HIT_MAX: i32 = 1; // wall_hit_max, latches until landing
-// degrees off upright (Byleth's wall_angle_max is 69; Grant set 45, 2026-11-27). wall jumps share it
+// degrees off upright (Byleth's wall_angle_max is 69; 1NF1N1TE set 45, 2026-11-27). wall jumps share it
 // (general_statuses::slanted_wall_jump)
 pub const WALL_ANGLE_MAX: f32 = 45.0;
 

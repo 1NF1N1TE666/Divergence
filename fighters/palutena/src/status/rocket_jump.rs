@@ -15,7 +15,7 @@ const START_MUL_X_GROUND: f32 = 0.35;
 const START_MUL_Y_AIR: f32 = 0.15;
 const START_GRAVITY_MUL: f32 = 0.2;
 const FIRE_Y_GROUND: f32 = 3.3;
-// sheet row 34 (0.95) read as a raw speed gave a 3-unit rise (Grant, 2026-12-02: no height in the air). It is the
+// sheet row 34 (0.95) read as a raw speed gave a 3-unit rise (1NF1N1TE, 2026-12-02: no height in the air). It is the
 // air launch as a share of the ground one: 3.3 x 0.95
 const FIRE_Y_AIR: f32 = FIRE_Y_GROUND * 0.95;
 // air control in flight: half the fighter's air acceleration, her usual top air speed

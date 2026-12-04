@@ -85,7 +85,7 @@ pub unsafe fn try_wall_jump(fighter: &mut L2CFighterCommon) -> bool {
     return false;
 }
 
-// claude code: Divergence's wall jump input (2026-11-27, Grant's design): a wall beside them, upright or
+// claude code: Divergence's wall jump input (2026-11-27, 1NF1N1TE's design): a wall beside them, upright or
 // slanted up to lasso::WALL_ANGLE_MAX off upright, and a press of the jump button. it replaces vanilla's
 // check (sub_fighter_general_term_is_can_wall_jump, decompiled 2026-11-27), which wanted a flick away from
 // the wall (wall_jump_stick_x within wall_jump_flick_x frames), a slow enough speed off it

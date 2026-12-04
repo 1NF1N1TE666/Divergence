@@ -1,6 +1,7 @@
 use super::*;
 use config::Special;
 use super::super::status::special_s;
+use super::super::status::special_n::REHIT;
 
 unsafe extern "C" fn game_speciallwreflect_s1(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -294,7 +295,29 @@ unsafe extern "C" fn expression_speciallw3(agent: &mut L2CAgentBase) {
     }
 }
 
+// Sm4sh's three light boxes (1% x Autoreticle's Ultimate damage ratio 3.5 / 2.9), air and ground targets apart.
+// 1NF1N1TE 2026-12-04: all knockback deleted (kbg, fkb, bkb 0), so they damage with no flinch and no push
+// Heavenly Light (Sm4sh custom N3): the hold loop motion special_n3 (41 frames) reruns this each loop, so the
+// boxes stay up through the whole hold. The end motion clears them
+unsafe extern "C" fn game_specialn3(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 1.2, 24, 0, 0, 0, 25.0, 0.0, 45.0, 0.0, Some(0.0), Some(23.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, REHIT, false, true, true, false, false, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
+        ATTACK(agent, 1, 0, Hash40::new("top"), 1.2, 24, 0, 0, 0, 25.0, 0.0, 70.0, 0.0, Some(0.0), Some(15.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, REHIT, false, true, true, false, false, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
+        ATTACK(agent, 2, 0, Hash40::new("top"), 1.2, 24, 0, 0, 0, 25.0, 0.0, 45.0, 0.0, Some(0.0), Some(23.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, REHIT, false, true, true, false, false, *COLLISION_SITUATION_MASK_G, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
+    }
+}
+
+unsafe extern "C" fn game_specialn3end(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        AttackModule::clear_all(agent.boma());
+    }
+}
+
 pub fn install(agent: &mut Agent) {
+    agent.acmd("game_specialn3", game_specialn3, Priority::Low);
+    agent.acmd("game_specialairn3", game_specialn3, Priority::Low);
+    agent.acmd("game_specialn3end", game_specialn3end, Priority::Low);
+    agent.acmd("game_specialairn3end", game_specialn3end, Priority::Low);
     agent.acmd("game_specialhi2", game_specialhi2, Priority::Low);
     agent.acmd("game_specialairhi2", game_specialhi2, Priority::Low);
     agent.acmd("effect_specialhi2", effect_specialhi2, Priority::Low);

@@ -18,23 +18,30 @@ pub unsafe fn heavenly_light(fighter: &mut L2CFighterCommon) {
     config::custom_status(fighter, Special::Neutral, *FIGHTER_STATUS_KIND_SPECIAL_N, *LUA_SCRIPT_STATUS_FUNC_STATUS_MAIN, heavenly_main as *const ());
 }
 
-const START: i32 = 20;
+// claude code: start and end lag cut 62.5% (1NF1N1TE 2026-12-04): both motions play at LAG_RATE = 1 / 0.375, so the
+// 20-frame start takes 8 game frames (7.5 rounded up) and the 53-frame end about 20. The hold stays at rate 1.0
+const LAG_RATE: f32 = 8.0 / 3.0;
+const START: i32 = 8;
 const HOLD_MIN: i32 = 18;
 const HOLD_MAX: i32 = 180;
 // Sm4sh's light (SSBWiki screenshot, PtcPalutenaHeavenslight) is tall golden streak columns standing around her, out
-// to the edges of the r25 box. Stand-in (Grant's pick, 2026-12-02): palutena_pressure, her own up smash pillar of
-// light, upright at scale 1 as in her up smash, vanilla colour (a gold tint came out wrong, Grant 2026-12-02), one per pillar spot at world positions (pillars()),
+// to the edges of the r25 box. Stand-in (1NF1N1TE's pick, 2026-12-02): palutena_pressure, her own up smash pillar of
+// light, upright at scale 1 as in her up smash, vanilla colour (a gold tint came out wrong, 1NF1N1TE 2026-12-02), one per pillar spot at world positions (pillars()),
 // respawned every PILLAR_EVERY frames of the hold, off in light_off. Round-shaped ef_common picks all read as circles
 // in game: sys_level_up, sys_spirits_up, sys_status_all_up, sys_item_arrival, her entry pillars.
 // The hold's halo is Sm4sh's BackLight3, slowed to 0.25 so the 38-frame halo stays up through most of the hold.
 // backlight2 (a flash spreading from her centre) and the start sound se_palutena_special_n03 (= Sm4sh N3_01, which
-// Ult plays as Autoreticle's lock-on) are out (Grant, 2026-12-02)
+// Ult plays as Autoreticle's lock-on) are out (1NF1N1TE, 2026-12-02)
 const PILLAR: &str = "palutena_pressure";
 // The pillar's columns and flares live 28 frames from one burst, so a respawn every 20 pulsed. Now each pillar plays at
 // PILLAR_RATE (56 frames) and a new one starts every half life at PILLAR_ALPHA, so two overlap and fade in and out
 // against each other in place of one flashing.
-const PILLAR_EVERY: i32 = 28;
-const PILLAR_RATE: f32 = 0.5;
+// 1NF1N1TE 2026-12-04: the loop now follows the boxes' rehit (REHIT) in place of the pillar's 28-frame end: a new
+// pillar every REHIT frames, played at a rate that makes its life 2 x REHIT, so two still overlap
+// the light boxes' rehit, read by acmd/specials.rs game_specialn3
+pub const REHIT: i32 = 5;
+const PILLAR_EVERY: i32 = REHIT;
+const PILLAR_RATE: f32 = 28.0 / (2 * PILLAR_EVERY) as f32;
 const PILLAR_ALPHA: f32 = 0.6;
 const PILLARS: [(f32, f32); 4] = [(-11.0, 1.0), (11.0, 1.0), (-21.0, 1.0), (21.0, 1.0)];
 
@@ -55,7 +62,9 @@ unsafe fn light(boma: *mut BattleObjectModuleAccessor) -> &'static mut Light {
 unsafe fn set_motion(fighter: &mut L2CFighterCommon, inherit: bool) {
     let boma = fighter.module_accessor;
     let ground = fighter.global_table[SITUATION_KIND] == SITUATION_KIND_GROUND;
-    let motion = match (light(boma).phase, ground) {
+    let phase = light(boma).phase;
+    let rate = if phase == Phase::Hold {1.0} else {LAG_RATE};
+    let motion = match (phase, ground) {
         (Phase::Start, true) => "special_n3_start",
         (Phase::Hold, true) => "special_n3",
         (Phase::End, true) => "special_n3_end",
@@ -66,22 +75,14 @@ unsafe fn set_motion(fighter: &mut L2CFighterCommon, inherit: bool) {
     GroundModule::correct(boma, GroundCorrectKind(if ground {*GROUND_CORRECT_KIND_GROUND_CLIFF_STOP_ATTACK} else {*GROUND_CORRECT_KIND_AIR}));
     if inherit {
         KineticModule::change_kinetic(boma, if ground {*FIGHTER_KINETIC_TYPE_GROUND_STOP} else {*FIGHTER_KINETIC_TYPE_AIR_STOP});
-        MotionModule::change_motion_inherit_frame(boma, Hash40::new(motion), -1.0, 1.0, 0.0, false, false);
+        MotionModule::change_motion_inherit_frame(boma, Hash40::new(motion), -1.0, rate, 0.0, false, false);
     } else {
-        MotionModule::change_motion(boma, Hash40::new(motion), 0.0, 1.0, false, 0.0, false, false);
+        MotionModule::change_motion(boma, Hash40::new(motion), 0.0, rate, false, 0.0, false, false);
     }
 }
 
-// Sm4sh's three light boxes (1% x Autoreticle's Ultimate damage ratio 3.5 / 2.9, kbg x 41 / 42, then kbg x1.5 for
-// 50% more push, Grant 2026-12-02): no flinch, a set push, air and ground targets apart
-unsafe fn light_boxes(fighter: &mut L2CFighterCommon) {
-    macros::ATTACK(fighter, 0, 0, Hash40::new("top"), 1.2, 24, 147, 9, 0, 25.0, 0.0, 45.0, 0.0, Some(0.0), Some(23.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 5, false, true, true, false, false, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
-    macros::ATTACK(fighter, 1, 0, Hash40::new("top"), 1.2, 24, 147, 5, 0, 25.0, 0.0, 70.0, 0.0, Some(0.0), Some(15.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 5, false, true, true, false, false, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
-    macros::ATTACK(fighter, 2, 0, Hash40::new("top"), 1.2, 24, 147, 19, 0, 25.0, 0.0, 45.0, 0.0, Some(0.0), Some(23.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 5, false, true, true, false, false, *COLLISION_SITUATION_MASK_G, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
-}
-
 // claude code: every pillar version spawned with EFFECT_FOLLOW on top plus an x offset showed at her centre in game
-// (Grant, 5 rounds), so the pillars are placed at world spots instead: her position + x, on her feet
+// (1NF1N1TE, 5 rounds), so the pillars are placed at world spots instead: her position + x, on her feet
 unsafe fn pillars(boma: *mut BattleObjectModuleAccessor) {
     let base = Vector3f { x: PostureModule::pos_x(boma), y: PostureModule::pos_y(boma), z: PostureModule::pos_z(boma) };
     let rot = Vector3f { x: 0.0, y: 0.0, z: 0.0 };
@@ -123,13 +124,12 @@ unsafe extern "C" fn heavenly_main_loop(fighter: &mut L2CFighterCommon) -> L2CVa
     let t = light.timer;
     match light.phase {
         Phase::Start => {
-            if t == 12 {
+            if t == 5 {
                 macros::EFFECT_FOLLOW_ALPHA(fighter, Hash40::new("palutena_backlight"), Hash40::new("top"), 1, 22, -3, 0, 50, 0, 1, true, 0.6);
             }
             if t >= START {
                 *light = Light { phase: Phase::Hold, timer: 0 };
                 set_motion(fighter, false);
-                light_boxes(fighter);
             }
         }
         Phase::Hold => {
@@ -150,14 +150,13 @@ unsafe extern "C" fn heavenly_main_loop(fighter: &mut L2CFighterCommon) -> L2CVa
             if t >= HOLD_MAX || (t >= HOLD_MIN && !held) {
                 *light = Light { phase: Phase::End, timer: 0 };
                 set_motion(fighter, false);
-                AttackModule::clear_all(boma);
                 light_off(fighter);
                 macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_appeal_twinkle"), Hash40::new("top"), 0, 12, 0, 0, 0, 0, 1, true);
                 SoundModule::stop_status_se(boma);
             }
         }
         Phase::End => {
-            if t == 20 {
+            if t == 8 {
                 macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_appeal_twinkle"), false, false);
             }
         }

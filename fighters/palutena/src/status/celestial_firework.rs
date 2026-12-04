@@ -4,7 +4,7 @@ use config::Special;
 
 // claude code: Celestial Firework (Sm4sh down custom 3). A pose (Sm4sh's special_lw3 / special_air_lw3 motions,
 // 60 frames at rate 1.2 in acmd/specials.rs) that fires a rising firework on frame 12 (firework/mod.rs).
-// Startup speed: Grant's sheet group 16 (Down B), Custom2 column, rows 46-48
+// Startup speed: 1NF1N1TE's sheet group 16 (Down B), Custom2 column, rows 46-48
 pub unsafe fn celestial_firework(fighter: &mut L2CFighterCommon) {
     own_status(fighter, Special::Down, *FIGHTER_STATUS_KIND_SPECIAL_LW, down_special_pre as *const (), firework_main as *const (), firework_end as *const ());
 }

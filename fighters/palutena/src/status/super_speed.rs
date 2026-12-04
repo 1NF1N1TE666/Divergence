@@ -5,7 +5,7 @@ use config::Special;
 // claude code: Super Speed (Sm4sh side custom 3). A run of its own status (status/mod.rs own_status) with Sm4sh's
 // motions, ported into romfs: special_s3_start (11 frames) then the special_s3 run loop (60 frames) for the
 // 60-frame timer. Sm4sh had no scripts for it at all, so speeds, box, armor, effects and cancels all run here.
-// Numbers: Grant's sheet group 14, Custom2 column (rows 17-32); damage range and cancels: SSBWiki
+// Numbers: 1NF1N1TE's sheet group 14, Custom2 column (rows 17-32); damage range and cancels: SSBWiki
 pub unsafe fn super_speed(fighter: &mut L2CFighterCommon) {
     own_status(fighter, Special::Side, *FIGHTER_STATUS_KIND_SPECIAL_S, side_special_pre as *const (), speed_main as *const (), speed_end as *const ());
 }
@@ -163,7 +163,7 @@ unsafe extern "C" fn speed_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
         run_box(fighter, t - START);
     }
     // claude code: run trail = white-blue speed lines (Sm4sh screenshot: light streaks behind her). The blue hip/top glows
-    // read as blue circles (Grant, 2026-12-02). sys_attack_speedline lives 4 frames: respawned every 4
+    // read as blue circles (1NF1N1TE, 2026-12-02). sys_attack_speedline lives 4 frames: respawned every 4
     if t >= START && (t - START) % 4 == 0 {
         macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 9, -5, 0, 0, 0, 1, true);
         macros::LAST_EFFECT_SET_COLOR(fighter, 0.6, 0.85, 1.0);

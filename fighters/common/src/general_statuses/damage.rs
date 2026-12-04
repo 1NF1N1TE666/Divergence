@@ -249,7 +249,7 @@ pub unsafe fn ground_meteor_rebound(fighter: &mut L2CFighterCommon) {
 
 // claude code: every bounce (floor, wall, ceiling) and every grounded spike rebounds at vanilla's scaled
 // speed, but never slower than the bounced fighter's own fall speed (`air_speed_y_stable`) away from the
-// surface (2026-11-28, Grant's design; replaces the 2026-11-27 fixed fall-speed rebound). only the speed
+// surface (2026-11-28, 1NF1N1TE's design; replaces the 2026-11-27 fixed fall-speed rebound). only the speed
 // off the surface is floored: floor = up, ceiling = down, wall = sideways, keeping the rebound's own
 // side. the other axis carries through untouched. a wall rebound with no sideways speed at all has no
 // side to push toward and is left alone

@@ -5,7 +5,7 @@ use config::{Param, Special};
 // claude code: Lightweight (Sm4sh down custom 2). A short pose (Sm4sh's special_lw2 / special_air_lw2 motions, 70
 // frames at rate 0.5 in acmd/specials.rs) that starts a timed buff: faster ground and air movement, higher jumps,
 // slower fall, 1.1x damage taken. When it runs out she is slowed for 300 frames, then the move waits 300 more.
-// Numbers: Grant's sheet group 16 (Down B), Custom1 column, rows 17-45. The stats change through the fighter's
+// Numbers: 1NF1N1TE's sheet group 16 (Down B), Custom1 column, rows 17-45. The stats change through the fighter's
 // own attributes (params() below, asked by the get_param hook), so every status that reads them sees the change
 pub unsafe fn lightweight(fighter: &mut L2CFighterCommon) {
     own_status(fighter, Special::Down, *FIGHTER_STATUS_KIND_SPECIAL_LW, down_special_pre as *const (), light_main as *const (), light_end as *const ());
@@ -131,7 +131,7 @@ unsafe extern "C" fn light_end(fighter: &mut L2CFighterCommon) -> L2CValue {
 
 // every frame: buff -> slowdown -> cooldown. A KO (or a new match) clears it all. Sm4sh's twinkle loop during the buff
 // (LightweightTwinkle) = palutena_escape_twinkle untinted every TWINKLE_EVERY frames, the same sparkle as Super
-// Speed's ready alarm (Grant's pick, 2026-12-02; the cyan sys_status_speed_up flashes read as blinking)
+// Speed's ready alarm (1NF1N1TE's pick, 2026-12-02; the cyan sys_status_speed_up flashes read as blinking)
 const TWINKLE_EVERY: i32 = 30;
 
 pub unsafe extern "C" fn timers(fighter: &mut L2CFighterCommon) {

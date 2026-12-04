@@ -3,7 +3,7 @@ use super::*;
 // claude code: no getup mixups. a fighter knocked down lies there with every getup option (stand,
 // roll, getup attack) locked, for as long as the hitstun they still had left when they landed
 // (DOWN_FRAME), then can act straight out of lying the way tumble can act out of the air: CancelModule's
-// cancel and every ground action, but no getups and no automatic stand (2026-11-27, Grant's design). a
+// cancel and every ground action, but no getups and no automatic stand (2026-11-27, 1NF1N1TE's design). a
 // launch in hitstun floor-bounces instead of landing (damage.rs), so a tumble landing (hitstun already
 // over) is actionable at once, and only a down that comes while hitstun is still running lies there.
 //

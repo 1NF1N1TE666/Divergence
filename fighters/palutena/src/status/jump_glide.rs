@@ -3,7 +3,7 @@ use globals::*;
 use config::Special;
 
 // claude code: Jump Glide (Sm4sh up custom 2). A launch and a slow fall in a status of its own, no real glide status
-// (Grant). Sm4sh's motions, ported into romfs: special_hi2_start (16 frames, crouch), special_hi2 (41 frames, the
+// (1NF1N1TE). Sm4sh's motions, ported into romfs: special_hi2_start (16 frames, crouch), special_hi2 (41 frames, the
 // glide pose, held on its last frame), special_hi2_end (43 frames, back to a fall pose), then helpless fall.
 // Speeds are Sm4sh's (sheet group 15, Custom1 column, rows 15-29)
 pub unsafe fn jump_glide(fighter: &mut L2CFighterCommon) {

@@ -23,7 +23,7 @@ const SMOKE_ALPHA: f32 = 0.4;
 // other spawn: a column of sparks and smoke under the firework. All of it stops emitting at the burst and fades.
 // The first spawn is on rise frame 1, one RISE back down: the spot the firework and its toss box start from, so
 // the column starts at the launch.
-// Alpha 0.5 / 0.4 (Grant, 2026-12-02: full alpha read too opaque)
+// Alpha 0.5 / 0.4 (1NF1N1TE, 2026-12-02: full alpha read too opaque)
 unsafe fn trail(weapon: &mut L2CWeaponCommon, frame: i32) {
     let first = frame == 1;
     if frame % TRAIL_EVERY != 0 && !first {

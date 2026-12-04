@@ -1321,7 +1321,7 @@ unsafe fn wheel_point(boma: &mut BattleObjectModuleAccessor, art: usize) {
     // big outlined art at its own wheel spot, over the symbols (vanilla gif, 2026-12-03)
     kill_kept(boma, vars::common::instance::MONADO_SECTOR_EFFECT);
     let effect = if cooldown(boma, art) == 0 { WHEEL_SECTOR[art] } else { WHEEL_IMPOSSIBLE[art] };
-    // placed on the pointed symbol each frame by wheel_tick (Grant's vanilla read 2026-12-03: it sits over
+    // placed on the pointed symbol each frame by wheel_tick (1NF1N1TE's vanilla read 2026-12-03: it sits over
     // the pointed art on the wheel, not over the head)
     let handle = EffectModule::req(boma, Hash40::new(effect), &Vector3f::zero(), &Vector3f::zero(), 1.0, 0, -1, false, 0) as u32;
     offset_to_camera(boma, effect, WHEEL_POINTED_CAMERA_OFFSET);

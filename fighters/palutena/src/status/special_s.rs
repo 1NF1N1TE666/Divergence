@@ -65,7 +65,7 @@ pub unsafe fn is_barrier_board(board: *mut BattleObjectModuleAccessor) -> bool {
     id != 0 && sv_battle_object::is_active(id) && sv_battle_object::module_accessor(id) == board
 }
 
-// Sm4sh's board (vl group 22 and 23 on Grant's sheet; Ultimate's rows hold the same fields): it lives 60
+// Sm4sh's board (vl group 22 and 23 on 1NF1N1TE's sheet; Ultimate's rows hold the same fields): it lives 60
 // frames (Ultimate's Counter board 45), slides forward at 0.4 for its first 36 frames (Ultimate's stays put),
 // and reflects at x1.17 (Ultimate 1.4). Durability 50 and the rest match
 unsafe fn barrier_params(boma: *mut BattleObjectModuleAccessor, _owner: *mut BattleObjectModuleAccessor, param_type: u64, param_hash: u64) -> Option<Param> {
