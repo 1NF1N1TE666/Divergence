@@ -156,5 +156,6 @@ pub fn install() {
         .on_line(Main, general_statuses::damage::drift_di)
         .on_line(Main, attack_air_fastfall_hitfall)
         .on_line(Main, modes::aura_fighter_frame)
+        .on_line(Main, modes::monado_fighter_frame)
         .install();
 }

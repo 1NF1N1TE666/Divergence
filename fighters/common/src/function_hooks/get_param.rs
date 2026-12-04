@@ -95,9 +95,11 @@ pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: 
     // sqrt(2 x gravity x height) + gravity / 2), and jumps read that saved speed. slotted heights and
     // gravity differ by slot, so for every fighter with slotted params the speeds are worked out live
     // from the current values instead
+    // claude code: an active Monado Art changes jump heights and gravity (modes.rs), so the speeds are
+    // worked out live then too
     if param_hash == 0
     && boma.is_fighter()
-    && config::has_params(boma.kind()) {
+    && (config::has_params(boma.kind()) || modes::monado_rebuilds_jumps(boma)) {
         let height = [
             (hash40("jump_speed_y"), hash40("jump_y")),
             (hash40("mini_jump_speed_y"), hash40("mini_jump_y")),
@@ -118,7 +120,14 @@ pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: 
             Some(config::Param::Float(value)) => value,
             _ => original(module_accessor, hash, 0)
         };
-        return universal_param(param_type, ret, get).unwrap_or(ret);
+        let value = universal_param(param_type, ret, get).unwrap_or(ret);
+        // claude code: an active Monado Art's movement multipliers (modes.rs)
+        return modes::monado_param(boma, param_type, value);
+    }
+    // claude code: Monado Arts' Shield art, on the common shield size and regen (modes.rs)
+    if param_type == hash40("common")
+    && boma.is_fighter() {
+        return modes::monado_common_param(boma, param_hash, ret);
     }
     ret
 }

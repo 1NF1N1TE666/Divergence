@@ -107,6 +107,11 @@ pub mod vars {
             pub const SHIELD_BROKEN: i32 = 0x0050; // shield broke this stock, no shield until respawn
             pub const DOWN_STARTED: i32 = 0x0051; // claude code: this down's lying time is set (general_statuses/down.rs)
             pub const THROW_PENDING: i32 = 0x0052; // claude code: a throw hit them; its numbers are in THROW_* (general_statuses/down.rs)
+            // claude code: monado arts mode (fighters/common/src/modes.rs)
+            pub const MONADO_MENU: i32 = 0x0060; // shield + B started a pick and B is still held
+            pub const MONADO_WHEEL: i32 = 0x0061; // B held past circle_menu_frame, the stick picks
+            pub const MONADO_ICON_SHOWN: i32 = 0x0062; // the HUD art icon is in (mode_all_in played)
+            pub const MONADO_HUD_SET: i32 = 0x0063; // the HUD part is on and lifted for this fighter (first frame after a reset)
 
             // ints
             pub const LEFT_STICK_FLICK_X: i32 = 0x0003;
@@ -126,6 +131,26 @@ pub mod vars {
             pub const AURA_EFFECT_R: i32 = 0x0011; // claude code: aura mode's right effect handle, 0 = none
             pub const AURA_SPOT: i32 = 0x0012; // claude code: aura mode, where the effect goes (modes.rs, SPOT_*), 0 = not worked out yet
             pub const DOWN_FRAME: i32 = 0x0013; // claude code: lying frames left before they can act (general_statuses/down.rs)
+            // claude code: monado arts mode (fighters/common/src/modes.rs). arts are stored as index + 1
+            // (jump 1, speed 2, shield 3, buster 4, smash 5), 0 = none
+            pub const MONADO_ART: i32 = 0x0020; // the art active now
+            pub const MONADO_ACTIVE_FRAME: i32 = 0x0021; // frames left of the active art
+            pub const MONADO_COOLDOWN_JUMP: i32 = 0x0022; // frames left of each art's cooldown, jump to smash (0x22..0x26)
+            pub const MONADO_MENU_FRAME: i32 = 0x0027; // frames B has been held since the pick started
+            pub const MONADO_SELECT: i32 = 0x0028; // the art the wheel points at
+            pub const MONADO_LAST: i32 = 0x0029; // the last art picked (taps go on from it, the HUD's old icon)
+            pub const MONADO_EFFECT: i32 = 0x002A; // the art glow's effect handle, 0 = none
+            pub const MONADO_FLASH_TIER: i32 = 0x002B; // mode_flashing_0K playing on the HUD, K + 1, 0 = none
+            pub const MONADO_WHEEL_FRAME: i32 = 0x002C; // frames the wheel has been open (its zoom-in)
+            pub const MONADO_CENTER_EFFECT: i32 = 0x002D; // the wheel's centre effect handle, 0 = none
+            pub const MONADO_SECTOR_EFFECT: i32 = 0x002E; // the pointed art's effect handle, 0 = none
+            pub const MONADO_SYMBOL_JUMP: i32 = 0x002F; // each art's wheel symbol handle, jump to smash (0x2F..0x33), 0 = none
+            pub const MONADO_SECTOR_FRAME: i32 = 0x0034; // frames since the pointed art's effect on top was spawned
+            pub const MONADO_SYMBOL_FRAME_JUMP: i32 = 0x0035; // frames since each art's wheel symbol was spawned, jump to smash (0x35..0x39)
+            pub const MONADO_PENDING: i32 = 0x003A; // the art a tap scrolled to, + 1, waiting out neutral_frame; 0 = none
+            pub const MONADO_PENDING_FRAME: i32 = 0x003B; // frames left before the tapped art starts
+            pub const MONADO_FINISH_EFFECT: i32 = 0x0041; // the art effect jumped to its ending last frame, back to time scale 1.0 this frame; 0 = none
+            pub const MONADO_GAUGE_JUMP: i32 = 0x003C; // each art's cooldown gauge handle under its wheel symbol, jump to smash (0x3C..0x40), 0 = none
 
             // floats
             pub const ECB_BOTTOM_Y_OFFSET: i32 = 0x0006;

@@ -45,6 +45,8 @@ const DEFAULT_FILE: &str = "\
 pub struct Modes {
     pub faux_air: bool,
     pub aura: bool,
+    // config name monado_arts: Shulk's Monado Arts for everyone but Shulk (fighters/common/src/modes.rs)
+    pub monado_arts: bool,
 }
 
 impl Modes {
@@ -53,6 +55,7 @@ impl Modes {
         match name {
             "faux_air" => self.faux_air = true,
             "aura" => self.aura = true,
+            "monado_arts" => self.monado_arts = true,
             _ => return false
         }
         true
@@ -248,6 +251,7 @@ pub fn scan_movesets() {
             moveset.sort();
             let name = fighter.file_name().to_string_lossy().into_owned();
             crate::log(&format!("[Divergence] custom moveset for {} in {}: slots {:?}", name, folder.file_name().to_string_lossy(), moveset));
+            crate::hud_gauges::scan(&folder.path(), &name, &moveset);
             marked.entry(name).or_default().extend(moveset);
         }
     }
