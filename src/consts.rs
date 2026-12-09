@@ -166,6 +166,7 @@ pub mod vars {
             pub const THROW_KBG: i32 = 0x000F;
             pub const THROW_FKB: i32 = 0x0010;
             pub const THROW_BKB: i32 = 0x0011;
+            pub const EDGE_MOMENTUM_X: i32 = 0x0012; // claude code: glide speed a special carries off an edge (opff.rs edge_momentum_shift)
             pub const LAUNCH_SPEED_Y: i32 = 0x000D; // claude code: a launch's vertical speed (knockback + gravity) last airborne frame (general_statuses/damage.rs)
             pub const FAUX_AIR_SPEED_Y: i32 = 0x0020; // claude code: faux vertical speed, kept across status changes
             // claude code: aura mode (fighters/common/src/modes.rs)

@@ -280,8 +280,8 @@ pub unsafe extern "C" fn slide_off_own_status(fighter: &mut L2CFighterCommon) {
 }
 
 // claude code: status requests around sliding off. a move that just slid off asks for FALL: ground
-// moves keep going (start_slide_off_air), specials still starting up restart as their aerial version
-// (restarts_in_air), anything else falls. while one runs, its own next statuses go through,
+// moves keep going (start_slide_off_air), specials restart as their aerial version
+// (special_restart), anything else falls. while one runs, its own next statuses go through,
 // standing/moving/landing ones become FALL, and anything else (getting hit, a special) just ends it.
 // Err = no say
 unsafe fn slide_off_request(boma: &mut BattleObjectModuleAccessor, status_kind: i32) -> Result<Option<i32>, ()> {
@@ -324,6 +324,19 @@ unsafe fn slide_off_request(boma: &mut BattleObjectModuleAccessor, status_kind: 
     // a hold that slid off asks to let go with CATCH_JUMP (vanilla CatchPull/CatchWait/CatchAttack
     // mains, on SITUATION_KIND_AIR): it keeps hold instead. its looping motion can read as ended, so
     // that check is skipped for holds. throws ask for CATCH_JUMP in the air too (THROW 0x40 -> CATCH_JUMP 0x3f)
+    // claude code: a special started on the ground that slid off and asks for any status at all (FALL,
+    // or its own status, like Bowser's SPECIAL_HI_G) restarts as its aerial version instead. a request
+    // for a generic special is the restart itself, so it goes through, and so does getting hit
+    if boma.is_situation(*SITUATION_KIND_AIR)
+    && StatusModule::is_situation_changed(boma)
+    && special_used_flag(status_kind).is_none()
+    && (status_kind >= *FIGHTER_STATUS_KIND_SPECIAL_N
+        || status_kind == *FIGHTER_STATUS_KIND_FALL
+        || status_kind == *FIGHTER_STATUS_KIND_FALL_SPECIAL) {
+        if let Some(last) = special_restart(boma) {
+            return Ok(filter_status_request(boma, last));
+        }
+    }
     let current = boma.status();
     let is_hold = is_hold_kind(current);
     let lets_go = is_hold || boma.is_status(*FIGHTER_STATUS_KIND_THROW);
@@ -338,25 +351,30 @@ unsafe fn slide_off_request(boma: &mut BattleObjectModuleAccessor, status_kind: 
         start_slide_off_air(boma);
         return Ok(None);
     }
-    if !StatusModule::is_situation_changed(boma) {
-        return Err(());
-    }
-    if VarModule::is_flag(boma.object(), vars::common::instance::IN_SPECIAL)
-    && boma.status() >= *FIGHTER_STATUS_KIND_SPECIAL_N {
-        let last = VarModule::get_int(boma.object(), vars::common::instance::LAST_SPECIAL_KIND);
-        if restarts_in_air(boma, last) {
-            return Ok(filter_status_request(boma, last));
-        }
-    }
     Err(())
 }
 
-// claude code: whether a special that slid off may restart as its aerial version. it has to have started
-// on the ground (IN_SPECIAL) and still be in its opening status: an ending or landing, like Falcon Kick's,
-// would start the whole move over. one that's finished or cancellable is ending too, and just falls
+// claude code: the special to restart as its aerial version after sliding off, if any. it has to have
+// started on the ground (IN_SPECIAL). edge momentum shifting keeps the ground speed it slid off with
+// (EDGE_MOMENTUM_X, opff.rs)
+unsafe fn special_restart(boma: &mut BattleObjectModuleAccessor) -> Option<i32> {
+    if !VarModule::is_flag(boma.object(), vars::common::instance::IN_SPECIAL)
+    || boma.status() < *FIGHTER_STATUS_KIND_SPECIAL_N {
+        return None;
+    }
+    let last = VarModule::get_int(boma.object(), vars::common::instance::LAST_SPECIAL_KIND);
+    if !restarts_in_air(boma, last) {
+        return None;
+    }
+    let speed_x = KineticModule::get_sum_speed_x(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_ALL);
+    VarModule::set_float(boma.object(), vars::common::instance::EDGE_MOMENTUM_X, speed_x);
+    Some(last)
+}
+
+// claude code: whether a special that slid off may restart as its aerial version. one that's finished or
+// cancellable is ending, and just falls
 unsafe fn restarts_in_air(boma: &mut BattleObjectModuleAccessor, special: i32) -> bool {
     special_used_flag(special).is_some()
-    && boma.is_status(special)
     && !MotionModule::is_end(boma)
     && !CancelModule::is_enable_cancel(boma)
 }
