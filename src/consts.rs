@@ -132,6 +132,7 @@ pub mod vars {
             pub const AURA_EFFECT_R: i32 = 0x0011; // claude code: aura mode's right effect handle, 0 = none
             pub const AURA_SPOT: i32 = 0x0012; // claude code: aura mode, where the effect goes (modes.rs, SPOT_*), 0 = not worked out yet
             pub const DOWN_FRAME: i32 = 0x0013; // claude code: lying frames left before they can act (general_statuses/down.rs)
+            pub const SPECIAL_SPLIT_KIND: i32 = 0x0014; // claude code: own status a generic special handed over to on its first frame (ground/air split), 0 = none
             // claude code: monado arts mode (fighters/common/src/modes.rs). arts are stored as index + 1
             // (jump 1, speed 2, shield 3, buster 4, smash 5), 0 = none
             pub const MONADO_ART: i32 = 0x0020; // the art active now

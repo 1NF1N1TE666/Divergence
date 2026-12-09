@@ -69,21 +69,18 @@ unsafe fn landing_transition_situation(fighter: &mut L2CFighterCommon, situation
     fighter.global_table[globals::SITUATION_KIND] = situation.into();
 }
 
-// landing main: a fighter back in the air falls instead
+// LANDING main loop body, transitional frame first; a fighter back in the air falls instead. LANDING's
+// registered main is a bind_address_call copy that calls this directly, never status_Landing_Main, so
+// the check lives here. other statuses that borrow this body get no transitional frame
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_Landing_MainSub)]
 unsafe fn status_Landing_MainSub(fighter: &mut L2CFighterCommon) -> L2CValue {
+    if fighter.is_status(*FIGHTER_STATUS_KIND_LANDING)
+    && landing_transition(fighter) {
+        return 1.into();
+    }
     if fighter.global_table[globals::SITUATION_KIND] == SITUATION_KIND_AIR {
         fighter.change_status(FIGHTER_STATUS_KIND_FALL.into(), false.into());
         return 1.into();
-    }
-    call_original!(fighter)
-}
-
-// LANDING main loop, transitional frame first
-#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_Landing_Main)]
-unsafe fn status_Landing_Main(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if landing_transition(fighter) {
-        return 0.into();
     }
     call_original!(fighter)
 }
@@ -111,7 +108,6 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
         skyline::install_hooks!(
             status_Landing_MainSub,
-            status_Landing_Main,
             status_LandingLight_Main,
             status_LandingAttackAir_Main
         );

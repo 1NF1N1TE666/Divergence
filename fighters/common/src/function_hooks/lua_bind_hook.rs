@@ -371,10 +371,14 @@ unsafe fn special_restart(boma: &mut BattleObjectModuleAccessor) -> Option<i32> 
     Some(last)
 }
 
-// claude code: whether a special that slid off may restart as its aerial version. one that's finished or
-// cancellable is ending, and just falls
+// claude code: whether a special that slid off may restart as its aerial version. it has to still be in
+// its opening status: the generic one, or the own status it split into on its first frame (Bowser's
+// SPECIAL_HI_G). an ending status (Falcon's SPECIAL_S_END, SPECIAL_LW_END) would start the whole move
+// over, so it falls. one that's finished or cancellable is ending too
 unsafe fn restarts_in_air(boma: &mut BattleObjectModuleAccessor, special: i32) -> bool {
+    let split = VarModule::get_int(boma.object(), vars::common::instance::SPECIAL_SPLIT_KIND);
     special_used_flag(special).is_some()
+    && (boma.is_status(special) || (split != 0 && boma.is_status(split)))
     && !MotionModule::is_end(boma)
     && !CancelModule::is_enable_cancel(boma)
 }
@@ -500,10 +504,18 @@ unsafe fn filter_common_request(boma: &mut BattleObjectModuleAccessor, status_ki
     if status_kind < *FIGHTER_STATUS_KIND_SPECIAL_N {
         VarModule::off_flag(boma.object(), vars::common::instance::IN_SPECIAL);
     }
+    // claude code: a generic special handing over to its own status on its first frame is a ground/air
+    // split (Bowser's SPECIAL_HI -> SPECIAL_HI_G), still the opening (restarts_in_air)
+    else if special_used_flag(status_kind).is_none()
+    && special_used_flag(boma.status()).is_some()
+    && boma.status_frame() <= 1 {
+        VarModule::set_int(boma.object(), vars::common::instance::SPECIAL_SPLIT_KIND, status_kind);
+    }
     if let Some(flag) = special_used_flag(status_kind) {
         if VarModule::is_flag(boma.object(), flag) {
             return None;
         }
+        VarModule::set_int(boma.object(), vars::common::instance::SPECIAL_SPLIT_KIND, 0);
         VarModule::set_int(boma.object(), vars::common::instance::LAST_SPECIAL_KIND, status_kind);
         general_statuses::walljump::note_special_start(boma, status_kind);
         // claude code: only from the ground, so a special's landing can't restart it, and neither can a
