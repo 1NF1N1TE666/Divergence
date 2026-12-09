@@ -10,6 +10,7 @@ pub mod djc;
 pub mod down;
 mod items;
 mod downdamage;
+mod landing;
 pub mod lasso;
 pub mod shield;
 pub mod walljump;
@@ -143,16 +144,6 @@ unsafe fn sub_transition_group_check_air_wall_jump(fighter: &mut L2CFighterCommo
 #[skyline::hook(replace = L2CFighterCommon_sub_fighter_general_term_is_can_attach_wall)]
 unsafe fn sub_fighter_general_term_is_can_attach_wall(_fighter: &mut L2CFighterCommon) -> L2CValue {
     false.into()
-}
-
-// landing main: a fighter back in the air falls instead
-#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_Landing_MainSub)]
-pub unsafe fn status_Landing_MainSub(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if fighter.global_table[SITUATION_KIND] == SITUATION_KIND_AIR {
-        fighter.change_status(FIGHTER_STATUS_KIND_FALL.into(), false.into());
-        return 1.into();
-    }
-    call_original!(fighter)
 }
 
 // hdr: HDR's version (fighters/common/src/general_statuses/mod.rs)
@@ -326,7 +317,6 @@ pub unsafe fn sub_is_dive(fighter: &mut L2CFighterCommon) -> L2CValue {
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
         skyline::install_hooks!(
-            status_Landing_MainSub,
             sub_transition_group_check_ground,
             status_FallSub_hook,
             end_pass_ground,
@@ -346,6 +336,7 @@ pub fn install() {
     down::install();
     items::install();
     downdamage::install();
+    landing::install();
     lasso::install();
     shield::install();
     walljump::install();

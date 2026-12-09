@@ -1,4 +1,4 @@
-// Common opff: stick flick counters, dash landing, platform drops, landing transitional frame, edge momentum shifting and aerial fastfall
+// Common opff: stick flick counters, dash landing, platform drops, edge momentum shifting and aerial fastfall
 use super::*;
 
 // hdr: the two stick flick counters are based on HDR's (fighters/common/src/opff/other.rs)
@@ -105,77 +105,6 @@ pub unsafe extern "C" fn pass_statuses(fighter: &mut L2CFighterCommon) {
     }
 }
 
-// claude code: Brawl's transitional frame (Second Jump Recovery), stretched over all of common landing lag
-// (LANDING, LANDING_LIGHT, LANDING_ATTACK_AIR; not special fall landing or fighters' own). Every frame of it
-// counts as airborne and grounded at once: landing gave the jumps back, and a jump or special input puts
-// the fighter back in the air with an air action. The jump count is set to 1, as after a ground jump, so the
-// double jump uses up an air jump like Brawl's; chaining another needs another landing (Brawl's ISJR).
-// A jump wins over a special or aerial pressed on the same frame: those can then come out of the double
-// jump's first frame, as Brawl's SJR double jump allowed. An aerial lands at once (Brawl's landing-hitbox
-// aerial), so it swaps this landing lag for that aerial's landing and its landing hitbox. A landing with
-// a hitbox out has no transitional frame, so landing hitboxes can't cancel into each other forever
-pub unsafe extern "C" fn landing_transition(fighter: &mut L2CFighterCommon) {
-    if !fighter.is_status_one_of(&[
-        *FIGHTER_STATUS_KIND_LANDING,
-        *FIGHTER_STATUS_KIND_LANDING_LIGHT,
-        *FIGHTER_STATUS_KIND_LANDING_ATTACK_AIR
-    ])
-    || StatusModule::is_changing(fighter.module_accessor)
-    || !fighter.is_situation(*SITUATION_KIND_GROUND)
-    || landing_has_hitbox(fighter) {
-        return;
-    }
-    let jump = fighter.boma().is_cat_flag(Cat1::Jump | Cat1::JumpButton) && fighter.get_jump_count_max() >= 2;
-    let special = fighter.boma().is_cat_flag(Cat1::SpecialAny);
-    let aerial = fighter.boma().is_cat_flag(
-        Cat1::AttackN | Cat1::AttackS3 | Cat1::AttackHi3 | Cat1::AttackLw3 | Cat1::AttackS4 | Cat1::AttackHi4 | Cat1::AttackLw4
-        | Cat1::AttackAirN | Cat1::AttackAirF | Cat1::AttackAirB | Cat1::AttackAirHi | Cat1::AttackAirLw
-    );
-    if !jump && !special && !aerial {
-        return;
-    }
-    landing_transition_situation(fighter, *SITUATION_KIND_AIR);
-    fighter.set_int(1, *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
-    if jump {
-        fighter.change_status(FIGHTER_STATUS_KIND_JUMP_AERIAL.into(), true.into());
-        return;
-    }
-    // the air special and aerial checks, with their terms switched on as in a fall. the hooks still
-    // refuse locked specials
-    let boma = fighter.module_accessor;
-    WorkModule::enable_transition_term_group(boma, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_AIR_SPECIAL);
-    WorkModule::enable_transition_term_group(boma, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_AIR_ATTACK);
-    for term in [
-        *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N,
-        *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_S,
-        *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_HI,
-        *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_LW,
-        *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_ATTACK_AIR
-    ] {
-        WorkModule::enable_transition_term(boma, term);
-    }
-    if (special && fighter.sub_transition_group_check_air_special().get_bool())
-    || (aerial && fighter.sub_transition_group_check_air_attack().get_bool()) {
-        return;
-    }
-    // nothing came out: still on the ground, in landing lag
-    landing_transition_situation(fighter, *SITUATION_KIND_GROUND);
-    fighter.set_int(0, *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
-}
-
-// true = the landing has a hitbox out this frame (any of hitbox ids 0-15)
-unsafe fn landing_has_hitbox(fighter: &mut L2CFighterCommon) -> bool {
-    (0..16).any(|id| AttackModule::is_attack(fighter.module_accessor, id, false))
-}
-
-// sets the situation, ground correction and the status script's copy of the situation together
-unsafe fn landing_transition_situation(fighter: &mut L2CFighterCommon, situation: i32) {
-    let correct = if situation == *SITUATION_KIND_AIR { *GROUND_CORRECT_KIND_AIR } else { *GROUND_CORRECT_KIND_GROUND };
-    StatusModule::set_situation_kind(fighter.module_accessor, SituationKind(situation), true);
-    GroundModule::correct(fighter.module_accessor, GroundCorrectKind(correct));
-    fighter.global_table[globals::SITUATION_KIND] = situation.into();
-}
-
 // claude code: Brawl's edge momentum shifting. A special started on the ground just before the edge
 // slides off and restarts as its air version (slide_off_request, lua_bind_hook.rs), which saves the
 // ground speed it left with in EDGE_MOMENTUM_X. That speed glides the fighter on top of the special's
@@ -264,7 +193,6 @@ pub fn install() {
         .on_line(Main, general_statuses::damage::drift_di)
         .on_line(Main, general_statuses::damage::hitstun_z_drop)
         .on_line(Main, attack_air_fastfall_hitfall)
-        .on_line(Main, landing_transition)
         .on_line(Main, edge_momentum_shift)
         .on_line(Main, modes::aura_fighter_frame)
         .on_line(Main, modes::monado_fighter_frame)
