@@ -1,6 +1,9 @@
+// Captain Falcon's Falcon Punch bird: ACMD scripts for the custom versions.
+
 use super::*;
 use config::Special;
 
+// Neutral special, Mighty custom: effects.
 unsafe extern "C" fn effect_specialn_mighty(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -17,6 +20,7 @@ unsafe extern "C" fn effect_specialn_mighty(agent: &mut L2CAgentBase) {
     }
 }
 
+// Neutral special hit, Mighty custom: effects.
 unsafe extern "C" fn effect_specialnhit_mighty(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -37,6 +41,7 @@ unsafe extern "C" fn effect_specialnhit_mighty(agent: &mut L2CAgentBase) {
     }
 }
 
+// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "effect_specialn", 3 => effect_specialn_mighty);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialnhit", 3 => effect_specialnhit_mighty);

@@ -1,5 +1,7 @@
+// Transition hooks: turns off the transitions for features Divergence removes (ledges, dodges)
 use super::*;
 
+// transition term check: switches off ledge and dodge transitions for every fighter
 #[skyline::hook(replace = WorkModule::is_enable_transition_term)]
 unsafe fn is_enable_transition_term_hook(boma: &mut BattleObjectModuleAccessor, flag: i32) -> bool {
     if boma.is_fighter()
@@ -12,10 +14,8 @@ unsafe fn is_enable_transition_term_hook(boma: &mut BattleObjectModuleAccessor, 
         *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_CLIFF_SPEICAL,
         // claude code: dodges are removed, so their inputs are switched off here, before any status
         // acts on them, for everyone (CPUs included). refusing the request alone (removed_dodge_request,
-        // lua_bind_hook.rs) wasn't enough: the status that asked has already been told it changed and
-        // skips the rest of its frame. a CPU spamming airdodge after a jump skipped every frame of the
-        // jump's own code and hung in midair, frozen but drifting (2026-11-19, Kazuya; likely the DJC
-        // floats too)
+        // lua_bind_hook.rs) is too late: the status that asked has already been told it changed and
+        // skips the rest of its frame
         *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_ESCAPE,
         *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_ESCAPE_F,
         *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_ESCAPE_B,
@@ -62,6 +62,7 @@ unsafe fn enable_transition_term_hook(boma: &mut BattleObjectModuleAccessor, fla
     original!()(boma, flag)
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::install_hooks!(
         is_enable_transition_term_hook,

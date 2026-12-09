@@ -1,3 +1,4 @@
+// Celestial Firework's firework article: a smashline clone of Explosive Flame's weapon
 use super::*;
 
 mod status;
@@ -17,6 +18,7 @@ pub static mut GENERATE: i32 = -1;
 // WEAPON_KIND_PALUTENA_EXPLOSIVEFLAME
 pub const ORIGINAL: i32 = 0x110;
 
+// installs this file's hooks
 pub fn install() {
     unsafe {
         GENERATE = smashline::clone_weapon("palutena", "firework", ORIGINAL, false).generate_id;

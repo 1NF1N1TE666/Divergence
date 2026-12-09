@@ -1,3 +1,5 @@
+// Jigglypuff's game hooks: no critical zoom on Wakie Wakie.
+
 use super::*;
 
 // claude code: Wakie Wakie (Sm4sh custom Lw3) has no critical zoom. Jigglypuff's on-attack (main 13.0.4
@@ -13,6 +15,7 @@ unsafe fn purin_wakie_call_critical(boma: *mut BattleObjectModuleAccessor, log: 
     original!()(boma, log, kind, param_struct, a, b, c, d, e)
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::install_hooks!(purin_wakie_call_critical);
 }

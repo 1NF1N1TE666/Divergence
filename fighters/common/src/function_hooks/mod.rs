@@ -1,3 +1,4 @@
+// Function hooks: game functions Divergence replaces or patches for every fighter
 use super::*;
 
 pub mod attack;
@@ -56,6 +57,7 @@ pub unsafe fn is_cpu(boma: &mut BattleObjectModuleAccessor) -> bool {
     !info.is_null() && lua_bind::FighterInformation::is_operation_cpu(info)
 }
 
+// installs every function hook
 pub fn install() {
     attack::install();
     collision::install();

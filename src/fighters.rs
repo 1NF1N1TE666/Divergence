@@ -276,6 +276,7 @@ macro_rules! install_fighters {
     }}
 }
 
+// installs every enabled fighter
 pub fn install() {
     crate::config::scan_movesets();
     common::install();

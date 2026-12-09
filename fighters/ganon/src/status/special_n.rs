@@ -1,3 +1,5 @@
+// Warlock Blade (neutral special custom): Warlock Punch's statuses with the sword and its motions.
+
 use super::*;
 use globals::*;
 
@@ -12,12 +14,14 @@ unsafe fn blade_motions(fighter: &mut L2CFighterCommon, ground: u64, air: u64) {
     MotionModule::change_motion(boma, Hash40::new_raw(motion), 0.0, 1.0, false, 0.0, false, false);
 }
 
+// neutral special with the blade's motions
 unsafe extern "C" fn blade_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let main = smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
     blade_motions(fighter, hash40("special_n2"), hash40("special_air_n2"));
     main
 }
 
+// the turnaround with the blade's motions
 unsafe extern "C" fn blade_turn_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let main = smashline::original_status(Main, fighter, *FIGHTER_GANON_STATUS_KIND_SPECIAL_N_TURN)(fighter);
     blade_motions(fighter, hash40("special_n2_turn"), hash40("special_air_n2_turn"));
@@ -30,7 +34,7 @@ unsafe extern "C" fn blade_exit(fighter: &mut L2CFighterCommon) -> L2CValue {
     0.into()
 }
 
-// Custom::statuses
+// installs the Warlock Blade statuses (for Custom::statuses)
 pub unsafe fn blade(fighter: &mut L2CFighterCommon) {
     let (n, turn) = (*FIGHTER_STATUS_KIND_SPECIAL_N, *FIGHTER_GANON_STATUS_KIND_SPECIAL_N_TURN);
     config::custom_status(fighter, Special::Neutral, n, *LUA_SCRIPT_STATUS_FUNC_STATUS_MAIN, blade_main as *const ());

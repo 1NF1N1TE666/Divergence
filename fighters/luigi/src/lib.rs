@@ -2,6 +2,8 @@
 #![allow(unused)]
 #![allow(non_snake_case)]
 
+// Luigi's entry point: installs the fighter and article scripts and loads the custom params.
+
 pub mod acmd;
 pub mod opff;
 pub mod status;
@@ -56,6 +58,7 @@ const CUSTOM_LISTS: &[(&str, Special)] = &[
     ("param_fireball", Special::Neutral),
 ];
 
+// installs this file's hooks
 pub fn install() {
     config::register_customs(*FIGHTER_KIND_LUIGI, "luigi", CUSTOMS);
     config::custom_params(*FIGHTER_KIND_LUIGI, "luigi", CUSTOM_LISTS, include_str!("../../../romfs/fighter/luigi/param/vl.prcxml"));

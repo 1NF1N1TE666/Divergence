@@ -1,6 +1,9 @@
+// Luigi's fireball: ACMD scripts for the custom versions.
+
 use super::*;
 use config::Special;
 
+// Bouncing version: hitboxes and timing.
 unsafe extern "C" fn game_regular_bouncing(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -18,6 +21,7 @@ unsafe extern "C" fn game_regular_bouncing(agent: &mut L2CAgentBase) {
     }
 }
 
+// Ice version: hitboxes and timing.
 unsafe extern "C" fn game_regular_ice(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -27,6 +31,7 @@ unsafe extern "C" fn game_regular_ice(agent: &mut L2CAgentBase) {
     }
 }
 
+// Ice version: effects.
 unsafe extern "C" fn effect_regular_ice(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -39,6 +44,7 @@ unsafe extern "C" fn effect_regular_ice(agent: &mut L2CAgentBase) {
     }
 }
 
+// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_regular", 2 => game_regular_bouncing, 3 => game_regular_ice);
     config::custom_acmd!(agent, Special::Neutral, "effect_regular", 3 => effect_regular_ice);

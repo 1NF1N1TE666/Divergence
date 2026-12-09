@@ -1,3 +1,5 @@
+// Mr. Game & Watch's per-frame code: the Judge roll fix for the Extreme Judge custom.
+
 use super::*;
 use globals::*;
 use config::Special;
@@ -15,6 +17,7 @@ unsafe extern "C" fn extreme_judge_rng(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// installs this file's hooks
 pub fn install(agent: &mut Agent) {
     agent.on_line(Main, extreme_judge_rng);
 }

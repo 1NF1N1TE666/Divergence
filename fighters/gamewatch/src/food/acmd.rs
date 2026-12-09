@@ -1,6 +1,9 @@
+// Mr. Game & Watch's Chef food: ACMD scripts for the custom versions.
+
 use super::*;
 use config::Special;
 
+// Fish, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_fish_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -9,6 +12,7 @@ unsafe extern "C" fn game_fish_c2(agent: &mut L2CAgentBase) {
     }
 }
 
+// Fish, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_fish_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -17,6 +21,7 @@ unsafe extern "C" fn game_fish_c3(agent: &mut L2CAgentBase) {
     }
 }
 
+// Fried prawns, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_friedprawns_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -25,6 +30,7 @@ unsafe extern "C" fn game_friedprawns_c2(agent: &mut L2CAgentBase) {
     }
 }
 
+// Fried prawns, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_friedprawns_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -33,6 +39,7 @@ unsafe extern "C" fn game_friedprawns_c3(agent: &mut L2CAgentBase) {
     }
 }
 
+// Sausage, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_sausage_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -41,6 +48,7 @@ unsafe extern "C" fn game_sausage_c2(agent: &mut L2CAgentBase) {
     }
 }
 
+// Sausage, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_sausage_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -49,6 +57,7 @@ unsafe extern "C" fn game_sausage_c3(agent: &mut L2CAgentBase) {
     }
 }
 
+// Steak, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_steak_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -57,6 +66,7 @@ unsafe extern "C" fn game_steak_c2(agent: &mut L2CAgentBase) {
     }
 }
 
+// Steak, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_steak_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -65,6 +75,7 @@ unsafe extern "C" fn game_steak_c3(agent: &mut L2CAgentBase) {
     }
 }
 
+// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_fish", 2 => game_fish_c2, 3 => game_fish_c3);
     config::custom_acmd!(agent, Special::Neutral, "game_friedprawns", 2 => game_friedprawns_c2, 3 => game_friedprawns_c3);

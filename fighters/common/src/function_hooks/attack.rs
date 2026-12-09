@@ -1,5 +1,9 @@
+// Hitbox hooks: every ATTACK and ATTACK_ABS call passes through here, so Divergence's
+// global damage scaling, aura mode and reverse-hit rules apply to every fighter and article
 use super::*;
 
+// ATTACK: scales damage (1.2x and Aura), sizes projectiles for aura mode, and turns
+// F/B/POS facing checks into POS so reverse hits follow position (fighters, Luma, Pikmin)
 #[skyline::hook(replace = smash::app::sv_animcmd::ATTACK)]
 unsafe fn attack_replace(lua_state: u64) {
     let mut l2c_agent = L2CAgent::new(lua_state);
@@ -9,11 +13,12 @@ unsafe fn attack_replace(lua_state: u64) {
     crate::fighters::common::divergent_variants::rewrite_attack(sv_system::battle_object_module_accessor(lua_state), &mut hitbox_params);
     let is_autolink = hitbox_params[4].get_i32() >= 362;
     // reverse hits only on hitboxes that already check by position or facing (F, B, POS);
-    // SPEED and other kinds (projectiles etc.) keep their own direction
+    // SPEED and other kinds keep their own direction, and so do most articles (reverse_hit_object)
     let lr_check = hitbox_params[18].get_i32();
-    let can_reverse = lr_check == *ATTACK_LR_CHECK_F || lr_check == *ATTACK_LR_CHECK_B || lr_check == *ATTACK_LR_CHECK_POS;
-    // claude code: aura mode, damage times Aura, and a projectile's size takes it (modes.rs)
     let boma = &mut *sv_system::battle_object_module_accessor(lua_state);
+    let can_reverse = (lr_check == *ATTACK_LR_CHECK_F || lr_check == *ATTACK_LR_CHECK_B || lr_check == *ATTACK_LR_CHECK_POS)
+        && reverse_hit_object(boma);
+    // claude code: aura mode, damage times Aura, and a projectile's size takes it (modes.rs)
     let aura = modes::power_mul(boma);
     modes::scale_projectile(boma);
     for i in 0..36 {
@@ -28,6 +33,38 @@ unsafe fn attack_replace(lua_state: u64) {
     original!()(lua_state);
 }
 
+// claude code: who gets reverse hits: fighters, plus Luma and Pikmin while they fight on their own. No other
+// article or item (a projectile's facing can send a foe the wrong way). Luma Shot / Star Bits and Pikmin Throw keep theirs
+unsafe fn reverse_hit_object(boma: &mut BattleObjectModuleAccessor) -> bool {
+    if boma.is_fighter() {
+        return true;
+    }
+    if !boma.is_weapon() {
+        return false;
+    }
+    let status = StatusModule::status_kind(boma);
+    match boma.kind() {
+        kind if kind == *WEAPON_KIND_ROSETTA_TICO => ![
+            *WEAPON_ROSETTA_TICO_STATUS_KIND_SPECIAL_N_START,
+            *WEAPON_ROSETTA_TICO_STATUS_KIND_SPECIAL_N_CHARGE,
+            *WEAPON_ROSETTA_TICO_STATUS_KIND_SPECIAL_N_SHOOT,
+            *WEAPON_ROSETTA_TICO_STATUS_KIND_SPECIAL_N_END,
+            *WEAPON_ROSETTA_TICO_STATUS_KIND_SPECIAL_S
+        ].contains(&status),
+        kind if kind == *WEAPON_KIND_PIKMIN_PIKMIN => ![
+            *WEAPON_PIKMIN_PIKMIN_STATUS_KIND_SPECIAL_S_START,
+            *WEAPON_PIKMIN_PIKMIN_STATUS_KIND_SPECIAL_S,
+            *WEAPON_PIKMIN_PIKMIN_STATUS_KIND_SPECIAL_S_CLING,
+            *WEAPON_PIKMIN_PIKMIN_STATUS_KIND_SPECIAL_S_CLING_REMOVE,
+            *WEAPON_PIKMIN_PIKMIN_STATUS_KIND_SPECIAL_S_CLING_SLEEP,
+            *WEAPON_PIKMIN_PIKMIN_STATUS_KIND_SPECIAL_S_LANDING
+        ].contains(&status),
+        _ => false
+    }
+}
+
+// ATTACK_ABS: throws and other set hits get the 1.2x damage and Aura multiplier
+// and the throw is noted for later
 #[skyline::hook(replace = smash::app::sv_animcmd::ATTACK_ABS)]
 unsafe fn attack_abs_replace(lua_state: u64) {
     let mut l2c_agent = L2CAgent::new(lua_state);
@@ -61,6 +98,7 @@ unsafe fn get_hitstop_mul(ctx: &mut skyline::hooks::InlineCtx) {
     }
 }
 
+// sets the attack power multiplier read at this point to 1.0
 #[skyline::hook(offset = 0x3dd688, inline)]
 unsafe extern "C" fn attack_module_set_power_hook_pattern(ctx: &mut skyline::hooks::InlineCtx) {
     ctx.registers_f[2].set_s(1.0);
@@ -82,6 +120,7 @@ unsafe fn note_throw(attacker: *mut BattleObjectModuleAccessor, damage: f32, kbg
     }
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::install_hooks!(
         attack_replace,

@@ -3,7 +3,7 @@ use super::*;
 // claude code: no getup mixups. a fighter knocked down lies there with every getup option (stand,
 // roll, getup attack) locked, for as long as the hitstun they still had left when they landed
 // (DOWN_FRAME), then can act straight out of lying the way tumble can act out of the air: CancelModule's
-// cancel and every ground action, but no getups and no automatic stand (2026-11-27, 1NF1N1TE's design). a
+// cancel and every ground action, but no getups and no automatic stand. a
 // launch in hitstun floor-bounces instead of landing (damage.rs), so a tumble landing (hitstun already
 // over) is actionable at once, and only a down that comes while hitstun is still running lies there.
 //
@@ -153,9 +153,8 @@ unsafe fn act_from_lying(fighter: &mut L2CFighterCommon) -> bool {
 
 // claude code: the body of both lying loops (DOWN_WAIT, DOWN_WAIT_CONTINUE), replaced on the ground.
 // vanilla's asks for a getup on any input and after its own timer; with getups sent back to DOWN_WAIT,
-// a held input restarted DOWN_WAIT every frame and a status that's changing every frame never got to
-// act, so the fighter was stuck down. this one never asks for a getup: it lies until the lying time is
-// up, then acts like WAIT. off the ground vanilla's runs
+// a held input would restart DOWN_WAIT every frame and keep the fighter from acting. this one never
+// asks for a getup: it lies until the lying time is up, then acts like WAIT. off the ground vanilla's runs
 #[skyline::hook(replace = L2CFighterCommon_sub_down_wait_common)]
 unsafe fn sub_down_wait_common(fighter: &mut L2CFighterCommon) -> L2CValue {
     if !fighter.is_situation(*SITUATION_KIND_GROUND) {
@@ -174,16 +173,19 @@ unsafe fn status_pre_DownStand(fighter: &mut L2CFighterCommon) -> L2CValue {
     getup_to_lying(fighter)
 }
 
+// getup roll: refused
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_pre_DownStandFb)]
 unsafe fn status_pre_DownStandFb(fighter: &mut L2CFighterCommon) -> L2CValue {
     getup_to_lying(fighter)
 }
 
+// getup attack: refused
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_pre_DownStandAttack)]
 unsafe fn status_pre_DownStandAttack(fighter: &mut L2CFighterCommon) -> L2CValue {
     getup_to_lying(fighter)
 }
 
+// sends a getup back to lying
 unsafe fn getup_to_lying(fighter: &mut L2CFighterCommon) -> L2CValue {
     fighter.boma().set_status_kind_interrupt(*FIGHTER_STATUS_KIND_DOWN_WAIT);
     1.into()
@@ -219,6 +221,7 @@ unsafe fn status_pre_Down(fighter: &mut L2CFighterCommon) -> L2CValue {
     0.into()
 }
 
+// launch check: clears the launch speed-up once the launch ends
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_sub_DamageFlyChkUniq)]
 unsafe fn sub_DamageFlyChkUniq(fighter: &mut L2CFighterCommon) -> L2CValue {
     let ret = call_original!(fighter);
@@ -231,6 +234,7 @@ unsafe fn sub_DamageFlyChkUniq(fighter: &mut L2CFighterCommon) -> L2CValue {
     ret
 }
 
+// installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
         skyline::install_hooks!(
@@ -244,6 +248,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
     }
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::nro::add_hook(nro_hook);
 }

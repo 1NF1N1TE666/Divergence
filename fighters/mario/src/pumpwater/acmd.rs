@@ -1,6 +1,9 @@
+// Mario's F.L.U.D.D. water: ACMD scripts for the custom versions.
+
 use super::*;
 use config::Special;
 
+// Scalding version: hitboxes and timing.
 unsafe extern "C" fn game_regular_scalding(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -10,6 +13,7 @@ unsafe extern "C" fn game_regular_scalding(agent: &mut L2CAgentBase) {
     }
 }
 
+// Pressure version: hitboxes and timing.
 unsafe extern "C" fn game_regular_pressure(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -19,6 +23,7 @@ unsafe extern "C" fn game_regular_pressure(agent: &mut L2CAgentBase) {
     }
 }
 
+// Scalding water clash: effects.
 unsafe extern "C" fn effect_clash_scalding(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -29,6 +34,7 @@ unsafe extern "C" fn effect_clash_scalding(agent: &mut L2CAgentBase) {
     }
 }
 
+// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "game_regular", 2 => game_regular_scalding, 3 => game_regular_pressure);
     config::custom_acmd!(agent, Special::Down, "effect_clash", 2 => effect_clash_scalding);

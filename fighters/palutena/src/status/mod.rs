@@ -1,3 +1,4 @@
+// Palutena statuses: shared helpers for the custom specials that run as their own status
 use super::*;
 use globals::*;
 use config::Special;
@@ -11,6 +12,7 @@ pub mod rocket_jump;
 pub mod lightweight;
 pub mod celestial_firework;
 
+// installs this file's hooks
 pub fn install(agent: &mut Agent) {}
 
 // claude code: smashline on_start runs when the fighter (re)starts: a match start and a training-mode reset
@@ -21,6 +23,7 @@ pub unsafe extern "C" fn reset(fighter: &mut L2CFighterCommon) {
     lightweight::reset(fighter.module_accessor);
 }
 
+// a status script that does nothing
 unsafe extern "C" fn no_script(_fighter: &mut L2CFighterCommon) -> L2CValue {
     0.into()
 }

@@ -2,6 +2,8 @@
 #![allow(unused)]
 #![allow(non_snake_case)]
 
+// Captain Falcon's entry point: installs the fighter and article scripts and loads the custom params.
+
 pub mod acmd;
 pub mod opff;
 pub mod status;
@@ -52,6 +54,7 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Lightning Falcon Kick", special: Special::Down, number: 3, statuses: None },
 ];
 
+// installs this file's hooks
 pub fn install() {
     config::register_customs(*FIGHTER_KIND_CAPTAIN, "captain", CUSTOMS);
     let agent = &mut config::agent("captain");

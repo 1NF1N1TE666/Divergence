@@ -1,5 +1,6 @@
 #![allow(improper_ctypes_definitions)]
 
+// Energy hooks: Divergence's own motion energy update replaces the game's
 use super::*;
 use std::mem::transmute;
 use smash_rs::cpp::simd::{Vector2, Vector3, Vector4};
@@ -11,6 +12,7 @@ use smash_rs::cpp::simd::{Vector2, Vector3, Vector4};
 struct PaddedVec2 { x: f32, y: f32, padding: u64 }
 
 impl PaddedVec2 {
+    // a 2D vector padded to the game's 16-byte layout
     fn new(x: f32, y: f32) -> Self { Self { x, y, padding: 0 } }
 }
 
@@ -50,16 +52,20 @@ struct MotionEnergy {
     update_flag: bool,
 }
 
+// game function: the vanilla motion energy update
 #[skyline::from_offset(0x47bf90)]
 extern "C" fn process_energy(energy: &mut MotionEnergy, boma: &mut BattleObjectModuleAccessor);
 
+// game function: tilts a speed along the ground's slope
 #[skyline::from_offset(0x47b4f0)]
 extern "C" fn adjust_speed_for_ground_normal(speed: Vector2, boma: &mut BattleObjectModuleAccessor) -> Vector2;
 
+// game function: keeps a moving fighter from walking off a ledge
 #[skyline::from_offset(0x6941e0)]
 extern "C" fn handle_cliff(boma: &mut BattleObjectModuleAccessor, vec: &Vector4f) -> Vector4;
 
 impl MotionEnergy {
+    // sets accel, max speed and speed on a motion energy and runs the game's update on it
     unsafe fn set_and_process(&mut self, accel: PaddedVec2, speed_max: PaddedVec2, speed: PaddedVec2, boma: &mut BattleObjectModuleAccessor) {
         self.accel = accel;
         self.speed_max = speed_max;
@@ -69,6 +75,8 @@ impl MotionEnergy {
     }
 }
 
+// motion energy update: moves the fighter by the animation's translation on ground and
+// in the air, following ground slopes and ledges
 #[skyline::hook(offset = 0x6d5cb0)]
 unsafe fn motion_update(energy: &mut MotionEnergy, boma: &mut BattleObjectModuleAccessor) {
     use ResetType::*;
@@ -218,6 +226,7 @@ unsafe fn motion_update(energy: &mut MotionEnergy, boma: &mut BattleObjectModule
     energy.set_and_process(PaddedVec2::new(speed.x - from.x, speed.y - from.y), PaddedVec2::new(-1.0, -1.0), speed, boma);
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::install_hooks!(
         motion_update

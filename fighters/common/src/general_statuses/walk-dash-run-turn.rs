@@ -1,4 +1,4 @@
-// status imports
+// Ground movement statuses: walk, dash, run and turn, mostly HDR's
 use super::*;
 
 // hdr: based on HDR's version (fighters/common/src/general_statuses/dash.rs)
@@ -50,6 +50,7 @@ unsafe fn status_pre_walk(fighter: &mut L2CFighterCommon) -> L2CValue {
     call_original!(fighter)
 }
 
+// walk setup: the original
 #[skyline::hook(replace = L2CFighterCommon_status_Walk_Common)]
 unsafe fn status_walk_common(fighter: &mut L2CFighterCommon) {
     call_original!(fighter);
@@ -95,6 +96,7 @@ unsafe extern "C" fn status_walk_main_common(fighter: &mut L2CFighterCommon, arg
 // DASH
 // ============================================================
 
+// dash setup: the transitions open during the dash
 #[skyline::hook(replace = L2CFighterCommon_status_DashCommon)]
 unsafe fn status_DashCommon(fighter: &mut L2CFighterCommon) {
     WorkModule::enable_transition_term_group(fighter.module_accessor, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_GROUND_JUMP);
@@ -391,8 +393,8 @@ unsafe extern "C" fn status_dash_main_common(fighter: &mut L2CFighterCommon, arg
     // claude code: HDR moonwalk, reworked to work for the whole DASH. holding the stick down past -0.5
     // blocks the dashback so you can moonwalk instead of turning around
     let is_moonwalk = fighter.global_table[STICK_Y].get_f32() <= -0.5;
-    // claude code: HDR perfect pivot, reworked to work for the whole DASH. HDR only allowed it in the first
-    // 3 frames (and the vanilla turn-dash window). now any backdash input, on any dash frame, smash-turns
+    // claude code: HDR perfect pivot, reworked to work for the whole DASH. HDR allows it in the first
+    // 3 frames (and the vanilla turn-dash window). here any backdash input, on any dash frame, smash-turns
     // with the perfect pivot armed; letting go of the stick in TURN then pivots (see turn.rs)
     if !is_moonwalk && is_backdash_input {
         VarModule::on_flag(fighter.battle_object, vars::common::instance::CAN_PERFECT_PIVOT);
@@ -610,6 +612,7 @@ unsafe fn status_pre_run(fighter: &mut L2CFighterCommon) -> L2CValue {
     call_original!(fighter)
 }
 
+// run setup: run motion and the transitions open while running
 #[skyline::hook(replace = L2CFighterCommon_status_Run_Sub)]
 unsafe fn status_run_sub(fighter: &mut L2CFighterCommon) {
     let value: f32 = if fighter.global_table[PREV_STATUS_KIND] == FIGHTER_STATUS_KIND_DASH || fighter.global_table[PREV_STATUS_KIND] == FIGHTER_STATUS_KIND_TURN {
@@ -821,6 +824,7 @@ unsafe fn status_end_turn(fighter: &mut L2CFighterCommon) -> L2CValue {
     0.into()
 }
 
+// installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
         skyline::install_hooks!(
@@ -844,6 +848,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
     }
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::nro::add_hook(nro_hook);
 }

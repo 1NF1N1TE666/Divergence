@@ -48,12 +48,14 @@ pub fn smashline_install() {
     fighters::install();
 }
 
+// skyline entry point
 #[skyline::main(name = "divergence")]
 pub fn main() {
     init();
     fighters::install();
 }
 
+// installs every system, mode and fighter
 pub fn init() {
     offsets::init();
     std::panic::set_hook(Box::new(|info| {
@@ -76,6 +78,7 @@ pub fn init() {
     }));
 }
 
+// shows a skyline error popup
 fn show_error(code: u32, message: &str, details: &str) {
     use skyline::nn::{err, settings};
 

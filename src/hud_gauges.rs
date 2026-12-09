@@ -24,14 +24,17 @@ const VANILLA_PARTS: [&str; 16] = [
 // (fighter folder name, slot) -> top
 static TOPS: Mutex<Vec<(String, usize, f32)>> = Mutex::new(Vec::new());
 
+// little-endian u16 at `at`
 fn u16_at(data: &[u8], at: usize) -> Option<u16> {
     Some(u16::from_le_bytes(data.get(at..at + 2)?.try_into().ok()?))
 }
 
+// little-endian u32 at `at`
 fn u32_at(data: &[u8], at: usize) -> Option<u32> {
     Some(u32::from_le_bytes(data.get(at..at + 4)?.try_into().ok()?))
 }
 
+// little-endian f32 at `at`
 fn f32_at(data: &[u8], at: usize) -> Option<f32> {
     Some(f32::from_le_bytes(data.get(at..at + 4)?.try_into().ok()?))
 }
@@ -43,6 +46,7 @@ struct Sarc {
 }
 
 impl Sarc {
+    // opens a SARC archive, reading only its header and file table
     fn open(path: &Path) -> Option<Sarc> {
         let mut file = File::open(path).ok()?;
         let mut head = [0u8; 0x14];
@@ -78,6 +82,7 @@ impl Sarc {
         Some(Sarc { file, files })
     }
 
+    // one file's bytes out of the archive
     fn read(&mut self, name: &str) -> Option<Vec<u8>> {
         let (at, size) = *self.files.get(name)?;
         let mut data = vec![0u8; size];
@@ -115,6 +120,7 @@ struct Pane {
     alpha: u8,
 }
 
+// a pane section's name, position and size
 fn pane(section: &[u8]) -> Option<Pane> {
     let name = section.get(12..36)?;
     let end = name.iter().position(|byte| *byte == 0).unwrap_or(name.len());

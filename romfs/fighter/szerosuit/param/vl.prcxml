@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<struct>
+  <list hash="param_paralyzer_bullet">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="speed">3.2</float>
+      <float hash="speed_tame">2.2</float>
+      <int hash="life">28</int>
+      <int hash="life_tame">38</int>
+      <int hash="is_penetration">0</int>
+    </struct>
+    <struct index="2">
+      <float hash="speed">0.66</float>
+      <float hash="speed_tame">0.87</float>
+      <int hash="life">36</int>
+      <int hash="life_tame">40</int>
+      <int hash="is_penetration">1</int>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_n">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="offset_x">5.5</float>
+      <float hash="offset_y">0.5</float>
+      <float hash="charge_speed">1</float>
+    </struct>
+    <struct index="2">
+      <float hash="offset_x">3.5</float>
+      <float hash="offset_y">0.5</float>
+      <float hash="charge_speed">1</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_hi">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="air_start_x_mul">0.67</float>
+      <float hash="air_accel_y">0.1</float>
+      <float hash="lr_stick_x">0.3</float>
+      <float hash="dir_mul">0</float>
+      <float hash="dir_stick_x">0.5</float>
+      <float hash="pass_mul">1.4</float>
+      <float hash="air_pass_mul">1.3</float>
+      <float hash="special_hi_trans_move_end_speed_x_mul">1</float>
+      <float hash="special_hi_trans_move_end_speed_y_mul">1</float>
+      <float hash="fall_x_mul">0.4</float>
+      <float hash="landing_frame">53</float>
+    </struct>
+    <struct index="2">
+      <float hash="air_start_x_mul">0.67</float>
+      <float hash="air_accel_y">0.5</float>
+      <float hash="lr_stick_x">0.3</float>
+      <float hash="dir_mul">5</float>
+      <float hash="dir_stick_x">0.5</float>
+      <float hash="pass_mul">0.9</float>
+      <float hash="air_pass_mul">0.9</float>
+      <float hash="special_hi_trans_move_end_speed_x_mul">0.8</float>
+      <float hash="special_hi_trans_move_end_speed_y_mul">1</float>
+      <float hash="fall_x_mul">0.72</float>
+      <float hash="landing_frame">43</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_lw">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="landing_frame">48</float>
+      <float hash="control_speed_x_mul">0.2</float>
+      <float hash="tread_frame">50</float>
+      <float hash="special_lw_area_x">0</float>
+      <float hash="special_lw_area_y">0</float>
+      <float hash="special_lw_area_w">9</float>
+      <float hash="special_lw_area_h">9</float>
+      <float hash="special_lw_jump_xspd">0.7</float>
+      <float hash="special_lw_jump_xspd_max">1.3</float>
+      <float hash="special_lw_jump_yspd">2.683</float>
+      <float hash="special_lw_kick_reverse_stick_x">0.5</float>
+      <float hash="0x20d1e96164">-2.8</float>
+      <float hash="0x206812ba8c">-1.4</float>
+      <hash40 hash="map_coll_joint">kneer</hash40>
+      <float hash="map_coll_offset_x">5.5</float>
+      <float hash="map_coll_offset_y">0</float>
+      <float hash="map_coll_offset_z">0</float>
+      <int hash="special_lw_wall_jump_max">3</int>
+      <float hash="speed_mul">1.1</float>
+    </struct>
+    <struct index="2">
+      <float hash="landing_frame">30</float>
+      <float hash="control_speed_x_mul">0</float>
+      <float hash="tread_frame">36</float>
+      <float hash="special_lw_area_x">0</float>
+      <float hash="special_lw_area_y">0</float>
+      <float hash="special_lw_area_w">8</float>
+      <float hash="special_lw_area_h">8</float>
+      <float hash="special_lw_jump_xspd">0.7</float>
+      <float hash="special_lw_jump_xspd_max">1</float>
+      <float hash="special_lw_jump_yspd">1.687</float>
+      <float hash="special_lw_kick_reverse_stick_x">0.5</float>
+      <float hash="0x20d1e96164">0.5</float>
+      <float hash="0x206812ba8c">1.8</float>
+      <hash40 hash="map_coll_joint">kneer</hash40>
+      <float hash="map_coll_offset_x">5.5</float>
+      <float hash="map_coll_offset_y">0</float>
+      <float hash="map_coll_offset_z">0</float>
+      <int hash="special_lw_wall_jump_max">3</int>
+      <float hash="speed_mul">1.3</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+</struct>

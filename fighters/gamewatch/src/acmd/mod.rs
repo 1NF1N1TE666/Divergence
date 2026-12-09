@@ -1,3 +1,5 @@
+// Mr. Game & Watch's ACMD scripts, split by move type.
+
 use super::*;
 
 mod ground;
@@ -8,6 +10,7 @@ mod specials;
 mod throws;
 mod other;
 
+// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     ground::install(agent);
     tilts::install(agent);

@@ -15,8 +15,7 @@ const START_MUL_X_GROUND: f32 = 0.35;
 const START_MUL_Y_AIR: f32 = 0.15;
 const START_GRAVITY_MUL: f32 = 0.2;
 const FIRE_Y_GROUND: f32 = 3.3;
-// sheet row 34 (0.95) read as a raw speed gave a 3-unit rise (1NF1N1TE, 2026-12-02: no height in the air). It is the
-// air launch as a share of the ground one: 3.3 x 0.95
+// sheet row 34 (0.95) is the air launch as a share of the ground one: 3.3 x 0.95
 const FIRE_Y_AIR: f32 = FIRE_Y_GROUND * 0.95;
 // air control in flight: half the fighter's air acceleration, her usual top air speed
 const ACCEL_MUL: f32 = 0.5;
@@ -33,6 +32,7 @@ struct Rocket { phase: Phase, timer: i32, speed: f32 }
 
 static mut ROCKETS: [Rocket; 8] = [Rocket { phase: Phase::Start, timer: 0, speed: 0.0 }; 8];
 
+// this fighter's rocket state
 unsafe fn rocket(boma: *mut BattleObjectModuleAccessor) -> &'static mut Rocket {
     &mut ROCKETS[entry(boma)]
 }
@@ -59,6 +59,7 @@ unsafe fn start_motion(fighter: &mut L2CFighterCommon, inherit: bool) {
     }
 }
 
+// status main: startup for the situation, then the loop
 unsafe extern "C" fn rocket_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     *rocket(boma) = Rocket { phase: Phase::Start, timer: 0, speed: 0.0 };
@@ -66,6 +67,7 @@ unsafe extern "C" fn rocket_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     fighter.sub_shift_status_main(L2CValue::Ptr(rocket_main_loop as *const () as _))
 }
 
+// status main loop: startup, blast launch, then helpless fall
 unsafe extern "C" fn rocket_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     let state = rocket(boma);
@@ -109,6 +111,7 @@ unsafe extern "C" fn rocket_main_loop(fighter: &mut L2CFighterCommon) -> L2CValu
     0.into()
 }
 
+// status end: clears the rocket state
 unsafe extern "C" fn rocket_end(fighter: &mut L2CFighterCommon) -> L2CValue {
     macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_final_gliderjump"), false, false);
     0.into()

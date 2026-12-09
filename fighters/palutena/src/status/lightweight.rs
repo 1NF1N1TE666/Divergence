@@ -58,10 +58,12 @@ struct Light { buff: i32, slow: i32, cooldown: i32, started: bool }
 
 static mut LIGHTS: [Light; 8] = [Light { buff: 0, slow: 0, cooldown: 0, started: false }; 8];
 
+// this fighter's Lightweight state
 unsafe fn light(boma: *mut BattleObjectModuleAccessor) -> &'static mut Light {
     &mut LIGHTS[entry(boma)]
 }
 
+// true on the ground
 unsafe fn grounded(fighter: &mut L2CFighterCommon) -> bool {
     fighter.global_table[SITUATION_KIND] == SITUATION_KIND_GROUND
 }
@@ -90,6 +92,7 @@ unsafe fn pose(fighter: &mut L2CFighterCommon, inherit: bool) {
     }
 }
 
+// status main: pose for the situation, then the loop
 unsafe extern "C" fn light_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     let state = light(boma);
@@ -103,6 +106,7 @@ unsafe extern "C" fn light_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     fighter.sub_shift_status_main(L2CValue::Ptr(light_main_loop as *const () as _))
 }
 
+// status main loop: the pose, then wait or fall when it ends
 unsafe extern "C" fn light_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     let state = light(boma);
@@ -134,6 +138,7 @@ unsafe extern "C" fn light_end(fighter: &mut L2CFighterCommon) -> L2CValue {
 // Speed's ready alarm (1NF1N1TE's pick, 2026-12-02; the cyan sys_status_speed_up flashes read as blinking)
 const TWINKLE_EVERY: i32 = 30;
 
+// every frame: counts down the buff, slowdown and cooldown
 pub unsafe extern "C" fn timers(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
     let state = light(boma);

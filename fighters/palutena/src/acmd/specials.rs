@@ -1,8 +1,10 @@
+// Palutena special scripts: Sm4sh custom specials and the reflect motions Reflect Barrier shares
 use super::*;
 use config::Special;
 use super::super::status::special_s;
 use super::super::status::special_n::REHIT;
 
+// Reflect Barrier: game script
 unsafe extern "C" fn game_speciallwreflect_s1(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -28,6 +30,7 @@ unsafe extern "C" fn game_speciallwreflect_s1(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
+// Reflect Barrier: effects
 unsafe extern "C" fn effect_speciallwreflect_s1(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -47,6 +50,7 @@ unsafe extern "C" fn effect_speciallwreflect_s1(agent: &mut L2CAgentBase) {
     }
 }
 
+// Reflect Barrier: sounds
 unsafe extern "C" fn sound_speciallwreflect_s1(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 5.0);
@@ -55,6 +59,7 @@ unsafe extern "C" fn sound_speciallwreflect_s1(agent: &mut L2CAgentBase) {
     }
 }
 
+// Reflect Barrier: rumble and expression
 unsafe extern "C" fn expression_speciallwreflect_s1(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -71,6 +76,7 @@ unsafe extern "C" fn expression_speciallwreflect_s1(agent: &mut L2CAgentBase) {
 // Reflect Barrier's scripts, anything else Ultimate's (and a Counter board makes the old barrier one plain)
 macro_rules! reflect_scripts {
     ($agent:expr, $($name:literal => $barrier:ident, $vanilla:literal),+) => {$({
+        // runs the barrier script in Reflect Barrier, else forgets the board and runs vanilla
         unsafe extern "C" fn script(agent: &mut L2CAgentBase) {
             if special_s::in_barrier(agent.module_accessor) {
                 $barrier(agent);
@@ -87,12 +93,14 @@ macro_rules! reflect_scripts {
     })+};
 }
 
+// Jump Glide: game script
 unsafe extern "C" fn game_specialhi2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         notify_event_msc_cmd!(agent, Hash40::new_raw(0x2127e37c07), *GROUND_CLIFF_CHECK_KIND_ALWAYS_BOTH_SIDES);
     }
 }
 
+// Jump Glide: effects
 unsafe extern "C" fn effect_specialhi2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -105,6 +113,7 @@ unsafe extern "C" fn effect_specialhi2(agent: &mut L2CAgentBase) {
     }
 }
 
+// Jump Glide (air): effects
 unsafe extern "C" fn effect_specialairhi2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -121,6 +130,7 @@ unsafe extern "C" fn effect_specialairhi2(agent: &mut L2CAgentBase) {
     }
 }
 
+// Jump Glide: sounds
 unsafe extern "C" fn sound_specialhi2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -134,6 +144,7 @@ unsafe extern "C" fn sound_specialhi2(agent: &mut L2CAgentBase) {
     }
 }
 
+// Rocket Jump startup: effects
 unsafe extern "C" fn effect_specialhi3start(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -146,6 +157,7 @@ unsafe extern "C" fn effect_specialhi3start(agent: &mut L2CAgentBase) {
     }
 }
 
+// Rocket Jump startup (air): effects
 unsafe extern "C" fn effect_specialairhi3start(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW_ALPHA(agent, Hash40::new("palutena_backlight"), Hash40::new("top"), 1, 21, 3, 0, -110, 0, 1, true, 0.7);
@@ -153,6 +165,7 @@ unsafe extern "C" fn effect_specialairhi3start(agent: &mut L2CAgentBase) {
     }
 }
 
+// Rocket Jump launch: game script
 unsafe extern "C" fn game_specialhi3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -169,6 +182,7 @@ unsafe extern "C" fn game_specialhi3(agent: &mut L2CAgentBase) {
     }
 }
 
+// Rocket Jump launch (air): game script
 unsafe extern "C" fn game_specialairhi3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -186,6 +200,7 @@ unsafe extern "C" fn game_specialairhi3(agent: &mut L2CAgentBase) {
     }
 }
 
+// Rocket Jump launch: effects
 unsafe extern "C" fn effect_specialhi3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -199,9 +214,11 @@ unsafe extern "C" fn effect_specialhi3(agent: &mut L2CAgentBase) {
     }
 }
 
+// Rocket Jump startup: sounds
 unsafe extern "C" fn sound_specialhi3start(agent: &mut L2CAgentBase) {
 }
 
+// Rocket Jump launch: sounds
 unsafe extern "C" fn sound_specialhi3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 2.0);
@@ -211,10 +228,12 @@ unsafe extern "C" fn sound_specialhi3(agent: &mut L2CAgentBase) {
     }
 }
 
+// Lightweight: game script
 unsafe extern "C" fn game_speciallw2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.5);
 }
 
+// Lightweight: effects
 unsafe extern "C" fn effect_speciallw2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 2.0);
@@ -234,6 +253,7 @@ unsafe extern "C" fn effect_speciallw2(agent: &mut L2CAgentBase) {
     }
 }
 
+// Lightweight: sounds
 unsafe extern "C" fn sound_speciallw2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -243,6 +263,7 @@ unsafe extern "C" fn sound_speciallw2(agent: &mut L2CAgentBase) {
     }
 }
 
+// Lightweight: rumble and expression
 unsafe extern "C" fn expression_speciallw2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -251,6 +272,7 @@ unsafe extern "C" fn expression_speciallw2(agent: &mut L2CAgentBase) {
     }
 }
 
+// Celestial Firework: game script
 unsafe extern "C" fn game_speciallw3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -265,6 +287,7 @@ unsafe extern "C" fn game_speciallw3(agent: &mut L2CAgentBase) {
     }
 }
 
+// Celestial Firework: effects
 unsafe extern "C" fn effect_speciallw3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 15.0);
@@ -274,6 +297,7 @@ unsafe extern "C" fn effect_speciallw3(agent: &mut L2CAgentBase) {
     }
 }
 
+// Celestial Firework: sounds
 unsafe extern "C" fn sound_speciallw3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 12.0);
@@ -283,6 +307,7 @@ unsafe extern "C" fn sound_speciallw3(agent: &mut L2CAgentBase) {
     }
 }
 
+// Celestial Firework: rumble and expression
 unsafe extern "C" fn expression_speciallw3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -296,7 +321,7 @@ unsafe extern "C" fn expression_speciallw3(agent: &mut L2CAgentBase) {
 }
 
 // Sm4sh's three light boxes (1% x Autoreticle's Ultimate damage ratio 3.5 / 2.9), air and ground targets apart.
-// 1NF1N1TE 2026-12-04: all knockback deleted (kbg, fkb, bkb 0), so they damage with no flinch and no push
+// all knockback deleted (kbg, fkb, bkb 0), so they damage with no flinch and no push
 // Heavenly Light (Sm4sh custom N3): the hold loop motion special_n3 (41 frames) reruns this each loop, so the
 // boxes stay up through the whole hold. The end motion clears them
 unsafe extern "C" fn game_specialn3(agent: &mut L2CAgentBase) {
@@ -307,12 +332,14 @@ unsafe extern "C" fn game_specialn3(agent: &mut L2CAgentBase) {
     }
 }
 
+// Heavenly Light end: game script
 unsafe extern "C" fn game_specialn3end(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         AttackModule::clear_all(agent.boma());
     }
 }
 
+// installs this file's hooks
 pub fn install(agent: &mut Agent) {
     agent.acmd("game_specialn3", game_specialn3, Priority::Low);
     agent.acmd("game_specialairn3", game_specialn3, Priority::Low);

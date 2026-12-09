@@ -32,6 +32,7 @@ struct Missile { phase: Phase, timer: i32 }
 
 static mut MISSILES: [Missile; 8] = [Missile { phase: Phase::Start, timer: 0 }; 8];
 
+// this fighter's missile state
 unsafe fn missile(boma: *mut BattleObjectModuleAccessor) -> &'static mut Missile {
     &mut MISSILES[entry(boma)]
 }
@@ -73,6 +74,7 @@ unsafe fn set_motion(fighter: &mut L2CFighterCommon, inherit: bool, vx: f32, vy:
     }
 }
 
+// flight over: hitboxes and flight effects off
 unsafe fn flight_off(fighter: &mut L2CFighterCommon) {
     AttackModule::clear_all(fighter.module_accessor);
     for effect in ["palutena_final_gliderjump", "sys_damage_fire_fly", "sys_flyroll_smoke"] {
@@ -80,6 +82,7 @@ unsafe fn flight_off(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// status main: first phase, then the loop
 unsafe extern "C" fn missile_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     *missile(boma) = Missile { phase: Phase::Start, timer: 0 };
@@ -87,6 +90,7 @@ unsafe extern "C" fn missile_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     fighter.sub_shift_status_main(L2CValue::Ptr(missile_main_loop as *const () as _))
 }
 
+// status main loop: startup, flight and the landing or fall after it
 unsafe extern "C" fn missile_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     let state = missile(boma);
@@ -154,6 +158,7 @@ unsafe extern "C" fn missile_main_loop(fighter: &mut L2CFighterCommon) -> L2CVal
     0.into()
 }
 
+// status end: flight effects and hitboxes off
 unsafe extern "C" fn missile_end(fighter: &mut L2CFighterCommon) -> L2CValue {
     flight_off(fighter);
     macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_backlight"), false, false);

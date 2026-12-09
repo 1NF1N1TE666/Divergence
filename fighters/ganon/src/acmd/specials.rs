@@ -1,6 +1,9 @@
+// Ganondorf's special move scripts: game, effect, sound and expression for each custom.
+
 use super::*;
 use config::Special;
 
+// spawns Ganondorf's sword article
 unsafe fn draw_sword(boma: &mut BattleObjectModuleAccessor) {
     ArticleModule::generate_article(boma, *FIGHTER_GANON_GENERATE_ARTICLE_SWORD, false, -1);
     if !ArticleModule::is_exist(boma, *FIGHTER_GANON_GENERATE_ARTICLE_SWORD) {
@@ -14,6 +17,7 @@ unsafe fn draw_sword(boma: &mut BattleObjectModuleAccessor) {
     LinkModule::set_constraint_rot_offset(sword, &Vector3f { x: 0.0, y: 0.0, z: 0.0 });
 }
 
+// Neutral special, Blade custom: hitboxes and timing.
 unsafe extern "C" fn game_specialn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -69,6 +73,7 @@ unsafe extern "C" fn game_specialn_blade(agent: &mut L2CAgentBase) {
     }
 }
 
+// Neutral special turn, Blade custom: hitboxes and timing.
 unsafe extern "C" fn game_specialnturn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -127,6 +132,7 @@ unsafe extern "C" fn game_specialnturn_blade(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air neutral special, Blade custom: hitboxes and timing.
 unsafe extern "C" fn game_specialairn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -184,6 +190,7 @@ unsafe extern "C" fn game_specialairn_blade(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air neutral special turn, Blade custom: hitboxes and timing.
 unsafe extern "C" fn game_specialairnturn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -240,6 +247,7 @@ unsafe extern "C" fn game_specialairnturn_blade(agent: &mut L2CAgentBase) {
     }
 }
 
+// effect for the Thrust custom's blast, placed from the left arm
 unsafe fn thrust_blast(agent: &mut L2CAgentBase, rot_y: f32, scale: f32) {
     let boma = agent.boma();
     let spot = &mut Vector3f { x: 0.0, y: 0.0, z: 0.0 };
@@ -250,6 +258,7 @@ unsafe fn thrust_blast(agent: &mut L2CAgentBase, rot_y: f32, scale: f32) {
     EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken"), Hash40::new("top"), 0, y, z, 0, rot_y, 0, scale, true);
 }
 
+// Neutral special, Thrust custom: hitboxes and timing.
 unsafe extern "C" fn game_specialn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -277,6 +286,7 @@ unsafe extern "C" fn game_specialn_thrust(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
+// Neutral special turn, Thrust custom: hitboxes and timing.
 unsafe extern "C" fn game_specialnturn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -304,6 +314,7 @@ unsafe extern "C" fn game_specialnturn_thrust(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
+// Air neutral special, Thrust custom: hitboxes and timing.
 unsafe extern "C" fn game_specialairn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -337,6 +348,7 @@ unsafe extern "C" fn game_specialairn_thrust(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
+// Air neutral special turn, Thrust custom: hitboxes and timing.
 unsafe extern "C" fn game_specialairnturn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -370,6 +382,7 @@ unsafe extern "C" fn game_specialairnturn_thrust(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
+// Neutral special, Blade custom: effects.
 unsafe extern "C" fn effect_specialn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -405,6 +418,7 @@ unsafe extern "C" fn effect_specialn_blade(agent: &mut L2CAgentBase) {
     }
 }
 
+// Neutral special, Thrust custom: effects.
 unsafe extern "C" fn effect_specialn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -436,6 +450,7 @@ unsafe extern "C" fn effect_specialn_thrust(agent: &mut L2CAgentBase) {
     }
 }
 
+// Neutral special, Blade custom: sounds.
 unsafe extern "C" fn sound_specialn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -454,6 +469,7 @@ unsafe extern "C" fn sound_specialn_blade(agent: &mut L2CAgentBase) {
     }
 }
 
+// Neutral special, Thrust custom: sounds.
 unsafe extern "C" fn sound_specialn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -472,6 +488,7 @@ unsafe extern "C" fn sound_specialn_thrust(agent: &mut L2CAgentBase) {
     }
 }
 
+// Neutral special, Blade custom: rumble and camera.
 unsafe extern "C" fn expression_specialn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -526,6 +543,7 @@ unsafe extern "C" fn expression_specialn_blade(agent: &mut L2CAgentBase) {
     }
 }
 
+// Neutral special, Thrust custom: rumble and camera.
 unsafe extern "C" fn expression_specialn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -567,6 +585,7 @@ unsafe extern "C" fn expression_specialn_thrust(agent: &mut L2CAgentBase) {
     }
 }
 
+// Neutral special turn, Blade custom: effects.
 unsafe extern "C" fn effect_specialnturn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -602,6 +621,7 @@ unsafe extern "C" fn effect_specialnturn_blade(agent: &mut L2CAgentBase) {
     }
 }
 
+// Neutral special turn, Thrust custom: effects.
 unsafe extern "C" fn effect_specialnturn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -633,6 +653,7 @@ unsafe extern "C" fn effect_specialnturn_thrust(agent: &mut L2CAgentBase) {
     }
 }
 
+// Neutral special turn, Blade custom: sounds.
 unsafe extern "C" fn sound_specialnturn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -649,6 +670,7 @@ unsafe extern "C" fn sound_specialnturn_blade(agent: &mut L2CAgentBase) {
     }
 }
 
+// Neutral special turn, Thrust custom: sounds.
 unsafe extern "C" fn sound_specialnturn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -665,6 +687,7 @@ unsafe extern "C" fn sound_specialnturn_thrust(agent: &mut L2CAgentBase) {
     }
 }
 
+// Neutral special turn, Blade custom: rumble and camera.
 unsafe extern "C" fn expression_specialnturn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -719,6 +742,7 @@ unsafe extern "C" fn expression_specialnturn_blade(agent: &mut L2CAgentBase) {
     }
 }
 
+// Neutral special turn, Thrust custom: rumble and camera.
 unsafe extern "C" fn expression_specialnturn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -760,6 +784,7 @@ unsafe extern "C" fn expression_specialnturn_thrust(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air neutral special, Blade custom: effects.
 unsafe extern "C" fn effect_specialairn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -787,6 +812,7 @@ unsafe extern "C" fn effect_specialairn_blade(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air neutral special, Thrust custom: effects.
 unsafe extern "C" fn effect_specialairn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -810,6 +836,7 @@ unsafe extern "C" fn effect_specialairn_thrust(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air neutral special, Blade custom: rumble and camera.
 unsafe extern "C" fn expression_specialairn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -864,6 +891,7 @@ unsafe extern "C" fn expression_specialairn_blade(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air neutral special, Thrust custom: rumble and camera.
 unsafe extern "C" fn expression_specialairn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -905,6 +933,7 @@ unsafe extern "C" fn expression_specialairn_thrust(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air neutral special turn, Blade custom: effects.
 unsafe extern "C" fn effect_specialairnturn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -932,6 +961,7 @@ unsafe extern "C" fn effect_specialairnturn_blade(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air neutral special turn, Thrust custom: effects.
 unsafe extern "C" fn effect_specialairnturn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -955,6 +985,7 @@ unsafe extern "C" fn effect_specialairnturn_thrust(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air neutral special turn, Blade custom: rumble and camera.
 unsafe extern "C" fn expression_specialairnturn_blade(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1001,6 +1032,7 @@ unsafe extern "C" fn expression_specialairnturn_blade(agent: &mut L2CAgentBase) 
     }
 }
 
+// Air neutral special turn, Thrust custom: rumble and camera.
 unsafe extern "C" fn expression_specialairnturn_thrust(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1042,6 +1074,7 @@ unsafe extern "C" fn expression_specialairnturn_thrust(agent: &mut L2CAgentBase)
     }
 }
 
+// Side special start, Wave custom: hitboxes and timing.
 unsafe extern "C" fn game_specialsstart_wave(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1085,6 +1118,7 @@ unsafe extern "C" fn game_specialsstart_wave(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
+// Air side special start, Wave custom: hitboxes and timing.
 unsafe extern "C" fn game_specialairsstart_wave(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1124,6 +1158,7 @@ unsafe extern "C" fn game_specialairsstart_wave(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
+// Side special, Wave custom: hitboxes and timing.
 unsafe extern "C" fn game_specials_wave(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1158,6 +1193,7 @@ unsafe extern "C" fn game_specials_wave(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air side special, Wave custom: hitboxes and timing.
 unsafe extern "C" fn game_specialairs_wave(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1180,6 +1216,7 @@ unsafe extern "C" fn game_specialairs_wave(agent: &mut L2CAgentBase) {
     }
 }
 
+// Side special start, Chain custom: hitboxes and timing.
 unsafe extern "C" fn game_specialsstart_chain(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1247,6 +1284,7 @@ unsafe extern "C" fn game_specialsstart_chain(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.5);
 }
 
+// Air side special start, Chain custom: hitboxes and timing.
 unsafe extern "C" fn game_specialairsstart_chain(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1290,6 +1328,7 @@ unsafe extern "C" fn game_specialairsstart_chain(agent: &mut L2CAgentBase) {
     }
 }
 
+// Side special start, Wave custom: effects.
 unsafe extern "C" fn effect_specialsstart_wave(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1318,6 +1357,7 @@ unsafe extern "C" fn effect_specialsstart_wave(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air side special start, Wave custom: effects.
 unsafe extern "C" fn effect_specialairsstart_wave(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1331,6 +1371,7 @@ unsafe extern "C" fn effect_specialairsstart_wave(agent: &mut L2CAgentBase) {
     }
 }
 
+// Side special, Wave custom: effects.
 unsafe extern "C" fn effect_specials_wave(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1348,6 +1389,7 @@ unsafe extern "C" fn effect_specials_wave(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air side special, Wave custom: effects.
 unsafe extern "C" fn effect_specialairs_wave(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1365,6 +1407,7 @@ unsafe extern "C" fn effect_specialairs_wave(agent: &mut L2CAgentBase) {
     }
 }
 
+// Side special start, Chain custom: effects.
 unsafe extern "C" fn effect_specialsstart_chain(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1398,6 +1441,7 @@ unsafe extern "C" fn effect_specialsstart_chain(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air side special start, Chain custom: effects.
 unsafe extern "C" fn effect_specialairsstart_chain(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1421,6 +1465,7 @@ unsafe extern "C" fn effect_specialairsstart_chain(agent: &mut L2CAgentBase) {
     }
 }
 
+// Side special start, Wave custom: sounds.
 unsafe extern "C" fn sound_specialsstart_wave(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1443,6 +1488,7 @@ unsafe extern "C" fn sound_specialsstart_wave(agent: &mut L2CAgentBase) {
     }
 }
 
+// Side special start, Chain custom: sounds.
 unsafe extern "C" fn sound_specialsstart_chain(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1465,6 +1511,7 @@ unsafe extern "C" fn sound_specialsstart_chain(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air side special start, Wave custom: sounds.
 unsafe extern "C" fn sound_specialairsstart_wave(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1479,6 +1526,7 @@ unsafe extern "C" fn sound_specialairsstart_wave(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air side special start, Chain custom: sounds.
 unsafe extern "C" fn sound_specialairsstart_chain(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1493,6 +1541,7 @@ unsafe extern "C" fn sound_specialairsstart_chain(agent: &mut L2CAgentBase) {
     }
 }
 
+// Up special, Fists custom: hitboxes and timing.
 unsafe extern "C" fn game_specialhi_fists(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1548,6 +1597,7 @@ unsafe extern "C" fn game_specialhi_fists(agent: &mut L2CAgentBase) {
     }
 }
 
+// Up special, Vault custom: hitboxes and timing.
 unsafe extern "C" fn game_specialhi_vault(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1607,6 +1657,7 @@ unsafe extern "C" fn game_specialhi_vault(agent: &mut L2CAgentBase) {
     }
 }
 
+// Up special catch, Vault custom: hitboxes and timing.
 unsafe extern "C" fn game_specialhicatch_vault(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1625,6 +1676,7 @@ unsafe extern "C" fn game_specialhicatch_vault(agent: &mut L2CAgentBase) {
     }
 }
 
+// Up special throw, Vault custom: hitboxes and timing.
 unsafe extern "C" fn game_specialhithrow_vault(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1648,6 +1700,7 @@ unsafe extern "C" fn game_specialhithrow_vault(agent: &mut L2CAgentBase) {
     }
 }
 
+// Up special, Fists custom: effects.
 unsafe extern "C" fn effect_specialhi_fists(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1676,6 +1729,7 @@ unsafe extern "C" fn effect_specialhi_fists(agent: &mut L2CAgentBase) {
     }
 }
 
+// Up special, Vault custom: effects.
 unsafe extern "C" fn effect_specialhi_vault(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1712,6 +1766,7 @@ unsafe extern "C" fn effect_specialhi_vault(agent: &mut L2CAgentBase) {
     }
 }
 
+// Up special, Fists custom: sounds.
 unsafe extern "C" fn sound_specialhi_fists(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1734,6 +1789,7 @@ unsafe extern "C" fn sound_specialhi_fists(agent: &mut L2CAgentBase) {
     }
 }
 
+// Up special, Vault custom: sounds.
 unsafe extern "C" fn sound_specialhi_vault(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1756,6 +1812,7 @@ unsafe extern "C" fn sound_specialhi_vault(agent: &mut L2CAgentBase) {
     }
 }
 
+// Up special, Fists custom: rumble and camera.
 unsafe extern "C" fn expression_specialhi_fists(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1780,6 +1837,7 @@ unsafe extern "C" fn expression_specialhi_fists(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air up special, Fists custom: rumble and camera.
 unsafe extern "C" fn expression_specialairhi_fists(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1797,6 +1855,7 @@ unsafe extern "C" fn expression_specialairhi_fists(agent: &mut L2CAgentBase) {
     }
 }
 
+// Down special, Dropkick custom: hitboxes and timing.
 unsafe extern "C" fn game_speciallw_dropkick(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1857,6 +1916,7 @@ unsafe extern "C" fn game_speciallw_dropkick(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air down special, Dropkick custom: hitboxes and timing.
 unsafe extern "C" fn game_specialairlw_dropkick(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1890,6 +1950,7 @@ unsafe extern "C" fn game_specialairlw_dropkick(agent: &mut L2CAgentBase) {
     }
 }
 
+// Down special, Assault custom: hitboxes and timing.
 unsafe extern "C" fn game_speciallw_assault(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1934,6 +1995,7 @@ unsafe extern "C" fn game_speciallw_assault(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air down special, Assault custom: hitboxes and timing.
 unsafe extern "C" fn game_specialairlw_assault(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1974,6 +2036,7 @@ unsafe extern "C" fn game_specialairlw_assault(agent: &mut L2CAgentBase) {
     }
 }
 
+// Down special end, Dropkick custom: hitboxes and timing.
 unsafe extern "C" fn game_speciallwend_dropkick(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1991,6 +2054,7 @@ unsafe extern "C" fn game_speciallwend_dropkick(agent: &mut L2CAgentBase) {
     }
 }
 
+// Down special end, Assault custom: hitboxes and timing.
 unsafe extern "C" fn game_speciallwend_assault(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -2005,6 +2069,7 @@ unsafe extern "C" fn game_speciallwend_assault(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air down special end, Dropkick custom: hitboxes and timing.
 unsafe extern "C" fn game_specialairlwend_dropkick(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -2027,6 +2092,7 @@ unsafe extern "C" fn game_specialairlwend_dropkick(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.5);
 }
 
+// Air down special end, Assault custom: hitboxes and timing.
 unsafe extern "C" fn game_specialairlwend_assault(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -2047,6 +2113,7 @@ unsafe extern "C" fn game_specialairlwend_assault(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air down special end air, Dropkick custom: hitboxes and timing.
 unsafe extern "C" fn game_specialairlwendair_dropkick(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -2056,6 +2123,7 @@ unsafe extern "C" fn game_specialairlwendair_dropkick(agent: &mut L2CAgentBase) 
     }
 }
 
+// Down special, Dropkick custom: effects.
 unsafe extern "C" fn effect_speciallw_dropkick(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -2085,6 +2153,7 @@ unsafe extern "C" fn effect_speciallw_dropkick(agent: &mut L2CAgentBase) {
     }
 }
 
+// Down special, Assault custom: effects.
 unsafe extern "C" fn effect_speciallw_assault(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -2115,6 +2184,7 @@ unsafe extern "C" fn effect_speciallw_assault(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air down special, Dropkick custom: effects.
 unsafe extern "C" fn effect_specialairlw_dropkick(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -2131,6 +2201,7 @@ unsafe extern "C" fn effect_specialairlw_dropkick(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air down special, Assault custom: effects.
 unsafe extern "C" fn effect_specialairlw_assault(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -2147,6 +2218,7 @@ unsafe extern "C" fn effect_specialairlw_assault(agent: &mut L2CAgentBase) {
     }
 }
 
+// Down special, Dropkick custom: sounds.
 unsafe extern "C" fn sound_speciallw_dropkick(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -2161,6 +2233,7 @@ unsafe extern "C" fn sound_speciallw_dropkick(agent: &mut L2CAgentBase) {
     }
 }
 
+// Down special, Assault custom: sounds.
 unsafe extern "C" fn sound_speciallw_assault(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -2175,6 +2248,7 @@ unsafe extern "C" fn sound_speciallw_assault(agent: &mut L2CAgentBase) {
     }
 }
 
+// Air down special, Assault custom: sounds.
 unsafe extern "C" fn sound_specialairlw_assault(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -2189,6 +2263,7 @@ unsafe extern "C" fn sound_specialairlw_assault(agent: &mut L2CAgentBase) {
     }
 }
 
+// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_specialn", 2 => game_specialn_blade, 3 => game_specialn_thrust);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialn", 2 => effect_specialn_blade, 3 => effect_specialn_thrust);

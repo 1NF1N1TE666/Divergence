@@ -32,10 +32,12 @@ struct Run { timer: i32, speed: f32, cooldown: i32, carry: f32 }
 
 static mut RUNS: [Run; 8] = [Run { timer: 0, speed: 0.0, cooldown: 0, carry: 0.0 }; 8];
 
+// this fighter's run state
 unsafe fn run(boma: *mut BattleObjectModuleAccessor) -> &'static mut Run {
     &mut RUNS[entry(boma)]
 }
 
+// true on the ground
 unsafe fn grounded(fighter: &mut L2CFighterCommon) -> bool {
     fighter.global_table[SITUATION_KIND] == SITUATION_KIND_GROUND
 }
@@ -56,6 +58,7 @@ unsafe fn run_box(fighter: &mut L2CFighterCommon, t: i32) {
     macros::ATTACK(fighter, 0, 0, Hash40::new("top"), damage, 45, 60, 0, 30, 5.0, 0.0, 9.0, 2.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_BODY);
 }
 
+// run over: hitboxes and run effects off
 unsafe fn run_off(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
     AttackModule::clear_all(boma);
@@ -63,6 +66,7 @@ unsafe fn run_off(fighter: &mut L2CFighterCommon) {
     macros::EFFECT_OFF_KIND(fighter, Hash40::new("sys_attack_speedline"), false, false);
 }
 
+// status main: run setup for the situation, then the loop
 unsafe extern "C" fn speed_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     let ground = grounded(fighter);
@@ -121,6 +125,7 @@ unsafe fn cancel(fighter: &mut L2CFighterCommon) -> bool {
     }
 }
 
+// run over: wait or fall, keeping the run's speed
 unsafe fn finish(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
     let (vx, vy) = speed(fighter);
@@ -136,6 +141,7 @@ unsafe fn finish(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// status main loop: the run, its cancels and its end
 unsafe extern "C" fn speed_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     let state = run(boma);
@@ -163,7 +169,7 @@ unsafe extern "C" fn speed_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
         run_box(fighter, t - START);
     }
     // claude code: run trail = white-blue speed lines (Sm4sh screenshot: light streaks behind her). The blue hip/top glows
-    // read as blue circles (1NF1N1TE, 2026-12-02). sys_attack_speedline lives 4 frames: respawned every 4
+    // read as blue circles. sys_attack_speedline lives 4 frames: respawned every 4
     if t >= START && (t - START) % 4 == 0 {
         macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 9, -5, 0, 0, 0, 1, true);
         macros::LAST_EFFECT_SET_COLOR(fighter, 0.6, 0.85, 1.0);
@@ -174,6 +180,7 @@ unsafe extern "C" fn speed_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
     0.into()
 }
 
+// status end: run effects and hitboxes off
 unsafe extern "C" fn speed_end(fighter: &mut L2CFighterCommon) -> L2CValue {
     run_off(fighter);
     0.into()
@@ -203,6 +210,7 @@ unsafe fn jump_carry(fighter: &mut L2CFighterCommon, state: &mut Run) {
     state.carry = 0.0;
 }
 
+// every frame: the wait before the next run, then the ready alarm
 pub unsafe extern "C" fn cooldown(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
     let state = run(boma);

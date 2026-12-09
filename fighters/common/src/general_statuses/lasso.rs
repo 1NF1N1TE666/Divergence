@@ -13,7 +13,7 @@ use super::*;
 use smash_rs::cpp::simd::Vector4;
 
 const WALL_HIT_MAX: i32 = 1; // wall_hit_max, latches until landing
-// degrees off upright (Byleth's wall_angle_max is 69; 1NF1N1TE set 45, 2026-11-27). wall jumps share it
+// degrees off upright (Byleth's wall_angle_max is 69; this is 45). wall jumps share it
 // (general_statuses::slanted_wall_jump)
 pub const WALL_ANGLE_MAX: f32 = 45.0;
 
@@ -86,6 +86,7 @@ unsafe fn reach(boma: &mut BattleObjectModuleAccessor) -> Option<Reach> {
     }
 }
 
+// true while a tether is latched onto a wall
 pub unsafe fn is_latched(boma: &mut BattleObjectModuleAccessor) -> bool {
     boma.is_fighter() && VarModule::is_flag(boma.object(), vars::common::instance::TETHER_WALL)
 }
@@ -175,6 +176,7 @@ unsafe fn air_correct(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// tether reach main, kept on air correction
 unsafe extern "C" fn reach_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let ret = smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_AIR_LASSO_REACH)(fighter);
     air_correct(fighter);
@@ -191,6 +193,7 @@ unsafe extern "C" fn hang_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     ret
 }
 
+// tether rewind main, kept on air correction
 unsafe extern "C" fn rewind_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let ret = smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_AIR_LASSO_REWIND)(fighter);
     air_correct(fighter);
@@ -257,6 +260,7 @@ unsafe fn sub_fighter_general_term_is_cliff_check_pos(fighter: &mut L2CFighterCo
     original!()(fighter)
 }
 
+// ledge direction for a latched tether: toward the wall
 #[skyline::hook(replace = GroundModule::hang_cliff_dir)]
 unsafe fn divergence_hang_cliff_dir(boma: &mut BattleObjectModuleAccessor) -> f32 {
     if is_latched(boma) {
@@ -265,6 +269,7 @@ unsafe fn divergence_hang_cliff_dir(boma: &mut BattleObjectModuleAccessor) -> f3
     original!()(boma)
 }
 
+// ledge position for a latched tether: the wall point
 #[skyline::hook(replace = GroundModule::hang_cliff_pos)]
 unsafe fn divergence_hang_cliff_pos(boma: &mut BattleObjectModuleAccessor) -> u64 {
     if is_latched(boma) {
@@ -273,6 +278,7 @@ unsafe fn divergence_hang_cliff_pos(boma: &mut BattleObjectModuleAccessor) -> u6
     original!()(boma)
 }
 
+// ledge position (3D) for a latched tether: the wall point
 #[skyline::hook(replace = GroundModule::hang_cliff_pos_3f)]
 unsafe fn divergence_hang_cliff_pos_3f(boma: &mut BattleObjectModuleAccessor) -> Vector4 {
     if is_latched(boma) {
@@ -303,12 +309,14 @@ unsafe fn divergence_on_link_event(fighter: *mut BattleObject, event: *mut u8) -
     ret
 }
 
+// installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
         skyline::install_hooks!(sub_fighter_general_term_is_cliff_check_pos);
     }
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::install_hooks!(
         divergence_is_status_cliff,

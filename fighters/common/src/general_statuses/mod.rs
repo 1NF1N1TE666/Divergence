@@ -1,3 +1,4 @@
+// General statuses: common status hooks for movement, landing, wall jumps and the modules below
 use super::*;
 use globals::*;
 
@@ -7,6 +8,7 @@ mod attackx4;
 pub mod damage;
 pub mod djc;
 pub mod down;
+mod items;
 mod downdamage;
 pub mod lasso;
 pub mod shield;
@@ -61,8 +63,8 @@ pub unsafe fn sdi_reset(fighter: &mut L2CFighterCommon) {
 
 // claude code: the wall jump test itself, without the fighter's own callback (global 0x31) the hook
 // below runs first. that callback belongs to the statuses that set it up; wall_jump_anytime
-// (walljump.rs) calls this from any air state, and on 2026-11-19 a CPU Kazuya crashed the game there with
-// a stack overflow, the callback looping back into the wall jump check. true = wall jumping now
+// (walljump.rs) calls this from any air state, where the callback would loop back into the wall
+// jump check and overflow the stack. true = wall jumping now
 pub unsafe fn try_wall_jump(fighter: &mut L2CFighterCommon) -> bool {
     if fighter.global_table[SITUATION_KIND].get_i32() != *SITUATION_KIND_AIR
     || fighter.is_status(*FIGHTER_STATUS_KIND_WALL_JUMP)
@@ -85,9 +87,9 @@ pub unsafe fn try_wall_jump(fighter: &mut L2CFighterCommon) -> bool {
     return false;
 }
 
-// claude code: Divergence's wall jump input (2026-11-27, 1NF1N1TE's design): a wall beside them, upright or
+// claude code: Divergence's wall jump input: a wall beside them, upright or
 // slanted up to lasso::WALL_ANGLE_MAX off upright, and a press of the jump button. it replaces vanilla's
-// check (sub_fighter_general_term_is_can_wall_jump, decompiled 2026-11-27), which wanted a flick away from
+// check (sub_fighter_general_term_is_can_wall_jump, decompiled), which wanted a flick away from
 // the wall (wall_jump_stick_x within wall_jump_flick_x frames), a slow enough speed off it
 // (wall_jump_enable_x_speed), and only took what the engine calls a wall touch (GroundModule::is_touch
 // LEFT/RIGHT + is_attachable), which leaves slanted walls out. the wall is found the way the tether's
@@ -136,13 +138,14 @@ unsafe fn sub_transition_group_check_air_wall_jump(fighter: &mut L2CFighterCommo
     try_wall_jump(fighter).into()
 }
 
-// claude code: no wall clings for anyone (2026-11-27). every wall is a wall jump instead (try_wall_jump
+// claude code: no wall clings for anyone. every wall is a wall jump instead (try_wall_jump
 // above). the game asks this before any fighter clings, so a no here covers every path into ATTACH_WALL
 #[skyline::hook(replace = L2CFighterCommon_sub_fighter_general_term_is_can_attach_wall)]
 unsafe fn sub_fighter_general_term_is_can_attach_wall(_fighter: &mut L2CFighterCommon) -> L2CValue {
     false.into()
 }
 
+// landing main: a fighter back in the air falls instead
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_Landing_MainSub)]
 pub unsafe fn status_Landing_MainSub(fighter: &mut L2CFighterCommon) -> L2CValue {
     if fighter.global_table[SITUATION_KIND] == SITUATION_KIND_AIR {
@@ -319,6 +322,7 @@ pub unsafe fn sub_is_dive(fighter: &mut L2CFighterCommon) -> L2CValue {
     true.into()
 }
 
+// installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
         skyline::install_hooks!(
@@ -333,12 +337,14 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
     }
 }
 
+// installs this file's hooks
 pub fn install() {
     walk_dash_run_turn::install();
     attackx4::install();
     damage::install();
     djc::install();
     down::install();
+    items::install();
     downdamage::install();
     lasso::install();
     shield::install();

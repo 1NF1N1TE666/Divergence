@@ -19,12 +19,14 @@ const SPECIALS: [(i32, i32, i32); 4] = [
     (vars::common::instance::SPECIAL_LW_AIR_USED, vars::common::instance::SPECIAL_LW_REFRESHED, USE_SPECIAL_LW_CALLBACK),
 ];
 
+// index of a special status in SPECIALS
 unsafe fn special_index(status_kind: i32) -> Option<usize> {
     [*FIGHTER_STATUS_KIND_SPECIAL_N, *FIGHTER_STATUS_KIND_SPECIAL_S, *FIGHTER_STATUS_KIND_SPECIAL_HI, *FIGHTER_STATUS_KIND_SPECIAL_LW]
         .iter()
         .position(|kind| *kind == status_kind)
 }
 
+// index of a special's transition term in SPECIALS
 unsafe fn term_index(term: i32) -> Option<usize> {
     if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N_COMMAND, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N2_COMMAND].contains(&term) {
         Some(0)
@@ -57,6 +59,7 @@ pub unsafe fn clear_air_specials(object: *mut BattleObject) {
     }
 }
 
+// clears the air-used flags of each special
 unsafe fn refresh_air_specials(object: *mut BattleObject) {
     for (air_used, refreshed, _) in SPECIALS {
         if VarModule::is_flag(object, air_used) {
@@ -104,6 +107,7 @@ unsafe fn sub_transition_group_check_air_special(fighter: &mut L2CFighterCommon)
     ret
 }
 
+// gives back every special used this airtime
 unsafe fn restore_specials(fighter: &mut L2CFighterCommon) {
     refresh_air_specials(fighter.battle_object);
     for flag in function_hooks::lua_bind_hook::special_used_flags() {
@@ -117,8 +121,9 @@ unsafe fn restore_specials(fighter: &mut L2CFighterCommon) {
 unsafe fn status_wall_jump(fighter: &mut L2CFighterCommon) -> L2CValue {
     lasso::leave_wall(fighter);
     restore_specials(fighter);
-    if fighter.get_num_used_jumps() == fighter.get_jump_count_max() {
-        fighter.boma().dec_int(*FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
+    // every air jump back (count 1 = only the ground jump used), so multi-jumpers get all of theirs
+    if fighter.get_num_used_jumps() > 1 {
+        fighter.set_int(1, *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
     }
     original!()(fighter)
 }
@@ -163,6 +168,7 @@ fn wall_jump_anytime_status(status_kind: i32) -> bool {
     ].contains(&status_kind)
 }
 
+// every frame: wall jumps out of any air state with no hitbox out
 pub unsafe extern "C" fn wall_jump_count_reset(fighter: &mut L2CFighterCommon) {
     if !fighter.is_situation(*SITUATION_KIND_AIR)
     || AttackModule::is_infliction(fighter.module_accessor, *COLLISION_KIND_MASK_HIT)
@@ -188,12 +194,14 @@ pub unsafe extern "C" fn wall_jump_count_reset(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
         skyline::install_hooks!(status_wall_jump, sub_transition_group_check_air_special);
     }
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::nro::add_hook(nro_hook);
 }

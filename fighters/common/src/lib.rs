@@ -4,6 +4,7 @@
 #![allow(non_snake_case)]
 #![allow(improper_ctypes)]
 #![allow(static_mut_refs)]
+// Common fighter code: function hooks, general statuses, opff and the modes shared by every fighter
 use smash::app::lua_bind::*;
 use smash::lua2cpp::{*, L2CFighterCommon};
 use smash::lib::{*, lua_const::*};
@@ -25,6 +26,7 @@ pub mod function_hooks;
 pub mod divergent_variants;
 pub mod modes;
 
+// installs every common system and hook
 pub fn install() {
     opff::install();
     general_statuses::install();

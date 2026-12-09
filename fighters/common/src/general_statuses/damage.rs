@@ -1,3 +1,4 @@
+// Damage statuses: hitstun, launches, floor/wall/ceiling bounces and the DI they allow
 use super::*;
 
 // hdr: based on HDR's version (fighters/common/src/general_statuses/damage.rs)
@@ -227,7 +228,7 @@ pub unsafe fn bounce_collision(fighter: &mut L2CFighterCommon) {
 
 // claude code: a spike on a grounded fighter never goes through a floor bounce: vanilla turns it into a
 // DAMAGE_FLY_METEOR launch straight up off the ground at its own (killing) speed, with the status's
-// FIGHTER_STATUS_DAMAGE_FLAG_GROUND on (seen in game 2026-11-27 trace: ground hit, METEOR, speed (0, 5.42)).
+// FIGHTER_STATUS_DAMAGE_FLAG_GROUND on (seen in game trace: ground hit, METEOR, speed (0, 5.42)).
 // it gets the same floor as a floor bounce (rebound_floor): on the first airborne frame of the launch,
 // the upward speed is raised to their fall speed if it scaled lower, and the sideways speed is left alone.
 // once per launch (GROUND_METEOR_REBOUND). runs every frame from sys_line_system_control_fighter (opff.rs)
@@ -249,10 +250,9 @@ pub unsafe fn ground_meteor_rebound(fighter: &mut L2CFighterCommon) {
 
 // claude code: every bounce (floor, wall, ceiling) and every grounded spike rebounds at vanilla's scaled
 // speed, but never slower than the bounced fighter's own fall speed (`air_speed_y_stable`) away from the
-// surface (2026-11-28, 1NF1N1TE's design; replaces the 2026-11-27 fixed fall-speed rebound). only the speed
-// off the surface is floored: floor = up, ceiling = down, wall = sideways, keeping the rebound's own
-// side. the other axis carries through untouched. a wall rebound with no sideways speed at all has no
-// side to push toward and is left alone
+// surface. only the speed off the surface is floored: floor = up, ceiling = down, wall = sideways,
+// keeping the rebound's own side. the other axis carries through untouched. a wall rebound with no
+// sideways speed at all has no side to push toward and is left alone
 unsafe fn rebound_floor(fighter: &mut L2CFighterCommon) {
     let fall_speed = fighter.get_param_float("air_speed_y_stable", "");
     let speed_x = fighter.get_speed_x(*FIGHTER_KINETIC_ENERGY_ID_DAMAGE);
@@ -271,7 +271,7 @@ unsafe fn rebound_floor(fighter: &mut L2CFighterCommon) {
 }
 
 // claude code: every launch that lands while still in hitstun floor-bounces, not just spikes. vanilla's
-// floor check (sub_AirChkDamageReflectFloor, lua2cpp_common 0x71000fb4d0, decompiled 2026-11-27) only
+// floor check (sub_AirChkDamageReflectFloor, lua2cpp_common 0x71000fb4d0, decompiled) only
 // bounces a fighter on the ground whose knockback energy alone is moving down faster than common
 // `damage_fly_reflect_d_speed`, whose last bounce wasn't off the floor, and who has bounced fewer than
 // `damage_fly_reflect_max` times. a normal launch falls on gravity, not knockback (its knockback energy
@@ -306,6 +306,7 @@ pub unsafe fn record_launch_speed(fighter: &mut L2CFighterCommon) {
     VarModule::set_float(fighter.battle_object, vars::common::instance::LAUNCH_SPEED_Y, speed_y);
 }
 
+// floor bounce check: any launch still in hitstun that lands bounces
 #[skyline::hook(replace = L2CFighterCommon_sub_AirChkDamageReflectFloor)]
 unsafe fn sub_AirChkDamageReflectFloor_hook(fighter: &mut L2CFighterCommon) -> L2CValue {
     if fighter.is_situation(*SITUATION_KIND_GROUND)
@@ -316,8 +317,8 @@ unsafe fn sub_AirChkDamageReflectFloor_hook(fighter: &mut L2CFighterCommon) -> L
         let speed_y = fighter.get_speed_y(*FIGHTER_KINETIC_ENERGY_ID_DAMAGE);
         if fall_speed < speed_y {
             fighter.set_speed(Vector2f::new(speed_x, fall_speed), *FIGHTER_KINETIC_ENERGY_ID_DAMAGE);
-            // the knockback energy now carries the gravity's share of the fall too, so gravity starts
-            // over from 0. left alone it kept pulling down after the bounce and ate the rebound
+            // the knockback energy carries the gravity's share of the fall too, so gravity starts
+            // over from 0. otherwise it keeps pulling down after the bounce and eats the rebound
             sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_GRAVITY, 0.0);
         }
         // the last bounce being off the floor doesn't stop this one. put back if there's no bounce
@@ -335,8 +336,8 @@ unsafe fn sub_AirChkDamageReflectFloor_hook(fighter: &mut L2CFighterCommon) -> L
 }
 
 // claude code: vanilla's floor bounce status (DAMAGE_FLY_REFLECT_D) checks for wall and ceiling bounces
-// but never the floor (status_DamageFlyReflectD_Main, lua2cpp_common, decompiled 2026-11-27), so a
-// fighter still in hitstun after one floor bounce landed and lay down (in game trace 2026-11-27: REFLECT_D
+// but never the floor (status_DamageFlyReflectD_Main, lua2cpp_common, decompiled), so a
+// fighter still in hitstun after one floor bounce landed and lay down (in game trace: REFLECT_D
 // straight to DOWN with 49 frames of hitstun left). once the bounce has left the floor (BOUNCE_AIRBORNE),
 // this runs the same floor check DAMAGE_FLY does first, so a launch in hitstun keeps bouncing until
 // `damage_fly_reflect_max` (the check's own cap) runs out. only while hitstun is left: out of hitstun the
@@ -499,12 +500,33 @@ pub unsafe fn FighterStatusDamage__correctDamageVectorEffect(fighter: &mut L2CFi
     ret
 }
 
+// DI on DAMAGE_AIR hits, which don't tumble
 pub unsafe extern "C" fn non_tumble_di(fighter: &mut L2CFighterCommon) {
     if fighter.is_status(*FIGHTER_STATUS_KIND_DAMAGE_AIR) {
         fighter.FighterStatusDamage__correctDamageVectorEffect(L2CValue::Bool(false));
     }
 }
 
+// claude code: hitstun Z-drop (Ultimate before 1.2.0): the grab button in any hit state drops a held item straight down
+pub unsafe extern "C" fn hitstun_z_drop(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.boma();
+    if fighter.is_status_one_of(&[
+        *FIGHTER_STATUS_KIND_DAMAGE,
+        *FIGHTER_STATUS_KIND_DAMAGE_AIR,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_ROLL,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_METEOR,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_LR,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_U,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_D
+    ])
+    && boma.is_button_trigger(Buttons::Catch)
+    && ItemModule::is_have_item(boma, 0) {
+        ItemModule::drop_item(boma, 0.0, 0.0, 0);
+    }
+}
+
+// drift DI: stick drift during a bounce's hitstun
 pub unsafe extern "C" fn drift_di(fighter: &mut L2CFighterCommon) {
     let damage_statuses = &[
         *FIGHTER_STATUS_KIND_DAMAGE,
@@ -536,6 +558,7 @@ pub unsafe extern "C" fn drift_di(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
         skyline::install_hooks!(
@@ -550,6 +573,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
     }
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::nro::add_hook(nro_hook);
     // hdr: HDR's patch (fighters/common/src/general_statuses/damage.rs)

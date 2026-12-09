@@ -1,3 +1,5 @@
+// Ganondorf's per-frame code: landing fix for the Wizard's Dropkick custom.
+
 use super::*;
 use globals::*;
 
@@ -17,6 +19,7 @@ unsafe extern "C" fn dropkick_landing(fighter: &mut L2CFighterCommon) {
     lua_bind::FighterKineticEnergyMotion::set_speed_mul(energy, 1.2 / 2.51);
 }
 
+// installs this file's hooks
 pub fn install(agent: &mut Agent) {
     agent.on_line(Main, dropkick_landing);
 }

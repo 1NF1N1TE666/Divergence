@@ -44,6 +44,7 @@ static mut GLIDES: [Glide; 8] = [Glide { phase: Phase::Start, timer: 0, speed: 0
 // set when an aerial cancels the glide: the aerial then ends in helpless fall (opff helpless_aerial)
 static mut HELPLESS: [bool; 8] = [false; 8];
 
+// this fighter's glide state
 unsafe fn glide(boma: *mut BattleObjectModuleAccessor) -> &'static mut Glide {
     &mut GLIDES[entry(boma)]
 }
@@ -68,6 +69,7 @@ unsafe fn start_motion(fighter: &mut L2CFighterCommon, inherit: bool) {
     }
 }
 
+// status main: startup for the situation, then the loop
 unsafe extern "C" fn glide_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     *glide(boma) = Glide { phase: Phase::Start, timer: 0, speed: LAUNCH_X, gliding: false };
@@ -76,6 +78,7 @@ unsafe extern "C" fn glide_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     fighter.sub_shift_status_main(L2CValue::Ptr(glide_main_loop as *const () as _))
 }
 
+// status main loop: startup, launch, glide and the cancels out of it
 unsafe extern "C" fn glide_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     let state = glide(boma);
@@ -140,6 +143,7 @@ unsafe extern "C" fn glide_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
     0.into()
 }
 
+// status end: clears the glide state
 unsafe extern "C" fn glide_end(fighter: &mut L2CFighterCommon) -> L2CValue {
     macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_final_gliderjump"), false, false);
     0.into()

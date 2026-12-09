@@ -1,6 +1,8 @@
 #![deny(deprecated)]
 #![allow(unused)]
 #![allow(non_snake_case)]
+// Palutena: Sm4sh custom specials (Explosive Flame, Heavenly Light, Reflect Barrier, Angelic Missile,
+// Super Speed, Jump Glide, Rocket Jump, Lightweight, Celestial Firework) and their articles
 
 pub mod acmd;
 pub mod opff;
@@ -64,10 +66,12 @@ pub const VOICE_HI3: &str = "vc_palutena_special_h04";
 pub const VOICE_LW2: &str = "vc_palutena_special_final01_sm4sh";
 pub const VOICE_LW3: &str = "vc_palutena_special_l03";
 
+// plays a Sm4sh voice line
 pub unsafe fn sm4sh_voice(agent: &mut L2CAgentBase, line: &str) {
     PLAY_SE(agent, Hash40::new(line));
 }
 
+// installs this file's hooks
 pub fn install() {
     config::register_customs(*FIGHTER_KIND_PALUTENA, "palutena", CUSTOMS);
     status::special_s::install();

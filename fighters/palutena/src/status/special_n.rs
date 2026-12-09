@@ -18,26 +18,25 @@ pub unsafe fn heavenly_light(fighter: &mut L2CFighterCommon) {
     config::custom_status(fighter, Special::Neutral, *FIGHTER_STATUS_KIND_SPECIAL_N, *LUA_SCRIPT_STATUS_FUNC_STATUS_MAIN, heavenly_main as *const ());
 }
 
-// claude code: start and end lag cut 62.5% (1NF1N1TE 2026-12-04): both motions play at LAG_RATE = 1 / 0.375, so the
+// claude code: start and end lag cut 62.5%: both motions play at LAG_RATE = 1 / 0.375, so the
 // 20-frame start takes 8 game frames (7.5 rounded up) and the 53-frame end about 20. The hold stays at rate 1.0
 const LAG_RATE: f32 = 8.0 / 3.0;
 const START: i32 = 8;
 const HOLD_MIN: i32 = 18;
 const HOLD_MAX: i32 = 180;
 // Sm4sh's light (SSBWiki screenshot, PtcPalutenaHeavenslight) is tall golden streak columns standing around her, out
-// to the edges of the r25 box. Stand-in (1NF1N1TE's pick, 2026-12-02): palutena_pressure, her own up smash pillar of
-// light, upright at scale 1 as in her up smash, vanilla colour (a gold tint came out wrong, 1NF1N1TE 2026-12-02), one per pillar spot at world positions (pillars()),
+// to the edges of the r25 box. Stand-in: palutena_pressure, her own up smash pillar of
+// light, upright at scale 1 as in her up smash, vanilla colour (a gold tint came out wrong, 1NF1N1TE), one per pillar spot at world positions (pillars()),
 // respawned every PILLAR_EVERY frames of the hold, off in light_off. Round-shaped ef_common picks all read as circles
 // in game: sys_level_up, sys_spirits_up, sys_status_all_up, sys_item_arrival, her entry pillars.
 // The hold's halo is Sm4sh's BackLight3, slowed to 0.25 so the 38-frame halo stays up through most of the hold.
 // backlight2 (a flash spreading from her centre) and the start sound se_palutena_special_n03 (= Sm4sh N3_01, which
-// Ult plays as Autoreticle's lock-on) are out (1NF1N1TE, 2026-12-02)
+// Ult plays as Autoreticle's lock-on) are out
 const PILLAR: &str = "palutena_pressure";
-// The pillar's columns and flares live 28 frames from one burst, so a respawn every 20 pulsed. Now each pillar plays at
-// PILLAR_RATE (56 frames) and a new one starts every half life at PILLAR_ALPHA, so two overlap and fade in and out
-// against each other in place of one flashing.
-// 1NF1N1TE 2026-12-04: the loop now follows the boxes' rehit (REHIT) in place of the pillar's 28-frame end: a new
-// pillar every REHIT frames, played at a rate that makes its life 2 x REHIT, so two still overlap
+// The pillar's columns and flares live 28 frames from one burst. Each pillar plays at PILLAR_RATE
+// and a new one starts every half life at PILLAR_ALPHA, so two overlap and fade in and out against
+// each other in place of one flashing. the loop follows the boxes' rehit (REHIT): a new pillar every
+// REHIT frames, played at a rate that makes its life 2 x REHIT, so two still overlap
 // the light boxes' rehit, read by acmd/specials.rs game_specialn3
 pub const REHIT: i32 = 5;
 const PILLAR_EVERY: i32 = REHIT;
@@ -53,6 +52,7 @@ struct Light { phase: Phase, timer: i32 }
 
 static mut LIGHTS: [Light; 8] = [Light { phase: Phase::Start, timer: 0 }; 8];
 
+// this fighter's Heavenly Light state
 unsafe fn light(boma: *mut BattleObjectModuleAccessor) -> &'static mut Light {
     &mut LIGHTS[WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID).clamp(0, 7) as usize]
 }
@@ -81,8 +81,8 @@ unsafe fn set_motion(fighter: &mut L2CFighterCommon, inherit: bool) {
     }
 }
 
-// claude code: every pillar version spawned with EFFECT_FOLLOW on top plus an x offset showed at her centre in game
-// (1NF1N1TE, 5 rounds), so the pillars are placed at world spots instead: her position + x, on her feet
+// claude code: the pillars are placed at world spots (her position + x, on her feet). EFFECT_FOLLOW
+// with an x offset shows at her centre instead
 unsafe fn pillars(boma: *mut BattleObjectModuleAccessor) {
     let base = Vector3f { x: PostureModule::pos_x(boma), y: PostureModule::pos_y(boma), z: PostureModule::pos_z(boma) };
     let rot = Vector3f { x: 0.0, y: 0.0, z: 0.0 };
@@ -94,12 +94,14 @@ unsafe fn pillars(boma: *mut BattleObjectModuleAccessor) {
     }
 }
 
+// light off: pillar and wand effects gone
 unsafe fn light_off(fighter: &mut L2CFighterCommon) {
     for effect in [PILLAR, "palutena_wand_light1", "palutena_backlight", "palutena_backlight2"] {
         macros::EFFECT_OFF_KIND(fighter, Hash40::new(effect), false, false);
     }
 }
 
+// status main: start phase, then the loop
 unsafe extern "C" fn heavenly_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     *light(boma) = Light { phase: Phase::Start, timer: 0 };
@@ -109,6 +111,7 @@ unsafe extern "C" fn heavenly_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     fighter.sub_shift_status_main(L2CValue::Ptr(heavenly_main_loop as *const () as _))
 }
 
+// status main loop: start, hold with the pillars, end
 unsafe extern "C" fn heavenly_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     let light = light(boma);

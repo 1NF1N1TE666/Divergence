@@ -1,3 +1,4 @@
+// Double jump cancels: aerials and other air statuses keep the double jump's rise while they start
 use super::*;
 
 // hdr: based on HDR's double jump cancel (fighters/common/src/djc.rs)
@@ -19,13 +20,11 @@ unsafe fn dj_cancel(fighter: &mut L2CFighterCommon) {
 // aerial's DJC. letting go of jump in the first frames, or the jump running out, gives the status
 // its own kinetic back. `statuses` is the special's whole chain (start, holds, ends).
 //
-// the jump running out used to be read off the second motion reaching its end frame. a held status
-// (PSI Magnet, PK Fire's...) can leave that motion parked a frame short of the end or not playing at
-// all, so the check never passed and the double jump's kinetic, with nothing left to move it, stayed
-// on: a float in place. humans never saw it, since letting go of jump early ends the DJC first; CPUs
-// hold the button and hit it every time. now the jump's frames are counted down too (DJC_FRAMES_LEFT,
-// set from what's left of the jump motion when the status starts, paused during hitstop), and the DJC
-// ends when either says so
+// the jump running out is read two ways: the second motion reaching its end frame, and a countdown
+// of the jump's frames (DJC_FRAMES_LEFT, set from what's left of the jump motion when the status
+// starts, paused during hitstop). a held status (PSI Magnet, PK Fire's...) can leave that motion
+// parked a frame short of the end or not playing at all, so the countdown keeps the double jump's
+// kinetic from staying on as a float. the DJC ends when either says so
 pub unsafe fn djc_inherit_pre(fighter: &mut L2CFighterCommon) {
     VarModule::set_int(fighter.battle_object, vars::common::instance::DJC_KINETIC, -1);
     let motion_kind = MotionModule::motion_kind(fighter.module_accessor);
@@ -49,6 +48,7 @@ pub unsafe fn djc_inherit_pre(fighter: &mut L2CFighterCommon) {
     VarModule::set_int(fighter.battle_object, vars::common::instance::DJC_FRAMES_LEFT, frames_left.ceil() as i32);
 }
 
+// every frame: swaps in the double jump's kinetic while the DJC lasts, ends it when the jump runs out
 pub unsafe fn djc_inherit_frame(fighter: &mut L2CFighterCommon, statuses: &[i32]) {
     let status_kinetic = VarModule::get_int(fighter.battle_object, vars::common::instance::DJC_KINETIC);
     if status_kinetic < 0 {
@@ -89,12 +89,14 @@ pub unsafe fn djc_inherit_frame(fighter: &mut L2CFighterCommon, statuses: &[i32]
     }
 }
 
+// aerial main: common aerial setup, then the loop
 unsafe extern "C" fn attack_air_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     fighter.sub_attack_air_common(false.into());
     MotionModule::set_trans_move_speed_no_scale(fighter.module_accessor, true);
     fighter.sub_shift_status_main(L2CValue::Ptr(attack_air_main_loop as *const () as _))
 }
 
+// aerial main loop: keeps the inherited double jump motion moving the fighter
 unsafe extern "C" fn attack_air_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue {
     if fighter.status_AttackAir_Main_common().get_bool() {
         return 1.into();
@@ -106,6 +108,7 @@ unsafe extern "C" fn attack_air_main_loop(fighter: &mut L2CFighterCommon) -> L2C
     0.into()
 }
 
+// aerial main for Peach-style floaters: out of a float the original runs
 unsafe extern "C" fn attack_air_main_float(fighter: &mut L2CFighterCommon) -> L2CValue {
     if fighter.global_table[PREV_STATUS_KIND].get_i32() == *FIGHTER_PEACH_STATUS_KIND_UNIQ_FLOAT {
         return smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_ATTACK_AIR)(fighter);
@@ -113,26 +116,31 @@ unsafe extern "C" fn attack_air_main_float(fighter: &mut L2CFighterCommon) -> L2
     attack_air_main(fighter)
 }
 
+// aerial init: starts the inherited double jump motion
 unsafe extern "C" fn attack_air_init_inherit(fighter: &mut L2CFighterCommon) -> L2CValue {
     fighter.sub_attack_air_inherit_jump_aerial_motion_uniq_process_init();
     0.into()
 }
 
+// aerial exec: runs the inherited double jump motion
 unsafe extern "C" fn attack_air_exec_inherit(fighter: &mut L2CFighterCommon) -> L2CValue {
     fighter.sub_attack_air_inherit_jump_aerial_motion_uniq_process_exec();
     0.into()
 }
 
+// aerial exit: ends the inherited double jump motion
 unsafe extern "C" fn attack_air_exit_inherit(fighter: &mut L2CFighterCommon) -> L2CValue {
     fighter.sub_attack_air_inherit_jump_aerial_motion_uniq_process_exit();
     0.into()
 }
 
+// Kazuya's aerial Pre: the original status
 unsafe extern "C" fn attack_air_pre_demon(fighter: &mut L2CFighterCommon) -> L2CValue {
     fighter.on_flag(*FIGHTER_INSTANCE_WORK_ID_FLAG_JUMP_NO_LIMIT_ONCE);
     smashline::original_status(Pre, fighter, *FIGHTER_STATUS_KIND_ATTACK_AIR)(fighter)
 }
 
+// init of the double jump motion carried under an aerial
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_sub_attack_air_inherit_jump_aerial_motion_uniq_process_init)]
 unsafe fn sub_attack_air_inherit_jump_aerial_motion_uniq_process_init(fighter: &mut L2CFighterCommon) -> L2CValue {
     if fighter.global_table[FIGHTER_KIND] == FIGHTER_KIND_DEMON {
@@ -159,6 +167,7 @@ unsafe fn sub_attack_air_inherit_jump_aerial_motion_uniq_process_init(fighter: &
     0.into()
 }
 
+// exec of the double jump motion carried under an aerial
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_sub_attack_air_inherit_jump_aerial_motion_uniq_process_exec)]
 unsafe fn sub_attack_air_inherit_jump_aerial_motion_uniq_process_exec(fighter: &mut L2CFighterCommon) -> L2CValue {
     if KineticModule::get_kinetic_type(fighter.module_accessor) == *FIGHTER_KINETIC_TYPE_JUMP_AERIAL_MOTION_2ND
@@ -171,6 +180,7 @@ unsafe fn sub_attack_air_inherit_jump_aerial_motion_uniq_process_exec(fighter: &
     call_original!(fighter)
 }
 
+// installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
         skyline::install_hooks!(
@@ -180,6 +190,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
     }
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::nro::add_hook(nro_hook);
     for kind in ["ness", "lucas", "mewtwo", "trail"] {

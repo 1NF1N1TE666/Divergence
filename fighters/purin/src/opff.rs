@@ -1,3 +1,5 @@
+// Jigglypuff's per-frame code: Wakie Wakie's ending lag.
+
 use super::*;
 use globals::*;
 
@@ -14,6 +16,7 @@ unsafe extern "C" fn wakie_no_hit_cancel(fighter: &mut L2CFighterCommon) {
     WorkModule::off_flag(boma, *FIGHTER_PURIN_STATUS_SPECIAL_LW_FLAG_HIT_CANCEL_OK);
 }
 
+// installs this file's hooks
 pub fn install(agent: &mut Agent) {
     agent.on_line(Main, wakie_no_hit_cancel);
 }

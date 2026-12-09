@@ -1,6 +1,9 @@
+// Mario's fireball: ACMD scripts for the custom versions.
+
 use super::*;
 use config::Special;
 
+// Fast version: hitboxes and timing.
 unsafe extern "C" fn game_regular_fast(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -18,6 +21,7 @@ unsafe extern "C" fn game_regular_fast(agent: &mut L2CAgentBase) {
     }
 }
 
+// Orb version: hitboxes and timing.
 unsafe extern "C" fn game_regular_orb(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -27,6 +31,7 @@ unsafe extern "C" fn game_regular_orb(agent: &mut L2CAgentBase) {
     }
 }
 
+// Fast version: effects.
 unsafe extern "C" fn effect_regular_fast(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -41,6 +46,7 @@ unsafe extern "C" fn effect_regular_fast(agent: &mut L2CAgentBase) {
     }
 }
 
+// Orb version: effects.
 unsafe extern "C" fn effect_regular_orb(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -55,6 +61,7 @@ unsafe extern "C" fn effect_regular_orb(agent: &mut L2CAgentBase) {
     }
 }
 
+// Orb version: sounds.
 unsafe extern "C" fn sound_regular_orb(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -64,6 +71,7 @@ unsafe extern "C" fn sound_regular_orb(agent: &mut L2CAgentBase) {
     config::vanilla_acmd(agent, "sound_regular");
 }
 
+// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_regular", 2 => game_regular_fast, 3 => game_regular_orb);
     config::custom_acmd!(agent, Special::Neutral, "effect_regular", 2 => effect_regular_fast, 3 => effect_regular_orb);

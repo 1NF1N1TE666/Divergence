@@ -6,6 +6,7 @@ use super::super::status::special_s;
 // life ends (Sm4sh's MirrorAlarm, spawned by its status code at an unknown frame; stand-in
 // palutena_counter_flash). Counter's boards keep Ultimate's
 
+// shoot game script: Reflect Barrier's board, Sm4sh's push
 unsafe extern "C" fn game_shoot_barrier(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -19,6 +20,7 @@ unsafe extern "C" fn game_shoot_barrier(agent: &mut L2CAgentBase) {
     }
 }
 
+// shoot effects: Reflect Barrier's board
 unsafe extern "C" fn effect_shoot_barrier(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 50.0);
@@ -27,6 +29,7 @@ unsafe extern "C" fn effect_shoot_barrier(agent: &mut L2CAgentBase) {
     }
 }
 
+// shoot game script: Reflect Barrier's on its board, vanilla on Counter's
 unsafe extern "C" fn game_shoot(agent: &mut L2CAgentBase) {
     if special_s::is_barrier_board(agent.module_accessor) {
         game_shoot_barrier(agent);
@@ -35,12 +38,14 @@ unsafe extern "C" fn game_shoot(agent: &mut L2CAgentBase) {
     }
 }
 
+// shoot effects: Reflect Barrier's on its board only
 unsafe extern "C" fn effect_shoot(agent: &mut L2CAgentBase) {
     if special_s::is_barrier_board(agent.module_accessor) {
         effect_shoot_barrier(agent);
     }
 }
 
+// installs this file's hooks
 pub fn install(agent: &mut Agent) {
     agent.acmd("game_shoot", game_shoot, Priority::High);
     agent.acmd("effect_shoot", effect_shoot, Priority::High);

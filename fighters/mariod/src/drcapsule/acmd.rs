@@ -1,5 +1,8 @@
+// Dr. Mario's capsule: ACMD scripts for the custom versions.
+
 use super::*;
 
+// Fast version: hitboxes and timing.
 unsafe extern "C" fn game_regular_fast(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -18,6 +21,7 @@ unsafe extern "C" fn game_regular_fast(agent: &mut L2CAgentBase) {
     }
 }
 
+// Mega version: hitboxes and timing.
 unsafe extern "C" fn game_regular_mega(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -28,6 +32,7 @@ unsafe extern "C" fn game_regular_mega(agent: &mut L2CAgentBase) {
     }
 }
 
+// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_regular", 2 => game_regular_fast, 3 => game_regular_mega);
 }

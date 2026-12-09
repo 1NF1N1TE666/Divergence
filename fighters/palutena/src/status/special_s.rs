@@ -26,6 +26,7 @@ pub unsafe fn in_barrier(boma: *mut BattleObjectModuleAccessor) -> bool {
 static mut BOARDS: [u32; 8] = [0; 8];
 static mut MAKING: [bool; 8] = [false; 8];
 
+// this fighter's entry, 0 to 7
 unsafe fn entry(fighter: *mut BattleObjectModuleAccessor) -> usize {
     WorkModule::get_int(fighter, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID).clamp(0, 7) as usize
 }
@@ -94,6 +95,7 @@ unsafe fn palutena_params(boma: *mut BattleObjectModuleAccessor, owner: *mut Bat
     barrier_params(boma, owner, param_type, param_hash).or_else(|| super::lightweight::params(boma, owner, param_type, param_hash))
 }
 
+// installs this file's hooks
 pub fn install() {
     config::register_param_override(*FIGHTER_KIND_PALUTENA, palutena_params);
 }

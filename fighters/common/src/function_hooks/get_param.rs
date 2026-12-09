@@ -1,3 +1,5 @@
+// Param hooks: finds the game's get_param functions in memory and replaces their results
+// with Divergence's param values
 use super::*;
 use skyline::hooks::{getRegionAddress, Region};
 
@@ -26,6 +28,7 @@ unsafe fn universal_param(param_type: u64, ret: f32, get: impl Fn(u64) -> f32) -
     None
 }
 
+// byte search: index of needle in haystack
 fn find_subsequence(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     haystack.windows(needle.len()).position(|window| window == needle)
 }
@@ -57,6 +60,7 @@ pub unsafe fn get_param_int_hook_divergence(module_accessor: u64, param_type: u6
     ret
 }
 
+// float param hook: applies Divergence's slot params, vl params and global overrides
 #[skyline::hook(offset = FLOAT_OFFSET)]
 pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: u64, param_hash: u64) -> f32 {
     let ret = original!()(module_accessor, param_type, param_hash);
@@ -157,6 +161,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
     );
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::nro::add_hook(nro_hook);
 }

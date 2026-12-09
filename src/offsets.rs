@@ -17,15 +17,15 @@ const VAR_MODULE_OFFSET:            isize = -1;
 const HDR_MAGIC_OFFSET:             isize = -5;
 const TOTAL_SIZE_OFFSET:            isize = -6;
 
-// claude code: how many entries each object vtable has in the game (13.0.4 and 13.0.5 alike). the copy
-// used to count entries until one pointed outside the game's own code, but other plugins put their own
-// functions in these tables: Dionysus wraps weapon slots 6 and 9 with functions in its nro. counting
-// then stopped at slot 6, every weapon got a 6-entry copy, and the game's first call past it (slot 10,
-// right as a match starts) jumped into whatever memory followed. a fixed length copies their entries too
+// claude code: how many entries each object vtable has in the game (13.0.4 and 13.0.5 alike). a fixed
+// length is used because other plugins put their own functions in these tables (Dionysus wraps weapon
+// slots 6 and 9 from its nro), so counting until an entry points outside the game's code stops short and
+// the game's first call past the copy jumps into unrelated memory. a fixed length copies their entries too
 const FIGHTER_VTABLE_LENGTH: usize = 177; // the vtable at main+0x4f7f210
 const WEAPON_VTABLE_LENGTH: usize = 210;  // main+0x51853b8 (13.0.4; Dionysus' WEAPON_VTABLE)
 const ITEM_VTABLE_LENGTH: usize = 163;    // main+0x4f75bb0
 
+// copies a vtable with room for extra entries, tagged with HDR's magic number
 #[allow(dropping_references)]
 pub fn recreate_vtable_with_space(address: *const *const u64, vtable_length: usize) -> *mut *mut u64 {
     let current_vtable = unsafe {
@@ -52,6 +52,7 @@ pub fn recreate_vtable_with_space(address: *const *const u64, vtable_length: usi
     }
 }
 
+// true for an object whose vtable is one of these copies
 pub fn is_hdr_object(address: *const *const u64) -> bool {
     if address.is_null() {
         false
@@ -62,6 +63,7 @@ pub fn is_hdr_object(address: *const *const u64) -> bool {
     }
 }
 
+// writes an extra entry
 pub fn set_entry<T>(address: *mut *mut u64, pointer: *mut T, index: isize) -> bool {
     if !is_hdr_object(address as _) || index <= HDR_MAGIC_OFFSET {
         false
@@ -73,6 +75,7 @@ pub fn set_entry<T>(address: *mut *mut u64, pointer: *mut T, index: isize) -> bo
     }
 }
 
+// reads an extra entry
 pub fn get_entry<T>(address: *mut *mut u64, index: isize) -> Option<*mut T> {
     if !is_hdr_object(address as _) || index <= HDR_MAGIC_OFFSET {
         None
@@ -83,6 +86,7 @@ pub fn get_entry<T>(address: *mut *mut u64, index: isize) -> Option<*mut T> {
     }
 }
 
+// frees the object's extra data when it's destroyed
 pub fn clean_hdr_object(address: *mut *mut u64) {
     if let Some(var_module) = get_entry::<VarModule>(address, VAR_MODULE_OFFSET) {
         if !var_module.is_null() {
@@ -102,17 +106,20 @@ pub fn clean_hdr_object(address: *mut *mut u64) {
     }
 }
 
+// swaps in the fighter vtable copy
 #[skyline::hook(offset = 0x14f4994, inline)]
 fn set_fighter_vtable_hook(ctx: &mut InlineCtx) {
     static mut FIGHTER_DESTRUCTOR: usize = 0;
     static mut FIGHTER_DELETER: usize = 0;
 
+    // fighter destructor: cleans the extra data, then runs the game's
     #[skyline::hook(replace = FIGHTER_DESTRUCTOR)]
     unsafe fn fighter_destructor_hook(fighter: *mut *mut *mut u64) {
         clean_hdr_object(*fighter);
         call_original!(fighter)
     }
 
+    // fighter deleter: cleans the extra data, then runs the game's
     #[skyline::hook(replace = FIGHTER_DELETER)]
     unsafe fn fighter_deleter_hook(fighter: *mut *mut *mut u64) {
         clean_hdr_object(*fighter);
@@ -136,17 +143,20 @@ fn set_fighter_vtable_hook(ctx: &mut InlineCtx) {
     };
 }
 
+// swaps in the weapon vtable copy
 #[skyline::hook(offset = 0x14f4eac, inline)]
 fn set_weapon_vtable_hook(ctx: &mut InlineCtx) {
     static mut WEAPON_DESTRUCTOR: usize = 0;
     static mut WEAPON_DELETER: usize = 0;
 
+    // weapon destructor: cleans the extra data, then runs the game's
     #[skyline::hook(replace = WEAPON_DESTRUCTOR)]
     unsafe fn weapon_fighter_destructor_hook(weapon: *mut *mut *mut u64) {
         clean_hdr_object(*weapon);
         call_original!(weapon)
     }
 
+    // weapon deleter: cleans the extra data, then runs the game's
     #[skyline::hook(replace = WEAPON_DELETER)]
     unsafe fn weapon_fighter_deleter_hook(weapon: *mut *mut *mut u64) {
         clean_hdr_object(*weapon);
@@ -170,17 +180,20 @@ fn set_weapon_vtable_hook(ctx: &mut InlineCtx) {
     };
 }
 
+// swaps in the item vtable copy
 #[skyline::hook(offset = 0x14f5144, inline)]
 fn set_item_vtable_hook(ctx: &mut InlineCtx) {
     static mut ITEM_DESTRUCTOR: usize = 0;
     static mut ITEM_DELETER: usize = 0;
 
+    // item destructor: cleans the extra data, then runs the game's
     #[skyline::hook(replace = ITEM_DESTRUCTOR)]
     unsafe fn item_destructor_hook(item: *mut *mut *mut u64) {
         clean_hdr_object(*item);
         call_original!(item)
     }
     
+    // item deleter: cleans the extra data, then runs the game's
     #[skyline::hook(replace = ITEM_DELETER)]
     unsafe fn item_deleter_hook(item: *mut *mut *mut u64) {
         clean_hdr_object(*item);
@@ -204,6 +217,7 @@ fn set_item_vtable_hook(ctx: &mut InlineCtx) {
     };
 }
 
+// installs the fighter and weapon vtable hooks
 pub(crate) fn init() {
     skyline::install_hooks!(
         set_fighter_vtable_hook,
@@ -211,6 +225,7 @@ pub(crate) fn init() {
     );
 }
 
+// installs the item vtable hooks
 #[allow(dead_code)]
 pub(crate) unsafe fn init_items() {
     skyline::install_hooks!(

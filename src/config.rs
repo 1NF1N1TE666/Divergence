@@ -109,6 +109,7 @@ fn random_below(count: usize) -> usize {
     (u64::from_le_bytes(bytes) % count as u64) as usize
 }
 
+// true half the time
 fn coin_flip() -> bool {
     random_below(2) == 0
 }
@@ -175,6 +176,7 @@ impl Config {
         }
     }
 
+    // reads config.toml, writing a blank one first if it's missing
     fn load() -> Config {
         let text = std::fs::read_to_string(PATH).unwrap_or_else(|_| {
             let _ = std::fs::create_dir_all(FOLDER);
@@ -204,6 +206,7 @@ impl Config {
     }
 }
 
+// the settings, loaded once
 pub fn config() -> &'static Config {
     static CONFIG: OnceLock<Config> = OnceLock::new();
     CONFIG.get_or_init(Config::load)
@@ -258,12 +261,14 @@ pub fn scan_movesets() {
     let _ = MARKED.set(marked);
 }
 
+// the costume slots an SSM marker file claims for this fighter
 fn marked(fighter: &str) -> &'static [usize] {
     MARKED.get()
         .and_then(|marked| marked.get(fighter))
         .map_or(&[], |slots| slots.as_slice())
 }
 
+// true when this fighter's slot is a marked SSM slot
 pub fn is_marked(fighter: &str, slot: usize) -> bool {
     marked(fighter).contains(&slot)
 }
@@ -307,6 +312,7 @@ pub unsafe fn fighter_of(boma: *mut BattleObjectModuleAccessor) -> Option<*mut B
 // without Dionysus the symbol isn't there and no fighter is a clone
 type CloneKind = extern "C" fn(*mut BattleObjectModuleAccessor) -> i32;
 
+// true when the fighter is a Dionysus clone
 unsafe fn is_clone(fighter: *mut BattleObjectModuleAccessor) -> bool {
     static mut CLONE_KIND: Option<Option<CloneKind>> = None;
     if CLONE_KIND.is_none() {
@@ -516,6 +522,7 @@ pub type ParamOverride = unsafe fn(boma: *mut BattleObjectModuleAccessor, owner:
 
 static mut OVERRIDES: Vec<(i32, ParamOverride)> = Vec::new();
 
+// registers a fighter kind's param override, replacing any earlier one for that kind
 pub fn register_param_override(kind: i32, function: ParamOverride) {
     unsafe {
         OVERRIDES.retain(|(other, _)| *other != kind);
@@ -523,6 +530,7 @@ pub fn register_param_override(kind: i32, function: ParamOverride) {
     }
 }
 
+// the registered override's value for this param, if any
 unsafe fn param_override(boma: *mut BattleObjectModuleAccessor, owner: *mut BattleObjectModuleAccessor, param_type: u64, param_hash: u64) -> Option<Param> {
     if OVERRIDES.is_empty() {
         return None;
@@ -593,6 +601,7 @@ struct Registered {
 static mut REGISTERED: Vec<Registered> = Vec::new();
 
 impl Registered {
+    // the custom ported for this special and number, if any
     fn custom(&self, special: Special, number: u8) -> Option<&'static Custom> {
         self.customs.iter().find(|custom| custom.special == special && custom.number == number)
     }
@@ -606,6 +615,7 @@ pub fn register_customs(kind: i32, fighter: &'static str, customs: &'static [Cus
     }
 }
 
+// the customs registration for this fighter's kind, if any
 unsafe fn registered(fighter: *mut BattleObjectModuleAccessor) -> Option<&'static Registered> {
     let kind = utility::get_kind(&mut *fighter);
     REGISTERED.iter().find(|registered| registered.kind == kind)
@@ -683,6 +693,7 @@ pub unsafe fn unswapped_status(fighter: &mut L2CFighterCommon, status: i32, line
     }
 }
 
+// a status script that does nothing
 unsafe extern "C" fn no_status_script(_fighter: &mut L2CFighterCommon) -> L2CValue {
     0.into()
 }
@@ -748,9 +759,8 @@ unsafe extern "C" fn customs_control(fighter: &mut L2CFighterCommon) -> L2CValue
 // claude code: a match starts, or training resets (on_start runs for both). the numbers wait for the first
 // frame (frame), when the fighter's scripts are running. on a reset the status table still holds this
 // fighter's swaps: they go back (newest first), else copy_status would copy a custom's script as the
-// "game's" one (Explosive Flame played Angelic Missile). on a new match the lua2cpp nro loaded anew and
-// rebuilt the table: a record whose script is no longer in its line is stale and only dropped (putting
-// stale pointers back crashed Autoreticle, 2026-12-02)
+// "game's" one. on a new match the lua2cpp nro loads anew and rebuilds the table: a record whose script
+// is no longer in its line is stale and only dropped (putting stale pointers back crashes)
 unsafe extern "C" fn customs_start(fighter: &mut L2CFighterCommon) {
     let registered = match registered(fighter.module_accessor) {
         Some(registered) if !is_custom(fighter.module_accessor, registered.fighter) => registered,
@@ -780,6 +790,7 @@ unsafe extern "C" fn customs_start(fighter: &mut L2CFighterCommon) {
     VarModule::on_flag(fighter.battle_object, vars::common::instance::CUSTOMS_PENDING);
 }
 
+// first frame after a start or reset: applies the slot's custom numbers
 unsafe extern "C" fn customs_frame(fighter: &mut L2CFighterCommon) {
     if !VarModule::is_flag(fighter.battle_object, vars::common::instance::CUSTOMS_PENDING) {
         return;
@@ -802,6 +813,7 @@ unsafe extern "C" fn customs_frame(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// installs the customs start and frame hooks
 pub fn install_customs() {
     smashline::Agent::new("fighter")
         .on_start(customs_start)
@@ -824,12 +836,14 @@ pub unsafe fn vanilla_acmd(agent: &mut smash::lua2cpp::L2CAgentBase, name: &str)
 // place of any other script of that name on the agent
 macro_rules! custom_acmd {
     ($agent:expr, $special:expr, $name:literal, $($number:literal => $custom:expr),+) => {{
+        // the game's own script
         unsafe extern "C" fn vanilla(agent: &mut L2CAgentBase) {
             $crate::config::vanilla_acmd(agent, $name)
         }
         $crate::config::custom_acmd!($agent, $special, $name, $($number => $custom),+, _ => vanilla)
     }};
     ($agent:expr, $special:expr, $name:literal, $($number:literal => $custom:expr),+, _ => $usual:expr) => {{
+        // the custom script this slot asked for, else the game's
         unsafe extern "C" fn script(agent: &mut L2CAgentBase) {
             match $crate::config::custom_number(agent.module_accessor, $special) {
                 $($number => $custom(agent),)+

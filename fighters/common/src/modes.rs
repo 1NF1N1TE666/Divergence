@@ -3,17 +3,13 @@
 // switch first, so with a mode off the game runs as if it weren't there
 use super::*;
 
-// claude code: faux air, old Little Mac's air (2026-11-19) for everyone. ground statuses always see the
-// ground (StatusModule::situation_kind, function_hooks/lua_bind_hook.rs), so every ground option works off it too:
-// jabs, tilts, smashes, grabs and shield in midair, and no aerials. off the ground, they get the
-// fighter's real gravity and fall speed (AIRBORNE + air_physics). hitstun, grabs, every special and
-// every jump run in the real air (is_real_air_status), so specials keep their own air versions and jumps
-// are the game's own: jumpsquat, short and full hops, tap jump, multijumps, delayed double jumps, all
-// from the fighter's own params, animations and scripts (so slotted movesets and Dionysus clones keep
-// theirs). the faux air takes back over the moment they do something else out of a jump (request,
-// leave_jump_to_shield) or the jump ends (its fall becomes WAIT). Mac's own faux jumps (2026-11-19)
-// worked out a speed from the jump height instead; that's gone. so are his side-B floor and his air
-// side-B and down-B locks, which were his own
+// claude code: faux air, a Little Mac-style air for everyone. ground statuses always see the ground
+// (StatusModule::situation_kind, function_hooks/lua_bind_hook.rs), so every ground option works off it too:
+// jabs, tilts, smashes, grabs and shield in midair, and no aerials. off the ground they get the fighter's
+// real gravity and fall speed (AIRBORNE + air_physics). hitstun, grabs, every special and every jump run in
+// the real air (is_real_air_status), so specials keep their air versions and jumps use the fighter's own
+// params, animations and scripts (slotted movesets and Dionysus clones keep theirs). the faux air takes back
+// over when they act out of a jump (request, leave_jump_to_shield) or the jump ends (its fall becomes WAIT)
 unsafe fn is_faux_air_on(boma: &mut BattleObjectModuleAccessor) -> bool {
     config::modes().faux_air && boma.is_fighter()
 }
@@ -323,7 +319,7 @@ pub unsafe fn faux_air_frame(fighter: &mut L2CFighterCommon) {
     apply_physics(boma);
 }
 
-// claude code: aura mode (2026-11-23), Lucario's Aura for everyone. every fighter but Lucario (who keeps
+// claude code: aura mode, Lucario's Aura for everyone. every fighter but Lucario (who keeps
 // his own, Force Palm and Extreme Speed formulas included) gets an Aura multiplier worked out the way the
 // game works out his: from their percent, times Stock Aura from the stock standings, held between 0.6x
 // and 1.8x. it multiplies:
@@ -372,7 +368,7 @@ const MIN_SCALE_AURA: f32 = 0.6;
 const MAX_SCALE: f32 = 1.2;
 const MAX_SCALE_AURA: f32 = 1.35;
 
-// Lucario's own hand aura (2026-11-27): his P_LucarioHadou emitter set, added to the common bank as
+// Lucario's own hand aura: his P_LucarioHadou emitter set, added to the common bank as
 // SYS_LUCARIO_HADOU (romfs/effect/system/common/ef_common.eff, set 199) so every fighter has it loaded.
 // a transplant into the system effects didn't load. if it never spawns (req_follow gives 0, e.g. another
 // mod's ef_common wins), the common effect closest to it, sys_final_aura2, is used instead
@@ -515,6 +511,7 @@ pub unsafe fn power_mul(boma: &mut BattleObjectModuleAccessor) -> f32 {
     }
 }
 
+// true for a weapon whose size takes its owner's Aura (not a summon or held weapon)
 unsafe fn is_projectile(boma: &mut BattleObjectModuleAccessor) -> bool {
     is_aura_on() && boma.is_weapon() && !NOT_PROJECTILES.contains(&boma.kind())
     && VarModule::has_var_module(boma.object())
@@ -582,11 +579,6 @@ unsafe fn is_in_move(boma: &mut BattleObjectModuleAccessor) -> bool {
     || VarModule::is_flag(boma.object(), vars::common::status::AURA_STATUS_ATTACKED)
 }
 
-// carries a move farther: on top of what it moves by itself, they're pushed by the rest of its Aura share,
-// from outside, the way HDR adds speed to a move (KineticModule::add_speed_outside, fighters/buddy/src/opff.rs
-// and others). the move's own speeds are left alone, so code that reads them back (Pac-Man's side special,
-// Steve's glide) sees vanilla's numbers. animation movement and the speeds a move's own code sets (motion,
-// stop) count both ways; gravity only while rising, so a launch goes Aura times as high and falls as usual
 // a kinetic energy's speed, (0, 0) while it's off
 unsafe fn energy_speed(boma: &mut BattleObjectModuleAccessor, id: i32) -> (f32, f32) {
     if !KineticModule::is_enable_energy(boma, id) {
@@ -596,6 +588,9 @@ unsafe fn energy_speed(boma: &mut BattleObjectModuleAccessor, id: i32) -> (f32, 
     (lua_bind::KineticEnergy::get_speed_x(energy), lua_bind::KineticEnergy::get_speed_y(energy))
 }
 
+// carries a move farther: on top of its own movement, the rest of its Aura share is added from outside
+// (KineticModule::add_speed_outside, as HDR does), so code reading the move's own speeds sees vanilla's.
+// gravity counts only while rising, so a launch goes Aura times as high and falls as usual
 unsafe fn move_farther(boma: &mut BattleObjectModuleAccessor, aura: f32) {
     if aura == 1.0 || StopModule::is_stop(boma) || !is_in_move(boma) {
         return;
@@ -681,6 +676,7 @@ unsafe fn aura_joints(boma: &mut BattleObjectModuleAccessor) -> &'static [&'stat
     }
 }
 
+// kills both aura effects and clears their handles
 unsafe fn kill_aura_effects(boma: &mut BattleObjectModuleAccessor) {
     for id in [vars::common::instance::AURA_EFFECT_L, vars::common::instance::AURA_EFFECT_R] {
         let handle = VarModule::get_int(boma.object(), id) as u32;
@@ -754,7 +750,7 @@ pub unsafe extern "C" fn aura_weapon_start(weapon: &mut L2CWeaponCommon) {
     VarModule::set_float(boma.object(), vars::common::instance::AURA_POWER, 0.0);
 }
 
-// claude code: monado arts mode (2026-12-03), Shulk's Monado Arts for everyone but Shulk (who keeps his
+// claude code: monado arts mode, Shulk's Monado Arts for everyone but Shulk (who keeps his
 // own). shield + B starts a pick, the way Shulk's B does: tap it for the next art, or hold it past
 // circle_menu_frame for the wheel, point the stick at an art and let go of B. an art lasts active_time,
 // its cooldown (unavailable_time) counts from the moment it starts, and an art on cooldown can't be
@@ -770,7 +766,7 @@ unsafe fn is_monado_on() -> bool {
     config::modes().monado_arts && MONADO_BISECT != Some("nofighter")
 }
 
-// claude code: crash bisect builds (2026-12-03), set at build time with DIVERGENCE_MONADO_BISECT:
+// claude code: crash bisect builds, set at build time with DIVERGENCE_MONADO_BISECT:
 // "nohud" = no Dionysus layout and no HUD calls; "nofighter" = layout only, no fighter code or param changes.
 // unset = normal build
 const MONADO_BISECT: Option<&str> = option_env!("DIVERGENCE_MONADO_BISECT");
@@ -847,8 +843,7 @@ const GLOW_EFFECT: [&str; ART_COUNT] = ["sys_shulk_monad_jump", "sys_shulk_monad
 const GLOW_EFFECT_FALLBACK: &str = "sys_status_all_up";
 const HUD_LAYOUT: &str = "ui/layout/hud/monado/layout.arc";
 // Shulk's sounds, added to the common bank (se_common): the wheel's per-art sound when the pick moves to
-// an art (main 0x11651e0, table 0x71044709e0), and the one art start plays (main 0x116b880, 0x1771c58b2f;
-// labelled _end because it was first read as the art end)
+// an art (main 0x11651e0, table 0x71044709e0), and the one art start plays (main 0x116b880, 0x1771c58b2f)
 const PICK_SOUND: [&str; ART_COUNT] = ["se_common_monado_jump", "se_common_monado_speed", "se_common_monado_shield", "se_common_monado_buster", "se_common_monado_smash"];
 const START_SOUND: &str = "se_common_monado_end";
 // the sound an art running out plays (main 0x116a420 with 1, the timeout branch of the tick 0x11651e0:
@@ -915,9 +910,8 @@ extern "C" {
 }
 
 // a live effect's EffectManager entry, found the way Shulk's tick finds it: entry (handle >> 24), 0x300
-// bytes each, whose +4 holds the same handle and whose byte +0x2d7 is 0
-// (Ghidra's `*instance_`: the singleton's value is the manager, and its first field is the entry table.
-// the 2026-12-03 log showed entry 3 of the manager itself holding 0x11, not the handle)
+// bytes each, whose +4 holds the same handle and whose byte +0x2d7 is 0 (Ghidra's `*instance_`: the
+// singleton's value is the manager, and its first field is the entry table)
 unsafe fn effect_entry(handle: u32) -> Option<*mut u8> {
     let manager = EFFECT_MANAGER;
     if (handle as i32) <= 0 || manager.is_null() {
@@ -934,7 +928,7 @@ unsafe fn effect_entry(handle: u32) -> Option<*mut u8> {
     Some(entry)
 }
 
-// claude code: keep-alive debug (2026-12-03): what effect_entry sees for one handle
+// claude code: keep-alive debug: what effect_entry sees for one handle
 unsafe fn log_effect_entry(tag: &str, handle: u32) {
     let manager = EFFECT_MANAGER;
     if manager.is_null() || (handle as i32) <= 0 {
@@ -987,10 +981,12 @@ unsafe fn raise_frame(boma: &mut BattleObjectModuleAccessor) -> f32 {
     (top + 1.0).max(0.0)
 }
 
+// plays a sound effect on the fighter
 unsafe fn play_sound(boma: &mut BattleObjectModuleAccessor, sound: &str) {
     SoundModule::play_se(boma, Hash40::new(sound), true, false, false, false, enSEType(0));
 }
 
+// fighters who get the mode: everyone but Shulk
 unsafe fn is_monado_fighter(boma: &mut BattleObjectModuleAccessor) -> bool {
     boma.is_fighter() && boma.kind() != *FIGHTER_KIND_SHULK
 }
@@ -1001,6 +997,7 @@ unsafe fn active_art(boma: &mut BattleObjectModuleAccessor) -> Option<usize> {
     if art > 0 { Some(art as usize - 1) } else { None }
 }
 
+// frames left on art `art`'s cooldown
 unsafe fn cooldown(boma: &mut BattleObjectModuleAccessor, art: usize) -> i32 {
     VarModule::get_int(boma.object(), vars::common::instance::MONADO_COOLDOWN_JUMP + art as i32)
 }
@@ -1069,6 +1066,7 @@ unsafe fn hud_show_art(boma: &mut BattleObjectModuleAccessor, art: usize, sound:
     }
 }
 
+// slides the HUD icon out, once
 unsafe fn hud_hide_art(boma: &mut BattleObjectModuleAccessor) {
     if VarModule::is_flag(boma.object(), vars::common::instance::MONADO_ICON_SHOWN) {
         VarModule::off_flag(boma.object(), vars::common::instance::MONADO_ICON_SHOWN);
@@ -1076,6 +1074,7 @@ unsafe fn hud_hide_art(boma: &mut BattleObjectModuleAccessor) {
     }
 }
 
+// sets the four numbered multiplier slots (power 5th, reaction 3rd, damage 2nd, reaction 4th)
 unsafe fn set_slots(boma: &mut BattleObjectModuleAccessor, (power, reaction, damage, blown): (f32, f32, f32, f32)) {
     AttackModule::set_power_mul_5th(boma, power);
     AttackModule::set_reaction_mul_3rd(boma, reaction);
@@ -1083,6 +1082,7 @@ unsafe fn set_slots(boma: &mut BattleObjectModuleAccessor, (power, reaction, dam
     DamageModule::set_reaction_mul_4th(boma, blown);
 }
 
+// kills the art glow and clears its handle
 unsafe fn kill_glow(boma: &mut BattleObjectModuleAccessor) {
     let handle = VarModule::get_int(boma.object(), vars::common::instance::MONADO_EFFECT) as u32;
     if handle != 0 {
@@ -1144,6 +1144,7 @@ unsafe fn effect_at(boma: &mut BattleObjectModuleAccessor, effect: &str, pos: &V
     EffectModule::req(boma, Hash40::new(effect), pos, &Vector3f::zero(), scale, 0, -1, false, 0) as u32
 }
 
+// an effect following the fighter's top bone at TOP_OFFSET
 unsafe fn effect_on_top(boma: &mut BattleObjectModuleAccessor, effect: &str) -> u32 {
     let (x, y, z) = TOP_OFFSET;
     EffectModule::req_follow(boma, Hash40::new(effect), Hash40::new("top"), &Vector3f::new(x, y, z), &Vector3f::zero(), 1.0, false, 0, 0, 0, 0, 0, false, false) as u32
@@ -1221,9 +1222,8 @@ unsafe fn wheel_tick(boma: &mut BattleObjectModuleAccessor) {
             VarModule::set_int(object, id, if ready { handle as i32 } else { -(handle as i32) });
             // Shulk zeroes the art's counter when he spawns its symbol (main 0x116b490), not its _impossible
             if ready {
-                // -1: the new effect's own setup runs after this frame's writes (2026-12-03 screenshot: a skip
-                // written on the spawn frame was lost and the symbols froze at frame 1, half alpha, no outline),
-                // so the skip goes in a frame later, as in Shulk's tick
+                // -1: the new effect's own setup runs after this frame's writes, so a skip written on the spawn frame is
+                // lost (symbols freeze at frame 1). the skip goes in a frame later, as in Shulk's tick
                 VarModule::set_int(object, frame_id, -1);
             }
         }
@@ -1318,17 +1318,17 @@ unsafe fn offset_to_camera(boma: &mut BattleObjectModuleAccessor, effect: &str, 
 // the stick moved the wheel to art `art`: its own effect on top (main 0x11651e0, the 0x100000ce handle)
 unsafe fn wheel_point(boma: &mut BattleObjectModuleAccessor, art: usize) {
     // the pointed art's effect on top (Shulk's 0x100000ce, top (0, 18, -4)) is the wheel's highlight: the
-    // big outlined art at its own wheel spot, over the symbols (vanilla gif, 2026-12-03)
+    // big outlined art at its own wheel spot, over the symbols
     kill_kept(boma, vars::common::instance::MONADO_SECTOR_EFFECT);
     let effect = if cooldown(boma, art) == 0 { WHEEL_SECTOR[art] } else { WHEEL_IMPOSSIBLE[art] };
-    // placed on the pointed symbol each frame by wheel_tick (1NF1N1TE's vanilla read 2026-12-03: it sits over
-    // the pointed art on the wheel, not over the head)
+    // placed on the pointed symbol each frame by wheel_tick: it sits over the pointed art on the wheel, not over the head
     let handle = EffectModule::req(boma, Hash40::new(effect), &Vector3f::zero(), &Vector3f::zero(), 1.0, 0, -1, false, 0) as u32;
     offset_to_camera(boma, effect, WHEEL_POINTED_CAMERA_OFFSET);
     VarModule::set_int(boma.object(), vars::common::instance::MONADO_SECTOR_EFFECT, handle as i32);
     VarModule::set_int(boma.object(), vars::common::instance::MONADO_SECTOR_FRAME, 0);
 }
 
+// kills every wheel effect: center, pointed art, symbols and gauges
 unsafe fn wheel_close(boma: &mut BattleObjectModuleAccessor) {
     kill_kept(boma, vars::common::instance::MONADO_CENTER_EFFECT);
     kill_kept(boma, vars::common::instance::MONADO_SECTOR_EFFECT);
@@ -1405,6 +1405,7 @@ unsafe fn finish_art_effect(boma: &mut BattleObjectModuleAccessor) {
     VarModule::set_int(object, vars::common::instance::MONADO_FINISH_EFFECT, sector as i32);
 }
 
+// the frame after finish_art_effect: the art effect back to time scale 1.0
 unsafe fn finish_tick(boma: &mut BattleObjectModuleAccessor) {
     let object = boma.object();
     let finish = VarModule::get_int(object, vars::common::instance::MONADO_FINISH_EFFECT) as u32;
@@ -1485,6 +1486,7 @@ unsafe fn lock_shield(boma: &mut BattleObjectModuleAccessor, lock: bool) {
     }
 }
 
+// closes an open pick: menu and wheel flags off, shield unlocked, wheel gone
 unsafe fn close_menu(boma: &mut BattleObjectModuleAccessor) {
     if VarModule::is_flag(boma.object(), vars::common::instance::MONADO_MENU) {
         VarModule::off_flag(boma.object(), vars::common::instance::MONADO_MENU);
@@ -1619,6 +1621,7 @@ unsafe extern "C" fn monado_fighter_start(fighter: &mut L2CFighterCommon) {
     monado_reset(boma);
 }
 
+// no art, no cooldowns, no pick, HUD cleared
 unsafe fn monado_reset(boma: &mut BattleObjectModuleAccessor) {
     use dionysus_api::HudAction::*;
     close_menu(boma);
@@ -1724,6 +1727,7 @@ unsafe fn set_scale_hook(boma: &mut BattleObjectModuleAccessor, scale: f32, arg3
     original!()(boma, scale * mul, arg3)
 }
 
+// installs the mode hooks
 pub fn install() {
     smashline::Agent::new("fighter")
         .on_start(aura_fighter_start)

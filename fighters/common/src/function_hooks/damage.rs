@@ -10,6 +10,7 @@ unsafe fn hitstun_gravity_1(ctx: &mut skyline::hooks::InlineCtx) {
     ctx.registers_f[0].set_s(air_accel_y)
 }
 
+// hitstun fall speed, first read: the fighter's own air_speed_y_stable
 #[skyline::hook(offset = 0x6d24c0, inline)]
 unsafe fn hitstun_fall_speed_1(ctx: &mut skyline::hooks::InlineCtx) {
     let work_module = ctx.registers[19].x();
@@ -18,6 +19,7 @@ unsafe fn hitstun_fall_speed_1(ctx: &mut skyline::hooks::InlineCtx) {
     ctx.registers_f[0].set_s(air_speed_y_stable)
 }
 
+// hitstun gravity, second read
 #[skyline::hook(offset = 0x6c399c, inline)]
 unsafe fn hitstun_gravity_2(ctx: &mut skyline::hooks::InlineCtx) {
     let work_module = ctx.registers[23].x();
@@ -26,6 +28,7 @@ unsafe fn hitstun_gravity_2(ctx: &mut skyline::hooks::InlineCtx) {
     ctx.registers_f[0].set_s(air_accel_y);
 }
 
+// hitstun fall speed, second read
 #[skyline::hook(offset = 0x6c39c4, inline)]
 unsafe fn hitstun_fall_speed_2(ctx: &mut skyline::hooks::InlineCtx) {
     let work_module = ctx.registers[23].x();
@@ -34,6 +37,7 @@ unsafe fn hitstun_fall_speed_2(ctx: &mut skyline::hooks::InlineCtx) {
     ctx.registers_f[0].set_s(air_speed_y_stable);
 }
 
+// hitstun gravity, third read
 #[skyline::hook(offset = 0x6d5920, inline)]
 unsafe fn hitstun_gravity_3(ctx: &mut skyline::hooks::InlineCtx) {
     let work_module = ctx.registers[20].x();
@@ -42,6 +46,7 @@ unsafe fn hitstun_gravity_3(ctx: &mut skyline::hooks::InlineCtx) {
     ctx.registers_f[0].set_s(air_accel_y)
 }
 
+// hitstun fall speed, third read
 #[skyline::hook(offset = 0x6d5948, inline)]
 unsafe fn hitstun_fall_speed_3(ctx: &mut skyline::hooks::InlineCtx) {
     let work_module = ctx.registers[20].x();
@@ -50,6 +55,7 @@ unsafe fn hitstun_fall_speed_3(ctx: &mut skyline::hooks::InlineCtx) {
     ctx.registers_f[0].set_s(air_speed_y_stable)
 }
 
+// installs this file's hooks
 pub fn install() {
     unsafe {
         skyline::patching::Patch::in_text(0x6d2498).nop();

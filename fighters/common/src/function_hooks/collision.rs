@@ -1,3 +1,4 @@
+// Collision hooks: ECB measuring, ground landing checks and the BattleObjectSlow link
 use super::*;
 
 // claude code: links the game's BattleObjectSlow singleton directly (same way smash_rs links
@@ -57,6 +58,8 @@ unsafe fn ground_module_ecb_point_calc_hook(ground_module: u64, param_1: *mut *m
     }
 }
 
+// joint position lookup: while the ECB is being measured, returns the position
+// without the offset so the ECB follows the body
 #[skyline::hook(offset = 0x48fc60)]
 unsafe fn model_module_joint_global_position_with_offset_hook(model_module: u64, bone: Hash40, param_3: *mut Vector3f, param_4: *mut Vector3f, param_5: bool) {
     let boma = *(model_module as *mut *mut BattleObjectModuleAccessor).add(1);
@@ -68,6 +71,7 @@ unsafe fn model_module_joint_global_position_with_offset_hook(model_module: u64,
     call_original!(model_module, bone, param_3, param_4, param_5);
 }
 
+// landing check: decides whether a fighter touching a ground line lands on it
 #[skyline::hook(offset = 0x53fe50)]
 unsafe fn groundcollision__processgroundcollisioninfo_check_landing(groundcollisioninfo: *mut f32, groundcollision: u64) {
     let groundcollisionline = *((groundcollision + 0x320) as *mut u64) as *mut GroundCollisionLine;
@@ -115,6 +119,7 @@ unsafe fn groundcollision__processgroundcollisioninfo_check_landing(groundcollis
     }
 }
 
+// landing check helper: finds the ground line the ECB lands on, if any
 #[skyline::hook(offset = 0x52d920)]
 unsafe fn groundcollision__processgroundcollisioninfo_check_landing_sub(groundcollision: u64, arg2: *mut u64, prev_ecb_bottom_pos: *mut Vector2f, ecb_bottom_translation: *mut Vector2f, arg5: u64, arg6: u64, arg7: *mut u64) -> *mut GroundCollisionLine {
     if *((groundcollision + 0x39f) as *mut bool) {
@@ -123,6 +128,7 @@ unsafe fn groundcollision__processgroundcollisioninfo_check_landing_sub(groundco
     call_original!(groundcollision, arg2, prev_ecb_bottom_pos, ecb_bottom_translation, arg5, arg6, arg7)
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::install_hooks!(
         groundcollision__processgroundcollisioninfo_check_landing,

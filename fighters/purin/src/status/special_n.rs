@@ -1,3 +1,5 @@
+// Relentless and Raging Rollout (neutral special customs): status changes on top of Rollout.
+
 use super::*;
 use globals::*;
 
@@ -32,19 +34,23 @@ const EMPTY: Roll = Roll { saved: false, lr: 1.0, move_dir: 1.0, reserve_dir: 0.
 static mut ROLLS: [Roll; 8] = [EMPTY; 8];
 static mut BOX_OFF: [i32; 8] = [0; 8];
 
+// this fighter's entry slot, 0 to 7
 unsafe fn entry(boma: *mut BattleObjectModuleAccessor) -> usize {
     WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID).clamp(0, 7) as usize
 }
 
+// a kinetic energy's current speed
 unsafe fn energy_speed(boma: *mut BattleObjectModuleAccessor, id: i32) -> (f32, f32) {
     let energy = KineticModule::get_energy(boma, id) as *mut smash::app::KineticEnergy;
     (lua_bind::KineticEnergy::get_speed_x(energy), lua_bind::KineticEnergy::get_speed_y(energy))
 }
 
+// true for the ground or air rolling status
 unsafe fn is_roll(status: i32) -> bool {
     status == *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL || status == *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL_AIR
 }
 
+// saves the roll and sends the bounce straight back into it
 unsafe extern "C" fn relentless_hit_end_pre(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     let prev = StatusModule::prev_status_kind(boma, 0);
@@ -90,12 +96,14 @@ unsafe fn put_back(fighter: &mut L2CFighterCommon) {
     MotionModule::set_frame(boma, roll.frame, false);
 }
 
+// ground roll: vanilla main, then the saved roll restored
 unsafe extern "C" fn relentless_roll_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let main = smashline::original_status(Main, fighter, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL)(fighter);
     put_back(fighter);
     main
 }
 
+// air roll: vanilla main, then the saved roll restored
 unsafe extern "C" fn relentless_roll_air_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let main = smashline::original_status(Main, fighter, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL_AIR)(fighter);
     put_back(fighter);
@@ -128,18 +136,19 @@ unsafe extern "C" fn raging_roll_exec(fighter: &mut L2CFighterCommon) -> L2CValu
     smashline::original_status(Exec, fighter, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL)(fighter)
 }
 
+// the air version of raging_roll_exec
 unsafe extern "C" fn raging_roll_air_exec(fighter: &mut L2CFighterCommon) -> L2CValue {
     WorkModule::set_float(fighter.module_accessor, 2.0, *FIGHTER_PURIN_STATUS_SPECIAL_N_WORK_FLOAT_TURN_STICK);
     smashline::original_status(Exec, fighter, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL_AIR)(fighter)
 }
 
-// Custom::statuses
+// installs the Raging Rollout status changes (for Custom::statuses)
 pub unsafe fn raging(fighter: &mut L2CFighterCommon) {
     config::custom_status(fighter, Special::Neutral, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL, *LUA_SCRIPT_STATUS_FUNC_EXEC_STATUS, raging_roll_exec as *const ());
     config::custom_status(fighter, Special::Neutral, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL_AIR, *LUA_SCRIPT_STATUS_FUNC_EXEC_STATUS, raging_roll_air_exec as *const ());
 }
 
-// Custom::statuses
+// installs the Relentless Rollout status changes (for Custom::statuses)
 pub unsafe fn relentless(fighter: &mut L2CFighterCommon) {
     ROLLS[entry(fighter.module_accessor)] = EMPTY;
     BOX_OFF[entry(fighter.module_accessor)] = 0;

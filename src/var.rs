@@ -50,7 +50,7 @@ pub struct VarModule {
 // Alucard's moveset plugin (richter c120-c127) exports its own HDR-style VarModule under the plain
 // VarModule__* names, loads first, and Divergence's own calls were bound to it. it doesn't know
 // Divergence's storage, so every write was lost and every read came back 0 / false, for every fighter
-// (found 2026-11-23 through the slide-off fall: SLIDE_OFF_AIR never stayed on). same lesson as the
+// (found through the slide-off fall: SLIDE_OFF_AIR never stayed on). same lesson as the
 // get_param hooks in function_hooks/get_param.rs
 impl VarModule {
     /// Resets all integers that are within the instance array.

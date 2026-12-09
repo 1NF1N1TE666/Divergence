@@ -1,3 +1,4 @@
+// Shield statuses: parry window, held shield SDI and shield breaks that last until respawn
 use super::*;
 
 // claude code: the parry window length, common `shield_just_frame`, shared by both ends of shielding
@@ -225,11 +226,13 @@ unsafe fn sub_ftStatusUniqProcessShieldBreakFly_initStatus(_fighter: &mut L2CFig
     0.into()
 }
 
+// shield break launch: runs shield_break_main instead
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_ShieldBreakFly)]
 unsafe fn status_ShieldBreakFly(fighter: &mut L2CFighterCommon) -> L2CValue {
     fighter.sub_shift_status_main(L2CValue::Ptr(shield_break_main as *const () as _))
 }
 
+// shield break main: straight to WAIT or FALL, no stun
 unsafe extern "C" fn shield_break_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let next = if fighter.is_situation(*SITUATION_KIND_GROUND) {
         *FIGHTER_STATUS_KIND_WAIT
@@ -257,6 +260,7 @@ pub unsafe fn shield_respawn(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
         skyline::install_hooks!(
@@ -275,6 +279,7 @@ unsafe extern "C" fn shield_reset(fighter: &mut L2CFighterCommon) {
     VarModule::off_flag(fighter.battle_object, vars::common::instance::SHIELD_BROKEN);
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::nro::add_hook(nro_hook);
     smashline::Agent::new("fighter")

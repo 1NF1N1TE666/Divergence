@@ -1,5 +1,8 @@
+// Lua bind hooks: ground correction, edge slip-offs, status request filters and the
+// situation kind, the module calls Divergence changes for every fighter
 use super::*;
 
+// true for the ground statuses that slip off edges instead of stopping
 unsafe fn is_edge_slip_status(boma: &mut BattleObjectModuleAccessor) -> bool {
     boma.is_fighter() && boma.is_situation(*SITUATION_KIND_GROUND) && boma.is_status_one_of(&[
         *FIGHTER_STATUS_KIND_WAIT,
@@ -41,6 +44,7 @@ unsafe fn slide_off_correct_kind(boma: &mut BattleObjectModuleAccessor, kind: i3
     }
 }
 
+// true for the ground correction kinds that stop at edges
 unsafe fn is_edge_stop_kind(kind: i32) -> bool {
     kind == *GROUND_CORRECT_KIND_GROUND_CLIFF_STOP || kind == *GROUND_CORRECT_KIND_GROUND_CLIFF_STOP_ATTACK
 }
@@ -142,6 +146,7 @@ unsafe fn hold_thrown_opponent(boma: &mut BattleObjectModuleAccessor) {
     }
 }
 
+// gravity and fall speed cap for a move that slid off
 unsafe fn slide_off_air_physics(boma: &mut BattleObjectModuleAccessor, speed_y: f32) {
     let air_speed_y_stable = boma.get_param_float("air_speed_y_stable", "");
     air_physics(boma, speed_y, air_speed_y_stable);
@@ -219,10 +224,10 @@ pub unsafe extern "C" fn slide_off_air(fighter: &mut L2CFighterCommon) {
 }
 
 // claude code: slide-off physics for statuses slide_off_air doesn't know: a slotted moveset's own
-// statuses (and vanilla specials) slide off edges too, but never ask for FALL, so they drifted on at
+// statuses (and vanilla specials) slide off edges too, but never ask for FALL, so they would drift on at
 // ground height. a status that asked to stop at edges (EDGE_STOP_SLIPPED, lua_bind_hook.rs) and is
-// now really in the air gets the same gravity and fall speed cap a slid-off attack gets, every frame
-// (its own code may switch them back off). touching down puts it back on ground correction
+// in the air gets the same gravity and fall speed cap a slid-off attack gets, every frame (its own
+// code may switch them back off). touching down puts it back on ground correction
 pub unsafe extern "C" fn slide_off_own_status(fighter: &mut L2CFighterCommon) {
     let object = fighter.battle_object;
     let started = VarModule::is_flag(object, vars::common::status::SLID_OFF_OWN_STATUS);
@@ -318,8 +323,7 @@ unsafe fn slide_off_request(boma: &mut BattleObjectModuleAccessor, status_kind: 
     }
     // a hold that slid off asks to let go with CATCH_JUMP (vanilla CatchPull/CatchWait/CatchAttack
     // mains, on SITUATION_KIND_AIR): it keeps hold instead. its looping motion can read as ended, so
-    // that check is skipped for holds
-    // throws ask for CATCH_JUMP in the air too (grabdbg log 2026-12-01: THROW 0x40 -> CATCH_JUMP 0x3f)
+    // that check is skipped for holds. throws ask for CATCH_JUMP in the air too (THROW 0x40 -> CATCH_JUMP 0x3f)
     let current = boma.status();
     let is_hold = is_hold_kind(current);
     let lets_go = is_hold || boma.is_status(*FIGHTER_STATUS_KIND_THROW);
@@ -460,6 +464,7 @@ pub unsafe fn filter_status_request(boma: &mut BattleObjectModuleAccessor, statu
     modes::faux_air_request(boma, status_kind)
 }
 
+// redirects or refuses common status requests (removed dodges, slid-off moves, holds)
 unsafe fn filter_common_request(boma: &mut BattleObjectModuleAccessor, status_kind: i32) -> Option<i32> {
     if !boma.is_fighter() {
         return Some(status_kind);
@@ -508,12 +513,12 @@ unsafe fn standard_grab_request(boma: &mut BattleObjectModuleAccessor, status_ki
 }
 
 // claude code: crash guard. Ultimate runs a status change within the same frame, so two statuses that
-// each ask for the other on their first frame loop forever and overflow the stack (how the CPU dodge
-// stand-ins crashed the game, 2026-11-19). no real chain asks for anywhere near 32 changes in one
-// frame, so past that every request that frame is refused: a loop stalls a frame instead of crashing.
-// the count is reset every frame from sys_line (opff.rs)
+// each ask for the other on their first frame loop forever and overflow the stack. no real chain asks
+// for anywhere near 32 changes in one frame, so past that every request that frame is refused: a loop
+// stalls a frame instead of crashing. the count is reset every frame from sys_line (opff.rs)
 const MAX_REQUESTS_PER_FRAME: i32 = 32;
 
+// counts this frame's status requests; true past MAX_REQUESTS_PER_FRAME
 unsafe fn too_many_requests(boma: &mut BattleObjectModuleAccessor) -> bool {
     let count = VarModule::get_int(boma.object(), vars::common::instance::STATUS_REQUESTS_THIS_FRAME) + 1;
     VarModule::set_int(boma.object(), vars::common::instance::STATUS_REQUESTS_THIS_FRAME, count);
@@ -537,6 +542,7 @@ pub unsafe fn is_special_term_locked(boma: &mut BattleObjectModuleAccessor, term
     VarModule::is_flag(boma.object(), flag)
 }
 
+// ground correction kind: airborne mode forces air correction
 #[skyline::hook(replace=GroundModule::correct)]
 unsafe fn correct_hook(boma: &mut BattleObjectModuleAccessor, kind: GroundCorrectKind) -> u64 {
     if modes::is_airborne(boma) {
@@ -568,6 +574,7 @@ unsafe fn set_correct_hook(boma: &mut BattleObjectModuleAccessor, kind: GroundCo
     original!()(boma, kind)
 }
 
+// status init settings: edge slips, turns and slid-off moves get their ground correction here
 #[skyline::hook(replace=StatusModule::init_settings)]
 unsafe fn init_settings_hook(boma: &mut BattleObjectModuleAccessor, mut situation: smash::app::SituationKind, mut kinetic_type: i32, mut ground_correct_kind: u32, ground_cliff_check_kind: smash::app::GroundCliffCheckKind, jostle: bool, keep_flag: i32, keep_int: i32, keep_float: i32, arg10: i32) -> u64 {
     let asked_correct = ground_correct_kind as i32;
@@ -615,6 +622,7 @@ unsafe fn init_settings_hook(boma: &mut BattleObjectModuleAccessor, mut situatio
     ret
 }
 
+// status requests from scripts: filtered the same way as common requests
 #[skyline::hook(replace=StatusModule::change_status_request_from_script)]
 unsafe fn change_status_request_from_script_hook(boma: &mut BattleObjectModuleAccessor, status_kind: i32, clear_buffer: bool) -> u64 {
     let mut status_kind = status_kind;
@@ -647,18 +655,21 @@ unsafe fn change_status_request_hook(boma: &mut BattleObjectModuleAccessor, stat
     }
 }
 
+// cliff entry: only a latched tether may grab
 #[skyline::hook(replace = GroundModule::can_entry_cliff)]
 unsafe fn can_entry_cliff_hook(boma: &mut BattleObjectModuleAccessor) -> bool {
-    // claude code: no ledges, but a tether latched onto a wall may grab it (general_statuses/lasso.rs). one
-    // hook only: a second one installed apart was wrapped by this and never ran
+    // claude code: no ledges, but a tether latched onto a wall may grab it (general_statuses/lasso.rs). keep
+    // it to this one hook: a second one is wrapped by this and never runs
     general_statuses::lasso::is_latched(boma)
 }
 
+// change_kinetic passthrough
 #[skyline::hook(replace=KineticModule::change_kinetic)]
 unsafe fn change_kinetic_hook(boma: &mut BattleObjectModuleAccessor, kinetic_type: i32) -> i32 {
     original!()(boma, kinetic_type)
 }
 
+// situation kind: slid-off moves and faux air's ground statuses report the ground
 #[skyline::hook(replace = StatusModule::situation_kind)]
 unsafe fn situation_kind_replace(boma: &mut smash::app::BattleObjectModuleAccessor) -> i32 {
     // claude code: a slid-off move's scripts still see the ground (lua_bind_hook::is_slide_off_air)
@@ -669,6 +680,7 @@ unsafe fn situation_kind_replace(boma: &mut smash::app::BattleObjectModuleAccess
     original!()(boma)
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::install_hooks!(
         correct_hook,

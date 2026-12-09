@@ -2,6 +2,8 @@
 #![allow(unused)]
 #![allow(non_snake_case)]
 
+// Dr. Mario's entry point: installs the fighter and article scripts and loads the custom params.
+
 pub mod acmd;
 pub mod opff;
 pub mod status;
@@ -57,6 +59,7 @@ const CUSTOM_LISTS: &[(&str, Special)] = &[
     ("param_reflector", Special::Side),
 ];
 
+// installs this file's hooks
 pub fn install() {
     config::register_customs(*FIGHTER_KIND_MARIOD, "mariod", CUSTOMS);
     config::custom_params(*FIGHTER_KIND_MARIOD, "mariod", CUSTOM_LISTS, include_str!("../../../romfs/fighter/mariod/param/vl.prcxml"));

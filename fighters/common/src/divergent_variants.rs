@@ -40,6 +40,7 @@ pub type Rewrite = unsafe fn(*mut BattleObjectModuleAccessor, Command, &mut Vec<
 // every registered variant that changes commands
 static mut VARIANTS: Vec<(&'static Fighter, Rewrite)> = Vec::new();
 
+// registers a variant with Dionysus unless config.toml has it off
 pub fn register(variant: &'static Fighter, manifest: Manifest, rewrite: Option<Rewrite>) {
     if !config::config().variant_enabled(variant.identity()) {
         println!("[Divergence] variant {} is off (config.toml)", variant.identity());
@@ -89,30 +90,35 @@ unsafe fn rewrite_command(lua_state: u64, command: Command, count: i32) {
     }
 }
 
+// AFTER_IMAGE4_ON: rewritten for variants
 #[skyline::hook(replace = smash::app::sv_animcmd::AFTER_IMAGE4_ON_arg29)]
 unsafe fn divergence_after_image4_on(lua_state: u64) {
     rewrite_command(lua_state, Command::AfterImage, 29);
     original!()(lua_state);
 }
 
+// EFFECT_FOLLOW: rewritten for variants
 #[skyline::hook(replace = smash::app::sv_animcmd::EFFECT_FOLLOW)]
 unsafe fn divergence_effect_follow(lua_state: u64) {
     rewrite_command(lua_state, Command::EffectFollow, 10);
     original!()(lua_state);
 }
 
+// EFFECT_OFF_KIND: rewritten for variants
 #[skyline::hook(replace = smash::app::sv_animcmd::EFFECT_OFF_KIND)]
 unsafe fn divergence_effect_off_kind(lua_state: u64) {
     rewrite_command(lua_state, Command::EffectOffKind, 3);
     original!()(lua_state);
 }
 
+// PLAY_SE: rewritten for variants
 #[skyline::hook(replace = smash::app::sv_animcmd::PLAY_SE)]
 unsafe fn divergence_play_se(lua_state: u64) {
     rewrite_command(lua_state, Command::PlaySe, 1);
     original!()(lua_state);
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::install_hooks!(
         divergence_after_image4_on,

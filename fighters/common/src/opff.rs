@@ -1,3 +1,4 @@
+// Common opff: stick flick counters, dash landing, platform drops and aerial fastfall
 use super::*;
 
 // hdr: the two stick flick counters are based on HDR's (fighters/common/src/opff/other.rs)
@@ -22,6 +23,7 @@ pub extern "C" fn left_stick_flick_counter(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// right stick flick counter
 pub extern "C" fn right_stick_flick_counter(fighter: &mut L2CFighterCommon) {
     unsafe {
         if fighter.right_stick_x() == 0.0 {
@@ -42,6 +44,7 @@ pub extern "C" fn right_stick_flick_counter(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// dash on landing from a jump or fall
 pub unsafe extern "C" fn dash_land(fighter: &mut L2CFighterCommon) {
     if !fighter.is_situation(*SITUATION_KIND_AIR)
     || !(fighter.is_status_one_of(&[
@@ -80,6 +83,7 @@ pub unsafe extern "C" fn dash_land(fighter: &mut L2CFighterCommon) {
     fighter.change_status_req(*FIGHTER_STATUS_KIND_DASH, true);
 }
 
+// platform drop from statuses vanilla doesn't allow it in
 pub unsafe extern "C" fn pass_statuses(fighter: &mut L2CFighterCommon) {
     if GroundModule::is_passable_ground(fighter.module_accessor)
     && VarModule::get_int(fighter.object(), vars::common::instance::LEFT_STICK_FLICK_Y) < 4
@@ -101,6 +105,29 @@ pub unsafe extern "C" fn pass_statuses(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// claude code: landing jump (Brawl Yoshi's triple jump, on everyone). A jump input during common landing lag
+// (LANDING, LANDING_LIGHT, LANDING_ATTACK_AIR; not special fall landing or fighters' own) puts the fighter
+// in the air and into their double jump at once. Landing set the jump count to 0, so the jump leaves it at 1,
+// the same as a ground jump: every air jump is still left
+pub unsafe extern "C" fn landing_jump(fighter: &mut L2CFighterCommon) {
+    if !fighter.is_status_one_of(&[
+        *FIGHTER_STATUS_KIND_LANDING,
+        *FIGHTER_STATUS_KIND_LANDING_LIGHT,
+        *FIGHTER_STATUS_KIND_LANDING_ATTACK_AIR
+    ])
+    || StatusModule::is_changing(fighter.module_accessor)
+    || !fighter.is_situation(*SITUATION_KIND_GROUND)
+    || !fighter.boma().is_cat_flag(Cat1::Jump | Cat1::JumpButton)
+    || fighter.get_jump_count_max() < 2 {
+        return;
+    }
+    StatusModule::set_situation_kind(fighter.module_accessor, SituationKind(*SITUATION_KIND_AIR), true);
+    GroundModule::correct(fighter.module_accessor, GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
+    fighter.set_int(0, *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
+    fighter.change_status(FIGHTER_STATUS_KIND_JUMP_AERIAL.into(), true.into());
+}
+
+// aerial fastfall on hit
 pub unsafe extern "C" fn attack_air_fastfall_hitfall(fighter: &mut L2CFighterCommon) {
     if fighter.is_situation(*SITUATION_KIND_AIR)
     && fighter.is_status(*FIGHTER_STATUS_KIND_ATTACK_AIR) 
@@ -133,6 +160,7 @@ pub unsafe fn sys_line_system_control_fighter_hook(fighter: &mut L2CFighterCommo
     ret
 }
 
+// installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
         skyline::install_hooks!(
@@ -141,6 +169,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
     }
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::nro::add_hook(nro_hook);
     smashline::Agent::new("fighter")
@@ -154,7 +183,9 @@ pub fn install() {
         .on_line(Main, function_hooks::lua_bind_hook::no_special_fall)
         .on_line(Main, general_statuses::damage::non_tumble_di)
         .on_line(Main, general_statuses::damage::drift_di)
+        .on_line(Main, general_statuses::damage::hitstun_z_drop)
         .on_line(Main, attack_air_fastfall_hitfall)
+        .on_line(Main, landing_jump)
         .on_line(Main, modes::aura_fighter_frame)
         .on_line(Main, modes::monado_fighter_frame)
         .install();

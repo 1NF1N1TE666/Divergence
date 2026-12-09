@@ -21,6 +21,7 @@ unsafe fn status_pre_AttackLw4Hold(fighter: &mut L2CFighterCommon) -> L2CValue {
     1.into()
 }
 
+// installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
         skyline::install_hooks!(
@@ -31,6 +32,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
     }
 }
 
+// installs this file's hooks
 pub fn install() {
     skyline::nro::add_hook(nro_hook);
 }

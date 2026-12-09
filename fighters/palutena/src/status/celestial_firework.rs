@@ -14,6 +14,7 @@ const START_MUL_X: f32 = 0.7;
 const START_MUL_Y: f32 = 0.6;
 const START_ADD_Y: f32 = 0.6;
 
+// true on the ground
 unsafe fn grounded(fighter: &mut L2CFighterCommon) -> bool {
     fighter.global_table[SITUATION_KIND] == SITUATION_KIND_GROUND
 }
@@ -42,11 +43,13 @@ unsafe fn pose(fighter: &mut L2CFighterCommon, inherit: bool) {
     }
 }
 
+// status main: pose for the situation, then the loop
 unsafe extern "C" fn firework_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     pose(fighter, false);
     fighter.sub_shift_status_main(L2CValue::Ptr(firework_main_loop as *const () as _))
 }
 
+// status main loop: the pose, then wait or fall when it ends
 unsafe extern "C" fn firework_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     if !StatusModule::is_changing(boma) && StatusModule::situation_kind(boma) != StatusModule::prev_situation_kind(boma) {

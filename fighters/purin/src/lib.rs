@@ -2,6 +2,8 @@
 #![allow(unused)]
 #![allow(non_snake_case)]
 
+// Jigglypuff's entry point: installs the fighter and article scripts and loads the custom params.
+
 pub mod acmd;
 pub mod opff;
 pub mod status;
@@ -49,6 +51,7 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Wakie Wakie", special: Special::Down, number: 3, statuses: None },
 ];
 
+// installs this file's scripts
 pub fn install() {
     config::register_customs(*FIGHTER_KIND_PURIN, "purin", CUSTOMS);
     let agent = &mut config::agent("purin");

@@ -1,6 +1,9 @@
+// Mario's F.L.U.D.D.: ACMD scripts for the custom versions.
+
 use super::*;
 use config::Special;
 
+// Light scalding water: effects.
 unsafe extern "C" fn effect_light_scalding(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -18,6 +21,7 @@ unsafe extern "C" fn effect_light_scalding(agent: &mut L2CAgentBase) {
     }
 }
 
+// Light pressure water: effects.
 unsafe extern "C" fn effect_light_pressure(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -31,6 +35,7 @@ unsafe extern "C" fn effect_light_pressure(agent: &mut L2CAgentBase) {
     }
 }
 
+// Heavy scalding water: effects.
 unsafe extern "C" fn effect_heavy_scalding(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -48,6 +53,7 @@ unsafe extern "C" fn effect_heavy_scalding(agent: &mut L2CAgentBase) {
     }
 }
 
+// Heavy pressure water: effects.
 unsafe extern "C" fn effect_heavy_pressure(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -61,6 +67,7 @@ unsafe extern "C" fn effect_heavy_pressure(agent: &mut L2CAgentBase) {
     }
 }
 
+// Hold pressure water: effects.
 unsafe extern "C" fn effect_hold_pressure(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -70,6 +77,7 @@ unsafe extern "C" fn effect_hold_pressure(agent: &mut L2CAgentBase) {
     }
 }
 
+// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "effect_hold", 3 => effect_hold_pressure);
     config::custom_acmd!(agent, Special::Down, "effect_light", 2 => effect_light_scalding, 3 => effect_light_pressure);
