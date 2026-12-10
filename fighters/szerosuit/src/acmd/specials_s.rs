@@ -94,7 +94,7 @@ unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
         frame(lua_state, f as f32);
         if is_excute(agent) {
             if f < 28 && f % 2 == 1 {
-                EFFECT_FOLLOW(agent, Hash40::new("sys_littlemac_straight_max"), Hash40::new("top"), 0, 8, 12, 0, 0, 0, 0.8, true);
+                EFFECT_FOLLOW(agent, Hash40::new("szerosuit_straight_max"), Hash40::new("top"), 0, 8, 12, 0, 0, 0, 0.8, true);
                 LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -4, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
             }
             EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 12, 0, 0, 0, 0.8, true);
@@ -111,7 +111,7 @@ unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 33.0);
     if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("sys_littlemac_straight_max"), false, false);
+        EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_straight_max"), false, false);
     }
 }
 

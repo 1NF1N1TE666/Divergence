@@ -110,7 +110,7 @@ unsafe extern "C" fn effect_shoot_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_miigunner_blaster_bullet"), Hash40::new("top"), 0, 0.7, 4, 180, 0, 0, 1.0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_blaster_bullet"), Hash40::new("top"), 0, 0.7, 4, 180, 0, 0, 1.0, true);
     }
 }
 
@@ -119,7 +119,7 @@ unsafe extern "C" fn effect_shoottame_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_miigunner_blaster_bullet"), Hash40::new("top"), 0, 0.7, 4, 180, 0, 0, 1.5, true);
+        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_blaster_bullet"), Hash40::new("top"), 0, 0.7, 4, 180, 0, 0, 1.5, true);
     }
 }
 
@@ -128,28 +128,28 @@ unsafe extern "C" fn effect_shoot_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_ness_pkfl_bullet"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_pkfl_bullet"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.0, true);
     }
     frame(lua_state, 10.0);
     if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("sys_ness_pkfl_bullet"), false, true);
+        EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_pkfl_bullet"), false, true);
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_ness_pkfl_bullet"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_pkfl_bullet"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.1, true);
     }
     frame(lua_state, 13.0);
     if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("sys_ness_pkfl_bullet"), false, true);
+        EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_pkfl_bullet"), false, true);
     }
     frame(lua_state, 14.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_ness_pkfl_bullet"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.5, true);
+        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_pkfl_bullet"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.5, true);
     }
     frame(lua_state, 19.0);
     if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("sys_ness_pkfl_bullet"), false, true);
-        EFFECT(agent, Hash40::new("sys_ness_pkfl_bomb"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+        EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_pkfl_bullet"), false, true);
+        EFFECT(agent, Hash40::new("szerosuit_pkfl_bomb"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
     }
 }
 
@@ -158,28 +158,28 @@ unsafe extern "C" fn effect_shoottame_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_ness_pkfl_bullet"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_pkfl_bullet"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.2, true);
     }
     frame(lua_state, 10.0);
     if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("sys_ness_pkfl_bullet"), false, true);
+        EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_pkfl_bullet"), false, true);
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_ness_pkfl_bullet"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.7, true);
+        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_pkfl_bullet"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.7, true);
     }
     frame(lua_state, 13.0);
     if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("sys_ness_pkfl_bullet"), false, true);
+        EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_pkfl_bullet"), false, true);
     }
     frame(lua_state, 14.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_ness_pkfl_bullet"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 2.3, true);
+        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_pkfl_bullet"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 2.3, true);
     }
     frame(lua_state, 19.0);
     if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("sys_ness_pkfl_bullet"), false, true);
-        EFFECT(agent, Hash40::new("sys_ness_pkfl_bomb"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+        EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_pkfl_bullet"), false, true);
+        EFFECT(agent, Hash40::new("szerosuit_pkfl_bomb"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
     }
 }
 

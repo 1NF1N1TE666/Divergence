@@ -800,8 +800,8 @@ unsafe extern "C" fn customs_control(fighter: &mut L2CFighterCommon) -> L2CValue
 // is no longer in its line is stale and only dropped (putting stale pointers back crashes)
 unsafe extern "C" fn customs_start(fighter: &mut L2CFighterCommon) {
     let registered = match registered(fighter.module_accessor) {
-        Some(registered) if !is_custom(fighter.module_accessor, registered.fighter) => registered,
-        _ => return
+        Some(registered) => registered,
+        None => return
     };
     let object = (*fighter.battle_object).battle_object_id;
     let (mut restored, mut dropped) = (0, 0);
@@ -823,24 +823,26 @@ unsafe extern "C" fn customs_start(fighter: &mut L2CFighterCommon) {
     if restored + dropped > 0 {
         crate::log(&format!("[Divergence] customs: {} start, {} swapped scripts put back, {} stale dropped", registered.fighter, restored, dropped));
     }
-    fighter.global_table[WAZA_CUSTOMIZE_CONTROL].assign(&L2CValue::Ptr(customs_control as *const () as _));
     VarModule::on_flag(fighter.battle_object, vars::common::instance::CUSTOMS_PENDING);
 }
 
-// first frame after a start or reset: applies the slot's custom numbers
+// first frame after a start or reset: applies the slot's custom numbers. the costume slot isn't known any
+// sooner (on_start reads c00), and only a listed slot gets customs_control: the game's own waza_customize
+// calls, all 1s, would turn on a custom 1 (Reflect Barrier) for every other slot
 unsafe extern "C" fn customs_frame(fighter: &mut L2CFighterCommon) {
     if !VarModule::is_flag(fighter.battle_object, vars::common::instance::CUSTOMS_PENDING) {
         return;
     }
     VarModule::off_flag(fighter.battle_object, vars::common::instance::CUSTOMS_PENDING);
     let registered = match registered(fighter.module_accessor) {
-        Some(registered) => registered,
-        None => return
+        Some(registered) if !is_custom(fighter.module_accessor, registered.fighter) => registered,
+        _ => return
     };
     let slot = fighter.boma().get_int(*FIGHTER_INSTANCE_WORK_ID_INT_COLOR);
     let request = config().custom_slots.iter()
         .find(|request| request.fighter == registered.fighter && request.slot as i32 == slot);
     if let Some(request) = request {
+        fighter.global_table[WAZA_CUSTOMIZE_CONTROL].assign(&L2CValue::Ptr(customs_control as *const () as _));
         for special in Special::ALL {
             let wanted = request.numbers[special as usize];
             if registered.custom(special, wanted).is_some() {

@@ -535,22 +535,22 @@ const START_SOUND: &str = "se_common_monado_end";
 // se_shulk_special_N05, 0x14113cd927), added to se_common the same way
 const TIMEOUT_SOUND: &str = "se_common_monado_timeout";
 // what Shulk's timeout shows (0x116a420): shulk_monadarts_cancel on top, offset (0, 18, -4)
-const CANCEL_EFFECT: &str = "sys_shulk_monadarts_cancel";
+const CANCEL_EFFECT: &str = "sys_monadarts_cancel";
 const TOP_OFFSET: (f32, f32, f32) = (0.0, 18.0, -4.0);
 
 // the wheel (studies/monado-arts.md "Wheel"): Shulk's ef_shulk sets, added to the common bank as sys_*.
 // one symbol per art round the fighter (grey _impossible while on cooldown), a centre on bust, and the
 // pointed art's own effect on top
-const WHEEL_CENTER: &str = "sys_shulk_monadarts_center";
-const WHEEL_SECTOR: [&str; ART_COUNT] = ["sys_shulk_monadarts_jump", "sys_shulk_monadarts_speed", "sys_shulk_monadarts_shield", "sys_shulk_monadarts_buster", "sys_shulk_monadarts_smash"];
-const WHEEL_SYMBOL: [&str; ART_COUNT] = ["sys_shulk_monadarts_jump_symbol", "sys_shulk_monadarts_speed_symbol", "sys_shulk_monadarts_shield_symbol", "sys_shulk_monadarts_buster_symbol", "sys_shulk_monadarts_smash_symbol"];
-const WHEEL_IMPOSSIBLE: [&str; ART_COUNT] = ["sys_shulk_monadarts_jump_impossible", "sys_shulk_monadarts_speed_impossible", "sys_shulk_monadarts_shield_impossible", "sys_shulk_monadarts_buster_impossible", "sys_shulk_monadarts_smash_impossible"];
+const WHEEL_CENTER: &str = "sys_monadarts_center";
+const WHEEL_SECTOR: [&str; ART_COUNT] = ["sys_monadarts_jump", "sys_monadarts_speed", "sys_monadarts_shield", "sys_monadarts_buster", "sys_monadarts_smash"];
+const WHEEL_SYMBOL: [&str; ART_COUNT] = ["sys_monadarts_jump_symbol", "sys_monadarts_speed_symbol", "sys_monadarts_shield_symbol", "sys_monadarts_buster_symbol", "sys_monadarts_smash_symbol"];
+const WHEEL_IMPOSSIBLE: [&str; ART_COUNT] = ["sys_monadarts_jump_impossible", "sys_monadarts_speed_impossible", "sys_monadarts_shield_impossible", "sys_monadarts_buster_impossible", "sys_monadarts_smash_impossible"];
 // circle_menu_zoom_frame: the wheel opens out over this many frames
 const WHEEL_ZOOM_FRAME: i32 = 8;
 // the cooldown gauge under an art's wheel symbol while it's on cooldown (main 0x116acb0 spawns it, 0x1169600 fills it,
 // 0x116d930 places it): shulk_monadarts_gauge, never ending, tinted with the art's colour (vl.prc list 0x1e8ee78282,
 // probably the table 0x116acb0 reads)
-const WHEEL_GAUGE: &str = "sys_shulk_monadarts_gauge";
+const WHEEL_GAUGE: &str = "sys_monadarts_gauge";
 const GAUGE_COLOR: [(f32, f32, f32); ART_COUNT] = [(0.1, 1.0, 0.1), (0.0, 0.62, 1.0), (1.0, 0.9, 0.0), (0.4, 0.0, 1.0), (1.0, 0.0, 0.0)];
 // what Shulk's symbol spawn (main 0x116b490, 0x116b330 for _impossible) does right after req: EffectModule
 // vtable +0x360 with the symbol's kind and 20.0, then set_alpha. +0x360 is set_offset_to_camera_flat by

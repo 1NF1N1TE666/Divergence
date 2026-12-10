@@ -6,6 +6,10 @@ pub mod acmd;
 pub mod opff;
 pub mod status;
 
+// articles
+
+mod bowarrow;
+
 use smash::{
     lib::{
         L2CValue,
@@ -35,11 +39,32 @@ use crate::{
     consts::*,
 };
 use smashline::*;
+use config::{Custom, Special};
 
+const CUSTOMS: &[Custom] = &[
+    Custom { name: "Piercing Bow", special: Special::Neutral, number: 2, statuses: None },
+    Custom { name: "Guiding Bow", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Interception Arm", special: Special::Side, number: 2, statuses: None },
+    Custom { name: "Quickdash Arm", special: Special::Side, number: 3, statuses: None },
+    Custom { name: "Striking Flight", special: Special::Up, number: 2, statuses: None },
+    Custom { name: "Breezy Flight", special: Special::Up, number: 3, statuses: None },
+    Custom { name: "Impact Orbitars", special: Special::Down, number: 2, statuses: None },
+    Custom { name: "Amplifying Orbitars", special: Special::Down, number: 3, statuses: None },
+];
+
+const CUSTOM_LISTS: &[(&str, Special)] = &[
+    ("param_bowarrow", Special::Neutral),
+];
+
+// installs this file's hooks
 pub fn install() {
+    config::register_customs(*FIGHTER_KIND_PIT, "pit", CUSTOMS);
+    config::custom_params(*FIGHTER_KIND_PIT, "pit", CUSTOM_LISTS, include_str!("../../../romfs/fighter/pit/param/vl.prcxml"));
     let agent = &mut config::agent("pit");
     acmd::install(agent);
     opff::install(agent);
     status::install(agent);
     agent.install();
+
+    bowarrow::install();
 }

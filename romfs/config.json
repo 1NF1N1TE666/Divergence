@@ -263,6 +263,18 @@
             "fighter/palutena/motion/body/c07/d03speciallw2.nuanmb",
             "fighter/palutena/motion/body/c07/d03speciallw3.nuanmb",
             "fighter/palutena/motion/firework/c07/motion_list.bin"
+        ],
+        "fighter/palutena/cmn": [
+            "effect/fighter/palutena/transplant/palutena/ef_palutena.eff"
+        ],
+        "fighter/pit/cmn": [
+            "effect/fighter/pit/transplant/pit/ef_pit.eff"
+        ],
+        "fighter/pitb/cmn": [
+            "effect/fighter/pitb/transplant/pitb/ef_pitb.eff"
+        ],
+        "fighter/szerosuit/cmn": [
+            "effect/fighter/szerosuit/transplant/szerosuit/ef_szerosuit.eff"
         ]
     }
 }

@@ -107,7 +107,7 @@ unsafe extern "C" fn game_specialnlanding_c3(agent: &mut L2CAgentBase) {
 // Blast Shot muzzle: Laser Blaze shot (Sm4sh borrowed Gunner's), ground spot per custom.
 unsafe fn effect_nshoot(agent: &mut L2CAgentBase, z: f32) {
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_miigunner_blaster_shot"), Hash40::new("top"), 0, 9, z, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("szerosuit_blaster_shot"), Hash40::new("top"), 0, 9, z, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
         LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -5, 0, 0, 0, 0, 0, 0.75, 0, 0, 0, 0, 0, 0, false);
     }
 }
@@ -125,14 +125,14 @@ unsafe extern "C" fn effect_specialnshoot_c3(agent: &mut L2CAgentBase) {
 // Neutral customs muzzle in the air.
 unsafe extern "C" fn effect_specialairnshoot_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_miigunner_blaster_shot"), Hash40::new("top"), 0, 14, 13, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("szerosuit_blaster_shot"), Hash40::new("top"), 0, 14, 13, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
     }
 }
 
 // Charge glow sized per custom, then the charged shot.
 unsafe fn effect_shooth(agent: &mut L2CAgentBase, air: bool, sizes: [f32; 3], zs: [f32; 2]) {
     let lua_state = agent.lua_state_agent;
-    let shot = "sys_miigunner_blaster_shot";
+    let shot = "szerosuit_blaster_shot";
     for (i, f) in [1.0, 7.0, 13.0].iter().enumerate() {
         frame(lua_state, *f);
         if is_excute(agent) {
