@@ -83,13 +83,6 @@ pub mod vars {
             pub const SLIDE_OFF_THROWN: i32 = 0x0017; // claude code: being thrown by a fighter who slid off an edge
             pub const CUSTOMS_PENDING: i32 = 0x0018; // claude code: Sm4sh customs not applied yet this match (src/config.rs)
             pub const TETHER_WALL: i32 = 0x0019; // claude code: a tether is latched onto a wall (general_statuses/lasso.rs)
-            // claude code: faux air mode (fighters/common/src/modes.rs)
-            pub const FAUX_AIR_GROUND_STATUS: i32 = 0x0020; // in a ground status, which always sees the ground
-            pub const FAUX_AIR_AIRBORNE: i32 = 0x0021; // a ground status is off the ground, faux gravity on
-            pub const FAUX_AIR_DIVE: i32 = 0x0022; // faux fast-fall
-            pub const FAUX_AIR_REAL_SITUATION: i32 = 0x0023; // StatusModule::situation_kind tells the truth while on
-            pub const FAUX_AIR_PASSING: i32 = 0x0025; // dropping through a platform, no landing until clear of it
-            pub const FAUX_AIR_FROM_HITSTUN: i32 = 0x0026; // a ground status just took over in the air out of hitstun
             // claude code: aura mode (fighters/common/src/modes.rs)
             pub const AURA_WEAPON_SCALED: i32 = 0x0030; // a weapon's size has had its Aura applied
             pub const AURA_IN_MOVE: i32 = 0x0031; // the current status is an attack or special, or follows on from one
@@ -113,6 +106,11 @@ pub mod vars {
             pub const MONADO_ICON_SHOWN: i32 = 0x0062; // the HUD art icon is in (mode_all_in played)
             pub const MONADO_HUD_SET: i32 = 0x0063; // the HUD part is on and lifted for this fighter (first frame after a reset)
             pub const MONADO_B_SPENT: i32 = 0x0064; // this B hold went to an up-B, no pick from it until B is let go
+            // Witch Time mode (fighters/common/src/modes.rs)
+            pub const WITCH_SLOWED: i32 = 0x0068; // slowed by the mode now
+            // crit mode (fighters/common/src/modes.rs), kept on the foe
+            pub const CRIT_ROLLED: i32 = 0x0069; // the last hit rolled a crit
+            pub const CRIT_PENDING: i32 = 0x006A; // a crit hit them, its zoom and sound are still to come
 
             // ints
             pub const LEFT_STICK_FLICK_X: i32 = 0x0003;
@@ -153,6 +151,17 @@ pub mod vars {
             pub const MONADO_PENDING_FRAME: i32 = 0x003B; // frames left before the tapped art starts
             pub const MONADO_FINISH_EFFECT: i32 = 0x0041; // the art effect jumped to its ending last frame, back to time scale 1.0 this frame; 0 = none
             pub const MONADO_GAUGE_JUMP: i32 = 0x003C; // each art's cooldown gauge handle under its wheel symbol, jump to smash (0x3C..0x40), 0 = none
+            // Witch Time mode (fighters/common/src/modes.rs)
+            pub const WITCH_ATTACKER: i32 = 0x0048; // object id of the fighter whose hit is pending
+            pub const WITCH_FOE_SLOW: i32 = 0x0049; // a slowed foe's effect handles, 0 = none
+            pub const WITCH_FOE_CLOCK: i32 = 0x004A;
+            pub const WITCH_SOUND: i32 = 0x004B; // their loop sound's handle
+            pub const WITCH_SELF_SLOW: i32 = 0x004C; // the attacker's effect handles, 0 = none
+            pub const WITCH_SELF_CLOCK: i32 = 0x004D;
+            pub const WITCH_SELF_FRAME: i32 = 0x004E; // frames left of the attacker's clock
+            // crit mode (fighters/common/src/modes.rs), kept on the foe
+            pub const CRIT_ATTACKER: i32 = 0x004F; // object id of what hit them last
+            pub const CRIT_OWNER: i32 = 0x0050; // object id of the fighter whose crit is pending
 
             // floats
             pub const ECB_BOTTOM_Y_OFFSET: i32 = 0x0006;
@@ -169,12 +178,14 @@ pub mod vars {
             pub const THROW_BKB: i32 = 0x0011;
             pub const EDGE_MOMENTUM_X: i32 = 0x0012; // claude code: glide speed a special carries off an edge (opff.rs edge_momentum_shift)
             pub const LAUNCH_SPEED_Y: i32 = 0x000D; // claude code: a launch's vertical speed (knockback + gravity) last airborne frame (general_statuses/damage.rs)
-            pub const FAUX_AIR_SPEED_Y: i32 = 0x0020; // claude code: faux vertical speed, kept across status changes
             // claude code: aura mode (fighters/common/src/modes.rs)
             pub const AURA_POWER: i32 = 0x0030; // a fighter's Aura multiplier, or a weapon's (taken from its owner), 0 = not worked out yet
             pub const AURA_STOCK_MUL: i32 = 0x0031; // Stock Aura multiplier now (eases toward the target)
             pub const AURA_STOCK_TARGET: i32 = 0x0032; // Stock Aura multiplier the current stock standings call for
             pub const AURA_STOCK_STEP: i32 = 0x0033; // how far the Stock Aura multiplier moves per frame toward the target
+            // Witch Time mode (fighters/common/src/modes.rs)
+            pub const WITCH_PENALTY: i32 = 0x0038; // frames off this attacker's next Witch Time, wears off
+            pub const WITCH_PENDING: i32 = 0x0039; // a caught hit's base slow frames, 0 = none
 
         }
         pub mod status {

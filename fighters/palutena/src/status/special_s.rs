@@ -2,7 +2,7 @@ use super::*;
 use globals::*;
 use config::{Param, Special};
 
-// claude code: Reflect Barrier (Sm4sh's side special, custom 1 on slots with a [customs.palutena] entry;
+// claude code: Reflect Barrier (Sm4sh's side special, custom 1 on slots with a [customs] entry;
 // slots without one keep Ultimate's Explosive Flame). Ultimate folded the move into Counter: Counter's
 // reflect status plays Sm4sh's Reflect Barrier anim (special_lw_reflect, 70 frames in both games) and puts
 // out the same reflection board article. So side special plays that status whole (config::copy_status),

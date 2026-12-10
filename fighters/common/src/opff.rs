@@ -164,7 +164,6 @@ pub unsafe fn sys_line_system_control_fighter_hook(fighter: &mut L2CFighterCommo
     general_statuses::sdi_reset(fighter);
     general_statuses::shield::shield_respawn(fighter);
     function_hooks::lua_bind_hook::slide_off_ground_globals(fighter);
-    modes::faux_air_frame(fighter);
     ret
 }
 
@@ -196,5 +195,7 @@ pub fn install() {
         .on_line(Main, edge_momentum_shift)
         .on_line(Main, modes::aura_fighter_frame)
         .on_line(Main, modes::monado_fighter_frame)
+        .on_line(Main, modes::witch_fighter_frame)
+        .on_line(Main, modes::crit_fighter_frame)
         .install();
 }

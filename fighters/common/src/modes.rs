@@ -1,323 +1,8 @@
-// claude code: modes, roster-wide systems a player turns on in config.toml ([modes], src/config.rs).
-// the faux air first, then aura, then monado arts; the hooks they need call in here, and every call checks the mode's
+// claude code: modes, roster-wide systems a player turns on in config.toml ([modes], src/config.rs), picked
+// again as each match loads (match_setup_hook_divergence). everything here is always installed.
+// aura first, then monado arts, then witch time, then crit; the hooks they need call in here, and every call checks the mode's
 // switch first, so with a mode off the game runs as if it weren't there
 use super::*;
-
-// claude code: faux air, a Little Mac-style air for everyone. ground statuses always see the ground
-// (StatusModule::situation_kind, function_hooks/lua_bind_hook.rs), so every ground option works off it too:
-// jabs, tilts, smashes, grabs and shield in midair, and no aerials. off the ground they get the fighter's
-// real gravity and fall speed (AIRBORNE + air_physics). hitstun, grabs, every special and every jump run in
-// the real air (is_real_air_status), so specials keep their air versions and jumps use the fighter's own
-// params, animations and scripts (slotted movesets and Dionysus clones keep theirs). the faux air takes back
-// over when they act out of a jump (request, leave_jump_to_shield) or the jump ends (its fall becomes WAIT)
-unsafe fn is_faux_air_on(boma: &mut BattleObjectModuleAccessor) -> bool {
-    config::modes().faux_air && boma.is_fighter()
-}
-
-// claude code: statuses that run in the real air: hitstun, grabs, death and respawn, every special and
-// fighter-specific status (SPECIAL_N and up, the same line IN_SPECIAL draws in lua_bind_hook.rs), and
-// both jumps. they have to finish in the air (their fall becomes FALL, then WAIT, back in the faux air)
-unsafe fn is_real_air_status(status_kind: i32) -> bool {
-    status_kind >= *FIGHTER_STATUS_KIND_SPECIAL_N
-    || [
-        *FIGHTER_STATUS_KIND_JUMP,
-        *FIGHTER_STATUS_KIND_JUMP_AERIAL,
-        *FIGHTER_STATUS_KIND_DAMAGE,
-        *FIGHTER_STATUS_KIND_DAMAGE_AIR,
-        *FIGHTER_STATUS_KIND_DAMAGE_FLY,
-        *FIGHTER_STATUS_KIND_DAMAGE_FLY_ROLL,
-        *FIGHTER_STATUS_KIND_DAMAGE_FLY_METEOR,
-        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_D,
-        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_U,
-        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_LR,
-        *FIGHTER_STATUS_KIND_DAMAGE_SONG,
-        *FIGHTER_STATUS_KIND_DAMAGE_SLEEP_START,
-        *FIGHTER_STATUS_KIND_DAMAGE_SLEEP,
-        *FIGHTER_STATUS_KIND_DAMAGE_SLEEP_END,
-        *FIGHTER_STATUS_KIND_CAPTURE_PULLED,
-        *FIGHTER_STATUS_KIND_CAPTURE_WAIT,
-        *FIGHTER_STATUS_KIND_CAPTURE_DAMAGE,
-        *FIGHTER_STATUS_KIND_CAPTURE_CUT,
-        *FIGHTER_STATUS_KIND_THROWN,
-        *FIGHTER_STATUS_KIND_DEAD,
-        *FIGHTER_STATUS_KIND_REBIRTH
-    ].contains(&status_kind)
-}
-
-// claude code: the air statuses no one in faux air is ever in. falls, aerials and airdodges all become
-// WAIT, the faux air's idle (request). out of a ground status none of these get asked for (its scripts
-// see the ground), but out of a real-air one (a jump, hitstun, a special...) the air checks still run
-unsafe fn is_air_only_status(status_kind: i32) -> bool {
-    [
-        *FIGHTER_STATUS_KIND_FALL,
-        *FIGHTER_STATUS_KIND_FALL_AERIAL,
-        *FIGHTER_STATUS_KIND_FALL_SPECIAL,
-        *FIGHTER_STATUS_KIND_DAMAGE_FALL,
-        *FIGHTER_STATUS_KIND_ATTACK_AIR,
-        *FIGHTER_STATUS_KIND_ESCAPE_AIR
-    ].contains(&status_kind)
-}
-
-// claude code: true when a request for `status_kind` is one faux_air_request() turns into WAIT. the status hooks
-// (lua_bind_hook.rs) then leave the input buffer alone, so the button that asked for an aerial is still
-// there next frame, and WAIT's own checks turn it into the ground version (a jab, tilt...) in the faux air
-pub unsafe fn keeps_buffer(boma: &mut BattleObjectModuleAccessor, status_kind: i32) -> bool {
-    is_faux_air_on(boma) && is_air_only_status(status_kind)
-}
-
-// claude code: last line of defence. a status change that went around the request hooks (forced by the
-// engine) and still landed them in an air-only status is swapped for WAIT before its main ever runs
-// (this is called from sys_line, ahead of the status's main)
-unsafe fn leave_air_only_status(boma: &mut BattleObjectModuleAccessor) -> bool {
-    if !is_air_only_status(boma.status()) {
-        return false;
-    }
-    StatusModule::change_status_force(boma, *FIGHTER_STATUS_KIND_WAIT, false);
-    true
-}
-
-// claude code: a real jump has no way into shield (no air status does), so holding shield during one
-// hands them back to the faux air's WAIT, which shields from there. everything else gets out of a jump
-// by itself: aerial inputs become WAIT and its ground move (request), specials and further jumps are
-// real statuses, and the jump's end falls into WAIT
-unsafe fn leave_jump_to_shield(boma: &mut BattleObjectModuleAccessor) {
-    if boma.is_status_one_of(&[*FIGHTER_STATUS_KIND_JUMP, *FIGHTER_STATUS_KIND_JUMP_AERIAL])
-    && boma.is_button_on(Buttons::Guard) {
-        StatusModule::change_status_request_from_script(boma, *FIGHTER_STATUS_KIND_WAIT, false);
-    }
-}
-
-// claude code: true when situation_kind should say ground: in a ground status
-pub unsafe fn is_faux_ground(boma: &mut BattleObjectModuleAccessor) -> bool {
-    is_faux_air_on(boma)
-    && VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_GROUND_STATUS)
-    && !VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_REAL_SITUATION)
-}
-
-// claude code: true while a ground status is off the ground
-pub unsafe fn is_airborne(boma: &mut BattleObjectModuleAccessor) -> bool {
-    is_faux_air_on(boma)
-    && VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_GROUND_STATUS)
-    && VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_AIRBORNE)
-}
-
-// claude code: the real situation, past the situation_kind hook
-unsafe fn real_situation(boma: &mut BattleObjectModuleAccessor) -> i32 {
-    VarModule::on_flag(boma.object(), vars::common::instance::FAUX_AIR_REAL_SITUATION);
-    let situation = StatusModule::situation_kind(boma);
-    VarModule::off_flag(boma.object(), vars::common::instance::FAUX_AIR_REAL_SITUATION);
-    situation
-}
-
-// claude code: faux gravity at the current faux speed. normal fall speed, or dive_speed_y fast-falling
-unsafe fn apply_physics(boma: &mut BattleObjectModuleAccessor) {
-    let fall_speed = if VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_DIVE) {
-        WorkModule::get_param_float(boma, hash40("dive_speed_y"), 0)
-    } else {
-        WorkModule::get_param_float(boma, hash40("air_speed_y_stable"), 0)
-    };
-    let speed_y = VarModule::get_float(boma.object(), vars::common::instance::FAUX_AIR_SPEED_Y).max(-fall_speed);
-    VarModule::set_float(boma.object(), vars::common::instance::FAUX_AIR_SPEED_Y, speed_y);
-    function_hooks::air_physics(boma, speed_y, fall_speed);
-}
-
-// claude code: leaves the ground (or keeps going in the air) at speed_y
-unsafe fn take_off(boma: &mut BattleObjectModuleAccessor, speed_y: f32) {
-    VarModule::on_flag(boma.object(), vars::common::instance::FAUX_AIR_AIRBORNE);
-    VarModule::off_flag(boma.object(), vars::common::instance::FAUX_AIR_DIVE);
-    VarModule::off_flag(boma.object(), vars::common::instance::FAUX_AIR_PASSING);
-    VarModule::set_float(boma.object(), vars::common::instance::FAUX_AIR_SPEED_Y, speed_y);
-    StatusModule::set_situation_kind(boma, SituationKind(*SITUATION_KIND_AIR), true);
-    apply_physics(boma);
-}
-
-// claude code: back on the ground, the status carries on grounded. jumps come back
-unsafe fn land(boma: &mut BattleObjectModuleAccessor) {
-    VarModule::off_flag(boma.object(), vars::common::instance::FAUX_AIR_AIRBORNE);
-    VarModule::off_flag(boma.object(), vars::common::instance::FAUX_AIR_DIVE);
-    VarModule::off_flag(boma.object(), vars::common::instance::FAUX_AIR_PASSING);
-    VarModule::set_float(boma.object(), vars::common::instance::FAUX_AIR_SPEED_Y, 0.0);
-    boma.set_int(0, *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
-    StatusModule::set_situation_kind(boma, SituationKind(*SITUATION_KIND_GROUND), true);
-    GroundModule::correct(boma, GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND));
-    GroundModule::attach_ground(boma, false);
-    KineticModule::unable_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
-}
-
-// claude code: walking off an edge or dropping through a platform. falls from a standstill and loses
-// the ground jump, like vanilla
-unsafe fn start_fall(boma: &mut BattleObjectModuleAccessor) {
-    let jump_count = boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
-    boma.set_int(jump_count.max(1), *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
-    take_off(boma, 0.0);
-}
-
-// claude code: a status starting. ground statuses (asking for the ground) turn GROUND_STATUS on, air
-// statuses and real-air ones turn it off. off the ground, a ground status keeps the air situation and
-// correction instead of snapping down. coming out of hitstun, the faux fall starts at the speed then.
-// coming out of a real-air status (a jump, a special), the faux fall starts at that status's vertical
-// speed, so a jump cut short by a ground move keeps its momentum
-pub unsafe fn faux_air_init_settings(boma: &mut BattleObjectModuleAccessor, situation: &mut SituationKind, ground_correct_kind: &mut u32) {
-    if !is_faux_air_on(boma) {
-        return;
-    }
-    if is_real_air_status(boma.status()) || situation.0 == *SITUATION_KIND_AIR {
-        VarModule::off_flag(boma.object(), vars::common::instance::FAUX_AIR_GROUND_STATUS);
-        VarModule::off_flag(boma.object(), vars::common::instance::FAUX_AIR_AIRBORNE);
-        VarModule::off_flag(boma.object(), vars::common::instance::FAUX_AIR_DIVE);
-        return;
-    }
-    if situation.0 == *SITUATION_KIND_GROUND {
-        VarModule::on_flag(boma.object(), vars::common::instance::FAUX_AIR_GROUND_STATUS);
-    }
-    if !VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_GROUND_STATUS)
-    || real_situation(boma) != *SITUATION_KIND_AIR {
-        return;
-    }
-    if !VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_AIRBORNE) {
-        VarModule::on_flag(boma.object(), vars::common::instance::FAUX_AIR_AIRBORNE);
-        let speed_y = KineticModule::get_sum_speed_y(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN);
-        VarModule::set_float(boma.object(), vars::common::instance::FAUX_AIR_SPEED_Y, speed_y);
-        let prev = StatusModule::prev_status_kind(boma, 0);
-        VarModule::set_flag(boma.object(), vars::common::instance::FAUX_AIR_FROM_HITSTUN, [
-            *FIGHTER_STATUS_KIND_DAMAGE,
-            *FIGHTER_STATUS_KIND_DAMAGE_AIR,
-            *FIGHTER_STATUS_KIND_DAMAGE_FLY,
-            *FIGHTER_STATUS_KIND_DAMAGE_FLY_ROLL,
-            *FIGHTER_STATUS_KIND_DAMAGE_FLY_METEOR,
-            *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_D,
-            *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_U,
-            *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_LR,
-            *FIGHTER_STATUS_KIND_DAMAGE_FALL
-        ].contains(&prev));
-    }
-    *situation = SituationKind(*SITUATION_KIND_NONE);
-    *ground_correct_kind = *GROUND_CORRECT_KIND_AIR as u32;
-}
-
-// claude code: a new status resets gravity with its kinetic type, so it's put back right away
-pub unsafe fn keep_falling(boma: &mut BattleObjectModuleAccessor) {
-    if !is_airborne(boma) {
-        return;
-    }
-    apply_physics(boma);
-}
-
-// claude code: out of hitstun (shield after tumble, which ends it into the faux air), the ground
-// status picks up the knockback's horizontal speed, and nothing in the faux air slows it down. on the
-// first frame there, once the status has set up its kinetics, every speed is wiped and the knockback
-// energy switched off, then the faux gravity put back: they come out of hitstun with no horizontal speed
-unsafe fn stop_hitstun_drift(boma: &mut BattleObjectModuleAccessor) {
-    if !VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_FROM_HITSTUN) {
-        return;
-    }
-    VarModule::off_flag(boma.object(), vars::common::instance::FAUX_AIR_FROM_HITSTUN);
-    let gravity = boma.get_gravity_energy() as *mut smash::app::FighterKineticEnergyGravity;
-    let speed_y = lua_bind::KineticEnergy::get_speed_y(gravity as *mut smash::app::KineticEnergy);
-    KineticModule::clear_speed_all(boma);
-    KineticModule::unable_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_DAMAGE);
-    lua_bind::FighterKineticEnergyGravity::set_speed(gravity, speed_y);
-}
-
-// claude code: status requests. air-only statuses (is_air_only_status: falls, aerials, airdodges) become
-// WAIT, the faux air's idle. in a ground status on the ground, jumps go ahead as they are (JUMP_SQUAT,
-// then the real JUMP). off the ground, a ground status asking to jump (its scripts see the ground, so
-// it asks for JUMP_SQUAT) gets the real JUMP_AERIAL instead, if any aerial jumps are left
-// (jump_count_max; JUMP_AERIAL counts the jump itself), else nothing and the press is used up. platform
-// drops are done here instead of by a status
-pub unsafe fn faux_air_request(boma: &mut BattleObjectModuleAccessor, status_kind: i32) -> Option<i32> {
-    if !is_faux_air_on(boma) {
-        return Some(status_kind);
-    }
-    if keeps_buffer(boma, status_kind) {
-        return Some(*FIGHTER_STATUS_KIND_WAIT);
-    }
-    if !VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_GROUND_STATUS) {
-        return Some(status_kind);
-    }
-    if status_kind == *FIGHTER_STATUS_KIND_PASS {
-        if !VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_AIRBORNE) {
-            start_fall(boma);
-            GroundModule::pass_floor(boma);
-            VarModule::on_flag(boma.object(), vars::common::instance::FAUX_AIR_PASSING);
-        }
-        return None;
-    }
-    if !VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_AIRBORNE) {
-        return Some(status_kind);
-    }
-    if [
-        *FIGHTER_STATUS_KIND_JUMP_SQUAT,
-        *FIGHTER_STATUS_KIND_JUMP,
-        *FIGHTER_STATUS_KIND_JUMP_AERIAL
-    ].contains(&status_kind) {
-        let jump_count = boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
-        if jump_count < WorkModule::get_param_int(boma, hash40("jump_count_max"), 0) {
-            return Some(*FIGHTER_STATUS_KIND_JUMP_AERIAL);
-        }
-        ControlModule::clear_command_one(boma, *FIGHTER_PAD_COMMAND_CATEGORY1, *FIGHTER_PAD_CMD_CAT1_JUMP);
-        ControlModule::clear_command_one(boma, *FIGHTER_PAD_COMMAND_CATEGORY1, *FIGHTER_PAD_CMD_CAT1_JUMP_BUTTON);
-        return None;
-    }
-    Some(status_kind)
-}
-
-// claude code: every frame in a ground status (opff.rs sys_line hook). the global table says ground
-// too, since status scripts read it. on the ground, notices walking off an edge; in the
-// air, lands once falling onto the ground, fast-falls on a down flick past the peak (dive_cont_value
-// within dive_flick_frame_value frames, like vanilla), and keeps the faux gravity on through status changes
-pub unsafe fn faux_air_frame(fighter: &mut L2CFighterCommon) {
-    let boma = fighter.boma();
-    if !is_faux_air_on(boma) {
-        return;
-    }
-    if leave_air_only_status(boma) {
-        return;
-    }
-    leave_jump_to_shield(boma);
-    if !VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_GROUND_STATUS) {
-        return;
-    }
-    fighter.global_table[globals::SITUATION_KIND].assign(&L2CValue::I32(*SITUATION_KIND_GROUND));
-    fighter.global_table[globals::PREV_SITUATION_KIND].assign(&L2CValue::I32(*SITUATION_KIND_GROUND));
-    let boma = fighter.boma();
-
-    if !VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_AIRBORNE) {
-        if real_situation(boma) == *SITUATION_KIND_AIR {
-            start_fall(boma);
-            return;
-        }
-        boma.set_int(0, *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
-        return;
-    }
-
-    stop_hitstun_drift(boma);
-    let gravity = boma.get_gravity_energy() as *mut smash::app::FighterKineticEnergyGravity;
-    if GroundModule::get_correct(boma) == *GROUND_CORRECT_KIND_AIR
-    && KineticModule::is_enable_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY) {
-        let speed_y = lua_bind::KineticEnergy::get_speed_y(gravity as *mut smash::app::KineticEnergy);
-        VarModule::set_float(boma.object(), vars::common::instance::FAUX_AIR_SPEED_Y, speed_y);
-    }
-    let speed_y = VarModule::get_float(boma.object(), vars::common::instance::FAUX_AIR_SPEED_Y);
-    let on_ground = real_situation(boma) == *SITUATION_KIND_GROUND || GroundModule::is_touch(boma, *GROUND_TOUCH_FLAG_DOWN as u32);
-    if VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_PASSING) {
-        if !on_ground {
-            VarModule::off_flag(boma.object(), vars::common::instance::FAUX_AIR_PASSING);
-        }
-    } else if speed_y <= 0.0 && on_ground {
-        land(boma);
-        return;
-    }
-    if !VarModule::is_flag(boma.object(), vars::common::instance::FAUX_AIR_DIVE)
-    && speed_y <= 0.0
-    && boma.stick_y() <= -boma.get_param_float("common", "dive_cont_value")
-    && VarModule::get_int(boma.object(), vars::common::instance::LEFT_STICK_FLICK_Y) < boma.get_param_int("common", "dive_flick_frame_value") {
-        VarModule::on_flag(boma.object(), vars::common::instance::FAUX_AIR_DIVE);
-        let dive_speed_y = WorkModule::get_param_float(boma, hash40("dive_speed_y"), 0);
-        VarModule::set_float(boma.object(), vars::common::instance::FAUX_AIR_SPEED_Y, -dive_speed_y);
-    }
-    apply_physics(boma);
-}
 
 // claude code: aura mode, Lucario's Aura for everyone. every fighter but Lucario (who keeps
 // his own, Force Palm and Extreme Speed formulas included) gets an Aura multiplier worked out the way the
@@ -1702,14 +1387,489 @@ pub unsafe extern "C" fn monado_fighter_frame(fighter: &mut L2CFighterCommon) {
     hud_tick(boma, art, left);
 }
 
-// the HUD layout goes on every card once, at boot when the common nro loads (Dionysus is up by then).
-// its root part starts hidden and only Show("monado", true) brings it up, so Shulk's card stays clear
-fn monado_nro_hook(info: &skyline::nro::NroInfo) {
-    if info.name == "common" && config::modes().monado_arts && MONADO_BISECT != Some("nohud") {
+// the HUD layout goes on every card, once, if config.toml lists the mode at all (it can't be taken off again).
+// its root part starts hidden and only Show("monado", true) brings it up, so Shulk's card and matches with
+// the mode off stay clear
+fn monado_hud_layout() {
+    static ADDED: std::sync::Once = std::sync::Once::new();
+    if !config::config().mode_listed("monado_arts") || MONADO_BISECT == Some("nohud") {
+        return;
+    }
+    ADDED.call_once(|| {
         if let Err(error) = dionysus_api::hud_layout_every(HUD_LAYOUT) {
             println!("[divergence] monado arts HUD layout not registered: {:?}", error);
         }
+    });
+}
+
+// at boot, when the common nro loads (Dionysus is up by then)
+fn monado_nro_hook(info: &skyline::nro::NroInfo) {
+    if info.name == "common" {
+        monado_hud_layout();
     }
+}
+
+// Witch Time mode: every fighter's hits slow the foe, by Bayonetta's own Witch Time formula (her vl.prc
+// param_special_lw, main 0x8248a0 / 0x825080; studies/witch-time-mode.md). a hit counts if its hitbox traces
+// back to a fighter: their body, articles or items
+unsafe fn is_witch_on() -> bool {
+    config::modes().witch_time
+}
+
+// slow_rate, base_slow_frame_max, base_slow_frame_min, damage_slow_rate_frame, slow_frame_max, recover_slow_frame
+const WITCH_SLOW_RATE: i32 = 8;
+const WITCH_BASE_MAX: f32 = 90.0;
+const WITCH_BASE_MIN: f32 = 22.0;
+const WITCH_PERCENT_FRAME: f32 = 0.3;
+const WITCH_FRAME_MAX: i32 = 240;
+const WITCH_RECOVER: f32 = 0.04;
+// base_slow_frame_used_cost + base_slow_frame_success_cost: a hit is a use and a success at once
+const WITCH_COST: f32 = 60.0 + 40.0;
+// 0x1f3421e7d7, taken off for an indirect hit
+const WITCH_INDIRECT_COST: f32 = 30.0;
+// self_clock_effect_frame, screen_effect_fade_frame, the clock effect's length
+const WITCH_SELF_FRAME: i32 = 30;
+const WITCH_SCREEN_FADE: i32 = 4;
+const WITCH_CLOCK_LENGTH: f32 = 60.0;
+
+// her effects and sounds, merged into the common banks (studies/aura-effect, studies/monado-sounds)
+const WITCH_START: &str = "sys_bayonetta_witchtime_start";
+const WITCH_SLOW: &str = "sys_bayonetta_witchtime_slow";
+const WITCH_CLOCK: &str = "sys_bayonetta_witchtime_clock";
+const WITCH_END: &str = "sys_bayonetta_witchtime_end";
+const WITCH_SCREEN: &str = "bayonetta_witchtime_screen2";
+const WITCH_START_SOUND: &str = "se_common_witchtime_start";
+const WITCH_LOOP_SOUND: &str = "se_common_witchtime_loop";
+const WITCH_END_SOUND: &str = "se_common_witchtime_end";
+
+// the fighters (by entry) slowed now, the screen effect stays while any is
+static mut WITCH_SLOWED: [bool; 8] = [false; 8];
+
+// the fighter a hitbox's object traces back to, itself if it's one
+unsafe fn hit_owner(attacker_id: u32) -> Option<u32> {
+    if !sv_battle_object::is_active(attacker_id) {
+        return None;
+    }
+    let mut owner = attacker_id;
+    if sv_battle_object::category(attacker_id) != *BATTLE_OBJECT_CATEGORY_FIGHTER {
+        owner = TeamModule::team_owner_id(sv_battle_object::module_accessor(attacker_id)) as u32;
+    }
+    if owner == *BATTLE_OBJECT_ID_INVALID as u32
+    || !sv_battle_object::is_active(owner)
+    || sv_battle_object::category(owner) != *BATTLE_OBJECT_CATEGORY_FIGHTER {
+        return None;
+    }
+    Some(owner)
+}
+
+// true if the hit is indirect: the byte vanilla reads off the hitbox (attack data +0x67), or with no hitbox
+// left out, anything that isn't the fighter
+unsafe fn witch_indirect(attacker: *mut BattleObjectModuleAccessor) -> bool {
+    for id in 0..8 {
+        if AttackModule::is_attack(attacker, id, false) {
+            let data = AttackModule::attack_data(attacker, id, false) as *const u8;
+            if !data.is_null() {
+                return *data.add(0x67) == 0;
+            }
+        }
+    }
+    !(*attacker).is_fighter()
+}
+
+// a hit landed: Witch Time notes it, and a crit shows
+#[skyline::hook(offset = 0x67a7b0)]
+unsafe extern "C" fn collision_hit_hook(manager: u64, attacker_id: u32, foe_id: u32, damage: f32, kind: i32, meteor: bool) -> u64 {
+    if !is_witch_on() && !is_crit_on() {
+        return original!()(manager, attacker_id, foe_id, damage, kind, meteor);
+    }
+    if is_witch_on() {
+        witch_hit(attacker_id, foe_id, damage);
+    }
+    let result = original!()(manager, attacker_id, foe_id, damage, kind, meteor);
+    if is_crit_on()
+    && sv_battle_object::is_active(foe_id)
+    && sv_battle_object::category(foe_id) == *BATTLE_OBJECT_CATEGORY_FIGHTER {
+        let foe = &mut *sv_battle_object::module_accessor(foe_id);
+        if VarModule::has_var_module(foe.object()) {
+            crit_show(foe);
+        }
+    }
+    result
+}
+
+// Witch Time's checks and formula: the foe keeps the longest base slow and whose it is until they can be slowed
+// (witch_apply)
+unsafe fn witch_hit(attacker_id: u32, foe_id: u32, damage: f32) {
+    if damage <= 0.0
+    || !sv_battle_object::is_active(foe_id)
+    || sv_battle_object::category(foe_id) != *BATTLE_OBJECT_CATEGORY_FIGHTER {
+        return;
+    }
+    let Some(owner_id) = hit_owner(attacker_id) else { return };
+    if owner_id == foe_id {
+        return;
+    }
+    let owner = &mut *sv_battle_object::module_accessor(owner_id);
+    let foe = &mut *sv_battle_object::module_accessor(foe_id);
+    if !VarModule::has_var_module(owner.object()) || !VarModule::has_var_module(foe.object()) {
+        return;
+    }
+    let mut base = WITCH_BASE_MAX - VarModule::get_float(owner.object(), vars::common::instance::WITCH_PENALTY);
+    if witch_indirect(sv_battle_object::module_accessor(attacker_id)) {
+        base -= WITCH_INDIRECT_COST;
+    }
+    base = base.clamp(WITCH_BASE_MIN, WITCH_BASE_MAX);
+    if base > VarModule::get_float(foe.object(), vars::common::instance::WITCH_PENDING) {
+        VarModule::set_float(foe.object(), vars::common::instance::WITCH_PENDING, base);
+        VarModule::set_int(foe.object(), vars::common::instance::WITCH_ATTACKER, owner_id as i32);
+    }
+}
+
+// a foe's percent for the formula. in stamina, the share of their HP that's gone
+unsafe fn witch_percent(boma: &mut BattleObjectModuleAccessor) -> f32 {
+    let entry = boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID);
+    let manager = function_hooks::fighter_manager();
+    if smash::app::FighterUtil::is_hp_mode(boma) && !manager.is_null() && (0..8).contains(&entry) {
+        let info = lua_bind::FighterManager::get_fighter_information(manager, smash::app::FighterEntryID(entry));
+        if !info.is_null() {
+            let max = lua_bind::FighterInformation::hit_point_max(info, false);
+            if max > 0.0 {
+                return (1.0 - lua_bind::FighterInformation::hit_point(info) / max).clamp(0.0, 1.0) * 100.0;
+            }
+        }
+    }
+    DamageModule::damage(boma, 0)
+}
+
+// one of her effects on a fighter
+unsafe fn witch_effect(boma: &mut BattleObjectModuleAccessor, effect: &str, joint: &str, pos: &Vector3f) -> u32 {
+    EffectModule::req_follow(boma, Hash40::new(effect), Hash40::new(joint), pos, &Vector3f::zero(), 1.0, true,
+        *EFFECT_SUB_ATTRIBUTE_NO_SLOW as u32, 0, -1, 0, 0, false, false) as u32
+}
+
+// a clock effect, its one turn lasting the frames given
+unsafe fn witch_clock(boma: &mut BattleObjectModuleAccessor, joint: &str, pos: &Vector3f, frames: i32) -> u32 {
+    let handle = witch_effect(boma, WITCH_CLOCK, joint, pos);
+    if handle != 0 {
+        EffectModule::set_rate(boma, handle, WITCH_CLOCK_LENGTH / frames as f32);
+    }
+    handle
+}
+
+// the attacker's side of a slow starting: her flash, clock and sound
+unsafe fn witch_attacker_start(boma: &mut BattleObjectModuleAccessor) {
+    witch_attacker_clear(boma);
+    let pos = Vector3f { x: 0.0, y: 12.0, z: 0.0 };
+    let slow = witch_effect(boma, WITCH_SLOW, "top", &pos);
+    witch_effect(boma, WITCH_START, "top", &pos);
+    let clock = witch_clock(boma, "top", &pos, WITCH_SELF_FRAME);
+    VarModule::set_int(boma.object(), vars::common::instance::WITCH_SELF_SLOW, slow as i32);
+    VarModule::set_int(boma.object(), vars::common::instance::WITCH_SELF_CLOCK, clock as i32);
+    VarModule::set_int(boma.object(), vars::common::instance::WITCH_SELF_FRAME, WITCH_SELF_FRAME);
+    if EffectModule::is_exist_common(boma, Hash40::new("color_normal")) {
+        EffectModule::remove_common(boma, Hash40::new("color_normal"));
+    }
+    EffectModule::req_common(boma, Hash40::new("color_normal"), 0.0);
+    play_sound(boma, WITCH_START_SOUND);
+}
+
+// the attacker's effects off
+unsafe fn witch_attacker_clear(boma: &mut BattleObjectModuleAccessor) {
+    kill_kept(boma, vars::common::instance::WITCH_SELF_SLOW);
+    kill_kept(boma, vars::common::instance::WITCH_SELF_CLOCK);
+    if VarModule::get_int(boma.object(), vars::common::instance::WITCH_SELF_FRAME) > 0 {
+        EffectModule::remove_common(boma, Hash40::new("color_normal"));
+    }
+    VarModule::set_int(boma.object(), vars::common::instance::WITCH_SELF_FRAME, 0);
+}
+
+// the attacker's side each frame: the penalty wears off, the clock runs out
+unsafe fn witch_attacker_tick(boma: &mut BattleObjectModuleAccessor) {
+    let penalty = VarModule::get_float(boma.object(), vars::common::instance::WITCH_PENALTY) - WITCH_RECOVER;
+    VarModule::set_float(boma.object(), vars::common::instance::WITCH_PENALTY, penalty.max(0.0));
+    let left = VarModule::get_int(boma.object(), vars::common::instance::WITCH_SELF_FRAME);
+    if left > 1 {
+        VarModule::set_int(boma.object(), vars::common::instance::WITCH_SELF_FRAME, left - 1);
+    } else if left == 1 {
+        witch_attacker_clear(boma);
+        witch_effect(boma, WITCH_END, "top", &Vector3f { x: 0.0, y: 12.0, z: 0.0 });
+    }
+}
+
+// the foe's effects, loop sound and screen effect off
+unsafe fn witch_foe_clear(boma: &mut BattleObjectModuleAccessor) {
+    kill_kept(boma, vars::common::instance::WITCH_FOE_SLOW);
+    kill_kept(boma, vars::common::instance::WITCH_FOE_CLOCK);
+    if !VarModule::is_flag(boma.object(), vars::common::instance::WITCH_SLOWED) {
+        return;
+    }
+    VarModule::off_flag(boma.object(), vars::common::instance::WITCH_SLOWED);
+    SoundModule::stop_se_handle(boma, VarModule::get_int(boma.object(), vars::common::instance::WITCH_SOUND), 0);
+    let entry = boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID);
+    if (0..8).contains(&entry) {
+        WITCH_SLOWED[entry as usize] = false;
+    }
+    if (0..8).all(|entry| !WITCH_SLOWED[entry]) {
+        EffectModule::remove_screen(boma, Hash40::new(WITCH_SCREEN), WITCH_SCREEN_FADE);
+        play_sound(boma, WITCH_END_SOUND);
+    }
+}
+
+// the foe's clock, purple glow, loop sound and screen effect
+unsafe fn witch_foe_start(boma: &mut BattleObjectModuleAccessor, frames: i32) {
+    kill_kept(boma, vars::common::instance::WITCH_FOE_SLOW);
+    kill_kept(boma, vars::common::instance::WITCH_FOE_CLOCK);
+    let slow = witch_effect(boma, WITCH_SLOW, "bust", &Vector3f::zero());
+    let clock = witch_clock(boma, "bust", &Vector3f::zero(), frames);
+    VarModule::set_int(boma.object(), vars::common::instance::WITCH_FOE_SLOW, slow as i32);
+    VarModule::set_int(boma.object(), vars::common::instance::WITCH_FOE_CLOCK, clock as i32);
+    if VarModule::is_flag(boma.object(), vars::common::instance::WITCH_SLOWED) {
+        return;
+    }
+    VarModule::on_flag(boma.object(), vars::common::instance::WITCH_SLOWED);
+    let entry = boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID);
+    if (0..8).contains(&entry) {
+        WITCH_SLOWED[entry as usize] = true;
+    }
+    EffectModule::req_screen(boma, Hash40::new(WITCH_SCREEN), false, false, false);
+    let sound = SoundModule::play_se(boma, Hash40::new(WITCH_LOOP_SOUND), true, false, false, false, enSEType(0));
+    VarModule::set_int(boma.object(), vars::common::instance::WITCH_SOUND, sound as i32);
+}
+
+// a caught hit slows the foe, once they're out of hitlag and not grabbed. a shielded hit doesn't. a longer
+// slow already running stays (SlowModule::set would cut it short)
+unsafe fn witch_apply(boma: &mut BattleObjectModuleAccessor) {
+    let base = VarModule::get_float(boma.object(), vars::common::instance::WITCH_PENDING);
+    if base <= 0.0 || StopModule::is_stop(boma) || LinkModule::is_link(boma, *LINK_NO_CAPTURE) {
+        return;
+    }
+    VarModule::set_float(boma.object(), vars::common::instance::WITCH_PENDING, 0.0);
+    if boma.is_status_one_of(&[*FIGHTER_STATUS_KIND_GUARD_ON, *FIGHTER_STATUS_KIND_GUARD, *FIGHTER_STATUS_KIND_GUARD_DAMAGE]) {
+        return;
+    }
+    let attacker_id = VarModule::get_int(boma.object(), vars::common::instance::WITCH_ATTACKER) as u32;
+    let frames = ((WITCH_PERCENT_FRAME * witch_percent(boma) + base.floor()) as i32).min(WITCH_FRAME_MAX);
+    let is_longer = frames > SlowModule::frame(boma, *FIGHTER_SLOW_KIND_NORMAL) as i32;
+    if is_longer {
+        SlowModule::set(boma, *FIGHTER_SLOW_KIND_NORMAL, WITCH_SLOW_RATE, frames, false, attacker_id);
+        witch_foe_start(boma, frames);
+    }
+    if sv_battle_object::is_active(attacker_id) {
+        let attacker = &mut *sv_battle_object::module_accessor(attacker_id);
+        let penalty = VarModule::get_float(attacker.object(), vars::common::instance::WITCH_PENALTY) + WITCH_COST;
+        VarModule::set_float(attacker.object(), vars::common::instance::WITCH_PENALTY, penalty.min(WITCH_BASE_MAX - WITCH_BASE_MIN));
+        if is_longer {
+            witch_attacker_start(attacker);
+        }
+    }
+}
+
+// every frame, every fighter (opff.rs): both sides of Witch Time. a KO ends it
+pub unsafe extern "C" fn witch_fighter_frame(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.boma();
+    if !is_witch_on() || !boma.is_fighter() {
+        return;
+    }
+    if boma.is_status_one_of(&[*FIGHTER_STATUS_KIND_DEAD, *FIGHTER_STATUS_KIND_STANDBY]) {
+        VarModule::set_float(boma.object(), vars::common::instance::WITCH_PENDING, 0.0);
+        if VarModule::is_flag(boma.object(), vars::common::instance::WITCH_SLOWED) {
+            SlowModule::clear(boma);
+        }
+        witch_foe_clear(boma);
+        witch_attacker_clear(boma);
+        return;
+    }
+    witch_attacker_tick(boma);
+    witch_apply(boma);
+    if VarModule::is_flag(boma.object(), vars::common::instance::WITCH_SLOWED)
+    && SlowModule::frame(boma, *FIGHTER_SLOW_KIND_NORMAL) as i32 <= 0 {
+        witch_foe_clear(boma);
+    }
+}
+
+// match start and training reset: nothing pending, no penalty
+unsafe extern "C" fn witch_fighter_start(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.boma();
+    if !is_witch_on() || !boma.is_fighter() {
+        return;
+    }
+    witch_foe_clear(boma);
+    witch_attacker_clear(boma);
+    WITCH_SLOWED = [false; 8];
+    VarModule::set_float(boma.object(), vars::common::instance::WITCH_PENDING, 0.0);
+    VarModule::set_float(boma.object(), vars::common::instance::WITCH_PENALTY, 0.0);
+}
+
+// crit mode: any fighter's hit can crit like Hero's smash attacks (param_critical in his vl.prc,
+// FighterSpecializer_Brave::lot_critical; studies/crit-mode.md). a hit counts if its hitbox traces back to a
+// fighter (hit_owner)
+unsafe fn is_crit_on() -> bool {
+    config::modes().crit
+}
+
+// one hit in 8 (rate), at twice the damage
+const CRIT_RATE: i32 = 8;
+const CRIT_POWER_MUL: f32 = 2.0;
+// his crit sound, merged into se_common (studies/monado-sounds)
+const CRIT_SOUND: &str = "se_common_crit_hit";
+// the zoom's numbers, laid out like the common ones at FighterParamAccessor2's common params + 0xe30
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct CritZoom {
+    frame: i32,
+    slow_rate: i32,
+    zoom_rate: f32,
+    zoom_in_frame: i32,
+    offset_x: f32,
+    offset_y: f32,
+    one_on_one: i32,
+    bg_only_frame: i32,
+}
+
+// his param_critical. one_on_one: zooms only with two fighters left
+const CRIT_ZOOM: CritZoom = CritZoom {
+    frame: 40, slow_rate: 4, zoom_rate: 4.8, zoom_in_frame: 3, offset_x: 0.0, offset_y: 0.5, one_on_one: 1, bg_only_frame: 30
+};
+
+// starts a critical hit cut-in (zoom, slowdown, lightning backdrop). with kind -1 it reads the common params
+#[skyline::from_offset(0x695f20)]
+unsafe extern "C" fn critical_cut_in(owner: *mut BattleObjectModuleAccessor, foe_id: u32, pos: *const [f32; 4], kind: i32, param: u64, flags: u64, arg6: u64, arg7: u32) -> u64;
+
+// his cut-in on a foe: the common params hold his numbers just for the call, since his own file isn't loaded without him
+unsafe fn crit_cut_in(owner: &mut BattleObjectModuleAccessor, foe: &mut BattleObjectModuleAccessor) {
+    let text = skyline::hooks::getRegionAddress(skyline::hooks::Region::Text) as usize;
+    let accessor = *((text + 0x52bc3b0) as *const usize);
+    if accessor == 0 {
+        return;
+    }
+    let common = *((accessor + 0x50) as *const usize);
+    if common == 0 {
+        return;
+    }
+    let mut bust = Vector3f::zero();
+    ModelModule::joint_global_position(foe, Hash40::new("bust"), &mut bust, false);
+    let pos = [bust.x, bust.y, 0.0, 0.0];
+    let zoom = (common + 0xe30) as *mut CritZoom;
+    let kept = *zoom;
+    *zoom = CRIT_ZOOM;
+    critical_cut_in(owner, foe.battle_object_id, &pos, -1, 0, 1, 0x10000, 0);
+    *zoom = kept;
+}
+
+// the fighter whose hit on this foe crits, if it does. every hit rolls, each one of a multihit too. Hero's smash attacks roll on their own
+unsafe fn crit_hit(foe: *mut BattleObjectModuleAccessor, attacker_id: u32, id: i32, is_abs: bool) -> Option<u32> {
+    if foe.is_null() || !(*foe).is_fighter() || !VarModule::has_var_module((*foe).object()) {
+        return None;
+    }
+    let foe = &mut *foe;
+    let owner_id = hit_owner(attacker_id)?;
+    if owner_id == foe.battle_object_id {
+        return None;
+    }
+    let attacker = &mut *sv_battle_object::module_accessor(attacker_id);
+    if attacker.is_fighter() && attacker.kind() == *FIGHTER_KIND_BRAVE
+    && attacker.is_status_one_of(&[*FIGHTER_STATUS_KIND_ATTACK_S4, *FIGHTER_STATUS_KIND_ATTACK_HI4, *FIGHTER_STATUS_KIND_ATTACK_LW4]) {
+        return None;
+    }
+    // power (+0x20), 0 on windboxes
+    let data = AttackModule::attack_data(attacker, id, is_abs) as *const f32;
+    if data.is_null() || *data.add(8) <= 0.0 {
+        return None;
+    }
+    if smash::app::sv_math::rand(hash40("fighter"), CRIT_RATE) == 0 { Some(owner_id) } else { None }
+}
+
+// a hit as DamageModule's two listeners get it: who hit, with which hitbox, absolute (throws) or not
+unsafe fn crit_log(log: *const u8) -> (u32, i32, bool) {
+    (*(log.add(0x24) as *const u32), *log.add(0x32) as i32, *log.add(0x35) != 0)
+}
+
+// the hit's damage (DamageModule's listener for event 8). on a crit, the power it's worked out from is doubled
+#[skyline::hook(offset = 0x4026c0)]
+unsafe extern "C" fn crit_damage_hook(damage_module: *const u64, event: *mut u8) {
+    if !is_crit_on() {
+        return original!()(damage_module, event);
+    }
+    let foe = *damage_module.add(1) as *mut BattleObjectModuleAccessor;
+    let log = *(event.add(0x28) as *const *const u8);
+    // skipped by the original
+    if *log.add(0x37) != 0 {
+        return original!()(damage_module, event);
+    }
+    let (attacker_id, id, is_abs) = crit_log(log);
+    let owner = crit_hit(foe, attacker_id, id, is_abs);
+    // the knockback that follows goes by this
+    if !foe.is_null() && (*foe).is_fighter() && VarModule::has_var_module((*foe).object()) {
+        VarModule::set_flag((*foe).object(), vars::common::instance::CRIT_ROLLED, owner.is_some());
+        VarModule::set_int((*foe).object(), vars::common::instance::CRIT_ATTACKER, attacker_id as i32);
+    }
+    let Some(owner_id) = owner else {
+        return original!()(damage_module, event);
+    };
+    // the power for the damage, and for the percent the knockback reads
+    let power = event.add(0x10) as *mut [f32; 2];
+    let kept = *power;
+    *power = [kept[0] * CRIT_POWER_MUL, kept[1] * CRIT_POWER_MUL];
+    original!()(damage_module, event);
+    *power = kept;
+    VarModule::on_flag((*foe).object(), vars::common::instance::CRIT_PENDING);
+    VarModule::set_int((*foe).object(), vars::common::instance::CRIT_OWNER, owner_id as i32);
+}
+
+// the same hit's knockback (event 9, right after), from the attacker's power. doubled for the call if the damage crit
+#[skyline::hook(offset = 0x402cc0)]
+unsafe extern "C" fn crit_knockback_hook(damage_module: *const u64, event: *mut u8) {
+    if !is_crit_on() {
+        return original!()(damage_module, event);
+    }
+    let foe = *damage_module.add(1) as *mut BattleObjectModuleAccessor;
+    let (attacker_id, _, _) = crit_log(*(event.add(0x18) as *const *const u8));
+    if foe.is_null() || !(*foe).is_fighter() || !VarModule::has_var_module((*foe).object())
+    || !VarModule::is_flag((*foe).object(), vars::common::instance::CRIT_ROLLED)
+    || VarModule::get_int((*foe).object(), vars::common::instance::CRIT_ATTACKER) as u32 != attacker_id
+    || !sv_battle_object::is_active(attacker_id) {
+        return original!()(damage_module, event);
+    }
+    let attacker = sv_battle_object::module_accessor(attacker_id);
+    let power = AttackModule::power_mul_4th(attacker);
+    AttackModule::set_power_mul_4th(attacker, power * CRIT_POWER_MUL);
+    original!()(damage_module, event);
+    AttackModule::set_power_mul_4th(attacker, power);
+}
+
+// a crit that hit plays his zoom and sound. one into a shield doesn't
+unsafe fn crit_show(foe: &mut BattleObjectModuleAccessor) {
+    if !VarModule::is_flag(foe.object(), vars::common::instance::CRIT_PENDING) {
+        return;
+    }
+    VarModule::off_flag(foe.object(), vars::common::instance::CRIT_PENDING);
+    let owner_id = VarModule::get_int(foe.object(), vars::common::instance::CRIT_OWNER) as u32;
+    if !sv_battle_object::is_active(owner_id)
+    || foe.is_status_one_of(&[*FIGHTER_STATUS_KIND_GUARD_ON, *FIGHTER_STATUS_KIND_GUARD, *FIGHTER_STATUS_KIND_GUARD_DAMAGE]) {
+        return;
+    }
+    let owner = &mut *sv_battle_object::module_accessor(owner_id);
+    play_sound(owner, CRIT_SOUND);
+    crit_cut_in(owner, foe);
+}
+
+// every frame, every fighter (opff.rs): a crit the collision hook missed shows
+pub unsafe extern "C" fn crit_fighter_frame(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.boma();
+    if !is_crit_on() || !boma.is_fighter() {
+        return;
+    }
+    crit_show(boma);
+}
+
+// match start and training reset: nothing pending
+unsafe extern "C" fn crit_fighter_start(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.boma();
+    if !is_crit_on() || !boma.is_fighter() {
+        return;
+    }
+    VarModule::off_flag(boma.object(), vars::common::instance::CRIT_PENDING);
+    VarModule::off_flag(boma.object(), vars::common::instance::CRIT_ROLLED);
 }
 
 // claude code: aura mode, power a status sets on a hitbox after it's out (counters, charged
@@ -1727,19 +1887,34 @@ unsafe fn set_scale_hook(boma: &mut BattleObjectModuleAccessor, scale: f32, arg3
     original!()(boma, scale * mul, arg3)
 }
 
+// the game's match setup, once as each match loads, before its fighters exist. KOs, training resets and sudden
+// death stay inside the match, so they keep its modes
+#[skyline::hook(offset = 0x14e58f0)]
+unsafe extern "C" fn match_setup_hook_divergence(scene: u64) -> u64 {
+    config::reload();
+    monado_hud_layout();
+    original!()(scene)
+}
+
 // installs the mode hooks
 pub fn install() {
     smashline::Agent::new("fighter")
         .on_start(aura_fighter_start)
         .on_start(monado_fighter_start)
         .on_init(monado_fighter_start)
+        .on_start(witch_fighter_start)
+        .on_start(crit_fighter_start)
         .install();
     skyline::nro::add_hook(monado_nro_hook);
     smashline::Agent::new("weapon")
         .on_start(aura_weapon_start)
         .install();
     skyline::install_hooks!(
+        match_setup_hook_divergence,
         set_power_hook,
-        set_scale_hook
+        set_scale_hook,
+        collision_hit_hook,
+        crit_damage_hook,
+        crit_knockback_hook
     );
 }

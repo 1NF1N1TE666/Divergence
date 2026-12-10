@@ -37,7 +37,7 @@ use crate::{
 use smashline::*;
 use config::{Custom, Special};
 
-// claude code: with a [customs.shulk] slot, Monado Arts runs Sm4sh's stats (status::sm4sh_arts) and its two Sm4sh
+// claude code: with a [customs] slot, Monado Arts runs Sm4sh's stats (status::sm4sh_arts) and its two Sm4sh
 // customs: Decisive (longer, stronger arts that can't be switched or cancelled) and Hyper (short, extreme arts)
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Decisive Monado Arts", special: Special::Neutral, number: 2, statuses: None },

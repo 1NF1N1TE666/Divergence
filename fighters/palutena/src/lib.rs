@@ -44,7 +44,7 @@ use crate::{
 use smashline::*;
 use config::{Custom, Special};
 
-// claude code: with a [customs.palutena] slot, Sm4sh's layout: Explosive Flame and Heavenly Light on neutral,
+// claude code: with a [customs] slot, Sm4sh's layout: Explosive Flame and Heavenly Light on neutral,
 // Reflect Barrier, Angelic Missile and Super Speed on side, Jump Glide and Rocket Jump on up, Lightweight and Celestial Firework on down. Slots without one stay Ultimate's
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Explosive Flame", special: Special::Neutral, number: 2, statuses: Some(status::special_n::explosive_flame) },

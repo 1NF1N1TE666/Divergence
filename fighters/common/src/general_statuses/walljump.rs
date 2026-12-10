@@ -132,7 +132,7 @@ unsafe fn status_wall_jump(fighter: &mut L2CFighterCommon) -> L2CValue {
 // can wall jump whenever it has no hitbox out (a special's end, like PK Thunder 2's window between its attack and special fall,
 // or an aerial's endlag). it runs the same wall jump test falling does (general_statuses::try_wall_jump: one wall jump per airtime,
 // facing either way), and the wall jump itself gives the specials back like any other
-// (general_statuses/walljump.rs). the faux air mode's ground statuses never read as air, so they're left out on their own.
+// (general_statuses/walljump.rs).
 //
 // which air states: the fighter's own moves only, as an allow-list (wall_jump_anytime_status). the
 // first version allowed every air state but a list of exceptions, and that let a fighter being carried

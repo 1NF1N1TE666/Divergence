@@ -12,7 +12,7 @@ pub mod momentum_transfer;
 pub mod transition;
 
 // claude code: air correction, with gravity and a fall speed applied (like HDR's air-continuing dash
-// attacks). used by slid-off moves (lua_bind_hook.rs) and the faux air mode (modes.rs)
+// attacks). used by slid-off moves (lua_bind_hook.rs)
 pub unsafe fn air_physics(boma: &mut BattleObjectModuleAccessor, speed_y: f32, fall_speed: f32) {
     GroundModule::correct(boma, GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
     let air_accel_y = boma.get_param_float("air_accel_y", "");

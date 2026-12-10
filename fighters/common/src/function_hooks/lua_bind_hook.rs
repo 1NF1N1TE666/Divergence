@@ -242,8 +242,6 @@ pub unsafe extern "C" fn slide_off_own_status(fighter: &mut L2CFighterCommon) {
         return;
     }
     if VarModule::is_flag(object, vars::common::instance::SLIDE_OFF_AIR)
-    || modes::is_airborne(fighter.boma())
-    || modes::is_faux_ground(fighter.boma())
     || (!started && !VarModule::is_flag(object, vars::common::status::EDGE_STOP_SLIPPED)) {
         return;
     }
@@ -463,7 +461,7 @@ pub unsafe extern "C" fn no_special_fall(fighter: &mut L2CFighterCommon) {
         *FIGHTER_STATUS_KIND_DEAD,
         *FIGHTER_STATUS_KIND_REBIRTH
     ]);
-    let is_landed = !fighter.is_situation(*SITUATION_KIND_AIR) && !modes::is_airborne(fighter.boma());
+    let is_landed = !fighter.is_situation(*SITUATION_KIND_AIR);
     if is_landed || is_hit_or_dead {
         for flag in special_used_flags() {
             VarModule::off_flag(fighter.battle_object, flag);
@@ -481,9 +479,7 @@ pub unsafe extern "C" fn no_special_fall(fighter: &mut L2CFighterCommon) {
 // LAST_SPECIAL_KIND (and IN_SPECIAL, from the ground), locked specials are refused, and FALL_SPECIAL
 // becomes FALL
 pub unsafe fn filter_status_request(boma: &mut BattleObjectModuleAccessor, status_kind: i32) -> Option<i32> {
-    // claude code: faux air's jumps, platform drops and falls go last (modes.rs)
-    let status_kind = filter_common_request(boma, status_kind)?;
-    modes::faux_air_request(boma, status_kind)
+    filter_common_request(boma, status_kind)
 }
 
 // redirects or refuses common status requests (removed dodges, slid-off moves, holds)
@@ -572,12 +568,9 @@ pub unsafe fn is_special_term_locked(boma: &mut BattleObjectModuleAccessor, term
     VarModule::is_flag(boma.object(), flag)
 }
 
-// ground correction kind: airborne mode forces air correction
+// ground correction kind: edge slips stay grounded, everything else gets slippery correction
 #[skyline::hook(replace=GroundModule::correct)]
 unsafe fn correct_hook(boma: &mut BattleObjectModuleAccessor, kind: GroundCorrectKind) -> u64 {
-    if modes::is_airborne(boma) {
-        return original!()(boma, GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
-    }
     if is_edge_slip_status(boma) {
         return original!()(boma, GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND));
     }
@@ -593,9 +586,6 @@ unsafe fn correct_hook(boma: &mut BattleObjectModuleAccessor, kind: GroundCorrec
 // slippery correction as GroundModule::correct
 #[skyline::hook(replace=GroundModule::set_correct)]
 unsafe fn set_correct_hook(boma: &mut BattleObjectModuleAccessor, kind: GroundCorrectKind) {
-    if modes::is_airborne(boma) {
-        return original!()(boma, GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
-    }
     if boma.is_fighter() {
         note_edge_stop(boma, kind.0);
         let kind = slide_off_correct_kind(boma, kind.0);
@@ -618,9 +608,6 @@ unsafe fn init_settings_hook(boma: &mut BattleObjectModuleAccessor, mut situatio
         situation = smash::app::SituationKind(*SITUATION_KIND_NONE);
         ground_correct_kind = *GROUND_CORRECT_KIND_AIR as u32;
     }
-
-    // claude code: faux air's ground statuses stay in the air (modes.rs)
-    modes::faux_air_init_settings(boma, &mut situation, &mut ground_correct_kind);
 
     if boma.is_fighter() {
         if boma.is_prev_situation(*SITUATION_KIND_AIR)
@@ -647,9 +634,7 @@ unsafe fn init_settings_hook(boma: &mut BattleObjectModuleAccessor, mut situatio
     }
     note_edge_stop(boma, asked_correct);
 
-    let ret = original!()(boma, situation, kinetic_type, ground_correct_kind, ground_cliff_check_kind, jostle, keep_flag, keep_int, keep_float, arg10);
-    modes::keep_falling(boma);
-    ret
+    original!()(boma, situation, kinetic_type, ground_correct_kind, ground_cliff_check_kind, jostle, keep_flag, keep_int, keep_float, arg10)
 }
 
 // status requests from scripts: filtered the same way as common requests
@@ -666,7 +651,6 @@ unsafe fn change_status_request_from_script_hook(boma: &mut BattleObjectModuleAc
             status_kind = kind;
         }
     }
-    let clear_buffer = clear_buffer && !modes::keeps_buffer(boma, status_kind);
     // claude code: universal no special fall (FALL_SPECIAL -> FALL, locked specials blocked)
     let status_kind = match filter_status_request(boma, status_kind) {
         Some(kind) => kind,
@@ -678,7 +662,6 @@ unsafe fn change_status_request_from_script_hook(boma: &mut BattleObjectModuleAc
 // claude code: non-script status requests get the same filter as change_status_request_from_script
 #[skyline::hook(replace = StatusModule::change_status_request)]
 unsafe fn change_status_request_hook(boma: &mut BattleObjectModuleAccessor, status_kind: i32, clear_buffer: bool) -> u64 {
-    let clear_buffer = clear_buffer && !modes::keeps_buffer(boma, status_kind);
     match filter_status_request(boma, status_kind) {
         Some(kind) => original!()(boma, kind, clear_buffer),
         None => 0
@@ -699,12 +682,11 @@ unsafe fn change_kinetic_hook(boma: &mut BattleObjectModuleAccessor, kinetic_typ
     original!()(boma, kinetic_type)
 }
 
-// situation kind: slid-off moves and faux air's ground statuses report the ground
+// situation kind: slid-off moves report the ground
 #[skyline::hook(replace = StatusModule::situation_kind)]
 unsafe fn situation_kind_replace(boma: &mut smash::app::BattleObjectModuleAccessor) -> i32 {
     // claude code: a slid-off move's scripts still see the ground (lua_bind_hook::is_slide_off_air)
-    // claude code: faux air's ground statuses do too (modes.rs)
-    if lua_bind_hook::is_slide_off_air(boma) || modes::is_faux_ground(boma) {
+    if lua_bind_hook::is_slide_off_air(boma) {
         return *SITUATION_KIND_GROUND;
     }
     original!()(boma)

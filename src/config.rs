@@ -1,84 +1,87 @@
 // claude code: Divergence's player settings, read from sd:/ultimate/divergence/config.toml. three
-// tables, and nothing is on unless the file adds it:
-// - [modes] adds roster-wide systems, each one `name = fixed` (always on), `name = rand` (a coin flip
-//   at boot) or `name = rand_solo` (a coin flip too, but only when no other mode came on, and if
-//   several rand_solo modes win theirs, one of them is picked evenly). resolved once at boot (resolve_modes)
-// - [variants] adds divergent variants, one name per line (marth_reflet), nothing else needed
-// - [customs.<fighter>] gives costume slots Sm4sh custom specials (below; a slot not listed has none)
-// fixed/rand/rand_solo and bare variant names aren't TOML, so the file is tidied into TOML first
-// (to_toml). the file is read once, the first time anything asks (config()), which happens at boot
-// while fighters install. so changes need a restart. with no file, a default one is written for the
-// player to edit. a file that doesn't parse is logged and the defaults are used, so a typo never
-// stops the game
+// tables, one entry per line, and nothing is on unless the file adds it:
+// - [modes] adds roster-wide systems: `crit` (always on), `crit.rand` (a coin flip each match) or
+//   `crit.rand_solo` (a coin flip too, but only when no other mode came on, and if several rand_solo
+//   modes win theirs, one of them is picked evenly). see resolve_modes
+// - [variants] adds divergent variants, by name (marth_reflet). these only count at boot, since
+//   Dionysus has to know its clones by then
+// - [customs] gives costume slots Sm4sh custom specials: `mario.c05.1333`, or `mario.c05.rand` for
+//   random ones each match (below; a slot not listed has none)
+// the file is read at boot, then again as each match loads (reload()), which also rolls everything random
+// again. a line that doesn't read right is logged and skipped. if the file goes missing, the last
+// settings stay
 use crate::{consts::{globals::*, *}, ext::*, VarModule};
-use serde::Deserialize;
 use smash::app::{lua_bind::*, *};
 use smash::lib::{L2CValue, lua_const::*, utility::Variadic};
 use smash::lua2cpp::L2CFighterCommon;
 use std::collections::{BTreeMap, HashMap};
+use std::convert::TryInto;
 use std::fs::DirEntry;
 use std::path::Path;
+use std::sync::atomic::{AtomicPtr, Ordering};
 use std::sync::OnceLock;
 
 const FOLDER: &str = "sd:/ultimate/divergence";
 const PATH: &str = "sd:/ultimate/divergence/config.toml";
 
-const DEFAULT_FILE: &str = "\
-# e.g.
-#
-# [modes]
-# mode = fixed
-# mode = rand
-# mode = rand_solo
-#
-# [variants]
-# fighter_variant
-#
-# [customs.fighter]
-# cXX = \"1111\"
-# cXX = \"2222\"
-# cXX = \"3333\"
-";
+// what a missing file is made with
+const EMPTY_FILE: &str = "[modes]\n\n[variants]\n\n[customs]\n";
 
-// the modes in play this boot, worked out from [modes] by resolve_modes
-#[derive(Default, Debug)]
+// the modes in play this match, worked out from [modes] by resolve_modes
+#[derive(Clone, Default, Debug)]
 pub struct Modes {
-    pub faux_air: bool,
     pub aura: bool,
     // config name monado_arts: Shulk's Monado Arts for everyone but Shulk (fighters/common/src/modes.rs)
     pub monado_arts: bool,
+    // every fighter's hits slow the foe like Bayonetta's Witch Time (fighters/common/src/modes.rs)
+    pub witch_time: bool,
+    // every fighter's hits can crit like Hero's smash attacks (fighters/common/src/modes.rs)
+    pub crit: bool,
 }
 
 impl Modes {
     // turns a mode on by its config name. false for a name that isn't a mode
     fn add(&mut self, name: &str) -> bool {
         match name {
-            "faux_air" => self.faux_air = true,
             "aura" => self.aura = true,
             "monado_arts" => self.monado_arts = true,
+            "witch_time" => self.witch_time = true,
+            "crit" => self.crit = true,
             _ => return false
         }
         true
     }
 }
 
-#[derive(Deserialize, Default)]
-#[serde(default)]
+// when a listed mode comes on
+#[derive(Clone, Copy)]
+enum ModeRule {
+    Fixed,
+    Rand,
+    RandSolo
+}
+
+// a listed slot's customs
+#[derive(Clone, Copy)]
+enum CustomRule {
+    // neutral, side, up, down, each 1 to 3
+    Numbers([u8; 4]),
+    Rand
+}
+
+#[derive(Clone, Default)]
 pub struct Config {
-    // mode -> fixed / rand / rand_solo, as written
-    #[serde(rename = "modes")]
-    mode_rules: BTreeMap<String, String>,
-    #[serde(skip)]
+    // the file's lines. a mode or slot listed twice goes by its last line
+    mode_rules: BTreeMap<String, ModeRule>,
+    variants: Vec<String>,
+    customs: BTreeMap<(String, usize), CustomRule>,
+    // this match's rolls
     pub modes: Modes,
-    // every variant the file lists (to_toml writes them as name = true)
-    variants: BTreeMap<String, bool>,
-    // fighter -> slot -> numbers, as written. slots that read right end up in custom_slots
-    customs: BTreeMap<String, BTreeMap<String, toml::Value>>,
-    #[serde(skip)]
     pub custom_slots: Vec<CustomSlot>,
 }
 
-// one slot of [customs.<fighter>]
+// one slot of [customs]
+#[derive(Clone)]
 pub struct CustomSlot {
     pub fighter: String,
     pub slot: usize,
@@ -94,12 +97,11 @@ fn parse_slot(name: &str) -> Option<usize> {
     name.strip_prefix('c')?.parse().ok().filter(|slot| *slot < SLOT_COUNT)
 }
 
-// "1121" (or 1121 without the quotes) -> [1, 1, 2, 1]
-fn parse_numbers(value: &toml::Value) -> Option<[u8; 4]> {
-    let text = value.as_str().map_or_else(|| value.to_string(), str::to_string);
+// "1121" -> [1, 1, 2, 1]
+fn parse_numbers(text: &str) -> Option<[u8; 4]> {
     let numbers: Vec<u8> = text.bytes().map(|digit| digit.wrapping_sub(b'0')).collect();
-    let valid = numbers.len() == 4 && numbers.iter().all(|number| (1..=3).contains(number));
-    if valid { Some([numbers[0], numbers[1], numbers[2], numbers[3]]) } else { None }
+    let valid = numbers.iter().all(|number| (1..=3).contains(number));
+    if valid { numbers.try_into().ok() } else { None }
 }
 
 // a random number below `count`, from the console's random number generator
@@ -114,102 +116,137 @@ fn coin_flip() -> bool {
     random_below(2) == 0
 }
 
-// the file as TOML: in [modes], a bare word after the = gets quotes (aura = rand -> aura = "rand"),
-// and in [variants], a line that's only a name becomes name = true. everything else is left as written
-fn to_toml(text: &str) -> String {
-    let mut table = String::new();
-    let mut out = String::new();
-    for line in text.lines() {
-        let code = line.split('#').next().unwrap_or("").trim();
-        if code.starts_with('[') {
-            table = code.trim_matches(|c| c == '[' || c == ']').trim().to_string();
-        } else if table == "modes" {
-            if let Some((name, value)) = code.split_once('=') {
-                out.push_str(&format!("{} = \"{}\"\n", name.trim(), value.trim().trim_matches('"')));
-                continue;
-            }
-        } else if table == "variants" && !code.is_empty() && !code.contains('=') {
-            out.push_str(&format!("{} = true\n", code.trim_matches('"')));
-            continue;
-        }
-        out.push_str(line);
-        out.push('\n');
-    }
-    out
-}
-
 impl Config {
+    // reads one line of a table. false if it doesn't read right
+    fn add_line(&mut self, table: &str, line: &str) -> bool {
+        let parts: Vec<&str> = line.split('.').map(str::trim).collect();
+        match (table, parts.as_slice()) {
+            ("modes", [name, rule @ ..]) => {
+                let rule = match rule {
+                    [] => ModeRule::Fixed,
+                    ["rand"] => ModeRule::Rand,
+                    ["rand_solo"] => ModeRule::RandSolo,
+                    _ => return false
+                };
+                if !Modes::default().add(name) {
+                    return false;
+                }
+                self.mode_rules.insert(name.to_string(), rule);
+            }
+            ("variants", [name]) => self.variants.push(name.to_string()),
+            ("customs", [fighter, slot, numbers]) => {
+                let rule = match *numbers {
+                    "rand" => Some(CustomRule::Rand),
+                    numbers => parse_numbers(numbers).map(CustomRule::Numbers)
+                };
+                match (parse_slot(slot), rule) {
+                    (Some(slot), Some(rule)) => { self.customs.insert((fighter.to_string(), slot), rule); }
+                    _ => return false
+                }
+            }
+            _ => return false
+        }
+        true
+    }
+
     // fixed modes come on, rand modes on a coin flip each. then, only if none of those came on, every
     // rand_solo mode flips its own coin, and one of the winners is picked evenly
     fn resolve_modes(&mut self) {
+        self.modes = Modes::default();
         let mut any = false;
         let mut solo = vec![];
         for (name, rule) in &self.mode_rules {
-            let add = match rule.as_str() {
-                "fixed" => true,
-                "rand" => coin_flip(),
-                "rand_solo" => {
+            match rule {
+                ModeRule::RandSolo => {
                     if coin_flip() {
                         solo.push(name.as_str());
                     }
-                    continue;
                 }
-                _ => {
-                    crate::log(&format!("[Divergence] modes: {} = {} skipped, it should be fixed, rand or rand_solo", name, rule));
-                    continue;
-                }
-            };
-            if !add {
-                continue;
-            }
-            if self.modes.add(name) {
-                any = true;
-            } else {
-                crate::log(&format!("[Divergence] modes: no mode called {}", name));
+                ModeRule::Rand if !coin_flip() => {}
+                _ => any |= self.modes.add(name)
             }
         }
         if !any && !solo.is_empty() {
-            let name = solo[random_below(solo.len())];
-            if !self.modes.add(name) {
-                crate::log(&format!("[Divergence] modes: no mode called {}", name));
-            }
+            self.modes.add(solo[random_below(solo.len())]);
         }
     }
 
-    // reads config.toml, writing a blank one first if it's missing
-    fn load() -> Config {
-        let text = std::fs::read_to_string(PATH).unwrap_or_else(|_| {
-            let _ = std::fs::create_dir_all(FOLDER);
-            let _ = std::fs::write(PATH, DEFAULT_FILE);
-            DEFAULT_FILE.to_string()
-        });
-        let mut config: Config = toml::from_str(&to_toml(&text)).unwrap_or_else(|error| {
-            crate::log(&format!("[Divergence] {} didn't parse, using defaults: {}", PATH, error));
-            Config::default()
-        });
-        config.resolve_modes();
-        crate::log(&format!("[Divergence] config: {:?}", config.modes));
-        for (fighter, slots) in &config.customs {
-            for (slot, numbers) in slots {
-                match (parse_slot(slot), parse_numbers(numbers)) {
-                    (Some(slot), Some(numbers)) => config.custom_slots.push(CustomSlot { fighter: fighter.clone(), slot, numbers }),
-                    _ => crate::log(&format!("[Divergence] customs: {} {} = {} skipped, it should look like c01 = \"1121\" (numbers 1 to 3)", fighter, slot, numbers))
+    // every listed slot's numbers, a rand slot's rolled
+    fn resolve_customs(&mut self) {
+        self.custom_slots = self.customs.iter()
+            .map(|((fighter, slot), rule)| CustomSlot {
+                fighter: fighter.clone(),
+                slot: *slot,
+                numbers: match rule {
+                    CustomRule::Numbers(numbers) => *numbers,
+                    CustomRule::Rand => std::array::from_fn(|_| random_below(3) as u8 + 1)
                 }
+            })
+            .collect();
+    }
+
+    // reads config.toml. None if it can't be read
+    fn read() -> Option<Config> {
+        let text = match std::fs::read_to_string(PATH) {
+            Ok(text) => text,
+            Err(error) => {
+                crate::log(&format!("[Divergence] {} couldn't be read: {}", PATH, error));
+                return None;
+            }
+        };
+        let mut config = Config::default();
+        let mut table = "";
+        for line in text.trim_start_matches('\u{feff}').lines() {
+            let line = line.split('#').next().unwrap_or("").trim();
+            if line.starts_with('[') {
+                table = line.trim_matches(|c| c == '[' || c == ']').trim();
+            } else if !line.is_empty() && !config.add_line(table, line) {
+                crate::log(&format!("[Divergence] config: [{}] {} skipped, it doesn't read right", table, line));
             }
         }
-        config
+        Some(config)
+    }
+
+    // true when the file gives this mode a rule, whether or not it's on this match
+    pub fn mode_listed(&self, name: &str) -> bool {
+        self.mode_rules.contains_key(name)
     }
 
     // a variant is on when the file lists it
     pub fn variant_enabled(&self, name: &str) -> bool {
-        self.variants.get(name).copied().unwrap_or(false)
+        self.variants.iter().any(|variant| variant == name)
     }
 }
 
-// the settings, loaded once
+// the settings in use now, null before the first read
+static CONFIG: AtomicPtr<Config> = AtomicPtr::new(std::ptr::null_mut());
+
+// the settings in use now, read the first time anything asks
 pub fn config() -> &'static Config {
-    static CONFIG: OnceLock<Config> = OnceLock::new();
-    CONFIG.get_or_init(Config::load)
+    if CONFIG.load(Ordering::Acquire).is_null() {
+        if !Path::new(PATH).exists() {
+            let _ = std::fs::create_dir_all(FOLDER);
+            let _ = std::fs::write(PATH, EMPTY_FILE);
+        }
+        use_config(Config::read().unwrap_or_default());
+    }
+    unsafe { &*CONFIG.load(Ordering::Acquire) }
+}
+
+// reads the file again and rolls again, as a match loads (modes.rs). if the file can't be read, the
+// settings from before are kept, with a fresh roll
+pub fn reload() {
+    let last = config();
+    use_config(Config::read().unwrap_or_else(|| last.clone()));
+}
+
+// rolls what's random and puts these settings in use. the last ones are left in memory (a few hundred bytes a
+// match), so anything still reading them is safe
+fn use_config(mut config: Config) {
+    config.resolve_modes();
+    config.resolve_customs();
+    crate::log(&format!("[Divergence] config: {:?}", config.modes));
+    CONFIG.store(Box::into_raw(Box::new(config)), Ordering::Release);
 }
 
 // the [modes] table, for the checks that run every frame
@@ -540,7 +577,7 @@ unsafe fn param_override(boma: *mut BattleObjectModuleAccessor, owner: *mut Batt
     function(boma, owner, param_type, param_hash)
 }
 
-// claude code: Sm4sh custom specials, chosen per costume slot in config.toml ([customs.<fighter>],
+// claude code: Sm4sh custom specials, chosen per costume slot in config.toml ([customs],
 // above). a slot's four numbers are neutral, side, up and down: 1 is the Divergence special, 2
 // and 3 the fighter's two Sm4sh customs. a number nobody has ported yet stays 1, so a slot is free to
 // ask for anything. an SSM's marked slot and a Dionysus clone (above) ignore their customs: the
@@ -622,7 +659,7 @@ unsafe fn registered(fighter: *mut BattleObjectModuleAccessor) -> Option<&'stati
 }
 
 // claude code: true when this fighter, or the fighter that owns this weapon, has its costume slot in
-// [customs.<fighter>] and its customs are on (a ported fighter, not a custom moveset's slot). custom_number
+// [customs] and its customs are on (a ported fighter, not a custom moveset's slot). custom_number
 // answers 1 both for "no config" and "custom 1 picked"; a fighter whose custom 1 differs from its
 // Divergence special (Palutena: Sm4sh's side B, Reflect Barrier, in place of Explosive Flame) asks this
 pub unsafe fn has_customs(boma: *mut BattleObjectModuleAccessor) -> bool {
