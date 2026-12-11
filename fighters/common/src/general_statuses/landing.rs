@@ -4,8 +4,9 @@ use super::*;
 // claude code: Brawl's transitional frame (Second Jump Recovery), stretched over all of common landing lag
 // (LANDING, LANDING_LIGHT, LANDING_ATTACK_AIR; not special fall landing or fighters' own). Every frame of it
 // counts as airborne and grounded at once: landing gave the jumps back, and a jump or special input puts
-// the fighter back in the air with an air action. The jump count is set to 1, as after a ground jump, so the
-// double jump uses up an air jump like Brawl's; chaining another needs another landing (Brawl's ISJR).
+// the fighter back in the air with an air action. The double jump is free: JUMP_AERIAL adds 1 to the jump
+// count, so it starts from 0 and the fighter leaves with every air jump, as after a ground jump. A special
+// or aerial leaves with the count at 1, also as after a ground jump.
 // A jump wins over a special or aerial pressed on the same frame: those can then come out of the double
 // jump's first frame, as Brawl's SJR double jump allowed. An aerial lands at once (Brawl's landing-hitbox
 // aerial), so it swaps this landing lag for that aerial's landing and its landing hitbox. A landing with
@@ -27,11 +28,12 @@ unsafe fn landing_transition(fighter: &mut L2CFighterCommon) -> bool {
         return false;
     }
     landing_transition_situation(fighter, *SITUATION_KIND_AIR);
-    fighter.set_int(1, *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
     if jump {
+        fighter.set_int(0, *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
         fighter.change_status(FIGHTER_STATUS_KIND_JUMP_AERIAL.into(), true.into());
         return true;
     }
+    fighter.set_int(1, *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
     // the air special and aerial checks, with their terms switched on as in a fall. the hooks still
     // refuse locked specials
     let boma = fighter.module_accessor;
