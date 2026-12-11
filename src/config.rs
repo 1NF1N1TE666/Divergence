@@ -569,9 +569,27 @@ pub fn register_param_override(kind: i32, function: ParamOverride) {
     }
 }
 
-// a ParamOverride for Fox and Falco: a throw's laser is the same article as Blaster's, so it would take the
-// custom Blaster's length and speed. it keeps the game's
-pub unsafe fn vanilla_throw_lasers(boma: *mut BattleObjectModuleAccessor, owner: *mut BattleObjectModuleAccessor, param_type: u64, _param_hash: u64) -> Option<Param> {
+// a ParamOverride for Fox and Falco: a throw's laser is the same article as Blaster's and takes its speed from
+// Blaster's own params, so it would take the custom Blaster's length and speed. it keeps the game's
+pub unsafe fn vanilla_throw_lasers(boma: *mut BattleObjectModuleAccessor, owner: *mut BattleObjectModuleAccessor, param_type: u64, param_hash: u64) -> Option<Param> {
+    let throwing = StatusModule::status_kind(owner) == *FIGHTER_STATUS_KIND_THROW;
+    // the game reads the custom's row of param_special_n by itself, so the first row's numbers are spelled out
+    if param_type == smash::hash40("param_special_n") {
+        if !throwing {
+            return None;
+        }
+        let is_fox = utility::get_kind(&mut *owner) == *FIGHTER_KIND_FOX;
+        if param_hash == smash::hash40("blaster_shoot_speed") {
+            return Some(Param::Float(if is_fox { 7.0 } else { 4.6 }));
+        }
+        if param_hash == smash::hash40("blaster_shoot_x") || param_hash == smash::hash40("blaster_air_shoot_x") {
+            return Some(Param::Float(6.0));
+        }
+        if param_hash == smash::hash40("blaster_shoot_y") || param_hash == smash::hash40("blaster_air_shoot_y") {
+            return Some(Param::Float(if is_fox { 1.2 } else { 1.0 }));
+        }
+        return None;
+    }
     if param_type != smash::hash40("param_blaster_bullet") || utility::get_category(&mut *boma) != *BATTLE_OBJECT_CATEGORY_WEAPON {
         return None;
     }
@@ -582,7 +600,7 @@ pub unsafe fn vanilla_throw_lasers(boma: *mut BattleObjectModuleAccessor, owner:
         true
     } else {
         // still being made, no animation yet
-        StatusModule::status_kind(owner) == *FIGHTER_STATUS_KIND_THROW
+        throwing
     };
     if is_throw { Some(Param::Vanilla) } else { None }
 }

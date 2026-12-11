@@ -1,4 +1,4 @@
-// Common opff: stick flick counters, dash landing, platform drops, edge momentum shifting and aerial fastfall
+// Common opff: stick flick counters, dash landing, platform drops and aerial fastfall
 use super::*;
 
 // hdr: the two stick flick counters are based on HDR's (fighters/common/src/opff/other.rs)
@@ -105,36 +105,6 @@ pub unsafe extern "C" fn pass_statuses(fighter: &mut L2CFighterCommon) {
     }
 }
 
-// claude code: Brawl's edge momentum shifting. A special started on the ground just before the edge
-// slides off and restarts as its air version (slide_off_request, lua_bind_hook.rs), which saves the
-// ground speed it left with in EDGE_MOMENTUM_X. That speed glides the fighter on top of the special's
-// own movement, slowing by their air_brake_x each frame, so the air special's stall or brake doesn't
-// eat the dash. The timing comes for free: started early, the ground special has already braked to
-// almost nothing; started late, the fighter left the edge in a fall and gets a plain air special.
-// The glide ends once the special chain ends (any common status), on landing, or at zero speed.
-// Hitlag pauses it
-pub unsafe extern "C" fn edge_momentum_shift(fighter: &mut L2CFighterCommon) {
-    let object = fighter.battle_object;
-    let speed = VarModule::get_float(object, vars::common::instance::EDGE_MOMENTUM_X);
-    if speed == 0.0 {
-        return;
-    }
-    if !fighter.is_situation(*SITUATION_KIND_AIR)
-    || fighter.status() < *FIGHTER_STATUS_KIND_SPECIAL_N {
-        VarModule::set_float(object, vars::common::instance::EDGE_MOMENTUM_X, 0.0);
-        return;
-    }
-    if StopModule::is_stop(fighter.module_accessor) {
-        return;
-    }
-    let mut pos = *PostureModule::pos(fighter.module_accessor);
-    pos.x += speed;
-    PostureModule::set_pos(fighter.module_accessor, &pos);
-    let brake = fighter.get_param_float("air_brake_x", "");
-    let next = (speed.abs() - brake).max(0.0) * speed.signum();
-    VarModule::set_float(object, vars::common::instance::EDGE_MOMENTUM_X, next);
-}
-
 // aerial fastfall on hit
 pub unsafe extern "C" fn attack_air_fastfall_hitfall(fighter: &mut L2CFighterCommon) {
     if fighter.is_situation(*SITUATION_KIND_AIR)
@@ -192,7 +162,6 @@ pub fn install() {
         .on_line(Main, general_statuses::damage::drift_di)
         .on_line(Main, general_statuses::damage::hitstun_z_drop)
         .on_line(Main, attack_air_fastfall_hitfall)
-        .on_line(Main, edge_momentum_shift)
         .on_line(Main, modes::aura_fighter_frame)
         .on_line(Main, modes::monado_fighter_frame)
         .on_line(Main, modes::witch_fighter_frame)

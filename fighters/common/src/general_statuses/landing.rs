@@ -56,9 +56,10 @@ unsafe fn landing_transition(fighter: &mut L2CFighterCommon) -> bool {
     false
 }
 
-// true = the landing has a hitbox out this frame (any of hitbox ids 0-15)
+// true = the landing has a hitbox out this frame (hitbox ids 0-7; past the array,
+// is_attack reads garbage and says yes)
 unsafe fn landing_has_hitbox(fighter: &mut L2CFighterCommon) -> bool {
-    (0..16).any(|id| AttackModule::is_attack(fighter.module_accessor, id, false))
+    (0..8).any(|id| AttackModule::is_attack(fighter.module_accessor, id, false))
 }
 
 // sets the situation, ground correction and the status script's copy of the situation together

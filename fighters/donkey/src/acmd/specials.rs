@@ -1206,6 +1206,11 @@ unsafe extern "C" fn effect_specials_c3(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn effect_specialairs_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_headbat_line"), Hash40::new("top"), 0, 15, -10, 0, -75, -85, 0.8, true);
+        LAST_EFFECT_SET_RATE(agent, 1.2);
+    }
     frame(lua_state, 19.0);
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -3, 0, 1.5, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);

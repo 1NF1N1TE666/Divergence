@@ -353,8 +353,7 @@ unsafe fn slide_off_request(boma: &mut BattleObjectModuleAccessor, status_kind: 
 }
 
 // claude code: the special to restart as its aerial version after sliding off, if any. it has to have
-// started on the ground (IN_SPECIAL). edge momentum shifting keeps the ground speed it slid off with
-// (EDGE_MOMENTUM_X, opff.rs)
+// started on the ground (IN_SPECIAL)
 unsafe fn special_restart(boma: &mut BattleObjectModuleAccessor) -> Option<i32> {
     if !VarModule::is_flag(boma.object(), vars::common::instance::IN_SPECIAL)
     || boma.status() < *FIGHTER_STATUS_KIND_SPECIAL_N {
@@ -364,8 +363,6 @@ unsafe fn special_restart(boma: &mut BattleObjectModuleAccessor) -> Option<i32> 
     if !restarts_in_air(boma, last) {
         return None;
     }
-    let speed_x = KineticModule::get_sum_speed_x(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_ALL);
-    VarModule::set_float(boma.object(), vars::common::instance::EDGE_MOMENTUM_X, speed_x);
     Some(last)
 }
 

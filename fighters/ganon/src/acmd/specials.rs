@@ -408,6 +408,8 @@ unsafe extern "C" fn effect_specialn_blade(agent: &mut L2CAgentBase) {
     frame(lua_state, 70.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_impact"), Hash40::new("top"), 0, 10.5, 29, 0, 0, 0, 1.2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10.5, 8, 0, 0, 0, 1.2, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.25, 0.2);
         EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken"), Hash40::new("top"), 0, 10.5, 27.5, 0, -10, 0, 0.5, true);
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         LAST_EFFECT_SET_RATE(agent, 0.7);
@@ -611,6 +613,8 @@ unsafe extern "C" fn effect_specialnturn_blade(agent: &mut L2CAgentBase) {
     frame(lua_state, 70.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_impact"), Hash40::new("top"), 0, 10.5, -24, 0, 180, 0, 1.2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10.5, -8, 0, 180, 0, 1.2, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.25, 0.2);
         EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken"), Hash40::new("top"), 0, 10.5, -23.5, 0, 170, 0, 0.5, true);
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         LAST_EFFECT_SET_RATE(agent, 0.7);
@@ -804,6 +808,8 @@ unsafe extern "C" fn effect_specialairn_blade(agent: &mut L2CAgentBase) {
     frame(lua_state, 70.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_impact"), Hash40::new("top"), 0, 13, 24, 0, 0, 0, 1.2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 13, 8, 0, 0, 0, 1.2, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.25, 0.2);
         EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken"), Hash40::new("top"), 0, 12.5, 22.5, 0, -10, 0, 0.5, true);
     }
     frame(lua_state, 80.0);
@@ -953,6 +959,8 @@ unsafe extern "C" fn effect_specialairnturn_blade(agent: &mut L2CAgentBase) {
     frame(lua_state, 70.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_impact"), Hash40::new("top"), 0, 12.5, -23, 0, 180, 0, 1.2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 12.5, -8, 0, 180, 0, 1.2, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.25, 0.2);
         EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken"), Hash40::new("top"), 0, 12.5, -22.5, 0, 170, 0, 0.5, true);
     }
     frame(lua_state, 80.0);
@@ -1718,6 +1726,10 @@ unsafe extern "C" fn effect_specialhi_fists(agent: &mut L2CAgentBase) {
         LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         FOOT_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -6, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
+    frame(lua_state, 13.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
     frame(lua_state, 23.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_engokua_flash"), Hash40::new("haver"), 0, 0, 0, 0, -45, 25, 1.5, true);
@@ -1733,6 +1745,10 @@ unsafe extern "C" fn effect_specialhi_fists(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn effect_specialhi_vault(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
+    frame(lua_state, 8.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
     frame(lua_state, 12.0);
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
@@ -1806,7 +1822,7 @@ unsafe extern "C" fn sound_specialhi_vault(agent: &mut L2CAgentBase) {
         STOP_SE(agent, Hash40::new("se_ganon_special_h05"));
         PLAY_SE(agent, Hash40::new("se_ganon_special_h01"));
     }
-    wait(lua_state, 13.0);
+    wait(lua_state, 20.0);
     if is_excute(agent) {
         PLAY_SE(agent, Hash40::new("se_ganon_special_h02"));
     }
@@ -2137,9 +2153,8 @@ unsafe extern "C" fn effect_speciallw_dropkick(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("ganon_rekkikyaku"), Hash40::new("kneer"), 12, -1.5, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_rekkikyaku_blue"), Hash40::new("kneer"), 12, -1.5, 0, 0, 0, 0, 1, true);
         EffectModule::enable_sync_init_pos_last(boma);
-        LAST_EFFECT_SET_COLOR(agent, 0.196, 0.784, 0.98);
     }
     frame(lua_state, 16.0);
     if is_excute(agent) {
@@ -2168,9 +2183,8 @@ unsafe extern "C" fn effect_speciallw_assault(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("ganon_rekkikyaku"), Hash40::new("kneer"), 12, -1.5, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_rekkikyaku_red"), Hash40::new("kneer"), 12, -1.5, 0, 0, 0, 0, 1, true);
         EffectModule::enable_sync_init_pos_last(boma);
-        LAST_EFFECT_SET_COLOR(agent, 1.569, 0.588, 0.588);
     }
     frame(lua_state, 16.0);
     if is_excute(agent) {
@@ -2195,9 +2209,8 @@ unsafe extern "C" fn effect_specialairlw_dropkick(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("ganon_rekkikyaku"), Hash40::new("kneel"), 12, -1.5, 0, 0, 0, 0, 0.85, true);
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_rekkikyaku_blue"), Hash40::new("kneel"), 12, -1.5, 0, 0, 0, 0, 0.85, true);
         EffectModule::enable_sync_init_pos_last(boma);
-        LAST_EFFECT_SET_COLOR(agent, 0.196, 0.784, 0.98);
     }
 }
 
@@ -2212,9 +2225,8 @@ unsafe extern "C" fn effect_specialairlw_assault(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("ganon_rekkikyaku"), Hash40::new("kneel"), 12, -1.5, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_rekkikyaku_red"), Hash40::new("kneel"), 12, -1.5, 0, 0, 0, 0, 1, true);
         EffectModule::enable_sync_init_pos_last(boma);
-        LAST_EFFECT_SET_COLOR(agent, 1.569, 0.588, 0.588);
     }
 }
 

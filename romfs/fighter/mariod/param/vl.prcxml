@@ -7,26 +7,26 @@
       <float hash="speed">3.7</float>
       <float hash="gravity_accel">0</float>
       <float hash="angle">0</float>
-      <float hash="bound_ref_speed_mul">0</float>
+      <float hash="bound_ref_speed_mul">1</float>
       <float hash="bounded_speed_y_min">0</float>
       <float hash="bounded_speed_y_max">0</float>
       <int hash="bound_count_max">2</int>
       <float hash="wall_check_angle">30</float>
       <int hash="is_penetration">0</int>
-      <float hash="gravity_acl_max">1</float>
+      <float hash="gravity_acl_max">0</float>
     </struct>
     <struct index="2">
       <int hash="life">110</int>
       <float hash="speed">0.3</float>
       <float hash="gravity_accel">0.003</float>
       <float hash="angle">40</float>
-      <float hash="bound_ref_speed_mul">0.1</float>
+      <float hash="bound_ref_speed_mul">1</float>
       <float hash="bounded_speed_y_min">0</float>
       <float hash="bounded_speed_y_max">0</float>
       <int hash="bound_count_max">1</int>
       <float hash="wall_check_angle">1</float>
       <int hash="is_penetration">1</int>
-      <float hash="gravity_acl_max">1</float>
+      <float hash="gravity_acl_max">0.1</float>
     </struct>
     <hash40 index="3">dummy</hash40>
   </list>
@@ -53,8 +53,8 @@
     <struct index="1">
       <float hash="offset_x">0</float>
       <float hash="offset_y">8</float>
-      <float hash="offset_z">6.5</float>
-      <float hash="size">7.7</float>
+      <float hash="offset_z">4.5</float>
+      <float hash="size">0.086</float>
       <float hash="limit">1</float>
       <float hash="attack_mul">1.6</float>
       <float hash="speed_mul">1</float>
@@ -89,8 +89,8 @@
     </struct>
     <struct index="2">
       <float hash="special_air_hi_start_x_mul">0</float>
-      <float hash="special_air_hi_accel_y">0.5</float>
-      <float hash="special_hi_dir_stick_x">0.005</float>
+      <float hash="special_air_hi_accel_y">0.005</float>
+      <float hash="special_hi_dir_stick_x">0.5</float>
       <float hash="special_hi_dir_mul">0</float>
       <float hash="special_hi_pass_mul">0.58</float>
       <float hash="special_air_hi_pass_mul">0.58</float>

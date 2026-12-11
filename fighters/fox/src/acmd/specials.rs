@@ -590,6 +590,7 @@ unsafe extern "C" fn effect_speciallwloop_c3(agent: &mut L2CAgentBase) {
         LAST_EFFECT_SET_RATE(agent, 1.3);
         EFFECT_FOLLOW(agent, Hash40::new("fox_ref_flash"), Hash40::new("reflector"), 1.2, 0, -0.5, 0, 0, 0, 2, true);
         LAST_EFFECT_SET_RATE(agent, 2.0);
+        EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, false);
     }
     loop {
         if is_excute(agent) {
@@ -637,10 +638,12 @@ unsafe extern "C" fn effect_speciallwhit_c3(agent: &mut L2CAgentBase) {
         EFFECT_OFF_KIND(agent, Hash40::new("fox_ref_loop"), true, true);
         EFFECT_FOLLOW(agent, Hash40::new("fox_ref_ref"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1.5, true);
         LAST_EFFECT_SET_RATE(agent, 2.0);
+        EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
     }
     frame(agent.lua_state_agent, 5.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_ref_loop"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 0.85, true);
+        EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, false);
     }
     loop {
         if is_excute(agent) {

@@ -270,6 +270,9 @@
         "fighter/fox/cmn": [
             "effect/fighter/fox/transplant/fox/ef_fox.eff"
         ],
+        "fighter/ganon/cmn": [
+            "effect/fighter/ganon/transplant/ganon/ef_ganon.eff"
+        ],
         "fighter/luigi/cmn": [
             "effect/fighter/luigi/transplant/luigi/ef_luigi.eff"
         ],

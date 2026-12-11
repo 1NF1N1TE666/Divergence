@@ -527,11 +527,10 @@ unsafe extern "C" fn game_specialairlw_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// effects of the Crushing custom drop
-unsafe fn crushing_drop(agent: &mut L2CAgentBase) {
+// effects of the Crushing custom drop, the burst at height y
+unsafe fn crushing_drop(agent: &mut L2CAgentBase, y: f32) {
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("yoshi_hip_drop"), Hash40::new("top"), 0, 10, 0, 0, 0, 0, 1, true);
-        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.0, 0.835);
+        EFFECT_FOLLOW(agent, Hash40::new("yoshi_hip_drop_pink"), Hash40::new("top"), 0.0, y, 0.0, 0, 0, 0, 1, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, -8, 90, 0, 0, 1, true);
     }
 }
@@ -552,14 +551,14 @@ unsafe extern "C" fn effect_speciallw_c3(agent: &mut L2CAgentBase) {
         LAST_EFFECT_SET_RATE(agent, 1.4);
     }
     frame(lua_state, 27.0);
-    crushing_drop(agent);
+    crushing_drop(agent, 10.0);
 }
 
 // Air down special, custom 3: effects.
 unsafe extern "C" fn effect_specialairlw_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 19.0);
-    crushing_drop(agent);
+    crushing_drop(agent, 4.0);
 }
 
 // Down special, custom 3: sounds.
