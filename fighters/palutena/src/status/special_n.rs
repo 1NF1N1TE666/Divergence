@@ -18,25 +18,16 @@ pub unsafe fn heavenly_light(fighter: &mut L2CFighterCommon) {
     config::custom_status(fighter, Special::Neutral, *FIGHTER_STATUS_KIND_SPECIAL_N, *LUA_SCRIPT_STATUS_FUNC_STATUS_MAIN, heavenly_main as *const ());
 }
 
-// claude code: start and end lag cut 62.5%: both motions play at LAG_RATE = 1 / 0.375, so the
-// 20-frame start takes 8 game frames (7.5 rounded up) and the 53-frame end about 20. The hold stays at rate 1.0
-const LAG_RATE: f32 = 8.0 / 3.0;
-const START: i32 = 8;
+const START: i32 = 20;
 const HOLD_MIN: i32 = 18;
 const HOLD_MAX: i32 = 180;
-// Sm4sh's light (SSBWiki screenshot, PtcPalutenaHeavenslight) is a tall golden column around her, out to
-// the edges of the r25 box. Stand-in (the user's pick): Zelda's entry column, merged into ef_palutena.eff as
-// PALUTENA_HEAVEN_ZELDA and made to loop there (every emitter emits for as long as the effect lives, the
-// purple start flash and the appear burst dropped, the two glow models respawn every 40 frames of their
-// 80-frame life so they crossfade). One column at her feet for the whole hold, stretched by COLUMN_XZ
-// across and COLUMN_Y up to the boxes (r25, y -10 to 95). Off in light_off, or by column_off when the
-// status ends any other way.
+// Sm4sh's light is a wall of tall white beams around her. Ours is Pit's entry light recoloured white with pale
+// blue and a few warm beams, looped, as PALUTENA_HEAVEN_LIGHT in her transplant bank (spread and height are set
+// in the bank). Off in light_off, or by column_off when the status ends any other way.
 // The hold's halo is Sm4sh's BackLight3, slowed to 0.25 so the 38-frame halo stays up through most of the hold.
 // backlight2 (a flash spreading from her centre) and the start sound se_palutena_special_n03 (= Sm4sh N3_01, which
 // Ult plays as Autoreticle's lock-on) are out
-const COLUMN: &str = "palutena_heaven_zelda";
-const COLUMN_XZ: f32 = 3.8;
-const COLUMN_Y: f32 = 4.0;
+const COLUMN: &str = "palutena_heaven_light";
 // the light boxes' rehit, read by acmd/specials.rs game_specialn3
 pub const REHIT: i32 = 5;
 
@@ -59,7 +50,6 @@ unsafe fn set_motion(fighter: &mut L2CFighterCommon, inherit: bool) {
     let boma = fighter.module_accessor;
     let ground = fighter.global_table[SITUATION_KIND] == SITUATION_KIND_GROUND;
     let phase = light(boma).phase;
-    let rate = if phase == Phase::Hold {1.0} else {LAG_RATE};
     let motion = match (phase, ground) {
         (Phase::Start, true) => "special_n3_start",
         (Phase::Hold, true) => "special_n3",
@@ -71,9 +61,9 @@ unsafe fn set_motion(fighter: &mut L2CFighterCommon, inherit: bool) {
     GroundModule::correct(boma, GroundCorrectKind(if ground {*GROUND_CORRECT_KIND_GROUND_CLIFF_STOP_ATTACK} else {*GROUND_CORRECT_KIND_AIR}));
     if inherit {
         KineticModule::change_kinetic(boma, if ground {*FIGHTER_KINETIC_TYPE_GROUND_STOP} else {*FIGHTER_KINETIC_TYPE_AIR_STOP});
-        MotionModule::change_motion_inherit_frame(boma, Hash40::new(motion), -1.0, rate, 0.0, false, false);
+        MotionModule::change_motion_inherit_frame(boma, Hash40::new(motion), -1.0, 1.0, 0.0, false, false);
     } else {
-        MotionModule::change_motion(boma, Hash40::new(motion), 0.0, rate, false, 0.0, false, false);
+        MotionModule::change_motion(boma, Hash40::new(motion), 0.0, 1.0, false, 0.0, false, false);
     }
 }
 
@@ -110,7 +100,7 @@ unsafe extern "C" fn heavenly_main_loop(fighter: &mut L2CFighterCommon) -> L2CVa
     let t = light.timer;
     match light.phase {
         Phase::Start => {
-            if t == 5 {
+            if t == 12 {
                 macros::EFFECT_FOLLOW_ALPHA(fighter, Hash40::new("palutena_backlight"), Hash40::new("top"), 1, 22, -3, 0, 50, 0, 1, true, 0.6);
             }
             if t >= START {
@@ -121,7 +111,6 @@ unsafe extern "C" fn heavenly_main_loop(fighter: &mut L2CFighterCommon) -> L2CVa
         Phase::Hold => {
             if t == 1 {
                 macros::EFFECT_FOLLOW(fighter, Hash40::new(COLUMN), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, true);
-                macros::LAST_EFFECT_SET_SCALE_W(fighter, COLUMN_XZ, COLUMN_Y, COLUMN_XZ);
                 macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_wand_light1"), Hash40::new("stick"), 0, 8.65, 0, 0, 0, 0, 1, true);
                 macros::PLAY_STATUS(fighter, Hash40::new("se_palutena_special_n3_hold"));
                 super::super::sm4sh_voice(fighter, super::super::VOICE_N3);
@@ -141,7 +130,7 @@ unsafe extern "C" fn heavenly_main_loop(fighter: &mut L2CFighterCommon) -> L2CVa
             }
         }
         Phase::End => {
-            if t == 8 {
+            if t == 20 {
                 macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_appeal_twinkle"), false, false);
             }
         }

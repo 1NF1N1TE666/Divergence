@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<struct>
+  <list hash="param_special_n">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="start_speed_mul_x">0.8</float>
+      <float hash="start_speed_mul_y">0.7</float>
+      <float hash="start_air_speed_add_y">0.7</float>
+      <float hash="range_tico">20</float>
+      <float hash="charge_max_frame">70</float>
+    </struct>
+    <struct index="2">
+      <float hash="start_speed_mul_x">0.8</float>
+      <float hash="start_speed_mul_y">0.7</float>
+      <float hash="start_air_speed_add_y">0.7</float>
+      <float hash="range_tico">20</float>
+      <float hash="charge_max_frame">100</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_hi">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="start_speed_mul_x">0.66</float>
+      <float hash="start_gravity">0.5</float>
+      <float hash="jump_speed_f">8.719</float>
+      <float hash="jump_speed_n">8.603</float>
+      <float hash="jump_speed_b">8.486</float>
+      <float hash="jump_decel">0.41</float>
+      <float hash="jump_angle">75</float>
+      <float hash="jump_stick_angle">4</float>
+      <float hash="jump_rot_speed">0.2</float>
+      <float hash="jump_rot_accel">0.1</float>
+      <float hash="jump_rot_limit">1</float>
+      <float hash="end_accel_y_mul">1.65</float>
+      <float hash="end_brake">0.01</float>
+      <float hash="0x18689b3939">0.051</float>
+      <float hash="fall_special_limit_speed">1.1</float>
+      <float hash="landing_frame">48</float>
+      <float hash="stick_lr_threshold">0.25</float>
+    </struct>
+    <struct index="2">
+      <float hash="start_speed_mul_x">0.66</float>
+      <float hash="start_gravity">0.5</float>
+      <float hash="jump_speed_f">3.875</float>
+      <float hash="jump_speed_n">3.77</float>
+      <float hash="jump_speed_b">3.664</float>
+      <float hash="jump_decel">0.09</float>
+      <float hash="jump_angle">58</float>
+      <float hash="jump_stick_angle">20</float>
+      <float hash="jump_rot_speed">0.2</float>
+      <float hash="jump_rot_accel">0.1</float>
+      <float hash="jump_rot_limit">1</float>
+      <float hash="end_accel_y_mul">1.2</float>
+      <float hash="end_brake">0.1</float>
+      <float hash="0x18689b3939">0.051</float>
+      <float hash="fall_special_limit_speed">1.1</float>
+      <float hash="landing_frame">30</float>
+      <float hash="stick_lr_threshold">0.25</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_lw">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="start_speed_mul_x">0.66</float>
+      <float hash="start_speed_mul_y">0.5</float>
+      <float hash="gravity">0.03</float>
+      <float hash="offset">10</float>
+      <float hash="weapon_search_radius">0</float>
+      <int hash="weapon_attack_frame">4</int>
+      <float hash="weapon_rot_speed">16</float>
+      <int hash="weapon_speed_disable_frame">2</int>
+      <float hash="weapon_speed">1.3</float>
+      <float hash="item_search_radius">0</float>
+      <float hash="item_end_radius">1</float>
+      <int hash="item_capture_frame">60</int>
+      <float hash="item_speed_light">2</float>
+      <float hash="item_accel_light">0.015</float>
+      <float hash="item_limit_speed_light">2.5</float>
+      <float hash="item_speed_heavy">1.8</float>
+      <float hash="item_accel_heavy">0.01</float>
+      <float hash="item_limit_speed_heavy">2.3</float>
+      <float hash="pickup_item_area_offset_x">1</float>
+      <float hash="pickup_item_area_offset_y">13</float>
+      <float hash="pickup_item_area_width">10</float>
+      <float hash="pickup_item_area_height">7</float>
+    </struct>
+    <struct index="2">
+      <float hash="start_speed_mul_x">1</float>
+      <float hash="start_speed_mul_y">0.5</float>
+      <float hash="gravity">0.03</float>
+      <float hash="offset">10</float>
+      <float hash="weapon_search_radius">0</float>
+      <int hash="weapon_attack_frame">4</int>
+      <float hash="weapon_rot_speed">16</float>
+      <int hash="weapon_speed_disable_frame">2</int>
+      <float hash="weapon_speed">1.3</float>
+      <float hash="item_search_radius">42.26</float>
+      <float hash="item_end_radius">1</float>
+      <int hash="item_capture_frame">60</int>
+      <float hash="item_speed_light">2</float>
+      <float hash="item_accel_light">0.015</float>
+      <float hash="item_limit_speed_light">2.5</float>
+      <float hash="item_speed_heavy">1.8</float>
+      <float hash="item_accel_heavy">0.01</float>
+      <float hash="item_limit_speed_heavy">2.3</float>
+      <float hash="pickup_item_area_offset_x">1</float>
+      <float hash="pickup_item_area_offset_y">13</float>
+      <float hash="pickup_item_area_width">10</float>
+      <float hash="pickup_item_area_height">7</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+</struct>

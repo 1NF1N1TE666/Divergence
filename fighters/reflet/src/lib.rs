@@ -6,6 +6,11 @@ pub mod acmd;
 pub mod opff;
 pub mod status;
 
+// articles
+pub mod elwind;
+pub mod gigafire;
+pub mod thunder;
+
 use smash::{
     lib::{
         L2CValue,
@@ -35,11 +40,36 @@ use crate::{
     consts::*,
 };
 use smashline::*;
+use config::{Custom, Special};
 
+const CUSTOMS: &[Custom] = &[
+    Custom { name: "Thunder+", special: Special::Neutral, number: 2, statuses: None },
+    Custom { name: "Speed Thunder", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Arcfire+", special: Special::Side, number: 2, statuses: None },
+    Custom { name: "Fire Wall", special: Special::Side, number: 3, statuses: None },
+    Custom { name: "Soaring Elwind", special: Special::Up, number: 2, statuses: None },
+    Custom { name: "Gliding Elwind", special: Special::Up, number: 3, statuses: None },
+    Custom { name: "Distant Nosferatu", special: Special::Down, number: 2, statuses: None },
+    Custom { name: "Goetia", special: Special::Down, number: 3, statuses: None },
+];
+
+const CUSTOM_LISTS: &[(&str, Special)] = &[
+    ("param_thunder", Special::Neutral),
+    ("param_gigafire", Special::Side),
+    ("param_elwind", Special::Up),
+];
+
+// installs this file's hooks
 pub fn install() {
+    config::register_customs(*FIGHTER_KIND_REFLET, "reflet", CUSTOMS);
+    config::custom_params(*FIGHTER_KIND_REFLET, "reflet", CUSTOM_LISTS, include_str!("../../../romfs/fighter/reflet/param/vl.prcxml"));
     let agent = &mut config::agent("reflet");
     acmd::install(agent);
     opff::install(agent);
     status::install(agent);
     agent.install();
+
+    elwind::install();
+    gigafire::install();
+    thunder::install();
 }

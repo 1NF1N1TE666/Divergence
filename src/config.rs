@@ -389,7 +389,9 @@ pub unsafe fn is_custom(boma: *mut BattleObjectModuleAccessor, fighter: &str) ->
 #[derive(Clone, Copy)]
 pub enum Param {
     Int(i32),
-    Float(f32)
+    Float(f32),
+    // the game's own value: lets a ParamOverride skip a custom's row
+    Vanilla
 }
 
 // (param, field) -> value. a fighter attribute (fighter_param.prcxml) is keyed (attribute, 0), the way
@@ -565,6 +567,24 @@ pub fn register_param_override(kind: i32, function: ParamOverride) {
         OVERRIDES.retain(|(other, _)| *other != kind);
         OVERRIDES.push((kind, function));
     }
+}
+
+// a ParamOverride for Fox and Falco: a throw's laser is the same article as Blaster's, so it would take the
+// custom Blaster's length and speed. it keeps the game's
+pub unsafe fn vanilla_throw_lasers(boma: *mut BattleObjectModuleAccessor, owner: *mut BattleObjectModuleAccessor, param_type: u64, _param_hash: u64) -> Option<Param> {
+    if param_type != smash::hash40("param_blaster_bullet") || utility::get_category(&mut *boma) != *BATTLE_OBJECT_CATEGORY_WEAPON {
+        return None;
+    }
+    let motion = MotionModule::motion_kind(boma);
+    let is_throw = if motion == smash::hash40("fly") {
+        false
+    } else if ["fly_throw_b", "fly_throw_hi", "fly_throw_lw"].iter().any(|name| motion == smash::hash40(name)) {
+        true
+    } else {
+        // still being made, no animation yet
+        StatusModule::status_kind(owner) == *FIGHTER_STATUS_KIND_THROW
+    };
+    if is_throw { Some(Param::Vanilla) } else { None }
 }
 
 // the registered override's value for this param, if any

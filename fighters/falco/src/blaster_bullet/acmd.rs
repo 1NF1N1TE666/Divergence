@@ -1,0 +1,113 @@
+// Falco's blaster shot: ACMD scripts for the custom versions.
+
+use super::*;
+use config::Special;
+
+// Explosive Blaster: wind push, then an electric blast at the end of the flight.
+unsafe extern "C" fn game_fly_explosive(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 0.0, 0, 100, 20, 0, 2.0, 0.0, 0.0, 0.8, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_F, false, 0, 0.0, 2, false, false, true, true, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_ENERGY);
+        AttackModule::enable_safe_pos(boma);
+    }
+    frame(agent.lua_state_agent, 12.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+    }
+    frame(agent.lua_state_agent, 22.0);
+    if is_excute(agent) {
+        KineticModule::clear_speed_all(boma);
+        ATTACK(agent, 0, 0, Hash40::new("top"), 1.0, 361, 100, 20, 0, 7.0, 0.0, 0.0, 0.0, None, None, None, 0.8, 0.8, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_SPEED, false, 0, 0.0, 6, true, true, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_ENERGY);
+    }
+    wait(agent.lua_state_agent, 23.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+    }
+    wait(agent.lua_state_agent, 1.0);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 2.0, 45, 25, 0, 55, 10.0, 0.0, 0.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_SPEED, false, 0, 0.0, 0, true, true, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_ENERGY);
+    }
+    wait(agent.lua_state_agent, 2.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+    }
+}
+
+// a one-shot effect at the shot's spot (its top bone is squashed to the bolt's length, so joint effects come out flat)
+unsafe fn effect_here(agent: &mut L2CAgentBase, effect: &str, scale: f32) {
+    let boma = agent.module_accessor;
+    let pos = *PostureModule::pos(boma);
+    EffectModule::req(boma, Hash40::new(effect), &pos, &Vector3f::zero(), scale, 0, -1, false, 0);
+}
+
+// Explosive Blaster: ball and trail in flight, spikes through the multihit, then the big blast.
+unsafe extern "C" fn effect_fly_explosive(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        EFFECT_FLW_POS(agent, Hash40::new("falco_blast_ball"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.6, true);
+    }
+    for _ in 0..11 {
+        if is_excute(agent) {
+            effect_here(agent, "falco_bolt_trail", 1.2);
+        }
+        wait(agent.lua_state_agent, 2.0);
+    }
+    frame(agent.lua_state_agent, 22.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("falco_blast_ball"), false, true);
+        EFFECT_FLW_POS(agent, Hash40::new("falco_blast_ball"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.7, true);
+    }
+    for _ in 0..3 {
+        if is_excute(agent) {
+            effect_here(agent, "falco_blast_spike", 0.7);
+            effect_here(agent, "falco_blast_spark", 1.0);
+        }
+        wait(agent.lua_state_agent, 8.0);
+    }
+    frame(agent.lua_state_agent, 46.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("falco_blast_ball"), false, true);
+        effect_here(agent, "falco_blast_bomb", 1.0);
+        effect_here(agent, "falco_blast_burst", 0.8);
+    }
+}
+
+// Explosive Blaster: sounds.
+unsafe extern "C" fn sound_fly_explosive(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        agent.clear_lua_stack();
+        agent.push_lua_stack(&mut L2CValue::new_int(hash40("se_falco_special_n01")));
+        smash::app::sv_animcmd::SET_TAKEOUT_SE(agent.lua_state_agent);
+    }
+    frame(agent.lua_state_agent, 46.0);
+    if is_excute(agent) {
+        PLAY_SE(agent, Hash40::new("se_common_electric_hit_l"));
+    }
+}
+
+// Burst Blaster: hitbox that weakens, no knockback.
+unsafe extern "C" fn game_fly_burst(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 2.0, 361, 0, 0, 0, 1.44, 0.0, 0.0, 0.8, None, None, None, 0.1, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_SPEED, false, 0, 0.0, 0, true, true, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_ENERGY);
+        AttackModule::enable_safe_pos(boma);
+    }
+    wait(agent.lua_state_agent, 5.0);
+    if is_excute(agent) {
+        ATK_POWER(agent, 0, 1.0);
+    }
+}
+
+// Burst Blaster: a bigger bolt, crackling.
+unsafe extern "C" fn effect_fly_burst(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("falco_blaster_bullet"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.8, true);
+        EFFECT_FLW_POS(agent, Hash40::new("falco_bolt_spark"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.0, true);
+    }
+}
+
+// installs this file's scripts
+pub fn install(agent: &mut Agent) {
+    config::custom_acmd!(agent, Special::Neutral, "game_fly", 2 => game_fly_explosive, 3 => game_fly_burst);
+    config::custom_acmd!(agent, Special::Neutral, "effect_fly", 2 => effect_fly_explosive, 3 => effect_fly_burst, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "sound_fly", 2 => sound_fly_explosive);
+}

@@ -18,24 +18,24 @@ unsafe fn heavy_roll_armor(boma: *mut BattleObjectModuleAccessor) {
     }
 }
 
-// claude code: Sm4sh's custom egg looks follow the rolling egg (SSBWiki portraits): Heavy's pink spiky burst
-// (borrowed PtcMiiFighterUpperFlashMax) as sys_hitstop_spark tinted pink, Light's blue rings (borrowed
-// PtcMiiSwordsmanSS3Hold) as sys_spin_wind_s tinted blue. Both are short one-shots, so they respawn every 8 loop frames.
+// claude code: Sm4sh's custom egg looks follow the rolling egg (SSBWiki portraits), from Yoshi's transplant bank:
+// Heavy's pink spikes and glow, Light's blue rays and glow. The bursts are short, so they respawn every 8 loop frames.
+// Light also leaves a thin blue ring where the egg was every 5 frames.
 unsafe fn roll_looks(boma: *mut BattleObjectModuleAccessor) {
     let custom = config::custom_number(boma, Special::Side);
     if custom == 1
-    || StatusModule::status_kind(boma) != *FIGHTER_YOSHI_STATUS_KIND_SPECIAL_S_LOOP
-    || (*boma).status_frame() % 8 != 0 {
+    || StatusModule::status_kind(boma) != *FIGHTER_YOSHI_STATUS_KIND_SPECIAL_S_LOOP {
         return;
     }
-    let (eff, size, r, g, b) = if custom == 2 {
-        ("sys_hitstop_spark", 1.3, 1.0, 0.27, 0.6)
-    } else {
-        ("sys_spin_wind_s", 1.0, 0.25, 0.6, 1.0)
-    };
-    let handle = EffectModule::req_follow(boma, Hash40::new(eff), Hash40::new("egg"), &Vector3f::zero(), &Vector3f::zero(), size, false, 0, 0, 0, 0, 0, false, false) as u32;
-    if handle != 0 {
-        EffectModule::set_rgb(boma, handle, r, g, b);
+    let frame = (*boma).status_frame();
+    if frame % 8 == 0 {
+        let eff = if custom == 2 {"yoshi_roll_heavy"} else {"yoshi_roll_light"};
+        EffectModule::req_follow(boma, Hash40::new(eff), Hash40::new("egg"), &Vector3f::zero(), &Vector3f::zero(), 1.0, false, 0, 0, 0, 0, 0, false, false);
+    }
+    if custom == 3 && frame % 5 == 0 {
+        let mut pos = Vector3f::zero();
+        ModelModule::joint_global_position(boma, Hash40::new("egg"), &mut pos, false);
+        EffectModule::req(boma, Hash40::new("yoshi_roll_ring"), &pos, &Vector3f::zero(), 1.0, 0, -1, false, 0);
     }
 }
 

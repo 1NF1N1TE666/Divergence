@@ -264,6 +264,18 @@
             "fighter/palutena/motion/body/c07/d03speciallw3.nuanmb",
             "fighter/palutena/motion/firework/c07/motion_list.bin"
         ],
+        "fighter/falco/cmn": [
+            "effect/fighter/falco/transplant/falco/ef_falco.eff"
+        ],
+        "fighter/fox/cmn": [
+            "effect/fighter/fox/transplant/fox/ef_fox.eff"
+        ],
+        "fighter/luigi/cmn": [
+            "effect/fighter/luigi/transplant/luigi/ef_luigi.eff"
+        ],
+        "fighter/reflet/cmn": [
+            "effect/fighter/reflet/transplant/reflet/ef_reflet.eff"
+        ],
         "fighter/palutena/cmn": [
             "effect/fighter/palutena/transplant/palutena/ef_palutena.eff"
         ],
@@ -275,6 +287,9 @@
         ],
         "fighter/szerosuit/cmn": [
             "effect/fighter/szerosuit/transplant/szerosuit/ef_szerosuit.eff"
+        ],
+        "fighter/yoshi/cmn": [
+            "effect/fighter/yoshi/transplant/yoshi/ef_yoshi.eff"
         ]
     }
 }
