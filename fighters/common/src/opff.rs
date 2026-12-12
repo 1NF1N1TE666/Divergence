@@ -119,6 +119,26 @@ pub unsafe extern "C" fn attack_air_fastfall_hitfall(fighter: &mut L2CFighterCom
     }
 }
 
+// claude code: jumps whose rise the jump_aerial_y param does not set (multijumpers' FLY, the delayed
+// double jumps of Ness, Lucas, Mewtwo and Yoshi) get 1.2x height by adding a fifth of each frame's rise
+pub unsafe extern "C" fn jump_height_nudge(fighter: &mut L2CFighterCommon) {
+    let object = fighter.battle_object;
+    let y = PostureModule::pos_y(fighter.module_accessor);
+    let prev = VarModule::get_float(object, vars::common::instance::JUMP_PREV_Y);
+    VarModule::set_float(object, vars::common::instance::JUMP_PREV_Y, y);
+    let delayed = fighter.is_status(*FIGHTER_STATUS_KIND_JUMP_AERIAL)
+        && [*FIGHTER_KIND_NESS, *FIGHTER_KIND_LUCAS, *FIGHTER_KIND_MEWTWO, *FIGHTER_KIND_YOSHI].contains(&fighter.boma().kind());
+    if !(fighter.is_status(*FIGHTER_STATUS_KIND_FLY) || delayed)
+    || !fighter.is_situation(*SITUATION_KIND_AIR)
+    || StatusModule::is_changing(fighter.module_accessor)
+    || y <= prev {
+        return;
+    }
+    let rise = (y - prev) * 0.2;
+    PostureModule::add_pos(fighter.module_accessor, &Vector3f::new(0.0, rise, 0.0));
+    VarModule::set_float(object, vars::common::instance::JUMP_PREV_Y, y + rise);
+}
+
 // hdr: based on HDR's sys_line hook (fighters/common/src/opff/mod.rs)
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_sys_line_system_control_fighter)]
 pub unsafe fn sys_line_system_control_fighter_hook(fighter: &mut L2CFighterCommon) -> L2CValue {
@@ -162,6 +182,8 @@ pub fn install() {
         .on_line(Main, general_statuses::damage::drift_di)
         .on_line(Main, general_statuses::damage::hitstun_z_drop)
         .on_line(Main, attack_air_fastfall_hitfall)
+        .on_line(Main, jump_height_nudge)
+        .on_line(Main, general_statuses::landing::sjr_flags)
         .on_line(Main, modes::aura_fighter_frame)
         .on_line(Main, modes::monado_fighter_frame)
         .on_line(Main, modes::witch_fighter_frame)

@@ -111,6 +111,9 @@ pub mod vars {
             // crit mode (fighters/common/src/modes.rs), kept on the foe
             pub const CRIT_ROLLED: i32 = 0x0069; // the last hit rolled a crit
             pub const CRIT_PENDING: i32 = 0x006A; // a crit hit them, its zoom and sound are still to come
+            // claude code: Second Jump Recovery (fighters/common/src/general_statuses/landing.rs)
+            pub const SJR_USED: i32 = 0x006B; // used this airtime, none until a grounded non-landing status
+            pub const SJR_AERIAL: i32 = 0x006C; // the aerial now running came out of SJR: no landing before its cancel frame
 
             // ints
             pub const LEFT_STICK_FLICK_X: i32 = 0x0003;
@@ -172,6 +175,7 @@ pub mod vars {
             pub const TETHER_WALL_Y: i32 = 0x000B;
             pub const TETHER_WALL_LR: i32 = 0x000C; // claude code: the way to the wall
             // claude code: the last throw hit on them, for a grab slam's lying time (general_statuses/down.rs)
+            pub const JUMP_PREV_Y: i32 = 0x0012; // claude code: last frame's height, for the 1.2x jump nudge (general_statuses/landing.rs)
             pub const THROW_DAMAGE: i32 = 0x000E;
             pub const THROW_KBG: i32 = 0x000F;
             pub const THROW_FKB: i32 = 0x0010;

@@ -101,9 +101,14 @@ pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: 
     // from the current values instead
     // claude code: an active Monado Art changes jump heights and gravity (modes.rs), so the speeds are
     // worked out live then too
+    // claude code: every jump height is 1.2x, so every fighter's speeds are worked out live
     if param_hash == 0
     && boma.is_fighter()
-    && (config::has_params(boma.kind()) || modes::monado_rebuilds_jumps(boma)) {
+    && [hash40("jump_y"), hash40("mini_jump_y"), hash40("jump_aerial_y")].contains(&param_type) {
+        return modes::monado_param(boma, param_type, ret * 1.2);
+    }
+    if param_hash == 0
+    && boma.is_fighter() {
         let height = [
             (hash40("jump_speed_y"), hash40("jump_y")),
             (hash40("mini_jump_speed_y"), hash40("mini_jump_y")),

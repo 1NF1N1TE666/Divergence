@@ -10,7 +10,7 @@ pub mod djc;
 pub mod down;
 mod items;
 mod downdamage;
-mod landing;
+pub mod landing;
 pub mod lasso;
 pub mod shield;
 pub mod walljump;
