@@ -116,6 +116,14 @@ unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 21.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("rosetta_strapiece_start"), Hash40::new("hip"), 5, 0, 0, 0, 0, 0, 1.1, 0, 0, 0, 0, 0, 0, false);
+    }
+}
+
 unsafe extern "C" fn sound_specials_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -201,9 +209,17 @@ unsafe extern "C" fn effect_speciallw_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         WorkModule::on_flag(boma, *WEAPON_ROSETTA_TICO_INSTANCE_WORK_ID_FLAG_TOGGLE_TWINKLE_EFFECT);
     }
+    frame(lua_state, 6.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("rosetta_tico_impact_light"), Hash40::new("trans"), 0, 4, 2, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+    }
     frame(lua_state, 36.0);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *WEAPON_ROSETTA_TICO_INSTANCE_WORK_ID_FLAG_TOGGLE_TWINKLE_EFFECT);
+    }
+    frame(lua_state, 37.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("rosetta_tico_impact_light"), Hash40::new("trans"), 0, 4, 2, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
     }
 }
 
@@ -217,7 +233,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "sound_specialnend", 2 => sound_specialnend_c2, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Side, "game_specials", 2 => game_specials_c2, 3 => game_specials_c3);
     config::custom_acmd!(agent, Special::Side, "sound_specials", 2 => sound_specials_c2, 3 => sound_specials_c3);
-    config::custom_acmd!(agent, Special::Side, "effect_specials", 2 => acmd_stub, 3 => acmd_stub);
+    config::custom_acmd!(agent, Special::Side, "effect_specials", 2 => effect_specials_c2, 3 => acmd_stub);
     config::custom_acmd!(agent, Special::Down, "game_speciallw", 3 => game_speciallw_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Down, "effect_speciallw", 3 => effect_speciallw_c3, _ => acmd_stub);
 }

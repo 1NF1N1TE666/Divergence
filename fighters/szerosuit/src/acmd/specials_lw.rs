@@ -223,19 +223,83 @@ unsafe extern "C" fn game_speciallwlanding_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.2);
 }
 
-// Low Flip start effect: the default glow trail, spawned twice as often for the slower flip
+// one deep blue afterimage of the Low Flip
+unsafe fn flip_body(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_flipjump_deep"), Hash40::new("hip"), -2, 0.4, 0, 0, 0, -106, 1, true);
+    }
+}
+
+// Low Flip start effect: Sm4sh's glow cycle (quick first beat, then three slow ones), deep blue afterimages
 unsafe extern "C" fn effect_speciallwstart_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_v"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         EFFECT(agent, Hash40::new("sys_sp_flash"), Hash40::new("top"), 0, 5, 0, 0, 0, 0, 0.75, 0, 0, 0, 0, 0, 0, true);
+        FLASH(agent, 0.502, 1, 1, 0.471);
     }
-    for f in [2.0, 4.0, 6.0, 8.0, 10.0, 14.0, 18.0, 22.0, 26.0, 29.0] {
-        frame(lua_state, f);
+    wait(lua_state, 1.0);
+    flip_body(agent);
+    wait(lua_state, 2.0);
+    flip_body(agent);
+    wait(lua_state, 1.0);
+    if is_excute(agent) {
+        FLASH_FRM(agent, 3, 0.314, 0.314, 0.314, 0.235);
+    }
+    wait(lua_state, 1.0);
+    flip_body(agent);
+    wait(lua_state, 1.0);
+    if is_excute(agent) {
+        FLASH_FRM(agent, 3, 0.314, 0.314, 0.314, 0);
+    }
+    wait(lua_state, 1.0);
+    flip_body(agent);
+    wait(lua_state, 1.0);
+    if is_excute(agent) {
+        FLASH_FRM(agent, 4, 0.502, 1, 1, 0.235);
+    }
+    wait(lua_state, 1.0);
+    flip_body(agent);
+    wait(lua_state, 2.0);
+    for _ in 0..3 {
         if is_excute(agent) {
-            EFFECT_FOLLOW(agent, Hash40::new("szero_flipjump_body"), Hash40::new("hip"), -2, 0.4, 0, 0, 0, -106, 1, true);
+            FLASH(agent, 0.502, 1, 1, 0.471);
         }
+        wait(lua_state, 2.0);
+        flip_body(agent);
+        wait(lua_state, 2.0);
+        if is_excute(agent) {
+            FLASH_FRM(agent, 3, 0.314, 0.314, 0.314, 0.235);
+        }
+        wait(lua_state, 2.0);
+        flip_body(agent);
+        wait(lua_state, 2.0);
+        if is_excute(agent) {
+            FLASH_FRM(agent, 3, 0.314, 0.314, 0.314, 0);
+        }
+        wait(lua_state, 2.0);
+        flip_body(agent);
+        wait(lua_state, 2.0);
+        if is_excute(agent) {
+            FLASH_FRM(agent, 4, 0.502, 1, 1, 0.235);
+        }
+        wait(lua_state, 2.0);
+        flip_body(agent);
+        wait(lua_state, 2.0);
+    }
+    if is_excute(agent) {
+        FLASH(agent, 0.502, 1, 1, 0.471);
+    }
+    wait(lua_state, 1.0);
+    flip_body(agent);
+    wait(lua_state, 2.0);
+    if is_excute(agent) {
+        FLASH_FRM(agent, 15, 0.314, 0.314, 0.314, 0);
+    }
+    wait(lua_state, 5.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
     }
 }
 
@@ -250,6 +314,8 @@ unsafe extern "C" fn effect_specialairlwkick_c2(agent: &mut L2CAgentBase) {
         frame(lua_state, f);
         if is_excute(agent) {
             EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 5, 0, -30, 0, 0, 0.8, true);
+            LAST_EFFECT_SET_COLOR(agent, 0.25, 0.85, 1.0);
+            LAST_EFFECT_SET_ALPHA(agent, 0.8);
         }
         if f == 8.0 {
             if is_excute(agent) {

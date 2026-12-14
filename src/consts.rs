@@ -113,7 +113,13 @@ pub mod vars {
             pub const CRIT_PENDING: i32 = 0x006A; // a crit hit them, its zoom and sound are still to come
             // claude code: Second Jump Recovery (fighters/common/src/general_statuses/landing.rs)
             pub const SJR_USED: i32 = 0x006B; // used this airtime, none until a grounded non-landing status
-            pub const SJR_AERIAL: i32 = 0x006C; // the aerial now running came out of SJR: no landing before its cancel frame
+            pub const SJR_AERIAL_HIT: i32 = 0x006C; // the aerial had a hitbox out on its last frame: no SJR on its landing lag
+            pub const SJR_JUMP_REFUND: i32 = 0x006E; // claude code: an SJR double jump is coming out; sjr_flags gives its jump back
+            // claude code: inescapable hits (fighters/common/src/general_statuses/damage.rs)
+            pub const INESCAPABLE_HIT: i32 = 0x006D; // on the foe: the last hit was autolink or set knockback, no SDI/ASDI/DI/drift DI
+            // claude code: platform cancel (fighters/common/src/opff.rs)
+            pub const PLAT_CANCEL_BUFFERED: i32 = 0x006F; // down flick saved this rise: lands on the next soft platform the ECB's bottom reaches
+            pub const PLAT_CANCEL_LAND: i32 = 0x0070; // platform cancel landing this frame: any landing request becomes LANDING
 
             // ints
             pub const LEFT_STICK_FLICK_X: i32 = 0x0003;
@@ -165,6 +171,8 @@ pub mod vars {
             // crit mode (fighters/common/src/modes.rs), kept on the foe
             pub const CRIT_ATTACKER: i32 = 0x004F; // object id of what hit them last
             pub const CRIT_OWNER: i32 = 0x0050; // object id of the fighter whose crit is pending
+            pub const STEP_DASH_FRAME: i32 = 0x0052; // claude code: frames left to re-step after a walk; -1 = this walk is a step dash (general_statuses/walk-dash-run-turn.rs)
+            pub const INESCAPABLE_IDS: i32 = 0x0051; // claude code: on the attacker, bit N = hitbox id N is inescapable (general_statuses/damage.rs)
 
             // floats
             pub const ECB_BOTTOM_Y_OFFSET: i32 = 0x0006;
@@ -175,7 +183,6 @@ pub mod vars {
             pub const TETHER_WALL_Y: i32 = 0x000B;
             pub const TETHER_WALL_LR: i32 = 0x000C; // claude code: the way to the wall
             // claude code: the last throw hit on them, for a grab slam's lying time (general_statuses/down.rs)
-            pub const JUMP_PREV_Y: i32 = 0x0012; // claude code: last frame's height, for the 1.2x jump nudge (general_statuses/landing.rs)
             pub const THROW_DAMAGE: i32 = 0x000E;
             pub const THROW_KBG: i32 = 0x000F;
             pub const THROW_FKB: i32 = 0x0010;
@@ -202,6 +209,7 @@ pub mod vars {
             pub const AURA_STATUS_ATTACKED: i32 = 0x1015; // claude code: this fighter-specific status has had a hitbox out, so it's a move (modes.rs)
             pub const BOUNCE_RELEASED: i32 = 0x1016; // claude code: this bounce's DI and ASDI are done (general_statuses/damage.rs)
             pub const GROUND_METEOR_REBOUND: i32 = 0x1012; // claude code: this grounded spike's rebound is set (general_statuses/damage.rs)
+            pub const IS_MOONWALK: i32 = 0x1018; // claude code: this dash is moonwalking and owns the control energy (general_statuses/walk-dash-run-turn.rs)
             pub const BOUNCE_AIRBORNE: i32 = 0x1017; // claude code: this floor bounce has left the floor again (general_statuses/damage.rs)
 
             // ints

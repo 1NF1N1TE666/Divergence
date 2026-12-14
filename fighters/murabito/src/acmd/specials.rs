@@ -128,6 +128,7 @@ unsafe extern "C" fn effect_specialnfailure_c2(agent: &mut L2CAgentBase) {
         EFFECT_FOLLOW(agent, Hash40::new("murabito_putaway_catch"), Hash40::new("top"), 0, 8, 12, 0, 0, 0, 0.9, true);
         LAST_EFFECT_SET_COLOR(agent, 1.0, 0.157, 0.902);
         LAST_EFFECT_SET_RATE(agent, -1.0);
+        EFFECT(agent, Hash40::new("sys_flash"), Hash40::new("top"), 0, 7.5, 12, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, true);
     }
     frame(lua_state, 2.0);
     if is_excute(agent) {
@@ -243,7 +244,8 @@ unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 7.0);
     if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_v_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_v_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.1, 0, 0, 0, 0, 0, 0, true);
     }
 }
 
@@ -379,6 +381,21 @@ unsafe extern "C" fn game_speciallw2_c3(agent: &mut L2CAgentBase) {
     frame(lua_state, 32.0);
     if is_excute(agent) {
         WorkModule::off_flag(boma, *FIGHTER_MURABITO_INSTANCE_WORK_ID_FLAG_WATER);
+    }
+}
+
+// Down special part 1, custom 2: effects.
+unsafe extern "C" fn effect_speciallw1_c2(agent: &mut L2CAgentBase) {
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 12.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 10, 0, 0, 0, 0.3, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("murabito_seed_soil"), Hash40::new("top"), 0, 0, 10, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("murabito_clay"), Hash40::new("top"), 0, 0, 10, 0, 0, 0, 0.45, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 56.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_smash_flash_s"), Hash40::new("top"), 0, 4, 10, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
     }
 }
 
@@ -537,6 +554,7 @@ pub fn install(agent: &mut Agent) {
 
     config::custom_acmd!(agent, Special::Down, "game_speciallw1", 2 => game_speciallw1_c2, 3 => game_speciallw1_c3);
     config::custom_acmd!(agent, Special::Down, "sound_speciallw1", 2 => sound_speciallw1_c2);
+    config::custom_acmd!(agent, Special::Down, "effect_speciallw1", 2 => effect_speciallw1_c2);
     config::custom_acmd!(agent, Special::Down, "game_speciallw1failure", 2 => game_speciallw1failure_c2, 3 => game_speciallw1failure_c2);
     config::custom_acmd!(agent, Special::Down, "game_specialairlw1failure", 2 => game_speciallw1failure_c2, 3 => game_speciallw1failure_c2);
     config::custom_acmd!(agent, Special::Down, "game_speciallw2", 2 => game_speciallw2_c2, 3 => game_speciallw2_c3);

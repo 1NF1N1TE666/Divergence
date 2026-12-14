@@ -1,8 +1,8 @@
 // Hitbox hooks: every ATTACK and ATTACK_ABS call passes through here, so Divergence's
-// global damage scaling, aura mode and reverse-hit rules apply to every fighter and article
+// aura mode, reverse-hit rules and inescapable-hit marks apply to every fighter and article
 use super::*;
 
-// ATTACK: scales damage (1.2x and Aura), sizes projectiles for aura mode, and turns
+// ATTACK: scales damage by Aura, sizes projectiles for aura mode, and turns
 // F/B/POS facing checks into POS so reverse hits follow position (fighters, Luma, Pikmin)
 #[skyline::hook(replace = smash::app::sv_animcmd::ATTACK)]
 unsafe fn attack_replace(lua_state: u64) {
@@ -11,11 +11,14 @@ unsafe fn attack_replace(lua_state: u64) {
     l2c_agent.clear_lua_stack();
     // claude code: divergent variants rewrite their own hitboxes (divergent_variants.rs)
     crate::fighters::common::divergent_variants::rewrite_attack(sv_system::battle_object_module_accessor(lua_state), &mut hitbox_params);
-    let is_autolink = hitbox_params[4].get_i32() >= 362;
+    // claude code: autolink angles (362+) and set knockback (FKB > 0) are inescapable hits: no reverse
+    // hit, and the foe gets no SDI, ASDI, DI or drift DI out of them (general_statuses/damage.rs)
+    let is_inescapable = hitbox_params[4].get_i32() >= 362 || hitbox_params[6].get_i32() > 0;
     // reverse hits only on hitboxes that already check by position or facing (F, B, POS);
     // SPEED and other kinds keep their own direction, and so do most articles (reverse_hit_object)
     let lr_check = hitbox_params[18].get_i32();
     let boma = &mut *sv_system::battle_object_module_accessor(lua_state);
+    crate::fighters::common::general_statuses::damage::mark_inescapable(boma, hitbox_params[0].get_i32(), is_inescapable);
     let can_reverse = (lr_check == *ATTACK_LR_CHECK_F || lr_check == *ATTACK_LR_CHECK_B || lr_check == *ATTACK_LR_CHECK_POS)
         && reverse_hit_object(boma);
     // claude code: aura mode, damage times Aura, and a projectile's size takes it (modes.rs)
@@ -23,8 +26,8 @@ unsafe fn attack_replace(lua_state: u64) {
     modes::scale_projectile(boma);
     for i in 0..36 {
         if i == 3 {
-            l2c_agent.push_lua_stack(&mut L2CValue::new_num(hitbox_params[i].get_f32() * 1.2 * aura));
-        } else if i == 18 && !is_autolink && can_reverse {
+            l2c_agent.push_lua_stack(&mut L2CValue::new_num(hitbox_params[i].get_f32() * aura));
+        } else if i == 18 && !is_inescapable && can_reverse {
             l2c_agent.push_lua_stack(&mut L2CValue::new_int(*ATTACK_LR_CHECK_POS as u64));
         } else {
             l2c_agent.push_lua_stack(&mut hitbox_params[i].clone());
@@ -63,7 +66,7 @@ unsafe fn reverse_hit_object(boma: &mut BattleObjectModuleAccessor) -> bool {
     }
 }
 
-// ATTACK_ABS: throws and other set hits get the 1.2x damage and Aura multiplier
+// ATTACK_ABS: throws and other set hits get the Aura multiplier
 // and the throw is noted for later
 #[skyline::hook(replace = smash::app::sv_animcmd::ATTACK_ABS)]
 unsafe fn attack_abs_replace(lua_state: u64) {
@@ -75,13 +78,11 @@ unsafe fn attack_abs_replace(lua_state: u64) {
     let attacker = sv_system::battle_object_module_accessor(lua_state);
     let aura = modes::power_mul(&mut *attacker);
     if is_throw {
-        let mul = 1.2 * aura;
-        note_throw(attacker, params[2].get_f32() * mul, params[4].get_i32() as f32, params[5].get_i32() as f32, params[6].get_i32() as f32);
+        note_throw(attacker, params[2].get_f32() * aura, params[4].get_i32() as f32, params[5].get_i32() as f32, params[6].get_i32() as f32);
     }
     for i in 0..16 {
         if i == 2 {
-            let mul = if is_throw { 1.2 } else { 1.0 };
-            l2c_agent.push_lua_stack(&mut L2CValue::new_num(params[i].get_f32() * mul * aura));
+            l2c_agent.push_lua_stack(&mut L2CValue::new_num(params[i].get_f32() * aura));
         } else {
             l2c_agent.push_lua_stack(&mut params[i].clone());
         }

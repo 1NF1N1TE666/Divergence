@@ -12,6 +12,13 @@ unsafe fn cap_speed_x(agent: &mut L2CAgentBase, cap: f32) {
     }
 }
 
+// streak trailing behind the fighter, tinted
+unsafe fn streak(agent: &mut L2CAgentBase, y: f32, scale: f32, r: f32, g: f32, b: f32) {
+    EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, y, 0, 0, 180, 0, scale, true);
+    LAST_EFFECT_SET_COLOR(agent, r, g, b);
+    LAST_EFFECT_SET_ALPHA(agent, 0.8);
+}
+
 // Neutral special, custom 3: effects.
 unsafe extern "C" fn effect_specialn_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -249,6 +256,8 @@ unsafe extern "C" fn effect_specialscatch_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 8.0);
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        FLASH(agent, 1, 1, 0.753, 0.627);
+        FLASH_FRM(agent, 5, 0.502, 0, 0, 0);
     }
     frame(lua_state, 9.0);
     if is_excute(agent) {
@@ -257,6 +266,7 @@ unsafe extern "C" fn effect_specialscatch_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 13.0);
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("koopa_smash_line"), false, true);
+        COL_NORMAL(agent);
     }
 }
 
@@ -279,6 +289,8 @@ unsafe extern "C" fn effect_specialsaircatch_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 9.0);
     if is_excute(agent) {
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("koopa_smash_line"), Hash40::new("koopa_smash_line"), Hash40::new("top"), 0, 13, -20, 0, 0, 0, 2.3, true, *EF_FLIP_YZ);
+        FLASH(agent, 1, 1, 0.753, 0.627);
+        FLASH_FRM(agent, 5, 0.502, 0, 0, 0);
     }
     frame(lua_state, 13.0);
     if is_excute(agent) {
@@ -287,6 +299,7 @@ unsafe extern "C" fn effect_specialsaircatch_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 14.0);
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("koopa_smash_line"), false, true);
+        COL_NORMAL(agent);
     }
 }
 
@@ -300,30 +313,41 @@ unsafe extern "C" fn effect_specialscatch_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 3.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW_FLIP(agent, Hash40::new("koopa_smash_line"), Hash40::new("koopa_smash_line"), Hash40::new("top"), 0, 15, -20, 0, 0, 0, 2.3, true, *EF_FLIP_YZ);
+        streak(agent, 10.0, 1.3, 0.25, 0.85, 1.0);
     }
     frame(lua_state, 5.0);
     if is_excute(agent) {
+        streak(agent, 17.0, 1.3, 0.25, 0.85, 1.0);
         FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), -4, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 7.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW_FLIP(agent, Hash40::new("koopa_smash_line"), Hash40::new("koopa_smash_line"), Hash40::new("top"), 0, 15, -20, 0, 0, 0, 2.3, true, *EF_FLIP_YZ);
+        streak(agent, 10.0, 1.3, 0.25, 0.85, 1.0);
         EFFECT_FOLLOW(agent, Hash40::new("koopa_scratch"), Hash40::new("top"), -3, 18, 4, 5, -80, 30, 2.8, true);
         FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        FLASH(agent, 1, 1, 0.753, 0.627);
+        FLASH_FRM(agent, 5, 0.502, 0, 0, 0);
+    }
+    frame(lua_state, 9.0);
+    if is_excute(agent) {
+        streak(agent, 17.0, 1.3, 0.25, 0.85, 1.0);
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW_FLIP(agent, Hash40::new("koopa_smash_line"), Hash40::new("koopa_smash_line"), Hash40::new("top"), 0, 15, -20, 0, 0, 0, 2.3, true, *EF_FLIP_YZ);
+        streak(agent, 10.0, 1.3, 0.25, 0.85, 1.0);
         FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 12.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
     }
     frame(lua_state, 13.0);
     if is_excute(agent) {
+        streak(agent, 17.0, 1.3, 0.25, 0.85, 1.0);
         FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 14.0);
     if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("koopa_smash_line"), false, true);
         FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 18.0);
@@ -346,23 +370,34 @@ unsafe extern "C" fn effect_specialsaircatch_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 4.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW_FLIP(agent, Hash40::new("koopa_smash_line"), Hash40::new("koopa_smash_line"), Hash40::new("top"), 0, 13, -20, 0, 0, 0, 2.3, true, *EF_FLIP_YZ);
+        streak(agent, 8.0, 1.3, 0.25, 0.85, 1.0);
     }
     frame(lua_state, 6.0);
     if is_excute(agent) {
+        streak(agent, 15.0, 1.3, 0.25, 0.85, 1.0);
         EFFECT_FOLLOW(agent, Hash40::new("koopa_scratch"), Hash40::new("top"), -3, 14, 3, 5, -80, 30, 2.8, true);
+    }
+    frame(lua_state, 7.0);
+    if is_excute(agent) {
+        FLASH(agent, 1, 1, 0.753, 0.627);
+        FLASH_FRM(agent, 5, 0.502, 0, 0, 0);
     }
     frame(lua_state, 8.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW_FLIP(agent, Hash40::new("koopa_smash_line"), Hash40::new("koopa_smash_line"), Hash40::new("top"), 0, 13, -20, 0, 0, 0, 2.3, true, *EF_FLIP_YZ);
+        streak(agent, 8.0, 1.3, 0.25, 0.85, 1.0);
+    }
+    frame(lua_state, 10.0);
+    if is_excute(agent) {
+        streak(agent, 15.0, 1.3, 0.25, 0.85, 1.0);
     }
     frame(lua_state, 12.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW_FLIP(agent, Hash40::new("koopa_smash_line"), Hash40::new("koopa_smash_line"), Hash40::new("top"), 0, 13, -20, 0, 0, 0, 2.3, true, *EF_FLIP_YZ);
+        streak(agent, 8.0, 1.3, 0.25, 0.85, 1.0);
+        COL_NORMAL(agent);
     }
-    frame(lua_state, 16.0);
+    frame(lua_state, 14.0);
     if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("koopa_smash_line"), false, true);
+        streak(agent, 15.0, 1.3, 0.25, 0.85, 1.0);
     }
 }
 
@@ -649,6 +684,10 @@ unsafe extern "C" fn effect_specialairhi_c2(agent: &mut L2CAgentBase) {
         EFFECT_FLW_POS(agent, Hash40::new("koopa_wait_breath"), Hash40::new("rot"), 0, 0, 0, 0, 0, 90, 2.2, true);
         LAST_EFFECT_SET_ALPHA(agent, 0.6);
     }
+    frame(lua_state, 7.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_v_smoke_a"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
     frame(lua_state, 52.0);
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("koopa_wait_breath"), false, false);
@@ -665,12 +704,14 @@ unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
             EFFECT_FOLLOW_FLIP(agent, Hash40::new("koopa_shell_a"), Hash40::new("koopa_shell_b"), Hash40::new("rot"), 0, -3, 0, 0, 0, 0, 1.35, true, *EF_FLIP_NONE);
             LAST_EFFECT_SET_ALPHA(agent, 0.7);
             EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("rot"), 0, -3, 0, 0, 0, 180, 1.35, true);
+            streak(agent, 6.0, 1.6, 1.0, 0.55, 0.2);
         }
         wait(lua_state, 4.0);
         if is_excute(agent) {
             EFFECT_FOLLOW_FLIP(agent, Hash40::new("koopa_shell_a"), Hash40::new("koopa_shell_b"), Hash40::new("rot"), 0, -1, 0, 0, 0, 0, 1.45, true, *EF_FLIP_NONE);
             LAST_EFFECT_SET_ALPHA(agent, 0.7);
             EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("rot"), 0, -1, 0, 0, 0, 180, 1.45, true);
+            streak(agent, 6.0, 1.6, 1.0, 0.55, 0.2);
         }
         wait(lua_state, 4.0);
     }
@@ -698,12 +739,14 @@ unsafe extern "C" fn effect_specialairhi_c3(agent: &mut L2CAgentBase) {
             EFFECT_FOLLOW_FLIP(agent, Hash40::new("koopa_shell_a"), Hash40::new("koopa_shell_b"), Hash40::new("rot"), 0, -3, 0, 0, 0, 0, 1.35, true, *EF_FLIP_NONE);
             LAST_EFFECT_SET_ALPHA(agent, 0.7);
             EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("rot"), 0, -1, 0, 0, 0, 180, 1.35, true);
+            streak(agent, 6.0, 1.6, 1.0, 0.55, 0.2);
         }
         wait(lua_state, 4.0);
         if is_excute(agent) {
             EFFECT_FOLLOW_FLIP(agent, Hash40::new("koopa_shell_a"), Hash40::new("koopa_shell_b"), Hash40::new("rot"), 0, -1, 0, 0, 0, 0, 1.35, true, *EF_FLIP_NONE);
             LAST_EFFECT_SET_ALPHA(agent, 0.7);
             EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("rot"), 0, -1, 0, 0, 0, 180, 1.35, true);
+            streak(agent, 6.0, 1.6, 1.0, 0.55, 0.2);
         }
         wait(lua_state, 4.0);
     }
@@ -919,6 +962,7 @@ unsafe extern "C" fn effect_speciallwlanding_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 1.0);
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("koopa_drop_impact"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, false);
+        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, false);
     }
     for _ in 0..2 {
         if is_excute(agent) {
@@ -944,7 +988,8 @@ unsafe extern "C" fn effect_speciallwlanding_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 2.0);
     if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_ground_shockwave"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
 }
 

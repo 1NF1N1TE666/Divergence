@@ -1,26 +1,27 @@
-// Landing: Second Jump Recovery on the common landing lag and jump squat main loops, and its aerial landing lock
+// Landing: Second Jump Recovery on the common landing lag main loops (aerial landing lag included), LANDING's pass drop
 use super::*;
 
-// claude code: Brawl's transitional frame (Second Jump Recovery), stretched over LANDING and LANDING_LIGHT
-// (not LANDING_ATTACK_AIR, so aerials' autocancel windows matter) and JUMP_SQUAT. Every frame of it counts
+// claude code: Brawl's transitional frame (Second Jump Recovery), stretched over LANDING and LANDING_LIGHT.
+// LANDING_ATTACK_AIR gets its first 3 frames (Brawl's one frame, made easier), so the rest of its lag and
+// autocancel windows still matter, and only if the aerial had no hitbox out as it landed. Every frame of it counts
 // as airborne and grounded at once: a jump or special input puts the fighter in the air with an air
 // action, once per airtime (SJR_USED, cleared by the first grounded status that is not one of these).
-// The double jump is free: the jump count starts from 0 and the game's own air jump check picks
-// JUMP_AERIAL or FLY (multijumpers). A special or aerial leaves with the count at 1, as after a ground jump.
-// A jump wins over a special or aerial pressed on the same frame. An aerial out of it is held in the air
-// until its cancel frame (attack_air_sjr_lock). A landing with a hitbox out has no transitional frame.
-// JUMP_SQUAT clears the buffered jump press on its first frame, so its jump SJR needs a new press.
+// The double jump is free: the jump count starts at 1 (FLY's motion needs it), the game's own air jump
+// check picks JUMP_AERIAL or FLY (multijumpers), and sjr_flags gives the jump back (SJR_JUMP_REFUND). A special or aerial leaves with the count at 1, as after a ground jump.
+// A jump wins over a special or aerial pressed on the same frame. An aerial out of it lands on the next
+// frame as in Brawl: before the aerial turns its landing flag on, that is plain LANDING (SJR_USED stays on).
+// A landing with a hitbox out has no transitional frame.
 // Runs at the top of each main loop. true = status changed
 unsafe fn landing_transition(fighter: &mut L2CFighterCommon) -> bool {
     let object = fighter.battle_object;
-    // jump squat's first frame drops the buffered jump press that started it, so only a new press SJRs
-    if fighter.is_status(*FIGHTER_STATUS_KIND_JUMP_SQUAT)
-    && fighter.boma().status_frame() == 0 {
-        ControlModule::clear_command_one(fighter.module_accessor, *FIGHTER_PAD_COMMAND_CATEGORY1, *FIGHTER_PAD_CMD_CAT1_JUMP_BUTTON);
-    }
     if !fighter.is_situation(*SITUATION_KIND_GROUND)
     || VarModule::is_flag(object, vars::common::instance::SJR_USED)
     || landing_has_hitbox(fighter) {
+        return false;
+    }
+    // aerial landing lag: its first 3 frames only (0-2), and only after an aerial that landed with no hitbox out
+    if fighter.is_status(*FIGHTER_STATUS_KIND_LANDING_ATTACK_AIR)
+    && (fighter.boma().status_frame() > 2 || VarModule::is_flag(object, vars::common::instance::SJR_AERIAL_HIT)) {
         return false;
     }
     let jump = fighter.boma().is_cat_flag(Cat1::JumpButton) && fighter.get_jump_count_max() >= 2;
@@ -35,8 +36,11 @@ unsafe fn landing_transition(fighter: &mut L2CFighterCommon) -> bool {
     landing_transition_situation(fighter, *SITUATION_KIND_AIR);
     let boma = fighter.module_accessor;
     if jump {
-        fighter.set_int(0, *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
+        // count 1 as after a ground jump: multijumpers' FLY picks its numbered jump_aerial motion from the
+        // count, and 0 gives one that doesn't exist (T-pose). sjr_flags hands the jump back once it is out
+        fighter.set_int(1, *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
         VarModule::on_flag(object, vars::common::instance::SJR_USED);
+        VarModule::on_flag(object, vars::common::instance::SJR_JUMP_REFUND);
         // the game's air jump check sends multijumpers to FLY; JUMP_AERIAL if it says no
         WorkModule::enable_transition_term_group(boma, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_AIR_JUMP_AERIAL);
         for term in [
@@ -72,7 +76,6 @@ unsafe fn landing_transition(fighter: &mut L2CFighterCommon) -> bool {
     }
     if aerial && fighter.sub_transition_group_check_air_attack().get_bool() {
         VarModule::on_flag(object, vars::common::instance::SJR_USED);
-        VarModule::on_flag(object, vars::common::instance::SJR_AERIAL);
         return true;
     }
     // nothing came out: still on the ground
@@ -81,23 +84,10 @@ unsafe fn landing_transition(fighter: &mut L2CFighterCommon) -> bool {
     false
 }
 
-// claude code: an aerial out of SJR stays airborne (stands on the floor in the air) until its cancel frame
-unsafe fn attack_air_sjr_lock(fighter: &mut L2CFighterCommon) {
-    let object = fighter.battle_object;
-    if !VarModule::is_flag(object, vars::common::instance::SJR_AERIAL) {
-        return;
-    }
-    if CancelModule::is_enable_cancel(fighter.module_accessor) {
-        VarModule::off_flag(object, vars::common::instance::SJR_AERIAL);
-        return;
-    }
-    if fighter.is_situation(*SITUATION_KIND_GROUND) {
-        landing_transition_situation(fighter, *SITUATION_KIND_AIR);
-    }
-}
-
-// claude code: SJR_USED clears on the first grounded status outside SJR's own; SJR_AERIAL clears once the
-// aerial is gone. runs every frame (opff)
+// claude code: SJR_USED clears on the first grounded status outside SJR's own (ATTACK_AIR included: an SJR
+// aerial is grounded for a frame before it lands). SJR_AERIAL_HIT follows ATTACK_AIR's hitboxes, so on
+// LANDING_ATTACK_AIR's first frame it says whether the aerial landed with one out. runs every frame (opff,
+// before the status main)
 pub unsafe extern "C" fn sjr_flags(fighter: &mut L2CFighterCommon) {
     let object = fighter.battle_object;
     let boma = fighter.module_accessor;
@@ -107,18 +97,34 @@ pub unsafe extern "C" fn sjr_flags(fighter: &mut L2CFighterCommon) {
         *FIGHTER_STATUS_KIND_LANDING,
         *FIGHTER_STATUS_KIND_LANDING_LIGHT,
         *FIGHTER_STATUS_KIND_LANDING_ATTACK_AIR,
-        *FIGHTER_STATUS_KIND_JUMP_SQUAT,
         *FIGHTER_STATUS_KIND_ATTACK_AIR
     ]) {
         VarModule::off_flag(object, vars::common::instance::SJR_USED);
     }
-    if !fighter.is_status(*FIGHTER_STATUS_KIND_ATTACK_AIR)
-    && next != *FIGHTER_STATUS_KIND_ATTACK_AIR {
-        VarModule::off_flag(object, vars::common::instance::SJR_AERIAL);
+    // the SJR double jump is free: once JUMP_AERIAL or FLY is running, the jump it used comes back
+    if VarModule::is_flag(object, vars::common::instance::SJR_JUMP_REFUND)
+    && !StatusModule::is_changing(boma) {
+        if fighter.is_status_one_of(&[*FIGHTER_STATUS_KIND_JUMP_AERIAL, *FIGHTER_STATUS_KIND_FLY])
+        && fighter.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT) > 1 {
+            fighter.dec_int(*FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
+        }
+        VarModule::off_flag(object, vars::common::instance::SJR_JUMP_REFUND);
+    }
+    if fighter.is_status(*FIGHTER_STATUS_KIND_ATTACK_AIR)
+    && !StatusModule::is_changing(boma) {
+        if landing_has_hitbox(fighter) {
+            VarModule::on_flag(object, vars::common::instance::SJR_AERIAL_HIT);
+        } else {
+            VarModule::off_flag(object, vars::common::instance::SJR_AERIAL_HIT);
+        }
+    }
+    else if !fighter.is_status(*FIGHTER_STATUS_KIND_LANDING_ATTACK_AIR)
+    && next != *FIGHTER_STATUS_KIND_LANDING_ATTACK_AIR {
+        VarModule::off_flag(object, vars::common::instance::SJR_AERIAL_HIT);
     }
 }
 
-// true = the landing has a hitbox out this frame (hitbox ids 0-7; past the array,
+// true = the status has a hitbox out this frame (hitbox ids 0-7; past the array,
 // is_attack reads garbage and says yes)
 unsafe fn landing_has_hitbox(fighter: &mut L2CFighterCommon) -> bool {
     (0..8).any(|id| AttackModule::is_attack(fighter.module_accessor, id, false))
@@ -132,13 +138,28 @@ unsafe fn landing_transition_situation(fighter: &mut L2CFighterCommon, situation
     fighter.global_table[globals::SITUATION_KIND] = situation.into();
 }
 
-// LANDING main loop body, transitional frame first; a fighter back in the air falls instead. LANDING's
+// claude code: LANDING drops through a soft platform on a down flick (exactly 3 frames: flick counter 0..2)
+// started during the landing, so the flick of a platform cancel doesn't drop the fighter right back through
+unsafe fn landing_pass(fighter: &mut L2CFighterCommon) -> bool {
+    let flick = VarModule::get_int(fighter.object(), vars::common::instance::LEFT_STICK_FLICK_Y);
+    if fighter.is_situation(*SITUATION_KIND_GROUND)
+    && GroundModule::is_passable_ground(fighter.module_accessor)
+    && flick < 3
+    && flick <= fighter.boma().status_frame()
+    && fighter.left_stick_y() < fighter.get_param_float("common", "pass_stick_y") {
+        fighter.change_status(FIGHTER_STATUS_KIND_PASS.into(), true.into());
+        return true;
+    }
+    false
+}
+
+// LANDING main loop body, transitional frame first, then the pass drop; a fighter back in the air falls instead. LANDING's
 // registered main is a bind_address_call copy that calls this directly, never status_Landing_Main, so
 // the check lives here. other statuses that borrow this body get no transitional frame
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_Landing_MainSub)]
 unsafe fn status_Landing_MainSub(fighter: &mut L2CFighterCommon) -> L2CValue {
     if fighter.is_status(*FIGHTER_STATUS_KIND_LANDING)
-    && landing_transition(fighter) {
+    && (landing_transition(fighter) || landing_pass(fighter)) {
         return 1.into();
     }
     if fighter.global_table[globals::SITUATION_KIND] == SITUATION_KIND_AIR {
@@ -157,19 +178,12 @@ unsafe fn status_LandingLight_Main(fighter: &mut L2CFighterCommon) -> L2CValue {
     call_original!(fighter)
 }
 
-// JUMP_SQUAT main loop, transitional frame first
-#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_JumpSquat_Main)]
-unsafe fn status_JumpSquat_Main(fighter: &mut L2CFighterCommon) -> L2CValue {
+// LANDING_ATTACK_AIR main loop, transitional frame first (its first 3 frames only)
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_LandingAttackAir_Main)]
+unsafe fn status_LandingAttackAir_Main(fighter: &mut L2CFighterCommon) -> L2CValue {
     if landing_transition(fighter) {
         return 0.into();
     }
-    call_original!(fighter)
-}
-
-// ATTACK_AIR main loop, SJR aerial landing lock first
-#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_AttackAir_Main_common)]
-unsafe fn status_AttackAir_Main_common(fighter: &mut L2CFighterCommon) -> L2CValue {
-    attack_air_sjr_lock(fighter);
     call_original!(fighter)
 }
 
@@ -179,8 +193,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
         skyline::install_hooks!(
             status_Landing_MainSub,
             status_LandingLight_Main,
-            status_JumpSquat_Main,
-            status_AttackAir_Main_common
+            status_LandingAttackAir_Main
         );
     }
 }

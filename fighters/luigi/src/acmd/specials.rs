@@ -198,11 +198,13 @@ unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 5.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("luigi_superjump_power"), Hash40::new("handl"), 1, 0, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("luigi_superjump_power_green"), Hash40::new("handl"), 1, 0, 0, 0, 0, 0, 1, true);
     }
     frame(lua_state, 8.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("luigi_superjump_critical"), Hash40::new("handl"), 1, 0, 0, 0, 0, 0, 1, true);
+        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("handl"), 1, 0, 0, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 360, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.2, 1.0, 0.2);
     }
 }
 
@@ -234,12 +236,13 @@ unsafe extern "C" fn effect_specialairhi_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 5.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("luigi_superjump_power"), Hash40::new("handl"), 1, 0, 0, 0, 0, 0, 1, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.298, 1.0, 0.298);
+        EFFECT_FOLLOW(agent, Hash40::new("luigi_superjump_power_green"), Hash40::new("handl"), 1, 0, 0, 0, 0, 0, 1, true);
     }
     frame(lua_state, 8.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("luigi_superjump_critical"), Hash40::new("handl"), 1, 0, 0, 0, 0, 0, 1, true);
+        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("handl"), 1, 0, 0, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 360, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.2, 1.0, 0.2);
     }
 }
 
@@ -313,10 +316,55 @@ unsafe extern "C" fn effect_specialhifall_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     loop {
         if is_excute(agent) {
-            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("rot"), 0, 0, 0, -90, 0, 0, 1.0, true);
-            LAST_EFFECT_SET_COLOR(agent, 0.55, 0.85, 1.0);
+            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 6, -3, -90, 0, 0, 1.0, true);
+            LAST_EFFECT_SET_COLOR(agent, 0.25, 0.8, 1.0);
+            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, 3, -90, 0, 0, 1.0, true);
+            LAST_EFFECT_SET_COLOR(agent, 0.25, 0.8, 1.0);
+            LAST_EFFECT_SET_ALPHA(agent, 0.8);
         }
-        wait(lua_state, 4.0);
+        wait(lua_state, 3.0);
+    }
+}
+
+// Up special landing fall, custom 3: effects.
+unsafe extern "C" fn effect_specialhilandingfall_c3(agent: &mut L2CAgentBase) {
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 32.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 4, 0, 4, 0, 0, 0, 0.4, 0, 0, 0, 0, 0, 0, false);
+    }
+}
+
+// Side special launch, custom 3: vanilla jet + red streaks behind.
+unsafe extern "C" fn effect_specials_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("luigi_rocket_jet"), Hash40::new("top"), 0, 4, 4, 0, 0, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+    }
+    frame(lua_state, 1.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 5, 0, 0, 180, 0, 1.2, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.3, 0.25);
+        LAST_EFFECT_SET_ALPHA(agent, 0.8);
+    }
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 4.0);
+    for _ in 0..5 {
+        if is_excute(agent) {
+            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 5, 0, 0, 180, 0, 1.2, true);
+            LAST_EFFECT_SET_COLOR(agent, 1.0, 0.3, 0.25);
+            LAST_EFFECT_SET_ALPHA(agent, 0.8);
+        }
+        wait(lua_state, 3.0);
     }
 }
 
@@ -492,8 +540,7 @@ unsafe extern "C" fn effect_specialshold_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("luigi_rocket_hold"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.471, 0.471, 1.0);
+        EFFECT_FOLLOW(agent, Hash40::new("luigi_rocket_hold_blue"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1, true);
         LAST_EFFECT_SET_RATE(agent, 0.8);
     }
     loop {
@@ -528,8 +575,7 @@ unsafe extern "C" fn effect_specialairshold_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("luigi_rocket_hold"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.471, 0.471, 1.0);
+        EFFECT_FOLLOW(agent, Hash40::new("luigi_rocket_hold_blue"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1, true);
         LAST_EFFECT_SET_RATE(agent, 0.8);
     }
 }
@@ -611,11 +657,16 @@ unsafe extern "C" fn effect_specialn_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 16.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("luigi_ice_shoot"), Hash40::new("havel"), 0, 0, 0, -30, 0, 0, 1, true);
         FLASH(agent, 0, 0, 1, 0.353);
     }
     frame(lua_state, 19.0);
     if is_excute(agent) {
         COL_NORMAL(agent);
+    }
+    frame(lua_state, 37.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("luigi_ice_shoot"), false, false);
     }
 }
 
@@ -625,11 +676,16 @@ unsafe extern "C" fn effect_specialairn_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 17.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("luigi_ice_shoot"), Hash40::new("havel"), 0, 0, 0, -30, 0, 0, 1, true);
         FLASH(agent, 0, 0, 1, 0.353);
     }
     frame(lua_state, 19.0);
     if is_excute(agent) {
         COL_NORMAL(agent);
+    }
+    frame(lua_state, 37.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("luigi_ice_shoot"), false, false);
     }
 }
 
@@ -892,12 +948,12 @@ unsafe extern "C" fn effect_speciallw_c3(agent: &mut L2CAgentBase) {
     frame(lua_state, 9.0);
     if is_excute(agent) {
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("sys_spin_wind"), Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1.5, true, *EF_FLIP_NONE);
-        LAST_EFFECT_SET_COLOR(agent, 0.392, 0.706, 1.0);
+        LAST_EFFECT_SET_COLOR(agent, 0.25, 0.6, 1.0);
     }
     frame(lua_state, 14.0);
     if is_excute(agent) {
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("sys_spin_wind"), Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 0, 0, 0, 0, 1.5, true, *EF_FLIP_NONE);
-        LAST_EFFECT_SET_COLOR(agent, 0.392, 0.706, 1.0);
+        LAST_EFFECT_SET_COLOR(agent, 0.25, 0.6, 1.0);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
@@ -936,12 +992,12 @@ unsafe extern "C" fn effect_specialairlw_c3(agent: &mut L2CAgentBase) {
     frame(lua_state, 9.0);
     if is_excute(agent) {
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("sys_spin_wind"), Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1.5, true, *EF_FLIP_NONE);
-        LAST_EFFECT_SET_COLOR(agent, 0.392, 0.706, 1.0);
+        LAST_EFFECT_SET_COLOR(agent, 0.25, 0.6, 1.0);
     }
     frame(lua_state, 14.0);
     if is_excute(agent) {
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("sys_spin_wind"), Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 0, 0, 0, 0, 1.5, true, *EF_FLIP_NONE);
-        LAST_EFFECT_SET_COLOR(agent, 0.392, 0.706, 1.0);
+        LAST_EFFECT_SET_COLOR(agent, 0.25, 0.6, 1.0);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
@@ -971,6 +1027,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "game_specialsdischarge", 2 => game_specialsdischarge_c2, 3 => game_specialsdischarge_c3);
     config::custom_acmd!(agent, Special::Side, "game_specialsend", 3 => game_specialsend_c3);
     config::custom_acmd!(agent, Special::Side, "game_specialairsend", 3 => game_specialairsend_c3);
+    config::custom_acmd!(agent, Special::Side, "effect_specials", 3 => effect_specials_c3);
     config::custom_acmd!(agent, Special::Side, "effect_specialshold", 2 => effect_specialshold_c2, 3 => effect_specialshold_c3);
     config::custom_acmd!(agent, Special::Side, "effect_specialairshold", 2 => effect_specialairshold_c2, 3 => effect_specialairshold_c3);
 
@@ -983,6 +1040,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Up, "game_specialhidrop", 3 => game_specialhidrop_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Up, "game_specialhifall", 3 => game_specialhifall_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Up, "effect_specialhifall", 3 => effect_specialhifall_c3, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Up, "effect_specialhilandingfall", 3 => effect_specialhilandingfall_c3);
 
     config::custom_acmd!(agent, Special::Down, "game_speciallw", 2 => game_speciallw_c2, 3 => game_speciallw_c3);
     config::custom_acmd!(agent, Special::Down, "game_specialairlw", 2 => game_specialairlw_c2, 3 => game_specialairlw_c3);

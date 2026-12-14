@@ -1787,6 +1787,15 @@ unsafe fn crit_log(log: *const u8) -> (u32, i32, bool) {
 // the hit's damage (DamageModule's listener for event 8). on a crit, the power it's worked out from is doubled
 #[skyline::hook(offset = 0x4026c0)]
 unsafe extern "C" fn crit_damage_hook(damage_module: *const u64, event: *mut u8) {
+    // claude code: every hit (crit mode or not) marks the foe inescapable or not (general_statuses/damage.rs)
+    {
+        let foe = *damage_module.add(1) as *mut BattleObjectModuleAccessor;
+        let log = *(event.add(0x28) as *const *const u8);
+        if !log.is_null() && *log.add(0x37) == 0 {
+            let (attacker_id, id, is_abs) = crit_log(log);
+            crate::fighters::common::general_statuses::damage::note_inescapable(foe, attacker_id, id, is_abs);
+        }
+    }
     if !is_crit_on() {
         return original!()(damage_module, event);
     }

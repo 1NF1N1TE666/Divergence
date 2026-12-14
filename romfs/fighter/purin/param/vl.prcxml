@@ -6,7 +6,7 @@
       <float hash="charge_max">35</float>
       <int hash="life_min">27</int>
       <int hash="life_max">120</int>
-      <float hash="x_spd_min">4</float>
+      <float hash="x_spd_min">1.3333</float>
       <float hash="air_x_spd_min">1</float>
       <float hash="air_x_brake">0.05</float>
       <float hash="x_spd_max">4</float>

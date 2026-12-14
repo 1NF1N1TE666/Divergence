@@ -92,6 +92,45 @@ unsafe fn sub_ftStatusUniqProcessGuardOn_initStatus(fighter: &mut L2CFighterComm
 
 // claude code: release parry (Ultimate): vanilla's window is forced to the same param, and it
 // reflects at 1x
+// shield drop (Smash 64 to Smash 4): a down flick on a soft platform drops through, checked ahead of
+// the guard's own transitions so it beats the spot dodge there. flick window exactly 3 frames (counter 0..2)
+unsafe fn shield_drop(fighter: &mut L2CFighterCommon) -> bool {
+    if GroundModule::is_passable_ground(fighter.module_accessor)
+    && VarModule::get_int(fighter.object(), vars::common::instance::LEFT_STICK_FLICK_Y) < 3
+    && fighter.left_stick_y() < fighter.get_param_float("common", "pass_stick_y") {
+        fighter.change_status(FIGHTER_STATUS_KIND_PASS.into(), true.into());
+        return true;
+    }
+    false
+}
+
+// shield drop out of GUARD_ON
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_GuardOn_Main)]
+unsafe fn status_GuardOn_Main(fighter: &mut L2CFighterCommon) -> L2CValue {
+    if shield_drop(fighter) {
+        return 1.into();
+    }
+    call_original!(fighter)
+}
+
+// shield drop out of GUARD
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_Guard_Main)]
+unsafe fn status_Guard_Main(fighter: &mut L2CFighterCommon) -> L2CValue {
+    if shield_drop(fighter) {
+        return 1.into();
+    }
+    call_original!(fighter)
+}
+
+// shield drop out of GUARD_OFF
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_GuardOff_Main)]
+unsafe fn status_GuardOff_Main(fighter: &mut L2CFighterCommon) -> L2CValue {
+    if shield_drop(fighter) {
+        return 1.into();
+    }
+    call_original!(fighter)
+}
+
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_GuardOff_Common)]
 unsafe fn status_GuardOff_Common(fighter: &mut L2CFighterCommon) -> L2CValue {
     let ret = call_original!(fighter);
@@ -266,6 +305,9 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
         skyline::install_hooks!(
             sub_ftStatusUniqProcessGuardOn_initStatus,
             status_GuardOff_Common,
+            status_GuardOn_Main,
+            status_Guard_Main,
+            status_GuardOff_Main,
             FighterStatusGuard__check_hit_stop_delay_flick,
             status_pre_ShieldBreakFly,
             sub_ftStatusUniqProcessShieldBreakFly_initStatus,

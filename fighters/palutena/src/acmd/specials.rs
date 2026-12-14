@@ -150,6 +150,7 @@ unsafe extern "C" fn effect_specialhi3start(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW_ALPHA(agent, Hash40::new("palutena_backlight"), Hash40::new("top"), 1, 21, 3, 0, -110, 0, 1, true, 0.7);
         LAST_EFFECT_SET_RATE(agent, 1.5);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("stick"), 0, 8.5, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
     }
     frame(lua_state, 9.0);
     if is_excute(agent) {
@@ -162,6 +163,7 @@ unsafe extern "C" fn effect_specialairhi3start(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW_ALPHA(agent, Hash40::new("palutena_backlight"), Hash40::new("top"), 1, 21, 3, 0, -110, 0, 1, true, 0.7);
         LAST_EFFECT_SET_RATE(agent, 1.5);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("stick"), 0, 8.5, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
     }
 }
 
@@ -204,13 +206,17 @@ unsafe extern "C" fn game_specialairhi3(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn effect_specialhi3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 5, 0, 0, 90, 0, 1.1, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 5, 0, 0, 90, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
     }
     frame(lua_state, 2.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("palutena_final_gliderjump"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
+        EFFECT_FOLLOW(agent, Hash40::new("palutena_gliderjump_blue"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1.4, true);
         EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_flyroll_smoke"), Hash40::new("top"), 0, 2, 0, 0, 0, 0, 1.3, true);
+    }
+    frame(lua_state, 28.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("sys_flyroll_smoke"), false, false);
     }
 }
 
@@ -236,8 +242,14 @@ unsafe extern "C" fn game_speciallw2(agent: &mut L2CAgentBase) {
 // Lightweight: effects
 unsafe extern "C" fn effect_speciallw2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("palutena_wand_light_trace"), Hash40::new("stick"), 0, 8.65, 0, 0, 0, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(agent.module_accessor);
+    }
     frame(lua_state, 2.0);
     if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_landing_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("stick"), 0, 8.5, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spirits_up"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.9, true);
         LAST_EFFECT_SET_COLOR(agent, 0.85, 0.95, 1.0);
         EFFECT_FOLLOW(agent, Hash40::new("sys_item_get"), Hash40::new("top"), 0, 12, 0, 0, 0, 0, 1.3, true);
@@ -245,6 +257,10 @@ unsafe extern "C" fn effect_speciallw2(agent: &mut L2CAgentBase) {
     frame(lua_state, 3.0);
     if is_excute(agent) {
         EFFECT_FOLLOW_ALPHA(agent, Hash40::new("palutena_backlight"), Hash40::new("top"), 1, 22, -1, 0, -80, 0, 1, true, 0.7);
+    }
+    frame(lua_state, 40.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("palutena_wand_light_trace"), false, false);
     }
     frame(lua_state, 62.0);
     if is_excute(agent) {
@@ -290,6 +306,10 @@ unsafe extern "C" fn game_speciallw3(agent: &mut L2CAgentBase) {
 // Celestial Firework: effects
 unsafe extern "C" fn effect_speciallw3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
+    frame(lua_state, 10.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("stick"), 0, 8.5, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+    }
     frame(lua_state, 15.0);
     if is_excute(agent) {
         EFFECT_FOLLOW_ALPHA(agent, Hash40::new("palutena_backlight"), Hash40::new("top"), 2, 22, -1, 0, -90, 0, 1, true, 0.7);

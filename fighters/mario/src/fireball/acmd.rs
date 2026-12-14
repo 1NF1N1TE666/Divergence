@@ -44,6 +44,14 @@ unsafe extern "C" fn effect_regular_fast(agent: &mut L2CAgentBase) {
             EFFECT_FOLLOW(agent, Hash40::new("mario_fb_bullet_r"), Hash40::new("rot"), 0, 1.08, 0, 0, 0, 0, 0.6, true);
         }
     }
+    loop {
+        if is_excute(agent) {
+            EFFECT(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 1, -2, 0, 180, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
+            LAST_EFFECT_SET_COLOR(agent, 1.0, 0.35, 0.05);
+            LAST_EFFECT_SET_ALPHA(agent, 0.8);
+        }
+        wait(lua_state, 3.0);
+    }
 }
 
 // Orb version: effects.

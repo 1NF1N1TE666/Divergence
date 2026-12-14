@@ -775,6 +775,9 @@ unsafe extern "C" fn effect_specialn_c2(agent: &mut L2CAgentBase) {
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("donkey_giantpunch_impact"), Hash40::new("donkey_giantpunch_impact"), Hash40::new("top"), -2, 8, 30, 0, 0, 0, 0.7, true, *EF_FLIP_YZ);
         LAST_EFFECT_SET_RATE(agent, 0.7);
     }
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_hit_elec"), Hash40::new("arml"), 8, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, false);
+    }
     frame(lua_state, 20.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("sys_damage_elec"), Hash40::new("top"), -3, 6, 25, 0, 0, 0, 1.5, true);
@@ -851,6 +854,9 @@ unsafe extern "C" fn effect_specialairn_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 19.0);
     if is_excute(agent) {
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("donkey_giantpunch_impact"), Hash40::new("donkey_giantpunch_impact"), Hash40::new("top"), -2, 6, 33, 0, 0, 0, 1.5, true, *EF_FLIP_YZ);
+    }
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_hit_elec"), Hash40::new("arml"), 8, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
@@ -930,6 +936,9 @@ unsafe extern "C" fn effect_specialnmax_c2(agent: &mut L2CAgentBase) {
         LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("donkey_giantpunch_impact"), Hash40::new("donkey_giantpunch_impact"), Hash40::new("top"), -2, 6, 31, 0, 0, 0, 1.5, true, *EF_FLIP_YZ);
         LAST_EFFECT_SET_COLOR(agent, 1, 0.992, 0.04);
+    }
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_hit_elec"), Hash40::new("arml"), 8, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
@@ -1058,6 +1067,7 @@ unsafe extern "C" fn effect_specialairnmax_c2(agent: &mut L2CAgentBase) {
         COL_NORMAL(agent);
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("donkey_giantpunch_impact"), Hash40::new("donkey_giantpunch_impact"), Hash40::new("top"), -2, 6, 33, 0, 0, 0, 1.5, true, *EF_FLIP_YZ);
         LAST_EFFECT_SET_COLOR(agent, 1, 0.472, 0);
+        EFFECT(agent, Hash40::new("sys_hit_elec"), Hash40::new("arml"), 8, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
         EFFECT_FOLLOW(agent, Hash40::new("sys_damage_elec"), Hash40::new("top"), -3, 6, 25, 0, 0, 0, 2.0, true);
     }
     frame(lua_state, 24.0);
@@ -1188,18 +1198,68 @@ unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_landing_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_headbat_line"), Hash40::new("top"), 0, 15, -10, 0, -75, -85, 0.8, true);
+        LAST_EFFECT_SET_RATE(agent, 1.2);
+    }
+    frame(lua_state, 20.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_headbat_line"), Hash40::new("top"), 0, 12, -3, 0, -75, -85, 0.8, true);
+        LAST_EFFECT_SET_RATE(agent, 1.2);
+    }
+    frame(lua_state, 21.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_headbat"), Hash40::new("top"), 0, -3, 6, 5, 0, 0, 0.95, true);
+    }
 }
 
 unsafe extern "C" fn effect_specials_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
+    for _ in 0..4 {
+        if is_excute(agent) { FLASH(agent, 0.588, 0.588, 0.588, 0.627); }
+        wait(lua_state, 1.0);
+        if is_excute(agent) { FLASH(agent, 0.588, 0.588, 0.588, 0.133); }
+        wait(lua_state, 1.0);
+        if is_excute(agent) { FLASH(agent, 0.176, 0.176, 0.176, 0.502); }
+        wait(lua_state, 1.0);
+        if is_excute(agent) { COL_NORMAL(agent); }
+        wait(lua_state, 1.0);
+    }
+    if is_excute(agent) {
+        FLASH(agent, 0.588, 0.588, 0.588, 0.627);
+    }
+    wait(lua_state, 1.0);
+    if is_excute(agent) {
+        FLASH(agent, 0.588, 0.588, 0.588, 0.133);
+    }
+    wait(lua_state, 1.0);
+    if is_excute(agent) {
+        FLASH(agent, 0.176, 0.176, 0.176, 0.502);
+    }
     frame(lua_state, 19.0);
     if is_excute(agent) {
+        COL_NORMAL(agent);
         LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -3, 0, 1.5, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
     }
-    frame(lua_state, 22.0);
+    frame(lua_state, 20.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("donkey_headbat"), Hash40::new("top"), 0, 0, 6, 5, 0, 0, 0.95, true);
+    }
+    frame(lua_state, 21.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 10, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    for _ in 0..6 {
+        if is_excute(agent) { FLASH(agent, 0.588, 0.588, 0.588, 0.259); }
+        wait(lua_state, 1.0);
+        if is_excute(agent) { FLASH(agent, 0.588, 0.588, 0.588, 0.133); }
+        wait(lua_state, 1.0);
+        if is_excute(agent) { FLASH(agent, 0.176, 0.176, 0.176, 0.384); }
+        wait(lua_state, 1.0);
+        if is_excute(agent) { COL_NORMAL(agent); }
+        wait(lua_state, 1.0);
     }
 }
 
@@ -1230,9 +1290,30 @@ unsafe extern "C" fn effect_specialairs_c2(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn effect_specialairs_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    frame(lua_state, 21.0);
+    for _ in 0..5 {
+        if is_excute(agent) { FLASH(agent, 0.588, 0.588, 0.588, 0.259); }
+        wait(lua_state, 1.0);
+        if is_excute(agent) { FLASH(agent, 0.588, 0.588, 0.588, 0.133); }
+        wait(lua_state, 1.0);
+        if is_excute(agent) { FLASH(agent, 0.176, 0.176, 0.176, 0.384); }
+        wait(lua_state, 1.0);
+        if is_excute(agent) { COL_NORMAL(agent); }
+        wait(lua_state, 1.0);
+    }
+    frame(lua_state, 20.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("donkey_headbat"), Hash40::new("top"), 0, -3, 6, 5, 0, 0, 0.95, true);
+    }
+    frame(lua_state, 21.0);
+    for _ in 0..6 {
+        if is_excute(agent) { FLASH(agent, 0.588, 0.588, 0.588, 0.259); }
+        wait(lua_state, 1.0);
+        if is_excute(agent) { FLASH(agent, 0.588, 0.588, 0.588, 0.133); }
+        wait(lua_state, 1.0);
+        if is_excute(agent) { FLASH(agent, 0.176, 0.176, 0.176, 0.384); }
+        wait(lua_state, 1.0);
+        if is_excute(agent) { COL_NORMAL(agent); }
+        wait(lua_state, 1.0);
     }
 }
 
@@ -1342,6 +1423,7 @@ unsafe extern "C" fn effect_speciallwloop_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 16.0);
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("donkey_handslap"), Hash40::new("top"), 6, 0, 10, 0, 0, 0, 0.6, 0, 0, 0, 0, 0, 0, false);
+        EFFECT(agent, Hash40::new("sys_damage_elec"), Hash40::new("top"), 0, 9, 17, 0, 0, 0, 2.5, 0, 0, 0, 360, 0, 360, false);
     }
 }
 

@@ -264,6 +264,9 @@
             "fighter/palutena/motion/body/c07/d03speciallw3.nuanmb",
             "fighter/palutena/motion/firework/c07/motion_list.bin"
         ],
+        "fighter/captain/cmn": [
+            "effect/fighter/captain/transplant/captain/ef_captain.eff"
+        ],
         "fighter/falco/cmn": [
             "effect/fighter/falco/transplant/falco/ef_falco.eff"
         ],

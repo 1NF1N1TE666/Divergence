@@ -25,7 +25,6 @@ const END_MUL_X: f32 = 0.5;
 const END_MUL_Y: f32 = 0.2;
 const ARMOR: f32 = 20.0;
 const FULL_POWER: i32 = 42;
-const BLUE: (f32, f32, f32) = (0.3, 0.6, 1.0);
 
 #[derive(Clone, Copy)]
 struct Run { timer: i32, speed: f32, cooldown: i32, carry: f32 }
@@ -64,6 +63,8 @@ unsafe fn run_off(fighter: &mut L2CFighterCommon) {
     AttackModule::clear_all(boma);
     DamageModule::reset_no_reaction_mode_status(boma);
     macros::EFFECT_OFF_KIND(fighter, Hash40::new("sys_attack_speedline"), false, false);
+    macros::EFFECT_OFF_KIND(fighter, Hash40::new("sys_run_smoke"), false, false);
+    macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_wand_light_trace"), false, false);
 }
 
 // status main: run setup for the situation, then the loop
@@ -81,8 +82,9 @@ unsafe extern "C" fn speed_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     MotionModule::change_motion(boma, Hash40::new("special_s3_start"), 0.0, 1.0, false, 0.0, false, false);
     set_physics(fighter, if ground {0.0} else {AIR_SPEED_Y});
     DamageModule::set_no_reaction_mode_status(boma, DamageNoReactionMode { _address: *DAMAGE_NO_REACTION_MODE_REACTION_VALUE as u8 }, ARMOR, -1.0, -1);
-    macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_escape_twinkle"), Hash40::new("top"), 0, 10, 0, 0, 0, 0, 1, true);
-    macros::LAST_EFFECT_SET_COLOR(fighter, BLUE.0, BLUE.1, BLUE.2);
+    macros::EFFECT(fighter, Hash40::new("sys_smash_flash"), Hash40::new("stick"), 0, 8.5, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+    macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_wand_light_trace"), Hash40::new("stick"), 0, 8.65, 0, 0, 0, 0, 1, true);
+    EffectModule::enable_sync_init_pos_last(boma);
     macros::EFFECT_FOLLOW_ALPHA(fighter, Hash40::new("palutena_backlight"), Hash40::new("top"), 1, 21, -2, 0, -80, 0, 1, true, 0.7);
     macros::PLAY_SE(fighter, Hash40::new("se_palutena_special_s3_01"));
     super::super::sm4sh_voice(fighter, super::super::VOICE_S3);
@@ -130,7 +132,12 @@ unsafe fn finish(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
     let (vx, vy) = speed(fighter);
     run_off(fighter);
+    macros::EFFECT(fighter, Hash40::new("sys_smash_flash_s"), Hash40::new("top"), 0, 10, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+    if !grounded(fighter) {
+        macros::EFFECT(fighter, Hash40::new("sys_bound_smoke"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
     if grounded(fighter) {
+        macros::FOOT_EFFECT(fighter, Hash40::new("sys_turn_smoke"), Hash40::new("top"), 0, 0, 4, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_STOP, vx * END_MUL_X, 0.0);
         fighter.change_status(FIGHTER_STATUS_KIND_RUN_BRAKE.into(), false.into());
     } else {
@@ -171,11 +178,27 @@ unsafe extern "C" fn speed_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
     // claude code: run trail = white-blue speed lines (Sm4sh screenshot: light streaks behind her). The blue hip/top glows
     // read as blue circles. sys_attack_speedline lives 4 frames: respawned every 4
     if t >= START && (t - START) % 4 == 0 {
-        macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 9, -5, 0, 0, 0, 1, true);
-        macros::LAST_EFFECT_SET_COLOR(fighter, 0.6, 0.85, 1.0);
+        macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 9, -5, 0, 180, 0, 1.3, true);
+        macros::LAST_EFFECT_SET_COLOR(fighter, 0.35, 0.7, 1.0);
     }
+    if t > START && (t - START) % 4 == 2 {
+        macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 5, -4, 0, 180, 0, 1.0, true);
+        macros::LAST_EFFECT_SET_COLOR(fighter, 0.35, 0.7, 1.0);
+    }
+    // claude code: run start burst (cloud behind her) and the body trail: the wand trace moved from the wand to her hip
     if t == START {
+        macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_wand_light_trace"), false, false);
+        macros::EFFECT(fighter, Hash40::new("sys_h_smoke_a"), Hash40::new("top"), 0, 6, -5, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+        macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_wand_light_trace"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 1.6, true);
+        EffectModule::enable_sync_init_pos_last(boma);
         macros::EFFECT_FOLLOW_ALPHA(fighter, Hash40::new("palutena_backlight"), Hash40::new("top"), 1, 21, -2, 0, -80, 0, 1, true, 0.7);
+    }
+    // claude code: ground dust behind her feet (Sm4sh screenshot: a puff at the start, dust in her wake)
+    if ground && t == START {
+        macros::FOOT_EFFECT(fighter, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, -4, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    if ground && t > START && (t - START) % 8 == 0 {
+        macros::FOOT_EFFECT(fighter, Hash40::new("sys_run_smoke"), Hash40::new("top"), 0, 0, -6, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
     0.into()
 }

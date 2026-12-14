@@ -85,6 +85,7 @@ unsafe extern "C" fn effect_specialairhi_c2(agent: &mut L2CAgentBase) {
     wait(lua_state, 3.0);
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("handl"), 0, -0.4, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 1, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
     }
 }
 
@@ -118,7 +119,10 @@ unsafe extern "C" fn effect_specialairhi_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 22.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 360, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.45, 0.1);
+        EFFECT(agent, Hash40::new("sys_flame"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 26.0);
     if is_excute(agent) {
@@ -736,6 +740,7 @@ unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     wait(lua_state, 1.0);
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("handl"), 0, -0.4, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 1, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 16.0);
 }
@@ -774,7 +779,10 @@ unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 22.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 360, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.45, 0.1);
+        EFFECT(agent, Hash40::new("sys_flame"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 26.0);
     if is_excute(agent) {
@@ -1119,6 +1127,60 @@ unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
     }
 }
 
+// Neutral special, custom 2: effects.
+unsafe extern "C" fn effect_specialn_c2(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_h"), Hash40::new("top"), -3, 0, 0, 0, 0, 0, 0.6, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 13.0);
+    if is_excute(agent) {
+        EFFECT_FLIP(agent, Hash40::new("mariod_capsule_shoot"), Hash40::new("mariod_capsule_shoot"), Hash40::new("top"), -1, 8, 11, 0, 0, 0, 0.46, 0, 0, 0, 0, 0, 0, true, *EF_FLIP_YZ);
+        EFFECT_FLIP(agent, Hash40::new("sys_smash_flash"), Hash40::new("sys_smash_flash"), Hash40::new("top"), -1, 8, 11, 0, 0, 0, 0.6, 0, 0, 0, 0, 0, 0, true, *EF_FLIP_YZ);
+        EFFECT(agent, Hash40::new("sys_erace_smoke"), Hash40::new("top"), 0, 8, 10, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), -1, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 15.0);
+    if is_excute(agent) {
+        FLASH(agent, 1, 1, 0, 0.353);
+    }
+    frame(lua_state, 17.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+    frame(lua_state, 22.0);
+    frame(lua_state, 27.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+}
+
+// Air neutral special, custom 2: effects.
+unsafe extern "C" fn effect_specialairn_c2(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 13.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW_FLIP(agent, Hash40::new("mariod_capsule_shoot"), Hash40::new("mariod_capsule_shoot"), Hash40::new("top"), -1, 8, 8, 0, 0, 0, 0.46, true, *EF_FLIP_YZ);
+        EFFECT_FOLLOW_FLIP(agent, Hash40::new("sys_smash_flash"), Hash40::new("sys_smash_flash"), Hash40::new("top"), -1, 8, 8, 0, 0, 0, 0.6, true, *EF_FLIP_YZ);
+        EFFECT(agent, Hash40::new("sys_erace_smoke"), Hash40::new("top"), 0, 8, 7, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 15.0);
+    if is_excute(agent) {
+        FLASH(agent, 1, 1, 0, 0.353);
+    }
+    frame(lua_state, 17.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+    frame(lua_state, 22.0);
+    frame(lua_state, 27.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+}
+
 // installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Up, "game_specialairhi", 2 => game_specialairhi_c2, 3 => game_specialairhi_c3);
@@ -1128,7 +1190,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "effect_specialairlw", 2 => effect_specialairlw_c2, 3 => effect_specialairlw_c3);
     config::custom_acmd!(agent, Special::Down, "sound_specialairlw", 2 => sound_specialairlw_c2, 3 => sound_specialairlw_c3);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairn", 2 => game_specialairn_c2, 3 => game_specialairn_c3);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairn", 3 => effect_specialairn_c3);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairn", 2 => effect_specialairn_c2, 3 => effect_specialairn_c3);
     config::custom_acmd!(agent, Special::Neutral, "sound_specialairn", 2 => sound_specialairn_c2, 3 => sound_specialairn_c2);
     config::custom_acmd!(agent, Special::Side, "game_specialairs", 2 => game_specialairs_c2, 3 => game_specialairs_c3);
     config::custom_acmd!(agent, Special::Side, "effect_specialairs", 2 => effect_specialairs_c2, 3 => effect_specialairs_c3);
@@ -1140,7 +1202,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "effect_speciallw", 2 => effect_speciallw_c2, 3 => effect_speciallw_c3);
     config::custom_acmd!(agent, Special::Down, "sound_speciallw", 2 => sound_specialairlw_c2, 3 => sound_specialairlw_c3);
     config::custom_acmd!(agent, Special::Neutral, "game_specialn", 2 => game_specialairn_c2, 3 => game_specialairn_c3);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialn", 3 => effect_specialn_c3);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialn", 2 => effect_specialn_c2, 3 => effect_specialn_c3);
     config::custom_acmd!(agent, Special::Neutral, "sound_specialn", 2 => sound_specialairn_c2, 3 => sound_specialairn_c2);
     config::custom_acmd!(agent, Special::Side, "game_specials", 2 => game_specialairs_c2, 3 => game_specialairs_c3);
     config::custom_acmd!(agent, Special::Side, "effect_specials", 2 => effect_specials_c2, 3 => effect_specials_c3);

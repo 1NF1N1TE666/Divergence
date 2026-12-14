@@ -3,7 +3,7 @@ use super::*;
 use globals::*;
 
 #[path = "walk-dash-run-turn.rs"]
-mod walk_dash_run_turn;
+pub mod walk_dash_run_turn;
 mod attackx4;
 pub mod damage;
 pub mod djc;

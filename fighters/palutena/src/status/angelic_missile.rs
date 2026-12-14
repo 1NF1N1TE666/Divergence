@@ -77,7 +77,7 @@ unsafe fn set_motion(fighter: &mut L2CFighterCommon, inherit: bool, vx: f32, vy:
 // flight over: hitboxes and flight effects off
 unsafe fn flight_off(fighter: &mut L2CFighterCommon) {
     AttackModule::clear_all(fighter.module_accessor);
-    for effect in ["palutena_final_gliderjump", "sys_damage_fire_fly", "sys_flyroll_smoke"] {
+    for effect in ["palutena_gliderjump_red", "sys_damage_fire_fly", "sys_flyroll_smoke", "sys_attack_speedline"] {
         macros::EFFECT_OFF_KIND(fighter, Hash40::new(effect), false, false);
     }
 }
@@ -119,28 +119,38 @@ unsafe extern "C" fn missile_main_loop(fighter: &mut L2CFighterCommon) -> L2CVal
             if t == 17 && ground {
                 macros::FOOT_EFFECT(fighter, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 10, 0, 0, 0, 0, 0, false);
             }
+            if t == 20 {
+                macros::EFFECT(fighter, Hash40::new("sys_smash_flash"), Hash40::new("stick"), 0, 8.5, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+            }
             if t == 24 {
                 macros::PLAY_SE(fighter, Hash40::new("se_palutena_special_s2_01"));
             }
             if t >= START {
                 *state = Missile { phase: Phase::Flight, timer: 0 };
                 set_motion(fighter, false, SPEED_X * lr, if ground {0.0} else {SPEED_Y});
-                macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_final_gliderjump"), Hash40::new("hip"), 0, 0, 0, 0, 90, 0, 1, true);
-                macros::LAST_EFFECT_SET_COLOR(fighter, 1.0, 0.2, 0.1);
+                macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_gliderjump_red"), Hash40::new("hip"), 0, 0, 0, 0, 90, 0, 1.3, true);
+                macros::EFFECT(fighter, Hash40::new("sys_h_smoke_a"), Hash40::new("top"), 0, 6, -5, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
                 macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_damage_fire_fly"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 0.8, true);
-                macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_flyroll_smoke"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 0.7, true);
+                macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_flyroll_smoke"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 1.3, true);
                 if ground {
                     macros::FOOT_EFFECT(fighter, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
                 }
             }
         }
         Phase::Flight => {
+            // claude code: red-orange streaks behind her (Sm4sh Missile e3-e5 flame lines, portrait Side2);
+            // sys_attack_speedline lives 4 frames, so respawned every 4
+            if t % 4 == 1 {
+                macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 7.5, -5, 0, 0, 0, 1, true);
+                macros::LAST_EFFECT_SET_COLOR(fighter, 1.0, 0.35, 0.15);
+            }
             if t == 2 {
                 macros::ATTACK(fighter, 0, 0, Hash40::new("top"), 13.0, 34, 82, 0, 55, 5.2, 0.0, 7.5, 2.5, None, None, None, 1.3, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_BODY);
             }
             let wall = GroundModule::is_touch(boma, (if lr > 0.0 {*GROUND_TOUCH_FLAG_RIGHT} else {*GROUND_TOUCH_FLAG_LEFT}) as u32);
             if t >= FLIGHT || wall {
                 flight_off(fighter);
+                macros::EFFECT(fighter, Hash40::new("sys_bound_smoke"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
                 let (vx, vy) = speed(fighter);
                 *state = Missile { phase: Phase::End, timer: 0 };
                 set_motion(fighter, false, if wall {0.0} else {vx * END_MUL_X}, if ground {0.0} else {vy * END_MUL_Y});

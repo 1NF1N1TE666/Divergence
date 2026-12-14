@@ -40,8 +40,8 @@ unsafe extern "C" fn dash_slash_landing(fighter: &mut L2CFighterCommon) {
 // on any status frame >= 1 that still reads GROUND, and its init rebuilds gravity from the summed y speed, which
 // is 0 on the floor: the ACMD-only launch landed at once. Here the grounded status at anim F5 is lifted 1 unit
 // (no floor touch next frame), set to air, and swapped to SPECIAL_HI_A, whose inherited motion frame stays
-// under the air script's F7 launch box (a later swap skipped it); A's first 2 frames get gravity speed 3.9
-// if init zeroed it.
+// under the air script's F7 launch box (a later swap skipped it); A's first 2 frames after a swap from SPECIAL_HI_G
+// (never an air start) get gravity speed 3.9 if init zeroed it.
 unsafe extern "C" fn flying_fortress_ground(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
     if config::custom_number(boma, Special::Up) != 2 {
@@ -50,7 +50,7 @@ unsafe extern "C" fn flying_fortress_ground(fighter: &mut L2CFighterCommon) {
     let status = StatusModule::status_kind(boma);
     if status == *FIGHTER_KOOPA_STATUS_KIND_SPECIAL_HI_A {
         if (*boma).status_frame() <= 1
-        && StatusModule::prev_status_kind(boma, 0) != *FIGHTER_KOOPA_STATUS_KIND_SPECIAL_HI_A
+        && StatusModule::prev_status_kind(boma, 0) == *FIGHTER_KOOPA_STATUS_KIND_SPECIAL_HI_G
         && KineticModule::get_sum_speed_y(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN) < 1.0
         && MotionModule::frame(boma) < 10.0 {
             GroundModule::correct(boma, GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));

@@ -34,15 +34,37 @@ unsafe extern "C" fn game_fly_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Piercing Bow: the arrow, twice as big.
+// Piercing Bow: the arrow, twice as big, glints trailing it.
 unsafe extern "C" fn effect_fly_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("pitb_pa_fly_arrow"), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 2, true);
         EFFECT_FOLLOW(agent, Hash40::new("pitb_pa_fly_arrow2"), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 2, true);
     }
+    loop {
+        if is_excute(agent) {
+            EFFECT(agent, Hash40::new("pitb_pa_stick_arrow"), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 0.6, 1, 1, 1, 0, 0, 360, true);
+            LAST_EFFECT_SET_ALPHA(agent, 0.6);
+        }
+        wait(agent.lua_state_agent, 3.0);
+    }
+}
+
+// Guiding Bow: the arrow, glints left along its curve.
+unsafe extern "C" fn effect_fly_c3(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("pitb_pa_fly_arrow"), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pitb_pa_fly_arrow2"), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 1, true);
+    }
+    loop {
+        if is_excute(agent) {
+            EFFECT(agent, Hash40::new("pitb_pa_stick_arrow"), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 0.4, 1, 1, 1, 0, 0, 360, true);
+            LAST_EFFECT_SET_ALPHA(agent, 0.6);
+        }
+        wait(agent.lua_state_agent, 3.0);
+    }
 }
 
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_fly", 2 => game_fly_c2, 3 => game_fly_c3);
-    config::custom_acmd!(agent, Special::Neutral, "effect_fly", 2 => effect_fly_c2);
+    config::custom_acmd!(agent, Special::Neutral, "effect_fly", 2 => effect_fly_c2, 3 => effect_fly_c3);
 }

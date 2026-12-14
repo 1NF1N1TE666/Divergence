@@ -111,6 +111,19 @@ unsafe extern "C" fn game_fallen_c3(agent: &mut L2CAgentBase) {
     MotionModule::set_rate(agent.module_accessor, 1.0);
 }
 
+// Damaged, custom 2: effects. The counter swing bursts a cloud off the leaves.
+unsafe extern "C" fn effect_damage_c2(agent: &mut L2CAgentBase) {
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("murabito_leaf1"), Hash40::new("top"), 0, 12, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        EFFECT_ALPHA(agent, Hash40::new("sys_attack_impact"), Hash40::new("tree"), 0, 11, 5, 0, 0, 0, 2.9, 0, 0, 0, 0, 0, 0, false, 0.6);
+    }
+    frame(lua_state, 2.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("murabito_tree_smoke"), Hash40::new("tree"), 0, 12, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+    }
+}
+
 // Fallen, custom 2: effects.
 unsafe extern "C" fn effect_fallen_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
@@ -120,9 +133,9 @@ unsafe extern "C" fn effect_fallen_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 19.0);
     loop {
         if is_excute(agent) {
-            EFFECT(agent, Hash40::new("murabito_leaf2"), Hash40::new("tree"), 0, 15, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+            EFFECT(agent, Hash40::new("murabito_leaf2"), Hash40::new("tree"), 0, 10, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
         }
-        wait(lua_state, 4.0);
+        wait(lua_state, 8.0);
     }
 }
 
@@ -263,6 +276,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "sound_appear", 3 => sound_appear_c3);
     config::custom_acmd!(agent, Special::Down, "game_damage", 2 => game_damage_c2, 3 => game_scale_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Down, "game_fallen", 2 => game_fallen_c2, 3 => game_fallen_c3);
+    config::custom_acmd!(agent, Special::Down, "effect_damage", 2 => effect_damage_c2);
     config::custom_acmd!(agent, Special::Down, "effect_fallen", 2 => effect_fallen_c2);
     config::custom_acmd!(agent, Special::Down, "sound_fallen", 3 => sound_fallen_c3);
     config::custom_acmd!(agent, Special::Down, "game_bound", 2 => game_bound_c2, 3 => game_bound_c3);

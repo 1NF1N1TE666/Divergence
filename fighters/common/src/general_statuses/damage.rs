@@ -526,8 +526,75 @@ pub unsafe extern "C" fn hitstun_z_drop(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// claude code: inescapable hits. an autolink-angle (362+) or set-knockback (FKB > 0) hitbox locks the foe's
+// SDI, ASDI, DI and drift DI until its knockback ends or the foe bounces (a bounce frees them). ATTACK marks each hitbox id on
+// its attacker (mark_inescapable); the damage event marks the foe per hit (note_inescapable), so every hit
+// of a multihit decides for itself and a normal last hit can be DI'd. the lock zeroes common
+// hit_stop_delay_flick_mul / hit_stop_delay_auto_mul / damage_fly_correction_max for the foe
+// (get_param.rs) and skips drift DI. statuses the lock covers (no bounce statuses):
+fn hit_statuses() -> [i32; 5] {
+    [
+        *FIGHTER_STATUS_KIND_DAMAGE,
+        *FIGHTER_STATUS_KIND_DAMAGE_AIR,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_ROLL,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_METEOR
+    ]
+}
+
+// claude code: ATTACK sets or clears hitbox `id`'s inescapable bit on the attacker (fighter or article)
+pub unsafe fn mark_inescapable(boma: &mut BattleObjectModuleAccessor, id: i32, on: bool) {
+    if !(0..32).contains(&id) || !VarModule::has_var_module(boma.object()) {
+        return;
+    }
+    let ids = VarModule::get_int(boma.object(), vars::common::instance::INESCAPABLE_IDS);
+    let ids = if on { ids | (1 << id) } else { ids & !(1 << id) };
+    VarModule::set_int(boma.object(), vars::common::instance::INESCAPABLE_IDS, ids);
+}
+
+// claude code: a hit landed on `foe` from hitbox `id` of `attacker_id` (DamageModule's damage event,
+// modes.rs crit_damage_hook). throws (absolute hits) are never inescapable
+pub unsafe fn note_inescapable(foe: *mut BattleObjectModuleAccessor, attacker_id: u32, id: i32, is_abs: bool) {
+    if foe.is_null() || !(*foe).is_fighter() || !VarModule::has_var_module((*foe).object()) {
+        return;
+    }
+    let mut locked = false;
+    if !is_abs && (0..32).contains(&id) && sv_battle_object::is_active(attacker_id) {
+        let attacker = &mut *sv_battle_object::module_accessor(attacker_id);
+        locked = VarModule::has_var_module(attacker.object())
+            && VarModule::get_int(attacker.object(), vars::common::instance::INESCAPABLE_IDS) & (1 << id) != 0;
+    }
+    VarModule::set_flag((*foe).object(), vars::common::instance::INESCAPABLE_HIT, locked);
+}
+
+// claude code: true while a fighter is in hitstun or knockback from an inescapable hit
+pub unsafe fn is_inescapable(boma: &mut BattleObjectModuleAccessor) -> bool {
+    boma.is_fighter()
+    && VarModule::has_var_module(boma.object())
+    && VarModule::is_flag(boma.object(), vars::common::instance::INESCAPABLE_HIT)
+    && hit_statuses().contains(&StatusModule::status_kind(boma))
+}
+
+// claude code: the mark goes once the fighter bounces (DAMAGE_FLY_REFLECT_*, so the bounce and the
+// knockback after it get normal DI, SDI, ASDI and drift DI), or is out of hitlag and every hit status
+pub unsafe extern "C" fn inescapable_reset(fighter: &mut L2CFighterCommon) {
+    if is_bounce_status(fighter.status()) {
+        VarModule::off_flag(fighter.battle_object, vars::common::instance::INESCAPABLE_HIT);
+        return;
+    }
+    if !StopModule::is_stop(fighter.module_accessor)
+    && !StatusModule::is_changing(fighter.module_accessor)
+    && !fighter.is_status_one_of(&hit_statuses()) {
+        VarModule::off_flag(fighter.battle_object, vars::common::instance::INESCAPABLE_HIT);
+    }
+}
+
 // drift DI: stick drift during a bounce's hitstun
 pub unsafe extern "C" fn drift_di(fighter: &mut L2CFighterCommon) {
+    // claude code: none out of an inescapable hit
+    if is_inescapable(fighter.boma()) {
+        return;
+    }
     let damage_statuses = &[
         *FIGHTER_STATUS_KIND_DAMAGE,
         *FIGHTER_STATUS_KIND_DAMAGE_AIR,

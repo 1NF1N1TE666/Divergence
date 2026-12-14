@@ -46,8 +46,33 @@ unsafe fn status_pre_walk(fighter: &mut L2CFighterCommon) -> L2CValue {
 	if ![*FIGHTER_STATUS_KIND_DASH].contains(&StatusModule::prev_status_kind(fighter.module_accessor, 0)) {
 		initial_speed = KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_ALL) - KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_GROUND) - KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_EXTERN);
 	}
+    // claude code: Smash 4 step dash. a new step inside STEP_DASH_FRAME of the last one keeps the
+    // speed it had plus one frame of walk accel, so quick re-steps build a slide
+    if VarModule::get_int(fighter.battle_object, vars::common::instance::STEP_DASH_FRAME) > 0
+    && [*FIGHTER_STATUS_KIND_WAIT, *FIGHTER_STATUS_KIND_WALK_BRAKE].contains(&StatusModule::prev_status_kind(fighter.module_accessor, 0)) {
+        let step = fighter.get_param_float("walk_accel_mul", "") + fighter.get_param_float("walk_accel_add", "");
+        let run_speed_max = fighter.get_param_float("run_speed_max", "");
+        initial_speed = (initial_speed + step * fighter.lr()).clamp(-run_speed_max, run_speed_max);
+        VarModule::set_int(fighter.battle_object, vars::common::instance::STEP_DASH_FRAME, -1);
+    }
 	VarModule::set_float(fighter.battle_object, vars::common::instance::CURR_DASH_SPEED, initial_speed);
     call_original!(fighter)
+}
+
+// claude code: step dash window, exactly 3 frames. a walk holds 4, the status-change frame drops it to
+// 3, and pre_walk takes a re-step on the next 3 frames (3, 2, 1). a step-dash walk stays -1 until it
+// ends, then sets 3 on that same status-change frame
+pub unsafe extern "C" fn step_dash_window(fighter: &mut L2CFighterCommon) {
+    let frame = VarModule::get_int(fighter.battle_object, vars::common::instance::STEP_DASH_FRAME);
+    if fighter.is_status(*FIGHTER_STATUS_KIND_WALK) {
+        if frame != -1 {
+            VarModule::set_int(fighter.battle_object, vars::common::instance::STEP_DASH_FRAME, 4);
+        }
+    } else if frame == -1 {
+        VarModule::set_int(fighter.battle_object, vars::common::instance::STEP_DASH_FRAME, 3);
+    } else if frame > 0 {
+        VarModule::dec_int(fighter.battle_object, vars::common::instance::STEP_DASH_FRAME);
+    }
 }
 
 // walk setup: the original
@@ -83,6 +108,18 @@ unsafe extern "C" fn status_walk_main_common(fighter: &mut L2CFighterCommon, arg
             lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, applied_speed - speed_motion);
             app::sv_kinetic_energy::set_speed(fighter.lua_state_agent);
             VarModule::set_float(fighter.battle_object, vars::common::instance::CURR_DASH_SPEED, applied_speed);
+        } else if VarModule::get_int(fighter.battle_object, vars::common::instance::STEP_DASH_FRAME) == -1
+        && prev_speed.abs() - ground_brake > speed_motion.abs() {
+            // claude code: step dash slide. the carried speed wears off by ground_brake a frame and
+            // hands back to the walk once the walk's own speed is faster
+            let decayed = prev_speed - prev_speed.signum() * ground_brake;
+            fighter.clear_lua_stack();
+            lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL);
+            app::sv_kinetic_energy::enable(fighter.lua_state_agent);
+            fighter.clear_lua_stack();
+            lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, decayed - speed_motion);
+            app::sv_kinetic_energy::set_speed(fighter.lua_state_agent);
+            VarModule::set_float(fighter.battle_object, vars::common::instance::CURR_DASH_SPEED, decayed);
         } else if KineticModule::is_enable_energy(fighter.module_accessor, *FIGHTER_KINETIC_ENERGY_ID_CONTROL) {
             fighter.clear_lua_stack();
             lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL);
@@ -401,6 +438,33 @@ unsafe extern "C" fn status_dash_main_common(fighter: &mut L2CFighterCommon, arg
         VarModule::on_flag(fighter.battle_object, vars::common::instance::IS_SMASH_TURN);
         interrupt!(fighter, FIGHTER_STATUS_KIND_TURN, true);
     }
+    // claude code: Melee moonwalk slide. a back tilt that isn't a dashback (held down-back, or eased
+    // back past dash_flick_x frames) moves the fighter backward at up to dash_speed, any dash frame
+    let walk_threshold = WorkModule::get_param_float(fighter.module_accessor, hash40("common"), 0x206138766c);
+    if stick_x * fighter.lr() <= -walk_threshold {
+        fighter.clear_lua_stack();
+        lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_MOTION);
+        let speed_motion = app::sv_kinetic_energy::get_speed_x(fighter.lua_state_agent);
+        let moonwalk_speed = stick_x * fighter.get_param_float("dash_speed", "");
+        fighter.clear_lua_stack();
+        lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL);
+        app::sv_kinetic_energy::enable(fighter.lua_state_agent);
+        fighter.clear_lua_stack();
+        lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, moonwalk_speed - speed_motion);
+        app::sv_kinetic_energy::set_speed(fighter.lua_state_agent);
+        VarModule::on_flag(fighter.battle_object, vars::common::status::IS_MOONWALK);
+    } else if VarModule::is_flag(fighter.battle_object, vars::common::status::IS_MOONWALK) {
+        VarModule::off_flag(fighter.battle_object, vars::common::status::IS_MOONWALK);
+        fighter.clear_lua_stack();
+        lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL);
+        app::sv_kinetic_energy::unable(fighter.lua_state_agent);
+    }
+    // claude code: dash-cancel crouch on any DASH frame, like the run's. stick held back is a
+    // moonwalk (above) instead, so the down-back notch still moonwalks
+    if fighter.left_stick_y() < fighter.get_param_float("common", "pass_stick_y")
+    && stick_x * fighter.lr() > -walk_threshold {
+        interrupt!(fighter, FIGHTER_STATUS_KIND_SQUAT, true);
+    }
     if WorkModule::is_enable_transition_term(fighter.module_accessor, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_DASH)
     && fighter.get_param_int("common", "re_dash_frame") as f32 <= fighter.motion_frame()  // if current frame is after redash frame
     && is_dash_input {
@@ -648,6 +712,17 @@ unsafe extern "C" fn status_run_main(fighter: &mut L2CFighterCommon) -> L2CValue
     let run_accel_add = fighter.get_param_float("run_accel_mul", "");
     let run_speed_max = fighter.get_param_float("run_speed_max", "");
 	let stick_x = fighter.global_table[STICK_X].get_f32();
+    // platform drop out of run (was in opff.rs pass_statuses), then the Melee run-cancel crouch:
+    // stick down past pass_stick_y crouches with the run's speed. a held input, no window
+    let pass_stick_y = fighter.get_param_float("common", "pass_stick_y");
+    if fighter.left_stick_y() < pass_stick_y {
+        if GroundModule::is_passable_ground(fighter.module_accessor)
+        && VarModule::get_int(fighter.object(), vars::common::instance::LEFT_STICK_FLICK_Y) < 4 {
+            interrupt!(fighter, FIGHTER_STATUS_KIND_PASS, true);
+        }
+        // claude code: run-cancel crouch
+        interrupt!(fighter, FIGHTER_STATUS_KIND_SQUAT, true);
+    }
 	let prev_speed = VarModule::get_float(fighter.battle_object, vars::common::instance::CURR_DASH_SPEED);
 	fighter.clear_lua_stack();
 	lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_MOTION);
@@ -802,6 +877,16 @@ unsafe extern "C" fn status_turn_main(fighter: &mut L2CFighterCommon) -> L2CValu
                 if fighter.global_table[CMD_CAT1].get_i32() & *FIGHTER_PAD_CMD_CAT1_FLAG_TURN_DASH != 0 {
                     let next_status = if [*FIGHTER_KIND_RYU, *FIGHTER_KIND_KEN, *FIGHTER_KIND_DOLLY, *FIGHTER_KIND_DEMON].contains(&fighter.kind()) && lr != 0.0 {FIGHTER_RYU_STATUS_KIND_DASH_BACK} else {FIGHTER_STATUS_KIND_TURN_DASH};
                     interrupt!(fighter, next_status, true);
+                }
+                // claude code: Brawl dash pivot cancel. once a pivot out of DASH has flipped the
+                // fighter, a tilt (not a smash) back toward the dash direction turns them back to face
+                // it, keeping the slide. a tilt held from earlier in the turn counts, so no tight window
+                let walk_threshold = WorkModule::get_param_float(fighter.module_accessor, hash40("common"), 0x206138766c);
+                if fighter.boma().is_prev_status(*FIGHTER_STATUS_KIND_DASH)
+                && fighter.lr() != turn_work_lr
+                && stick_x * turn_work_lr >= walk_threshold
+                && stick_x * turn_work_lr < dash_stick_x {
+                    interrupt!(fighter, FIGHTER_STATUS_KIND_TURN, false);
                 }
             }
             return L2CValue::I32(0);

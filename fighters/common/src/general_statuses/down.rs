@@ -67,7 +67,7 @@ unsafe fn ground_groups() -> [i32; 8] {
 }
 
 // claude code: a throw hit (ATTACK_ABS kind THROW, attack.rs) on a held fighter keeps its numbers on
-// them, for the down it may put them in. damage is the damage dealt (Divergence's 1.2x on throws in)
+// them, for the down it may put them in. damage is the damage dealt (Aura mode's multiplier in)
 pub unsafe fn note_throw(victim: *mut BattleObjectModuleAccessor, damage: f32, kbg: f32, fkb: f32, bkb: f32) {
     let object = (*victim).object();
     VarModule::on_flag(object, vars::common::instance::THROW_PENDING);

@@ -113,6 +113,8 @@ unsafe extern "C" fn rocket_main_loop(fighter: &mut L2CFighterCommon) -> L2CValu
 
 // status end: clears the rocket state
 unsafe extern "C" fn rocket_end(fighter: &mut L2CFighterCommon) -> L2CValue {
-    macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_final_gliderjump"), false, false);
+    for effect in ["palutena_gliderjump_blue", "sys_flyroll_smoke"] {
+        macros::EFFECT_OFF_KIND(fighter, Hash40::new(effect), false, false);
+    }
     0.into()
 }

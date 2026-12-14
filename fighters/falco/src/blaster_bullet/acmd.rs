@@ -34,10 +34,18 @@ unsafe extern "C" fn game_fly_explosive(agent: &mut L2CAgentBase) {
 }
 
 // a one-shot effect at the shot's spot (its top bone is squashed to the bolt's length, so joint effects come out flat)
-unsafe fn effect_here(agent: &mut L2CAgentBase, effect: &str, scale: f32) {
+unsafe fn effect_here(agent: &mut L2CAgentBase, effect: &str, scale: f32) -> u32 {
     let boma = agent.module_accessor;
     let pos = *PostureModule::pos(boma);
-    EffectModule::req(boma, Hash40::new(effect), &pos, &Vector3f::zero(), scale, 0, -1, false, 0);
+    EffectModule::req(boma, Hash40::new(effect), &pos, &Vector3f::zero(), scale, 0, -1, false, 0) as u32
+}
+
+// effect_here with a colour, for grey sets only
+unsafe fn effect_here_rgb(agent: &mut L2CAgentBase, effect: &str, scale: f32, r: f32, g: f32, b: f32) {
+    let handle = effect_here(agent, effect, scale);
+    if handle != 0 {
+        EffectModule::set_rgb(agent.module_accessor, handle, r, g, b);
+    }
 }
 
 // Explosive Blaster: ball and trail in flight, spikes through the multihit, then the big blast.
@@ -67,7 +75,14 @@ unsafe extern "C" fn effect_fly_explosive(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("falco_blast_ball"), false, true);
         effect_here(agent, "falco_blast_bomb", 1.0);
-        effect_here(agent, "falco_blast_burst", 0.8);
+        effect_here(agent, "falco_blast_burst", 1.3);
+        effect_here_rgb(agent, "sys_attack_impact", 2.0, 0.3, 1.0, 0.85);
+        effect_here(agent, "sys_attack_impact", 1.3);
+    }
+    frame(agent.lua_state_agent, 48.0);
+    if is_excute(agent) {
+        effect_here(agent, "falco_blast_spark", 1.4);
+        effect_here(agent, "falco_blast_spike", 0.5);
     }
 }
 

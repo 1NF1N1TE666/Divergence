@@ -18,10 +18,14 @@ unsafe extern "C" fn effect_specialnloop_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_blaster_shot"), Hash40::new("top"), 0, 8.3, 9.5, 0, 0, 0, 2, true);
+        EFFECT(agent, Hash40::new("sys_muzzleflash"), Hash40::new("top"), 0, 8.3, 10.5, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 1, 0.15, 0.3);
+        FLASH(agent, 1, 0.3, 0.3, 0.5);
     }
     frame(agent.lua_state_agent, 5.0);
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
+        COL_NORMAL(agent);
     }
 }
 
@@ -30,6 +34,13 @@ unsafe extern "C" fn effect_specialairnloop_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_blaster_shot"), Hash40::new("top"), 0, 9.8, 10, 0, 0, 0, 2, true);
+        EFFECT(agent, Hash40::new("sys_muzzleflash"), Hash40::new("top"), 0, 9.8, 11, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 1, 0.15, 0.3);
+        FLASH(agent, 1, 0.3, 0.3, 0.5);
+    }
+    frame(agent.lua_state_agent, 5.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
     }
 }
 
@@ -88,6 +99,8 @@ unsafe extern "C" fn effect_specialnloop_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("fox_charge_hold"), false, false);
         EFFECT_FOLLOW(agent, Hash40::new("fox_blaster_shot"), Hash40::new("top"), 0, 8.3, 9.5, 0, 0, 0, 2, true);
+        EFFECT(agent, Hash40::new("sys_muzzleflash"), Hash40::new("top"), 0, 8.3, 10.5, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 1, 0.12, 0.6);
     }
     frame(agent.lua_state_agent, 5.0);
     if is_excute(agent) {
@@ -105,6 +118,8 @@ unsafe extern "C" fn effect_specialairnloop_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("fox_charge_hold"), false, false);
         EFFECT_FOLLOW(agent, Hash40::new("fox_blaster_shot"), Hash40::new("top"), 0, 9.8, 10, 0, 0, 0, 2, true);
+        EFFECT(agent, Hash40::new("sys_muzzleflash"), Hash40::new("top"), 0, 9.8, 11, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 1, 0.12, 0.6);
     }
 }
 
@@ -161,6 +176,8 @@ unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
     loop {
         if is_excute(agent) {
             EFFECT_FOLLOW(agent, Hash40::new("sys_damage_fire"), Hash40::new("bust"), 0, 0, 0, 0, 0, 0, 1.8, true);
+            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 7, -5, 0, 0, 0, 1.1, true);
+            LAST_EFFECT_SET_COLOR(agent, 1, 0.45, 0.1);
         }
         wait(agent.lua_state_agent, 3.0);
     }
@@ -174,6 +191,8 @@ unsafe extern "C" fn effect_specialairs_c2(agent: &mut L2CAgentBase) {
     loop {
         if is_excute(agent) {
             EFFECT_FOLLOW(agent, Hash40::new("sys_damage_fire"), Hash40::new("bust"), 0, 0, 0, 0, 0, 0, 1.5, true);
+            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 7, -5, 0, 0, 0, 1.1, true);
+            LAST_EFFECT_SET_COLOR(agent, 1, 0.45, 0.1);
         }
         wait(agent.lua_state_agent, 3.0);
     }
@@ -216,7 +235,16 @@ unsafe extern "C" fn effect_specialsend_c2(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 12.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 5, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 5, 0, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(agent.lua_state_agent, 14.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("sys_damage_fire"), false, true);
+        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_muzzleflash"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1.8, 0, 0, 0, 360, 360, 360, true);
+        LAST_EFFECT_SET_COLOR(agent, 1, 0.5, 0.15);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
+        COL_NORMAL(agent);
     }
 }
 
@@ -271,11 +299,24 @@ unsafe extern "C" fn effect_specials_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_illusion_p"), Hash40::new("top"), 0, 2.5, 0, -25, 0, 0, 1, true);
     }
+    for i in 0..4 {
+        if is_excute(agent) {
+            EFFECT(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 3.5 + i as f32, -6, 155, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
+            LAST_EFFECT_SET_COLOR(agent, 0.1, 0.2, 0.65);
+            LAST_EFFECT_SET_ALPHA(agent, 0.8);
+        }
+        wait(agent.lua_state_agent, 2.0);
+    }
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("fox_illusion_start"), Hash40::new("top"), 0, 5, 5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
         LAST_EFFECT_SET_RATE(agent, 1.5);
         EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 5, 5, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, true);
+        FLASH(agent, 0.6, 0.8, 1, 0.6);
+    }
+    frame(agent.lua_state_agent, 6.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
     }
 }
 
@@ -329,6 +370,12 @@ unsafe extern "C" fn game_specialsend_c3(agent: &mut L2CAgentBase) {
 
 // Wolf Flash, finishing: effects.
 unsafe extern "C" fn effect_specialsend_c3(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 2.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, 0, 90, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.1, 0.2, 0.65);
+    }
     frame(agent.lua_state_agent, 3.0);
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("fox_illusion_start"), Hash40::new("top"), 0, 7, 5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
@@ -353,6 +400,8 @@ unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_flying_trail"), Hash40::new("waist"), -5, 0, 0, 90, 0, 90, 1.5, true);
+        EFFECT(agent, Hash40::new("sys_muzzleflash"), Hash40::new("waist"), -7, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_v_smoke_a"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
     }
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
@@ -478,6 +527,7 @@ unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
 // Flying Fox, bouncing: effects.
 unsafe extern "C" fn effect_specialhibound_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("fox_flying_trail"), false, true);
         LANDING_EFFECT(agent, Hash40::new("sys_landing_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, false);
     }
 }
@@ -491,9 +541,20 @@ unsafe extern "C" fn effect_specialhibound_c3(agent: &mut L2CAgentBase) {
 
 // Flying Fox, landing: effects.
 unsafe extern "C" fn effect_specialhilanding_c2(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("fox_flying_trail"), false, true);
+    }
     frame(agent.lua_state_agent, 2.0);
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
+    }
+}
+
+// Flying Fox, falling: trail stops, smoke puff.
+unsafe extern "C" fn effect_specialhifall_c2(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("fox_flying_trail"), false, true);
+        EFFECT(agent, Hash40::new("sys_bound_smoke"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
     }
 }
 
@@ -544,6 +605,12 @@ unsafe extern "C" fn game_speciallwend_c3(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn effect_speciallwstart_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_ref_start"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1.5, false);
+    }
+    frame(agent.lua_state_agent, 3.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
+        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 6.5, 0, 0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_RATE(agent, 1.5);
     }
 }
 
@@ -638,6 +705,8 @@ unsafe extern "C" fn effect_speciallwhit_c3(agent: &mut L2CAgentBase) {
         EFFECT_OFF_KIND(agent, Hash40::new("fox_ref_loop"), true, true);
         EFFECT_FOLLOW(agent, Hash40::new("fox_ref_ref"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1.5, true);
         LAST_EFFECT_SET_RATE(agent, 2.0);
+        EFFECT(agent, Hash40::new("sys_muzzleflash"), Hash40::new("top"), 0, 6, 4, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 1, 0.9, 0.2);
         EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
     }
     frame(agent.lua_state_agent, 5.0);
@@ -702,7 +771,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Up, "effect_specialhi", 2 => effect_specialhi_c2, 3 => effect_specialhi_c3);
     config::custom_acmd!(agent, Special::Up, "effect_specialhibound", 2 => effect_specialhibound_c2, 3 => effect_specialhibound_c3);
     config::custom_acmd!(agent, Special::Up, "effect_specialhilanding", 2 => effect_specialhilanding_c2, 3 => effect_specialhinone);
-    config::custom_acmd!(agent, Special::Up, "effect_specialhifall", 2 => effect_specialhinone, 3 => effect_specialhinone);
+    config::custom_acmd!(agent, Special::Up, "effect_specialhifall", 2 => effect_specialhifall_c2, 3 => effect_specialhinone);
     config::custom_acmd!(agent, Special::Down, "game_speciallwstart", 2 => game_speciallwstart_c2, 3 => game_speciallwstart_c3);
     config::custom_acmd!(agent, Special::Down, "game_specialairlwstart", 2 => game_speciallwstart_c2, 3 => game_speciallwstart_c3);
     config::custom_acmd!(agent, Special::Down, "effect_speciallwstart", 2 => effect_speciallwstart_c2, 3 => effect_speciallwstart_c3);

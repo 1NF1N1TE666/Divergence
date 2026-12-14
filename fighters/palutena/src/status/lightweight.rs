@@ -130,6 +130,7 @@ unsafe extern "C" fn light_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
 unsafe extern "C" fn light_end(fighter: &mut L2CFighterCommon) -> L2CValue {
     macros::EFFECT_OFF_KIND(fighter, Hash40::new("sys_spirits_up"), false, false);
     macros::EFFECT_OFF_KIND(fighter, Hash40::new("sys_item_get"), false, false);
+    macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_wand_light_trace"), false, false);
     0.into()
 }
 
@@ -137,6 +138,8 @@ unsafe extern "C" fn light_end(fighter: &mut L2CFighterCommon) -> L2CValue {
 // (LightweightTwinkle) = palutena_escape_twinkle untinted every TWINKLE_EVERY frames, the same sparkle as Super
 // Speed's ready alarm (1NF1N1TE's pick, 2026-12-02; the cyan sys_status_speed_up flashes read as blinking)
 const TWINKLE_EVERY: i32 = 30;
+// buff trail shows above this speed
+const TRAIL_SPEED: f32 = 1.2;
 
 // every frame: counts down the buff, slowdown and cooldown
 pub unsafe extern "C" fn timers(fighter: &mut L2CFighterCommon) {
@@ -155,9 +158,17 @@ pub unsafe extern "C" fn timers(fighter: &mut L2CFighterCommon) {
         if state.buff % TWINKLE_EVERY == 0 {
             macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_escape_twinkle"), Hash40::new("top"), 0, 10, 0, 0, 0, 0, 1, true);
         }
+        // claude code: body trail while the buff carries her fast (Sm4sh portrait: light streaks in her wake)
+        let vx = speed(fighter).0;
+        if state.buff % 4 == 0 && vx.abs() > TRAIL_SPEED {
+            let back = vx * PostureModule::lr(boma) > 0.0;
+            macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 9, if back {-4} else {4}, 0, if back {180} else {0}, 0, 1.0, true);
+            macros::LAST_EFFECT_SET_COLOR(fighter, 0.3, 0.95, 1.0);
+        }
         state.buff -= 1;
         DamageModule::set_damage_mul(boma, if state.buff > 0 {DAMAGE_MUL} else {1.0});
         if state.buff == 0 {
+            macros::EFFECT(fighter, Hash40::new("sys_bound_smoke"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
             state.slow = SLOW;
         }
     } else if state.slow > 0 {

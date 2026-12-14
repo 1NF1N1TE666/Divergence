@@ -169,6 +169,8 @@ unsafe extern "C" fn effect_specialn2_c3(agent: &mut L2CAgentBase) {
     frame(lua_state, 18.0);
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("yoshi_tamagoumi_smoke"), Hash40::new("top"), 0, 8, -5, 0, 0, 0, 1.8, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 3, -3, 0, 180, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 6, -5, 0, 180, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
@@ -383,7 +385,12 @@ unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 3.0);
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_h"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, 5, -90, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, 5, 90, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 9, -3, 90, 0, 0, 0.8, true);
+    }
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 7, 1, 90, 0, 0, 1, true);
     }
     frame(lua_state, 7.0);
     if is_excute(agent) {
@@ -529,9 +536,15 @@ unsafe extern "C" fn game_specialairlw_c3(agent: &mut L2CAgentBase) {
 
 // effects of the Crushing custom drop, the burst at height y
 unsafe fn crushing_drop(agent: &mut L2CAgentBase, y: f32) {
+    let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("yoshi_hip_drop_pink"), Hash40::new("top"), 0.0, y, 0.0, 0, 0, 0, 1, true);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, -8, 90, 0, 0, 1, true);
+    }
+    for _ in 0..15 {
+        if is_excute(agent) {
+            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, -8, -90, 0, 0, 1, true);
+        }
+        wait(lua_state, 4.0);
     }
 }
 
@@ -559,6 +572,15 @@ unsafe extern "C" fn effect_specialairlw_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 19.0);
     crushing_drop(agent, 4.0);
+}
+
+// Down special landing, custom 3: effects.
+unsafe extern "C" fn effect_speciallwlanding_c3(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_landing_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 3, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
+    }
 }
 
 // Down special, custom 3: sounds.
@@ -633,5 +655,6 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "effect_specialairlw", 3 => effect_specialairlw_c3);
     config::custom_acmd!(agent, Special::Down, "sound_speciallw", 3 => sound_speciallw_c3);
     config::custom_acmd!(agent, Special::Down, "game_speciallwlanding", 2 => game_speciallwlanding_c2, 3 => game_speciallwlanding_c3, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Down, "effect_speciallwlanding", 3 => effect_speciallwlanding_c3);
     config::custom_acmd!(agent, Special::Down, "sound_speciallwlanding", 3 => sound_speciallwlanding_c3);
 }

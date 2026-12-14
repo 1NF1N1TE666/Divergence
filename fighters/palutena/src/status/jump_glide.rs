@@ -75,6 +75,9 @@ unsafe extern "C" fn glide_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     *glide(boma) = Glide { phase: Phase::Start, timer: 0, speed: LAUNCH_X, gliding: false };
     HELPLESS[entry(boma)] = false;
     start_motion(fighter, false);
+    macros::EFFECT(fighter, Hash40::new("sys_smash_flash"), Hash40::new("stick"), 0, 8.5, 3, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_wand_light_trace"), Hash40::new("stick"), 0, 8.65, 0, 0, 0, 0, 1, true);
+    EffectModule::enable_sync_init_pos_last(boma);
     fighter.sub_shift_status_main(L2CValue::Ptr(glide_main_loop as *const () as _))
 }
 
@@ -93,6 +96,11 @@ unsafe extern "C" fn glide_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
             *state = Glide { phase: Phase::Glide, timer: 0, speed: LAUNCH_X, gliding: false };
             MotionModule::change_motion(boma, Hash40::new(if ground {"special_hi2"} else {"special_air_hi2"}), 0.0, 1.0, false, 0.0, false, false);
             launch(fighter, LAUNCH_X * lr, if ground {LAUNCH_Y_GROUND} else {LAUNCH_Y_AIR});
+            macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_wand_light_trace"), false, false);
+            macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_wand_light_trace"), Hash40::new("footr"), 0, 0, 0, 0, 0, 0, 1.3, true);
+            EffectModule::enable_sync_init_pos_last(boma);
+            macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_wand_light_trace"), Hash40::new("footl"), 0, 0, 0, 0, 0, 0, 1.3, true);
+            EffectModule::enable_sync_init_pos_last(boma);
         }
         return 0.into();
     }
@@ -118,6 +126,10 @@ unsafe extern "C" fn glide_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
                 state.speed -= ACCEL;
             }
             state.speed = state.speed.clamp(MIN_X, MAX_X);
+            // claude code: feathers shed from her wings behind her while gliding (her smashes' palutena_feather, 0.6)
+            if state.timer % 12 == 1 {
+                macros::EFFECT(fighter, Hash40::new("palutena_feather"), Hash40::new("top"), 0, 14, -5, 0, 0, 0, 0.6, 0, 2, 2, 0, 0, 0, true);
+            }
             sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_STOP, state.speed * lr, 0.0);
             if !state.gliding && speed(fighter).1 <= 0.0 {
                 state.gliding = true;
@@ -126,6 +138,8 @@ unsafe extern "C" fn glide_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
             if state.timer >= GLIDE {
                 *state = Glide { phase: Phase::End, timer: 0, speed: state.speed, gliding: true };
                 MotionModule::change_motion(boma, Hash40::new("special_hi2_end"), 0.0, 1.0, false, 0.0, false, false);
+                macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_wand_light_trace"), false, false);
+                macros::EFFECT(fighter, Hash40::new("sys_bound_smoke"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
                 let gravity = WorkModule::get_param_float(boma, hash40("air_accel_y"), 0);
                 let fall = WorkModule::get_param_float(boma, hash40("air_speed_y_stable"), 0);
                 set_gravity(fighter, gravity, fall);
@@ -146,6 +160,7 @@ unsafe extern "C" fn glide_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
 // status end: clears the glide state
 unsafe extern "C" fn glide_end(fighter: &mut L2CFighterCommon) -> L2CValue {
     macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_final_gliderjump"), false, false);
+    macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_wand_light_trace"), false, false);
     0.into()
 }
 

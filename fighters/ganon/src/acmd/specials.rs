@@ -247,15 +247,28 @@ unsafe extern "C" fn game_specialairnturn_blade(agent: &mut L2CAgentBase) {
     }
 }
 
-// effect for the Thrust custom's blast, placed from the left arm
-unsafe fn thrust_blast(agent: &mut L2CAgentBase, rot_y: f32, scale: f32) {
+// the Thrust custom's blast spot (left arm) in top space
+unsafe fn thrust_spot(agent: &mut L2CAgentBase) -> (f32, f32) {
     let boma = agent.boma();
     let spot = &mut Vector3f { x: 0.0, y: 0.0, z: 0.0 };
     ModelModule::joint_global_position_with_offset(boma, Hash40::new("arml"), &Vector3f { x: 1.5, y: 0.0, z: 0.0 }, spot, true);
     let size = PostureModule::scale(boma);
-    let y = (spot.y - PostureModule::pos_y(boma)) / size;
-    let z = (spot.x - PostureModule::pos_x(boma)) * PostureModule::lr(boma) / size;
+    ((spot.y - PostureModule::pos_y(boma)) / size, (spot.x - PostureModule::pos_x(boma)) * PostureModule::lr(boma) / size)
+}
+
+// effect for the Thrust custom's blast, placed from the left arm
+unsafe fn thrust_blast(agent: &mut L2CAgentBase, rot_y: f32, scale: f32) {
+    let (y, z) = thrust_spot(agent);
     EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken"), Hash40::new("top"), 0, y, z, 0, rot_y, 0, scale, true);
+}
+
+// the Thrust blast's extra layers: purple thunder burst, white wind ring, purple-white body flash
+unsafe fn thrust_burst(agent: &mut L2CAgentBase, rot_y: f32) {
+    let (y, z) = thrust_spot(agent);
+    EFFECT(agent, Hash40::new("ganon_raijin_bomb"), Hash40::new("top"), 0, y, z, 0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, true);
+    EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_impact"), Hash40::new("top"), 0, y, z, 0, rot_y, 0, 2.0, true);
+    EFFECT(agent, Hash40::new("ganon_attack_elec"), Hash40::new("top"), 0, y, z, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 0, true);
+    FLASH(agent, 1, 1, 0.392, 0.392);
 }
 
 // Neutral special, Thrust custom: hitboxes and timing.
@@ -408,11 +421,25 @@ unsafe extern "C" fn effect_specialn_blade(agent: &mut L2CAgentBase) {
     frame(lua_state, 70.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_impact"), Hash40::new("top"), 0, 10.5, 29, 0, 0, 0, 1.2, true);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10.5, 8, 0, 0, 0, 1.2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10.5, 24, 0, 180, 0, 1.2, true);
         LAST_EFFECT_SET_COLOR(agent, 1.0, 0.25, 0.2);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 12.5, 24, 0, 180, 0, 0.9, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
         EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken"), Hash40::new("top"), 0, 10.5, 27.5, 0, -10, 0, 0.5, true);
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         LAST_EFFECT_SET_RATE(agent, 0.7);
+    }
+    frame(lua_state, 71.0);
+    if is_excute(agent) {
+        FLASH(agent, 1, 1, 0.392, 0.392);
+    }
+    frame(lua_state, 72.0);
+    if is_excute(agent) {
+        FLASH(agent, 0.314, 0, 0.706, 0.353);
+    }
+    frame(lua_state, 73.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
     }
     frame(lua_state, 80.0);
     if is_excute(agent) {
@@ -439,16 +466,38 @@ unsafe extern "C" fn effect_specialn_thrust(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("sys_shield_smoke"), false, true);
     }
+    frame(lua_state, 44.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_elec"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 0.8, true);
+    }
+    frame(lua_state, 56.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_elec"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 1.0, true);
+    }
     frame(lua_state, 64.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken_hold"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 0.7, true);
     }
     frame(lua_state, 70.0);
     if is_excute(agent) {
-        thrust_blast(agent, -10.0, 2.4);
+        thrust_blast(agent, -10.0, 1.4);
         LAST_EFFECT_SET_RATE(agent, 1.3);
+        thrust_burst(agent, -10.0);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         LAST_EFFECT_SET_RATE(agent, 0.7);
+    }
+    frame(lua_state, 71.0);
+    if is_excute(agent) {
+        FLASH(agent, 0.314, 0, 0.706, 0.353);
+    }
+    frame(lua_state, 72.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+    frame(lua_state, 76.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_purple"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 0.9, true);
     }
 }
 
@@ -613,11 +662,25 @@ unsafe extern "C" fn effect_specialnturn_blade(agent: &mut L2CAgentBase) {
     frame(lua_state, 70.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_impact"), Hash40::new("top"), 0, 10.5, -24, 0, 180, 0, 1.2, true);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10.5, -8, 0, 180, 0, 1.2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10.5, -24, 0, 0, 0, 1.2, true);
         LAST_EFFECT_SET_COLOR(agent, 1.0, 0.25, 0.2);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 12.5, -24, 0, 0, 0, 0.9, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
         EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken"), Hash40::new("top"), 0, 10.5, -23.5, 0, 170, 0, 0.5, true);
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         LAST_EFFECT_SET_RATE(agent, 0.7);
+    }
+    frame(lua_state, 71.0);
+    if is_excute(agent) {
+        FLASH(agent, 1, 1, 0.392, 0.392);
+    }
+    frame(lua_state, 72.0);
+    if is_excute(agent) {
+        FLASH(agent, 0.314, 0, 0.706, 0.353);
+    }
+    frame(lua_state, 73.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
     }
     frame(lua_state, 80.0);
     if is_excute(agent) {
@@ -644,16 +707,38 @@ unsafe extern "C" fn effect_specialnturn_thrust(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("sys_shield_smoke"), false, true);
     }
+    frame(lua_state, 44.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_elec"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 0.8, true);
+    }
+    frame(lua_state, 56.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_elec"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 1.0, true);
+    }
     frame(lua_state, 64.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken_hold"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 0.7, true);
     }
     frame(lua_state, 70.0);
     if is_excute(agent) {
-        thrust_blast(agent, 170.0, 2.3);
+        thrust_blast(agent, 170.0, 1.35);
         LAST_EFFECT_SET_RATE(agent, 1.3);
+        thrust_burst(agent, 170.0);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         LAST_EFFECT_SET_RATE(agent, 0.7);
+    }
+    frame(lua_state, 71.0);
+    if is_excute(agent) {
+        FLASH(agent, 0.314, 0, 0.706, 0.353);
+    }
+    frame(lua_state, 72.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+    frame(lua_state, 76.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_purple"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 0.9, true);
     }
 }
 
@@ -808,9 +893,22 @@ unsafe extern "C" fn effect_specialairn_blade(agent: &mut L2CAgentBase) {
     frame(lua_state, 70.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_impact"), Hash40::new("top"), 0, 13, 24, 0, 0, 0, 1.2, true);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 13, 8, 0, 0, 0, 1.2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 13, 20, 0, 180, 0, 1.2, true);
         LAST_EFFECT_SET_COLOR(agent, 1.0, 0.25, 0.2);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 15.0, 20, 0, 180, 0, 0.9, true);
         EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken"), Hash40::new("top"), 0, 12.5, 22.5, 0, -10, 0, 0.5, true);
+    }
+    frame(lua_state, 71.0);
+    if is_excute(agent) {
+        FLASH(agent, 1, 1, 0.392, 0.392);
+    }
+    frame(lua_state, 72.0);
+    if is_excute(agent) {
+        FLASH(agent, 0.314, 0, 0.706, 0.353);
+    }
+    frame(lua_state, 73.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
     }
     frame(lua_state, 80.0);
     if is_excute(agent) {
@@ -831,14 +929,36 @@ unsafe extern "C" fn effect_specialairn_thrust(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken_flash"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 0.7, true);
     }
+    frame(lua_state, 44.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_elec"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 0.8, true);
+    }
+    frame(lua_state, 56.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_elec"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 1.0, true);
+    }
     frame(lua_state, 64.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken_hold"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 0.7, true);
     }
     frame(lua_state, 70.0);
     if is_excute(agent) {
-        thrust_blast(agent, -10.0, 2.4);
+        thrust_blast(agent, -10.0, 1.4);
         LAST_EFFECT_SET_RATE(agent, 1.3);
+        thrust_burst(agent, -10.0);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 71.0);
+    if is_excute(agent) {
+        FLASH(agent, 0.314, 0, 0.706, 0.353);
+    }
+    frame(lua_state, 72.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+    frame(lua_state, 76.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_purple"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 0.9, true);
     }
 }
 
@@ -959,9 +1079,22 @@ unsafe extern "C" fn effect_specialairnturn_blade(agent: &mut L2CAgentBase) {
     frame(lua_state, 70.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_impact"), Hash40::new("top"), 0, 12.5, -23, 0, 180, 0, 1.2, true);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 12.5, -8, 0, 180, 0, 1.2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 12.5, -20, 0, 0, 0, 1.2, true);
         LAST_EFFECT_SET_COLOR(agent, 1.0, 0.25, 0.2);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 14.5, -20, 0, 0, 0, 0.9, true);
         EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken"), Hash40::new("top"), 0, 12.5, -22.5, 0, 170, 0, 0.5, true);
+    }
+    frame(lua_state, 71.0);
+    if is_excute(agent) {
+        FLASH(agent, 1, 1, 0.392, 0.392);
+    }
+    frame(lua_state, 72.0);
+    if is_excute(agent) {
+        FLASH(agent, 0.314, 0, 0.706, 0.353);
+    }
+    frame(lua_state, 73.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
     }
     frame(lua_state, 80.0);
     if is_excute(agent) {
@@ -982,14 +1115,36 @@ unsafe extern "C" fn effect_specialairnturn_thrust(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken_flash"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 0.7, true);
     }
+    frame(lua_state, 44.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_elec"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 0.8, true);
+    }
+    frame(lua_state, 56.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_elec"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 1.0, true);
+    }
     frame(lua_state, 64.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken_hold"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 0.7, true);
     }
     frame(lua_state, 70.0);
     if is_excute(agent) {
-        thrust_blast(agent, 170.0, 2.3);
+        thrust_blast(agent, 170.0, 1.35);
         LAST_EFFECT_SET_RATE(agent, 1.3);
+        thrust_burst(agent, 170.0);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 71.0);
+    if is_excute(agent) {
+        FLASH(agent, 0.314, 0, 0.706, 0.353);
+    }
+    frame(lua_state, 72.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+    frame(lua_state, 76.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_purple"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 0.9, true);
     }
 }
 
@@ -1370,6 +1525,8 @@ unsafe extern "C" fn effect_specialairsstart_wave(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken_hold"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 1, true);
+        LAST_EFFECT_SET_RATE(agent, 1.3);
         EFFECT_FOLLOW(agent, Hash40::new("ganon_engokua_flash"), Hash40::new("havel"), 0, 0, 0, -0.28609, -45, 25, 0.7, true);
         EffectModule::enable_sync_init_pos_last(boma);
     }
@@ -1394,6 +1551,19 @@ unsafe extern "C" fn effect_specials_wave(agent: &mut L2CAgentBase) {
     frame(lua_state, 40.0);
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("ganon_attack_purple"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 2, 9, 270, 0, 0, 1.4, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.1, 0.3);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 2, 13, 270, 0, 0, 1.6, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.1, 0.3);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 2, 17, 270, 0, 0, 1.4, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.1, 0.3);
+    }
+    frame(lua_state, 42.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 2, 11, 270, 0, 0, 1.4, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.1, 0.3);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 2, 15, 270, 0, 0, 1.4, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.1, 0.3);
     }
 }
 
@@ -1407,11 +1577,21 @@ unsafe extern "C" fn effect_specialairs_wave(agent: &mut L2CAgentBase) {
     frame(lua_state, 5.0);
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("ganon_attack_purple"), Hash40::new("havel"), 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 2, 9, 270, 0, 0, 1.4, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.1, 0.3);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 2, 13, 270, 0, 0, 1.6, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.1, 0.3);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 2, 17, 270, 0, 0, 1.4, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.1, 0.3);
     }
     frame(lua_state, 7.0);
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("ganon_engokua"), true, true);
         EFFECT(agent, Hash40::new("ganon_engokua"), Hash40::new("throw"), 0, 0, 0, 0, 0, 0, 1.35, 0, 0, 0, 0, 0, 0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 2, 11, 270, 0, 0, 1.4, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.1, 0.3);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 2, 15, 270, 0, 0, 1.4, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.1, 0.3);
     }
 }
 
@@ -1431,17 +1611,28 @@ unsafe extern "C" fn effect_specialsstart_chain(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 16.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 11, 0, 0, 180, 0, 1.2, true);
         EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_impact"), Hash40::new("top"), 0, 12, 27, 0, 0, 0, 1.25, true);
         LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 11, 0, 0, 180, 0, 1.2, true);
         EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_impact"), Hash40::new("top"), 0, 12, 27, 0, 0, 0, 1.25, true);
         FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), 2, 0, 0, 0, 0, 0, 1, 2, 0, 4, 0, 0, 0, false);
     }
+    frame(lua_state, 23.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 11, 0, 0, 180, 0, 1.2, true);
+    }
     frame(lua_state, 25.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 11, 0, 0, 180, 0, 1.2, true);
         FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), 2, 0, 0, 0, 0, 0, 1, 2, 0, 4, 0, 0, 0, false);
+    }
+    frame(lua_state, 28.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 11, 0, 0, 180, 0, 1.2, true);
     }
     frame(lua_state, 30.0);
     if is_excute(agent) {
@@ -1464,12 +1655,26 @@ unsafe extern "C" fn effect_specialairsstart_chain(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 16.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 11, 0, 0, 180, 0, 1.2, true);
         EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_impact"), Hash40::new("top"), 0, 12, 27, 0, 0, 0, 1.25, true);
         EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 11, 0, 0, 180, 0, 1.2, true);
         EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_impact"), Hash40::new("top"), 0, 12, 27, 0, 0, 0, 1.25, true);
+    }
+    frame(lua_state, 23.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 11, 0, 0, 180, 0, 1.2, true);
+    }
+    frame(lua_state, 25.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 11, 0, 0, 180, 0, 1.2, true);
+    }
+    frame(lua_state, 28.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 11, 0, 0, 180, 0, 1.2, true);
     }
 }
 
@@ -1735,9 +1940,25 @@ unsafe extern "C" fn effect_specialhi_fists(agent: &mut L2CAgentBase) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_engokua_flash"), Hash40::new("haver"), 0, 0, 0, 0, -45, 25, 1.5, true);
         LAST_EFFECT_SET_RATE(agent, 1.5);
     }
+    frame(lua_state, 34.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_impact"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.4, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 12, 0, 90, 0, 0, 1.2, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.6, 0.1, 1.0);
+    }
     frame(lua_state, 35.0);
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("ganon_engokua_flash"), false, true);
+    }
+    frame(lua_state, 36.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 12, 0, 90, 0, 0, 1.2, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.6, 0.1, 1.0);
+    }
+    frame(lua_state, 38.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 12, 0, 90, 0, 0, 1.0, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.6, 0.1, 1.0);
     }
 }
 
@@ -1747,6 +1968,8 @@ unsafe extern "C" fn effect_specialhi_vault(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 8.0);
     if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
+        LAST_EFFECT_SET_COLOR(agent, 0.1, 0.95, 0.8);
         EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 12.0);
@@ -2149,7 +2372,6 @@ unsafe extern "C" fn effect_speciallw_dropkick(agent: &mut L2CAgentBase) {
     frame(lua_state, 12.0);
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 15, 15, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
-        LAST_EFFECT_SET_COLOR(agent, 2, 0.5, 1);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
@@ -2160,11 +2382,19 @@ unsafe extern "C" fn effect_speciallw_dropkick(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 4, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
+    let mut n = 0;
     loop {
         if is_excute(agent) {
             FOOT_EFFECT(agent, Hash40::new("sys_sliding_smoke"), Hash40::new("top"), 4, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         }
-        wait(lua_state, 6.0);
+        for _ in 0..2 {
+            if n < 6 && is_excute(agent) {
+                EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 7, 0, 0, 180, 0, 1.3, true);
+                LAST_EFFECT_SET_COLOR(agent, 0.15, 0.32, 1.0);
+            }
+            n += 1;
+            wait(lua_state, 3.0);
+        }
     }
 }
 
@@ -2190,11 +2420,19 @@ unsafe extern "C" fn effect_speciallw_assault(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 4, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
+    let mut n = 0;
     loop {
         if is_excute(agent) {
             FOOT_EFFECT(agent, Hash40::new("sys_sliding_smoke"), Hash40::new("top"), 4, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         }
-        wait(lua_state, 6.0);
+        for _ in 0..2 {
+            if n < 6 && is_excute(agent) {
+                EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 7, 0, 0, 180, 0, 1.3, true);
+                LAST_EFFECT_SET_COLOR(agent, 1.0, 0.1, 0.3);
+            }
+            n += 1;
+            wait(lua_state, 3.0);
+        }
     }
 }
 
@@ -2205,12 +2443,19 @@ unsafe extern "C" fn effect_specialairlw_dropkick(agent: &mut L2CAgentBase) {
     frame(lua_state, 12.0);
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 15, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
-        LAST_EFFECT_SET_COLOR(agent, 2, 0.5, 1);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_rekkikyaku_blue"), Hash40::new("kneel"), 12, -1.5, 0, 0, 0, 0, 0.85, true);
         EffectModule::enable_sync_init_pos_last(boma);
+    }
+    frame(lua_state, 16.0);
+    for _ in 0..8 {
+        if is_excute(agent) {
+            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 250, 0, 0, 1.3, true);
+            LAST_EFFECT_SET_COLOR(agent, 0.15, 0.32, 1.0);
+        }
+        wait(lua_state, 3.0);
     }
 }
 
@@ -2227,6 +2472,14 @@ unsafe extern "C" fn effect_specialairlw_assault(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_rekkikyaku_red"), Hash40::new("kneel"), 12, -1.5, 0, 0, 0, 0, 1, true);
         EffectModule::enable_sync_init_pos_last(boma);
+    }
+    frame(lua_state, 16.0);
+    for _ in 0..8 {
+        if is_excute(agent) {
+            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 250, 0, 0, 1.3, true);
+            LAST_EFFECT_SET_COLOR(agent, 1.0, 0.1, 0.3);
+        }
+        wait(lua_state, 3.0);
     }
 }
 

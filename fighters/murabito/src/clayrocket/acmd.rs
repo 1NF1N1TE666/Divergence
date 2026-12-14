@@ -56,6 +56,15 @@ unsafe extern "C" fn effect_fly_c2(agent: &mut L2CAgentBase) {
         EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("murabito_clayrocket_jet"), Hash40::new("top"), 0, -4, 0, 0, 0, 0, 0.8, true);
         EffectModule::enable_sync_init_pos_last(boma);
     }
+    if PostureModule::lr(boma) < 0.0 {
+        if is_excute(agent) {
+            LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_h"), Hash40::new("top"), -8, -2.5, 0, 0, -90, -90, 0.9, 0, 0, 0, 0, 0, 0, true);
+        }
+    } else {
+        if is_excute(agent) {
+            LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_h"), Hash40::new("top"), 8, -2.5, 0, 180, 90, -90, 0.9, 0, 0, 0, 0, 0, 0, true);
+        }
+    }
     for _ in 0..2 {
         wait(lua_state, 5.0);
         if WorkModule::is_flag(boma, *WEAPON_MURABITO_CLAYROCKET_INSTANCE_WORK_ID_FLAG_GROUND) {
@@ -74,6 +83,41 @@ unsafe extern "C" fn effect_fly_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("murabito_clayrocket_jet"), true, true);
         EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("murabito_clayrocket_jet"), Hash40::new("top"), 0, -5.5, 0, 0, 0, 0, 1.5, true);
+        EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("murabito_clayrocket_smoke"), Hash40::new("top"), 0, -5.5, 0, 0, 0, 0, 1.2, true);
+    }
+}
+
+// Flying, custom 3: effects. Pushy Rocket glows red-hot under a bigger jet (portrait).
+unsafe extern "C" fn effect_fly_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("murabito_clayrocket_jet"), Hash40::new("top"), 0, -5.5, 0, 0, 0, 0, 1.15, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        FLASH(agent, 1, 0.35, 0.1, 0.45);
+    }
+    if PostureModule::lr(boma) < 0.0 {
+        if is_excute(agent) {
+            LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_h"), Hash40::new("top"), -8, -2.5, 0, 0, -90, -90, 0.9, 0, 0, 0, 0, 0, 0, true);
+        }
+    } else {
+        if is_excute(agent) {
+            LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_h"), Hash40::new("top"), 8, -2.5, 0, 180, 90, -90, 0.9, 0, 0, 0, 0, 0, 0, true);
+        }
+    }
+    loop {
+        wait(lua_state, 5.0);
+        if WorkModule::is_flag(boma, *WEAPON_MURABITO_CLAYROCKET_INSTANCE_WORK_ID_FLAG_GROUND) {
+            if PostureModule::lr(boma) < 0.0 {
+                if is_excute(agent) {
+                    FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), -5, 0, 0, 180, -90, 90, 1, 0, 0, 0, 0, 0, 0, true);
+                }
+            } else {
+                if is_excute(agent) {
+                    FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), 5, 0, 0, 180, 90, -90, 1, 0, 0, 0, 0, 0, 0, true);
+                }
+            }
+        }
     }
 }
 
@@ -107,7 +151,7 @@ unsafe extern "C" fn game_scale_c3(agent: &mut L2CAgentBase) {
 // Ridden, custom 2: effects.
 unsafe extern "C" fn effect_ride_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, -4, 0, 0, 0, 0, 0.85, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("murabito_erase_smoke"), Hash40::new("top"), 0, -4, 0, 0, 0, 0, 0.85, 0, 0, 0, 0, 0, 0, true);
     }
 }
 
@@ -204,7 +248,7 @@ unsafe extern "C" fn sound_lodgedburst_c3(agent: &mut L2CAgentBase) {
 // installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "game_fly", 2 => game_fly_c2, 3 => game_fly_c3);
-    config::custom_acmd!(agent, Special::Side, "effect_fly", 2 => effect_fly_c2);
+    config::custom_acmd!(agent, Special::Side, "effect_fly", 2 => effect_fly_c2, 3 => effect_fly_c3);
     config::custom_acmd!(agent, Special::Side, "sound_fly", 3 => sound_fly_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Side, "game_fall", 3 => game_fall_c3);
     config::custom_acmd!(agent, Special::Side, "effect_fall", 2 => effect_fall_c2);

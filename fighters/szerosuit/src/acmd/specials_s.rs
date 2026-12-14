@@ -97,12 +97,14 @@ unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
                 EFFECT_FOLLOW(agent, Hash40::new("szerosuit_straight_max"), Hash40::new("top"), 0, 8, 12, 0, 0, 0, 0.8, true);
                 LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -4, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
             }
-            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 12, 0, 0, 0, 0.8, true);
+            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 12, 0, 180, 0, 0.8, true);
             if f == 23 {
                 LAST_EFFECT_SET_RATE(agent, 0.5);
             }
             if f < 28 {
-                EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 7, 0, 0, 0, 0, 0.8, true);
+                EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 7, 0, 0, 180, 0, 0.8, true);
+                LAST_EFFECT_SET_COLOR(agent, 0.25, 0.85, 1.0);
+                LAST_EFFECT_SET_ALPHA(agent, 0.8);
                 if f == 23 {
                     LAST_EFFECT_SET_RATE(agent, 0.5);
                 }

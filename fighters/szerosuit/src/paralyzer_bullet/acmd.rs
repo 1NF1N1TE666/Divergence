@@ -123,64 +123,55 @@ unsafe extern "C" fn effect_shoottame_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Electromagnetic Net: blue ball respawned bigger as it grows, then a burst of blue rays with purple lightning.
-unsafe extern "C" fn effect_shoot_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
+// Electromagnetic Net: crackling blue ball that grows and leaves sparks, bursts into rays and lightning, crackles, fizzles out.
+unsafe fn effect_net(agent: &mut L2CAgentBase, balls: [f32; 3], k: f32) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_net_ball"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_net_ball"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, balls[0], true);
+        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_net_crackle"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 0.8 * k, true);
     }
-    frame(lua_state, 10.0);
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_net_ball"), false, true);
-    }
-    frame(lua_state, 11.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_net_ball"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.1, true);
-    }
-    frame(lua_state, 13.0);
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_net_ball"), false, true);
-    }
-    frame(lua_state, 14.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_net_ball"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.5, true);
+    for f in [2.0, 4.0, 6.0, 8.0, 10.0, 11.0, 12.0, 13.0, 14.0, 16.0, 18.0] {
+        frame(lua_state, f);
+        if is_excute(agent) {
+            if f == 10.0 || f == 13.0 {
+                EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_net_ball"), false, true);
+            }
+            if f == 11.0 || f == 14.0 {
+                EFFECT_FOLLOW(agent, Hash40::new("szerosuit_net_ball"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, balls[if f == 11.0 { 1 } else { 2 }], true);
+            }
+            if f % 2.0 == 0.0 {
+                EFFECT(agent, Hash40::new("szerosuit_net_spark"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 0.8 * k, 1, 1, 1, 0, 0, 360, true);
+                LAST_EFFECT_SET_ALPHA(agent, 0.7);
+            }
+        }
     }
     frame(lua_state, 19.0);
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_net_ball"), false, true);
-        EFFECT(agent, Hash40::new("szerosuit_net_burst"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, true);
+        EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_net_crackle"), false, true);
+        EFFECT(agent, Hash40::new("szerosuit_net_burst"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, k, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("szerosuit_net_spark"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 2.5 * k, 0, 0, 0, 0, 0, 360, true);
+        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_net_crackle"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 2.2 * k, true);
+        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_net_crackle"), Hash40::new("top"), 0, 6.0 * k, 4.0 * k, 0, 0, 90, 1.4 * k, true);
+        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_net_crackle"), Hash40::new("top"), 0, -4.5 * k, -4.0 * k, 0, 0, -90, 1.4 * k, true);
+    }
+    frame(lua_state, 31.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_net_crackle"), false, true);
+        EFFECT(agent, Hash40::new("szerosuit_net_spark"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.5 * k, 2, 2, 2, 0, 0, 360, true);
+        EFFECT(agent, Hash40::new("szerosuit_net_spark"), Hash40::new("top"), 0, 6.0 * k, 4.0 * k, 0, 0, 0, 1.2 * k, 2, 2, 2, 0, 0, 360, true);
+        EFFECT(agent, Hash40::new("szerosuit_net_spark"), Hash40::new("top"), 0, -4.5 * k, -4.0 * k, 0, 0, 0, 1.2 * k, 2, 2, 2, 0, 0, 360, true);
     }
 }
 
-// Electromagnetic Net: blue ball respawned bigger as it grows, then a burst of blue rays with purple lightning.
+// Electromagnetic Net, uncharged.
+unsafe extern "C" fn effect_shoot_c3(agent: &mut L2CAgentBase) {
+    effect_net(agent, [1.0, 1.1, 1.5], 1.0);
+}
+
+// Electromagnetic Net, charged: bigger ball and burst.
 unsafe extern "C" fn effect_shoottame_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_net_ball"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.2, true);
-    }
-    frame(lua_state, 10.0);
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_net_ball"), false, true);
-    }
-    frame(lua_state, 11.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_net_ball"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.7, true);
-    }
-    frame(lua_state, 13.0);
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_net_ball"), false, true);
-    }
-    frame(lua_state, 14.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("szerosuit_net_ball"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 2.3, true);
-    }
-    frame(lua_state, 19.0);
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("szerosuit_net_ball"), false, true);
-        EFFECT(agent, Hash40::new("szerosuit_net_burst"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
-    }
+    effect_net(agent, [1.2, 1.7, 2.3], 1.3);
 }
 
 // installs this file's scripts

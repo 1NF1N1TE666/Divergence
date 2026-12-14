@@ -603,7 +603,8 @@ unsafe extern "C" fn effect_specialsstart_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 3.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_counter_flash"), Hash40::new("top"), 0, 9, 10, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_counter_flash"), Hash40::new("top"), 0, 9, 10, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pit_gouwan_dash_flash"), Hash40::new("havel"), -0.6, 0, 2.2, 0, 0, 0, 1.2, true);
     }
     frame(lua_state, 5.0);
     if is_excute(agent) {
@@ -640,7 +641,8 @@ unsafe extern "C" fn effect_specialairsstart_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 3.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_counter_flash"), Hash40::new("top"), 0, 9, 10, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_counter_flash"), Hash40::new("top"), 0, 9, 10, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pit_gouwan_dash_flash"), Hash40::new("havel"), -0.6, 0, 2.2, 0, 0, 0, 1.2, true);
     }
     frame(lua_state, 5.0);
     if is_excute(agent) {
@@ -665,14 +667,15 @@ unsafe extern "C" fn effect_specialsstart_c3(agent: &mut L2CAgentBase) {
     frame(lua_state, 8.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("pit_gouwan_dash"), Hash40::new("havel"), 0, 0, 3, -0.56881, -0.00054, 0.02846, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pit_gouwan_dash_flash"), Hash40::new("havel"), -0.6, 0, 2.2, 0, 0, 0, 1, true);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("pit_pump_line"), Hash40::new("havel"), 0, 0, 3, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pit_pump_line"), Hash40::new("top"), 0, 10, -5, 0, 180, 0, 1.2, true);
     }
     frame(lua_state, 16.0);
     if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, false);
     }
     for i in 0..6 {
         if i == 5 && is_excute(agent) {
@@ -703,10 +706,11 @@ unsafe extern "C" fn effect_specialairsstart_c3(agent: &mut L2CAgentBase) {
     frame(lua_state, 8.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("pit_gouwan_dash"), Hash40::new("havel"), 0, 0, 3, -0.56881, -0.00054, 0.02846, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pit_gouwan_dash_flash"), Hash40::new("havel"), -0.6, 0, 2.2, 0, 0, 0, 1, true);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("pit_pump_line"), Hash40::new("havel"), 0, 0, 3, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pit_pump_line"), Hash40::new("top"), 0, 10, -5, 0, 180, 0, 1.2, true);
     }
     frame(lua_state, 16.0);
     if is_excute(agent) {
@@ -782,6 +786,8 @@ unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
         EFFECT_FOLLOW(agent, Hash40::new("pit_rocket_aura"), Hash40::new("rot"), 0, 8, 0, 0, 0, 0, 1.7, true);
         EFFECT_FOLLOW(agent, Hash40::new("pit_fly_miracle_b"), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 1, true);
         EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT_FOLLOW(agent, Hash40::new("pit_ikaros_wing_flare"), Hash40::new("s_wingl1"), -3, 0, 1, 0, 0, 0, 1.3, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pit_ikaros_wing_flare"), Hash40::new("s_wingr1"), -3, 0, -1, 0, 0, 0, 1.3, true);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
@@ -790,6 +796,7 @@ unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 30.0);
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("pit_fly_miracle_b"), false, false);
+        EFFECT_OFF_KIND(agent, Hash40::new("pit_ikaros_wing_flare"), false, false);
     }
 }
 
@@ -805,8 +812,16 @@ unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
         EFFECT_FOLLOW(agent, Hash40::new("pit_fly_miracle_b"), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 1, true);
         EffectModule::enable_sync_init_pos_last(boma);
     }
+    for _ in 0..5 {
+        wait(lua_state, 6.0);
+        if is_excute(agent) {
+            EFFECT_FOLLOW(agent, Hash40::new("pit_wind"), Hash40::new("rot"), 0, 0, 0, -90, 0, 0, 1.1, true);
+            LAST_EFFECT_SET_ALPHA(agent, 0.7);
+        }
+    }
     frame(lua_state, 41.0);
     if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("pit_wind"), false, false);
         EFFECT_OFF_KIND(agent, Hash40::new("pit_fly_miracle_b"), false, false);
         EFFECT_OFF_KIND(agent, Hash40::new("pit_ikaros_wing_flare"), false, false);
     }
@@ -852,8 +867,8 @@ unsafe extern "C" fn effect_speciallwendr_c3(agent: &mut L2CAgentBase) {
 // Impact Orbitars: effects.
 unsafe extern "C" fn effect_speciallwhold_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("pit_impact"), Hash40::new("top"), 2, 10, 11, 0, 0, 0, 0.6, true);
-        EFFECT_FOLLOW(agent, Hash40::new("pit_impact"), Hash40::new("top"), 2, 10, -11, 0, 0, 0, 0.6, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pit_impact"), Hash40::new("top"), 2, 10, 11, 0, 0, 0, 0.8, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pit_impact"), Hash40::new("top"), 2, 10, -11, 0, 0, 0, 0.8, true);
     }
 }
 
@@ -868,7 +883,51 @@ unsafe extern "C" fn effect_speciallwhold_c3(agent: &mut L2CAgentBase) {
     }
 }
 
+// Piercing Bow, forward shot: Sm4sh's bigger flash and smoke, the arrow's sparkle at the bow.
+unsafe extern "C" fn effect_specialnfires_c2(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 2.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("pit_pa_hold_bow"), true, true);
+        EFFECT_OFF_KIND(agent, Hash40::new("pit_pa_hold_bow2"), true, true);
+        EFFECT(agent, Hash40::new("sys_flash"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("pit_pa_stick_arrow"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_h"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
+    }
+    if WorkModule::is_flag(boma, *FIGHTER_PIT_STATUS_SPECIAL_N_CHARGE_FLAG_CHARGE_MAX) {
+        if is_excute(agent) {
+            EFFECT(agent, Hash40::new("pit_pa_max_flash"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+            EFFECT(agent, Hash40::new("pit_pa_max"), Hash40::new("top"), 0, 10, 10, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        }
+    }
+}
+
+// Piercing Bow, upward shot: Sm4sh's bigger flash and smoke, the arrow's sparkle at the bow.
+unsafe extern "C" fn effect_specialnfirehi_c2(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 2.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("pit_pa_hold_bow"), true, true);
+        EFFECT_OFF_KIND(agent, Hash40::new("pit_pa_hold_bow2"), true, true);
+        EFFECT(agent, Hash40::new("sys_flash"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("pit_pa_stick_arrow"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_v"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
+    }
+    if WorkModule::is_flag(boma, *FIGHTER_PIT_STATUS_SPECIAL_N_CHARGE_FLAG_CHARGE_MAX) {
+        if is_excute(agent) {
+            EFFECT(agent, Hash40::new("pit_pa_max_flash"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+            EFFECT(agent, Hash40::new("pit_pa_max"), Hash40::new("top"), 0, 34, -1, 90, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        }
+    }
+}
+
 pub fn install(agent: &mut Agent) {
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialnfires", 2 => effect_specialnfires_c2);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialnfirehi", 2 => effect_specialnfirehi_c2);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnfires", 2 => effect_specialnfires_c2);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnfirehi", 2 => effect_specialnfirehi_c2);
     config::custom_acmd!(agent, Special::Neutral, "game_specialnstart", 2 => game_specialnstart_c2, 3 => game_specialnstart_c3);
     config::custom_acmd!(agent, Special::Neutral, "game_specialnholds", 2 => game_specialnhold_c2, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "game_specialnholdhi", 2 => game_specialnhold_c2, _ => acmd_stub);

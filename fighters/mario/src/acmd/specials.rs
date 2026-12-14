@@ -255,6 +255,10 @@ unsafe extern "C" fn effect_specials_shocking(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         LANDING_EFFECT_FLIP(agent, Hash40::new("sys_whirlwind_r"), Hash40::new("sys_whirlwind_l"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true, *EF_FLIP_NONE);
     }
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 8, 12, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 360, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.9, 0.3, 1.0);
+    }
     for _ in 0..3 {
         if is_excute(agent) {
             EFFECT(agent, Hash40::new("sys_damage_elec"), Hash40::new("top"), 0, 7, 10, 0, 0, 0, 1.3, 5, 5, 5, 0, 0, 0, true);
@@ -305,6 +309,10 @@ unsafe extern "C" fn effect_specialairs_shocking(agent: &mut L2CAgentBase) {
         LAST_EFFECT_SET_ALPHA(agent, 0.6);
     }
     frame(lua_state, 13.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 8, 12, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 360, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.9, 0.3, 1.0);
+    }
     for _ in 0..3 {
         if is_excute(agent) {
             EFFECT(agent, Hash40::new("sys_damage_elec"), Hash40::new("top"), 0, 7, 10, 0, 0, 0, 1.3, 5, 5, 5, 0, 0, 0, true);
@@ -588,7 +596,10 @@ unsafe extern "C" fn effect_specialhi_explosive(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 22.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 360, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.45, 0.1);
+        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, true);
     }
     frame(lua_state, 26.0);
     if is_excute(agent) {
@@ -619,7 +630,10 @@ unsafe extern "C" fn effect_specialairhi_explosive(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 22.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 360, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.45, 0.1);
+        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, true);
     }
     frame(lua_state, 26.0);
     if is_excute(agent) {

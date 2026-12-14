@@ -126,8 +126,8 @@ unsafe extern "C" fn explode_main(weapon: &mut L2CWeaponCommon) -> L2CValue {
     let boma = weapon.module_accessor;
     WorkModule::set_int(boma, BURST_FRAMES, *WEAPON_INSTANCE_WORK_ID_INT_LIFE);
     burst_link(weapon);
-    macros::EFFECT(weapon, Hash40::new("palutena_firework"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.1, 0, 0, 0, 0, 0, 0, true);
-    macros::EFFECT(weapon, Hash40::new("palutena_firework_spark"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.1, 0, 0, 0, 0, 0, 0, true);
+    macros::EFFECT(weapon, Hash40::new("palutena_firework"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, true);
+    macros::EFFECT(weapon, Hash40::new("palutena_firework_spark"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, true);
     macros::PLAY_SE(weapon, Hash40::new("se_palutena_special_l3_02"));
     weapon.fastshift(L2CValue::Ptr(explode_main_loop as *const () as _))
 }

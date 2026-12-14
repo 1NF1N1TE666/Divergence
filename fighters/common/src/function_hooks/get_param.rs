@@ -84,31 +84,15 @@ pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: 
     ].contains(&param_type) {
         return 3.0;
     }
-    // claude code: the footstool box (its size and the extra margin around it) is 1.2x as big
-    if param_hash == 0
-    && boma.is_fighter()
-    && [
-        hash40("tread_range_w"),
-        hash40("tread_range_h"),
-        hash40("tread_range_add_w"),
-        hash40("tread_range_add_h")
-    ].contains(&param_type) {
-        return ret * 1.2;
-    }
     // claude code: the game turns each jump height into a launch speed once, at load (0x6f21d0:
     // sqrt(2 x gravity x height) + gravity / 2), and jumps read that saved speed. slotted heights and
     // gravity differ by slot, so for every fighter with slotted params the speeds are worked out live
     // from the current values instead
     // claude code: an active Monado Art changes jump heights and gravity (modes.rs), so the speeds are
     // worked out live then too
-    // claude code: every jump height is 1.2x, so every fighter's speeds are worked out live
     if param_hash == 0
     && boma.is_fighter()
-    && [hash40("jump_y"), hash40("mini_jump_y"), hash40("jump_aerial_y")].contains(&param_type) {
-        return modes::monado_param(boma, param_type, ret * 1.2);
-    }
-    if param_hash == 0
-    && boma.is_fighter() {
+    && (config::has_params(boma.kind()) || modes::monado_rebuilds_jumps(boma)) {
         let height = [
             (hash40("jump_speed_y"), hash40("jump_y")),
             (hash40("mini_jump_speed_y"), hash40("mini_jump_y")),
@@ -132,6 +116,17 @@ pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: 
         let value = universal_param(param_type, ret, get).unwrap_or(ret);
         // claude code: an active Monado Art's movement multipliers (modes.rs)
         return modes::monado_param(boma, param_type, value);
+    }
+    // claude code: an inescapable hit (autolink or set knockback) zeroes the foe's SDI, ASDI and DI
+    // strength until its knockback ends (general_statuses/damage.rs)
+    if param_type == hash40("common")
+    && [
+        hash40("hit_stop_delay_flick_mul"),
+        hash40("hit_stop_delay_auto_mul"),
+        hash40("damage_fly_correction_max")
+    ].contains(&param_hash)
+    && crate::fighters::common::general_statuses::damage::is_inescapable(boma) {
+        return 0.0;
     }
     // claude code: Monado Arts' Shield art, on the common shield size and regen (modes.rs)
     if param_type == hash40("common")

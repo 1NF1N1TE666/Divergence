@@ -490,6 +490,13 @@ unsafe fn filter_common_request(boma: &mut BattleObjectModuleAccessor, status_ki
     // claude code: a tether latched onto a wall doesn't grab a ledge (general_statuses/lasso.rs)
     let status_kind = general_statuses::lasso::ledge_request(boma, status_kind)?;
     let status_kind = standard_grab_request(boma, status_kind);
+    // claude code: a platform cancel always lands in LANDING (platform_cancel, opff.rs)
+    let status_kind = if status_kind == *FIGHTER_STATUS_KIND_LANDING_LIGHT
+    && VarModule::is_flag(boma.object(), vars::common::instance::PLAT_CANCEL_LAND) {
+        *FIGHTER_STATUS_KIND_LANDING
+    } else {
+        status_kind
+    };
     // claude code: slippery ground moves (see slide_off_request)
     if let Ok(result) = slide_off_request(boma, status_kind) {
         return result;

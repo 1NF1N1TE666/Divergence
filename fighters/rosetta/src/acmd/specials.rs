@@ -320,10 +320,12 @@ unsafe extern "C" fn effect_specialhiend_c3(agent: &mut L2CAgentBase) {
     frame(lua_state, 8.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("rosetta_attack_arc"), Hash40::new("toel"), 5, -4, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("rosetta_twinkle"), Hash40::new("toel"), 0, 0, 0, 0, 0, 0, 1, true);
     }
     frame(lua_state, 33.0);
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("rosetta_attack_arc"), false, false);
+        EFFECT_OFF_KIND(agent, Hash40::new("rosetta_twinkle"), false, false);
     }
 }
 

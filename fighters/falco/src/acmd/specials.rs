@@ -75,7 +75,9 @@ unsafe extern "C" fn game_specialnloop_c3(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn effect_specialnloop_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("falco_shot_purple"), Hash40::new("top"), -1, 8, 3.5, 0, 0, 0, 1.3, true);
+        EFFECT_FOLLOW(agent, Hash40::new("falco_shot_purple"), Hash40::new("top"), -1, 8, 3.5, 0, 0, 0, 1.5, true);
+        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), -1, 8, 6, 0, 0, 0, 0.6, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.75, 0.35, 1);
         FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), -6, 0, 0, 0, 0, 0, 1.2, 3, 0, 3, 0, 0, 0, false);
     }
 }
@@ -84,7 +86,9 @@ unsafe extern "C" fn effect_specialnloop_c2(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn effect_specialairnloop_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("falco_shot_purple"), Hash40::new("top"), -1, 10, 5, 0, 0, 0, 1.3, true);
+        EFFECT_FOLLOW(agent, Hash40::new("falco_shot_purple"), Hash40::new("top"), -1, 10, 5, 0, 0, 0, 1.5, true);
+        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), -1, 10, 7.5, 0, 0, 0, 0.6, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.75, 0.35, 1);
     }
 }
 
