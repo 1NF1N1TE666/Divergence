@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<struct>
+  <list hash="param_special_hi">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="speed_x">0</float>
+      <float hash="speed_y">3</float>
+      <int hash="disable_landing_frame">30</int>
+      <float hash="fly_accel_x_stick">0.12</float>
+      <float hash="0x13337cb1ff">0.004</float>
+      <float hash="fly_speed_x_max">2.1</float>
+      <float hash="0x170ed70199">0.2</float>
+      <float hash="fly_brake_x">0.02</float>
+      <float hash="fly_accel_y_stick">0.17</float>
+      <float hash="0x132407a5bc">0.015</float>
+      <float hash="fly_speed_y_max">2.2</float>
+      <float hash="0x1719ac15da">0.015</float>
+      <float hash="fly_brake_y">0.04</float>
+      <float hash="0x132534c5b6">0.006</float>
+      <float hash="fly_fall_speed_y_max">0.8</float>
+      <float hash="0x1c53b2d25b">0.15</float>
+      <float hash="white_pikmin_weight_mul">0.7</float>
+      <float hash="violet_pikmin_weight_mul">1.2</float>
+      <float hash="damage_fall_probability">5</float>
+      <float hash="reflect_speed_mul_x">0.7</float>
+      <float hash="limit_frame">25</float>
+      <float hash="landing_frame_mul">0.05</float>
+      <float hash="recovery_frame">0.046</float>
+      <float hash="landing_frame">36</float>
+    </struct>
+    <struct index="2">
+      <float hash="speed_x">0</float>
+      <float hash="speed_y">1.4</float>
+      <int hash="disable_landing_frame">30</int>
+      <float hash="fly_accel_x_stick">0.02</float>
+      <float hash="0x13337cb1ff">0.001</float>
+      <float hash="fly_speed_x_max">1.65</float>
+      <float hash="0x170ed70199">0.03</float>
+      <float hash="fly_brake_x">0.02</float>
+      <float hash="fly_accel_y_stick">0.12</float>
+      <float hash="0x132407a5bc">0.002</float>
+      <float hash="fly_speed_y_max">1.2</float>
+      <float hash="0x1719ac15da">0.002</float>
+      <float hash="fly_brake_y">0.04</float>
+      <float hash="0x132534c5b6">0.001</float>
+      <float hash="fly_fall_speed_y_max">0.8</float>
+      <float hash="0x1c53b2d25b">0.02</float>
+      <float hash="white_pikmin_weight_mul">0.7</float>
+      <float hash="violet_pikmin_weight_mul">1.2</float>
+      <float hash="damage_fall_probability">5</float>
+      <float hash="reflect_speed_mul_x">0.7</float>
+      <float hash="limit_frame">100</float>
+      <float hash="landing_frame_mul">0.6</float>
+      <float hash="recovery_frame">0.4</float>
+      <float hash="landing_frame">40</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_n">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="special_n_offset_x">3</float>
+      <float hash="special_n_offset_y">0</float>
+    </struct>
+    <struct index="2">
+      <float hash="special_n_offset_x">3</float>
+      <float hash="special_n_offset_y">0</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_s">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="special_s_flick_throw_frame">4</int>
+      <float hash="special_s_offset_x">9</float>
+      <float hash="special_s_offset_y">-1</float>
+    </struct>
+    <struct index="2">
+      <int hash="special_s_flick_throw_frame">4</int>
+      <float hash="special_s_offset_x">9</float>
+      <float hash="special_s_offset_y">-1</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_lw">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="dummy">0</int>
+    </struct>
+    <struct index="2">
+      <int hash="dummy">0</int>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+</struct>

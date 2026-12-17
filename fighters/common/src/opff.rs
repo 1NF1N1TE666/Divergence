@@ -1,4 +1,3 @@
-// Common opff: stick flick counters, platform drops, platform cancel and aerial fastfall
 use super::*;
 
 // hdr: the two stick flick counters are based on HDR's (fighters/common/src/opff/other.rs)
@@ -23,7 +22,6 @@ pub extern "C" fn left_stick_flick_counter(fighter: &mut L2CFighterCommon) {
     }
 }
 
-// right stick flick counter
 pub extern "C" fn right_stick_flick_counter(fighter: &mut L2CFighterCommon) {
     unsafe {
         if fighter.right_stick_x() == 0.0 {
@@ -44,8 +42,6 @@ pub extern "C" fn right_stick_flick_counter(fighter: &mut L2CFighterCommon) {
     }
 }
 
-// aerial drop through a soft platform on hit. run and shield drops live in their status mains
-// (walk-dash-run-turn.rs, shield.rs)
 pub unsafe extern "C" fn pass_statuses(fighter: &mut L2CFighterCommon) {
     if fighter.is_status(*FIGHTER_STATUS_KIND_ATTACK_AIR)
     && AttackModule::is_infliction_status(fighter.module_accessor, *COLLISION_KIND_MASK_ALL)
@@ -55,10 +51,6 @@ pub unsafe extern "C" fn pass_statuses(fighter: &mut L2CFighterCommon) {
     }
 }
 
-// claude code: Brawl platform cancel, on every soft platform, out of JUMP, JUMP_AERIAL and FLY only.
-// a down flick while rising (exactly 3 frames: flick counter 0..2) is saved for the rest of the rise; the
-// frame the ECB's bottom reaches a soft platform, the fighter lands on it in LANDING (SJR given back).
-// snap method from the deleted dash_land
 pub unsafe extern "C" fn platform_cancel(fighter: &mut L2CFighterCommon) {
     let object = fighter.battle_object;
     let boma = fighter.module_accessor;
@@ -70,7 +62,6 @@ pub unsafe extern "C" fn platform_cancel(fighter: &mut L2CFighterCommon) {
         *FIGHTER_STATUS_KIND_JUMP_AERIAL,
         *FIGHTER_STATUS_KIND_FLY
     ]);
-    // the landing it forced is in: requests go back to normal
     if !is_rise_status {
         VarModule::off_flag(object, vars::common::instance::PLAT_CANCEL_LAND);
     }
@@ -88,7 +79,6 @@ pub unsafe extern "C" fn platform_cancel(fighter: &mut L2CFighterCommon) {
     if !VarModule::is_flag(object, vars::common::instance::PLAT_CANCEL_BUFFERED) {
         return;
     }
-    // the ECB's bottom swept over this frame's rise: a soft platform in that span is one it just reached
     let pos = *PostureModule::pos(boma);
     let bottom_y = pos.y + VarModule::get_float(object, vars::common::instance::ECB_BOTTOM_Y_OFFSET);
     let top = Vector2f::new(pos.x, bottom_y + 0.01);
@@ -107,14 +97,10 @@ pub unsafe extern "C" fn platform_cancel(fighter: &mut L2CFighterCommon) {
     StatusModule::set_situation_kind(boma, SituationKind(*SITUATION_KIND_GROUND), true);
     GroundModule::correct(boma, GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND));
     VarModule::off_flag(object, vars::common::instance::PLAT_CANCEL_BUFFERED);
-    // the LANDING_LIGHT the status main may ask for this frame is turned into LANDING (lua_bind_hook.rs)
     VarModule::on_flag(object, vars::common::instance::PLAT_CANCEL_LAND);
-    // a fresh SJR off the platform
-    VarModule::off_flag(object, vars::common::instance::SJR_USED);
     fighter.change_status(FIGHTER_STATUS_KIND_LANDING.into(), false.into());
 }
 
-// aerial fastfall on hit
 pub unsafe extern "C" fn attack_air_fastfall_hitfall(fighter: &mut L2CFighterCommon) {
     if fighter.is_situation(*SITUATION_KIND_AIR)
     && fighter.is_status(*FIGHTER_STATUS_KIND_ATTACK_AIR) 
@@ -142,6 +128,7 @@ pub unsafe fn sys_line_system_control_fighter_hook(fighter: &mut L2CFighterCommo
     general_statuses::down::forced_down(fighter);
     general_statuses::sdi_reset(fighter);
     general_statuses::shield::shield_respawn(fighter);
+    general_statuses::shield::inner_shield(fighter);
     function_hooks::lua_bind_hook::slide_off_ground_globals(fighter);
     ret
 }
@@ -155,7 +142,6 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
     }
 }
 
-// installs this file's hooks
 pub fn install() {
     skyline::nro::add_hook(nro_hook);
     smashline::Agent::new("fighter")
@@ -173,8 +159,9 @@ pub fn install() {
         .on_line(Main, general_statuses::damage::hitstun_z_drop)
         .on_line(Main, attack_air_fastfall_hitfall)
         .on_line(Main, general_statuses::damage::inescapable_reset)
-        .on_line(Main, general_statuses::landing::sjr_flags)
+        .on_line(Main, general_statuses::landing::sjr_jump_refund)
         .on_line(Main, modes::aura_fighter_frame)
+        .on_line(Main, mode_inputs::mode_input_frame)
         .on_line(Main, modes::monado_fighter_frame)
         .on_line(Main, modes::witch_fighter_frame)
         .on_line(Main, modes::crit_fighter_frame)

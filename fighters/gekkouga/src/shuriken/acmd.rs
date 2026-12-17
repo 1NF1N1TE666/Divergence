@@ -1,5 +1,3 @@
-// Greninja's shuriken: ACMD scripts for the custom versions.
-
 use super::*;
 use config::Special;
 
@@ -113,7 +111,6 @@ unsafe extern "C" fn sound_shuriken_shot_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Shifting Shuriken: tail plus an ice-blue streak left along its path.
 unsafe extern "C" fn effect_shuriken_shot_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("gekkouga_mizusyuriken_tail_s"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, true);
@@ -128,7 +125,6 @@ unsafe extern "C" fn effect_shuriken_shot_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Shifting Shuriken: tail plus an ice-blue streak left along its path.
 unsafe extern "C" fn effect_shuriken_maxshot_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("gekkouga_mizusyuriken_tail"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, true);

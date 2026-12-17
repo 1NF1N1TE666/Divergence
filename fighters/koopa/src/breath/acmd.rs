@@ -1,9 +1,6 @@
-// Bowser's fire breath: ACMD scripts for the custom versions.
-
 use super::*;
 use config::Special;
 
-// Flying, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_breath_move_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -17,7 +14,6 @@ unsafe extern "C" fn game_breath_move_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Flying, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_breath_move_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -31,7 +27,6 @@ unsafe extern "C" fn game_breath_move_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Flying, custom 2: effects.
 unsafe extern "C" fn effect_breath_move_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     for _ in 0..100 {
@@ -47,7 +42,6 @@ unsafe extern "C" fn effect_breath_move_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Flying, custom 2: sounds.
 unsafe extern "C" fn sound_breath_move_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -55,7 +49,6 @@ unsafe extern "C" fn sound_breath_move_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_move", 2 => game_breath_move_c2, 3 => game_breath_move_c3);
     config::custom_acmd!(agent, Special::Neutral, "sound_move", 2 => sound_breath_move_c2);

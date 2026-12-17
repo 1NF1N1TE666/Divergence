@@ -57,6 +57,11 @@ pub unsafe fn get_param_int_hook_divergence(module_accessor: u64, param_type: u6
     && boma.is_fighter() {
         return 1;
     }
+    // claude code: a tether's landing lag is halved too
+    if param_type == hash40("common")
+    && param_hash == hash40("air_lasso_landing_frame") {
+        return ret / 2;
+    }
     ret
 }
 
@@ -78,7 +83,12 @@ pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: 
         hash40("landing_attack_air_frame_f"),
         hash40("landing_attack_air_frame_b"),
         hash40("landing_attack_air_frame_hi"),
-        hash40("landing_attack_air_frame_lw"),
+        hash40("landing_attack_air_frame_lw")
+    ].contains(&param_type) {
+        return ret * 0.5;
+    }
+    if param_hash == 0
+    && [
         hash40("landing_frame"),
         hash40("landing_frame_light")
     ].contains(&param_type) {

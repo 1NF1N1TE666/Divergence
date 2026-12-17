@@ -1,17 +1,11 @@
-// Zero Suit Samus down special scripts: Shooting Star Flip Kick (custom 2, a steeper flip and a long
-// diagonal dive kick) and Low Flip (custom 3, a slow low flip with a weak kick). Kick input opens
-// 5 frames earlier and kick hits end 2 frames sooner than in Smash 4, like the default.
-
 use super::*;
 use config::Special;
 
-// rotates the flip's motion movement
 unsafe fn motion_angle(boma: *mut BattleObjectModuleAccessor, angle: f32) {
     let energy = KineticModule::get_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_MOTION) as *mut app::FighterKineticEnergyMotion;
     lua_bind::FighterKineticEnergyMotion::set_angle_whole(energy, angle, 1);
 }
 
-// flip start shared by ground and air: c3 is the low flip, else the steep one
 unsafe fn flip_start(agent: &mut L2CAgentBase, c3: bool) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -82,7 +76,6 @@ unsafe fn flip_start(agent: &mut L2CAgentBase, c3: bool) {
 unsafe extern "C" fn game_speciallwstart_c2(agent: &mut L2CAgentBase) { flip_start(agent, false); }
 unsafe extern "C" fn game_speciallwstart_c3(agent: &mut L2CAgentBase) { flip_start(agent, true); }
 
-// Low Flip stomp: half power, lighter hitlag
 unsafe extern "C" fn game_specialairlwflip_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -97,7 +90,6 @@ unsafe extern "C" fn game_specialairlwflip_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Shooting Star kick: a hang, then a long backward dive with a strong clean hit
 unsafe extern "C" fn game_specialairlwkick_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -152,7 +144,6 @@ unsafe extern "C" fn game_specialairlwkick_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Low Flip kick: a small hop, then a weak upward kick
 unsafe extern "C" fn game_specialairlwkick_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -187,7 +178,6 @@ unsafe extern "C" fn game_specialairlwkick_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Shooting Star kick landing: slides out of the dive, long lag
 unsafe extern "C" fn game_speciallwkicklanding_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -199,7 +189,6 @@ unsafe extern "C" fn game_speciallwkicklanding_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.2);
 }
 
-// Low Flip kick landing: slower first half
 unsafe extern "C" fn game_speciallwkicklanding_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -210,7 +199,6 @@ unsafe extern "C" fn game_speciallwkicklanding_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.2);
 }
 
-// Low Flip plain landing: slower first frames
 unsafe extern "C" fn game_speciallwlanding_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -223,14 +211,12 @@ unsafe extern "C" fn game_speciallwlanding_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.2);
 }
 
-// one deep blue afterimage of the Low Flip
 unsafe fn flip_body(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("szerosuit_flipjump_deep"), Hash40::new("hip"), -2, 0.4, 0, 0, 0, -106, 1, true);
     }
 }
 
-// Low Flip start effect: Sm4sh's glow cycle (quick first beat, then three slow ones), deep blue afterimages
 unsafe extern "C" fn effect_speciallwstart_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -303,7 +289,6 @@ unsafe extern "C" fn effect_speciallwstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Shooting Star kick effect: the default kick lines plus a speed trail through the dive
 unsafe extern "C" fn effect_specialairlwkick_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 7.0);

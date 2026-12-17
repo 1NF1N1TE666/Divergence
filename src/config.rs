@@ -3,6 +3,8 @@
 // - [modes] adds roster-wide systems: `crit` (always on), `crit.rand` (a coin flip each match) or
 //   `crit.rand_solo` (a coin flip too, but only when no other mode came on, and if several rand_solo
 //   modes win theirs, one of them is picked evenly). see resolve_modes
+//   a mode a player opens (monado_arts) can also take its input: `monado_arts.236_attack_special`, with rand
+//   before or after it. no input = guard + special. see src/mode_input.rs
 // - [variants] adds divergent variants, by name (marth_reflet). these only count at boot, since
 //   Dionysus has to know its clones by then
 // - [customs] gives costume slots Sm4sh custom specials: `mario.c05.1333`, or `mario.c05.rand` for
@@ -10,7 +12,7 @@
 // the file is read at boot, then again as each match loads (reload()), which also rolls everything random
 // again. a line that doesn't read right is logged and skipped. if the file goes missing, the last
 // settings stay
-use crate::{consts::{globals::*, *}, ext::*, VarModule};
+use crate::{consts::{globals::*, *}, ext::*, mode_input::ModeInput, VarModule};
 use smash::app::{lua_bind::*, *};
 use smash::lib::{L2CValue, lua_const::*, utility::Variadic};
 use smash::lua2cpp::L2CFighterCommon;
@@ -31,8 +33,9 @@ const EMPTY_FILE: &str = "[modes]\n\n[variants]\n\n[customs]\n";
 #[derive(Clone, Default, Debug)]
 pub struct Modes {
     pub aura: bool,
-    // config name monado_arts: Shulk's Monado Arts for everyone but Shulk (fighters/common/src/modes.rs)
-    pub monado_arts: bool,
+    // config name monado_arts: Shulk's Monado Arts for everyone but Shulk (fighters/common/src/modes.rs), with
+    // the input that opens them
+    pub monado_arts: Option<ModeInput>,
     // every fighter's hits slow the foe like Bayonetta's Witch Time (fighters/common/src/modes.rs)
     pub witch_time: bool,
     // every fighter's hits can crit like Hero's smash attacks (fighters/common/src/modes.rs)
@@ -40,11 +43,12 @@ pub struct Modes {
 }
 
 impl Modes {
-    // turns a mode on by its config name. false for a name that isn't a mode
-    fn add(&mut self, name: &str) -> bool {
+    // turns a mode on by its config name. false for a name that isn't a mode, or an input on a mode without one
+    fn add(&mut self, name: &str, input: Option<ModeInput>) -> bool {
         match name {
+            "monado_arts" => self.monado_arts = Some(input.unwrap_or(ModeInput::DEFAULT)),
+            _ if input.is_some() => return false,
             "aura" => self.aura = true,
-            "monado_arts" => self.monado_arts = true,
             "witch_time" => self.witch_time = true,
             "crit" => self.crit = true,
             _ => return false
@@ -72,7 +76,7 @@ enum CustomRule {
 #[derive(Clone, Default)]
 pub struct Config {
     // the file's lines. a mode or slot listed twice goes by its last line
-    mode_rules: BTreeMap<String, ModeRule>,
+    mode_rules: BTreeMap<String, (ModeRule, Option<ModeInput>)>,
     variants: Vec<String>,
     customs: BTreeMap<(String, usize), CustomRule>,
     // this match's rolls
@@ -121,17 +125,25 @@ impl Config {
     fn add_line(&mut self, table: &str, line: &str) -> bool {
         let parts: Vec<&str> = line.split('.').map(str::trim).collect();
         match (table, parts.as_slice()) {
-            ("modes", [name, rule @ ..]) => {
-                let rule = match rule {
-                    [] => ModeRule::Fixed,
-                    ["rand"] => ModeRule::Rand,
-                    ["rand_solo"] => ModeRule::RandSolo,
-                    _ => return false
-                };
-                if !Modes::default().add(name) {
+            ("modes", [name, settings @ ..]) => {
+                let (mut rule, mut input) = (None, None);
+                for setting in settings {
+                    match *setting {
+                        "rand" if rule.is_none() => rule = Some(ModeRule::Rand),
+                        "rand_solo" if rule.is_none() => rule = Some(ModeRule::RandSolo),
+                        text if input.is_none() => {
+                            input = ModeInput::parse(text);
+                            if input.is_none() {
+                                return false;
+                            }
+                        }
+                        _ => return false
+                    }
+                }
+                if !Modes::default().add(name, input) {
                     return false;
                 }
-                self.mode_rules.insert(name.to_string(), rule);
+                self.mode_rules.insert(name.to_string(), (rule.unwrap_or(ModeRule::Fixed), input));
             }
             ("variants", [name]) => self.variants.push(name.to_string()),
             ("customs", [fighter, slot, numbers]) => {
@@ -155,19 +167,20 @@ impl Config {
         self.modes = Modes::default();
         let mut any = false;
         let mut solo = vec![];
-        for (name, rule) in &self.mode_rules {
+        for (name, (rule, input)) in &self.mode_rules {
             match rule {
                 ModeRule::RandSolo => {
                     if coin_flip() {
-                        solo.push(name.as_str());
+                        solo.push((name.as_str(), *input));
                     }
                 }
                 ModeRule::Rand if !coin_flip() => {}
-                _ => any |= self.modes.add(name)
+                _ => any |= self.modes.add(name, *input)
             }
         }
         if !any && !solo.is_empty() {
-            self.modes.add(solo[random_below(solo.len())]);
+            let (name, input) = solo[random_below(solo.len())];
+            self.modes.add(name, input);
         }
     }
 
@@ -291,7 +304,7 @@ pub fn scan_movesets() {
             moveset.sort();
             let name = fighter.file_name().to_string_lossy().into_owned();
             crate::log(&format!("[Divergence] custom moveset for {} in {}: slots {:?}", name, folder.file_name().to_string_lossy(), moveset));
-            crate::hud_gauges::scan(&folder.path(), &name, &moveset);
+            crate::hud_gauges::scan(&folder.path());
             marked.entry(name).or_default().extend(moveset);
         }
     }
@@ -379,6 +392,15 @@ pub unsafe fn is_custom(boma: *mut BattleObjectModuleAccessor, fighter: &str) ->
     }
     let slot = (*owner).get_int(*FIGHTER_INSTANCE_WORK_ID_INT_COLOR);
     slot >= 0 && marked.contains(&(slot as usize))
+}
+
+// the same for code that runs on every fighter: the folder is looked up by the fighter's own name
+pub unsafe fn is_custom_fighter(boma: &mut BattleObjectModuleAccessor) -> bool {
+    let agent = boma.object().agent_kind_hash.hash;
+    let folder = MARKED.get()
+        .and_then(|marked| marked.keys().find(|name| smash::hash40(&format!("fighter_kind_{}", name)) == agent))
+        .map_or("", |name| name.as_str());
+    is_custom(boma, folder)
 }
 
 // claude code: a fighter's params, slotted. ARCropolis patches a param file for every slot, so Divergence's
@@ -481,16 +503,6 @@ fn parse_prcxml(text: &str, row: &str, params: &mut ParamMap) {
             }
         }
     }
-}
-
-// registers a fighter's param patches (from its lib.rs install, each with include_str!)
-pub fn register_params(kind: i32, fighter: &'static str, prcxmls: &[&str]) {
-    let mut params = HashMap::new();
-    for prcxml in prcxmls {
-        parse_prcxml(prcxml, "0", &mut params);
-    }
-    crate::log(&format!("[Divergence] {} params: {}", fighter, params.len()));
-    params_entry(kind, fighter).every = params;
 }
 
 // registers the rows of a fighter's Sm4sh customs: row 1 for number 2, row 2 for 3

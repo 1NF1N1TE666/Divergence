@@ -1,9 +1,6 @@
-// Luigi's fireball: ACMD scripts for the custom versions.
-
 use super::*;
 use config::Special;
 
-// Bouncing version: hitboxes and timing.
 unsafe extern "C" fn game_regular_bouncing(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -21,7 +18,6 @@ unsafe extern "C" fn game_regular_bouncing(agent: &mut L2CAgentBase) {
     }
 }
 
-// Ice version: hitboxes and timing.
 unsafe extern "C" fn game_regular_ice(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -31,22 +27,20 @@ unsafe extern "C" fn game_regular_ice(agent: &mut L2CAgentBase) {
     }
 }
 
-// Ice version: effects.
 unsafe extern "C" fn effect_regular_ice(agent: &mut L2CAgentBase) {
     let bullet = if PostureModule::lr(agent.boma()) < 0.0 {"luigi_ice_bullet_l"} else {"luigi_ice_bullet_r"};
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new(bullet), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("luigi_ice_mist"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.7, true);
     }
 }
 
-// Ice version: bounce effects.
 unsafe extern "C" fn effect_bound_ice(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("luigi_ice_bound"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_regular", 2 => game_regular_bouncing, 3 => game_regular_ice);
     config::custom_acmd!(agent, Special::Neutral, "effect_regular", 3 => effect_regular_ice);

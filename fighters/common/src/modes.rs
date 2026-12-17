@@ -3,26 +3,27 @@
 // aura first, then monado arts, then witch time, then crit; the hooks they need call in here, and every call checks the mode's
 // switch first, so with a mode off the game runs as if it weren't there
 use super::*;
+use mode_inputs::InputMode;
+use std::convert::TryInto;
 
-// claude code: aura mode, Lucario's Aura for everyone. every fighter but Lucario (who keeps
-// his own, Force Palm and Extreme Speed formulas included) gets an Aura multiplier worked out the way the
-// game works out his: from their percent, times Stock Aura from the stock standings, held between 0.6x
-// and 1.8x. it multiplies:
-// - damage: every hitbox they and their projectiles put out (ATTACK and ATTACK_ABS, function_hooks/attack.rs)
-//   and any power a status sets on a hitbox afterwards (AttackModule::set_power), which is how counters
-//   and charged projectiles get theirs. knockback follows the damage, like Lucario's
-// - projectile size: a weapon's scale, the first time it puts out a hitbox (so props that never attack,
-//   like bows, keep their size), and every scale it sets itself after that (charge shots growing).
-//   hitboxes grow with the scale, like Aura Sphere's. summons and held weapons that attack (Luma, Pikmin,
-//   Wario's bike, Arsene, whips) keep their size (NOT_PROJECTILES), their hits still get the damage
-// - mobility of moves: how far attacks and specials carry them (move_farther). falling, drift and plain
-//   movement (walks, dashes, Kazuya's crouch dash, Peach's float) are left alone
-// a weapon takes its owner's Aura the first time it's needed and keeps it. items don't get any.
-// the formula's numbers are Lucario's own (fighter/lucario/param/vl.prc, param_aurapower), read off
-// the vanilla file, since other fighters can't read his params. Stamina's HP formula isn't done: stamina
-// matches use the percent one with their damage taken
+// claude code: aura mode, Lucario's Aura for everyone but Lucario, who keeps his own. worked out the way the game works out
+// his: from percent, times Stock Aura, held between 0.6x and 1.8x (his vl.prc's param_aurapower, copied here since other
+// fighters can't read it). stamina matches use damage taken. it multiplies:
+// - damage: every hitbox of theirs and their articles' (function_hooks/attack.rs), and power a status sets later (set_power_hook)
+// - projectiles: their size, from the first hitbox on (scale_projectile)
+// - weapons that are part of the model: the bone they're on, read from the model itself (read_body, grow_weapons)
+// - articles: pinned to the fighter, or around for long like Luma, by their fighter's Aura every frame (size_article)
+// - the hitboxes and grab boxes on those (weapon_hitbox, tether_grab)
+// - items: size and damage, by their owner's Aura (item_auras)
+// - how far attacks and specials carry (move_farther)
 unsafe fn is_aura_on() -> bool {
-    config::modes().aura
+    config::modes().aura && !is_results_screen()
+}
+
+// true on the results screen. its fighters run their frames too, and the modes are only for the match
+unsafe fn is_results_screen() -> bool {
+    let manager = function_hooks::fighter_manager();
+    !manager.is_null() && lua_bind::FighterManager::is_result_mode(manager)
 }
 
 // param_aurapower: 0.66x at 0%, 1x at 65%, 1.67x at 190%, straight lines between, flat past the ends
@@ -60,8 +61,25 @@ const MAX_SCALE_AURA: f32 = 1.35;
 const AURA_EFFECT: &str = "sys_lucario_hadou";
 const AURA_EFFECT_FALLBACK: &str = "sys_final_aura2";
 
-// weapons that attack but aren't projectiles: summons and held weapons keep their size
-const NOT_PROJECTILES: [i32; 6] = [0xE6, 0x9D, 0x8A, 0x1EC, 0x1AD, 0x1BE]; // ROSETTA_TICO, PIKMIN_PIKMIN, WARIO_WARIOBIKE, JACK_DOYLE, SIMON_WHIP, RICHTER_WHIP
+// these stay around, so their size and damage follow their owner's Aura every frame (size_follower)
+const FOLLOWERS: [i32; 3] = [0xE6, 0x9D, 0x8A]; // ROSETTA_TICO, PIKMIN_PIKMIN, WARIO_WARIOBIKE
+
+// Arsene isn't shot at anyone, so he doesn't take his size at a hitbox
+const NOT_PROJECTILES: [i32; 1] = [0x1EC]; // JACK_DOYLE
+
+// the fighter with this object id. None if it's gone, or isn't a fighter
+unsafe fn active_fighter(id: u32) -> Option<&'static mut BattleObjectModuleAccessor> {
+    if id == *BATTLE_OBJECT_ID_INVALID as u32 || !sv_battle_object::is_active(id)
+    || sv_battle_object::category(id) != *BATTLE_OBJECT_CATEGORY_FIGHTER {
+        return None;
+    }
+    Some(&mut *sv_battle_object::module_accessor(id))
+}
+
+// an effect that follows a bone. 0 if it didn't spawn
+unsafe fn follow_effect(boma: &mut BattleObjectModuleAccessor, effect: &str, joint: Hash40, pos: &Vector3f, rot: &Vector3f, size: f32) -> u32 {
+    EffectModule::req_follow(boma, Hash40::new(effect), joint, pos, rot, size, false, 0, 0, 0, 0, 0, false, false) as u32
+}
 
 // the percent half of the multiplier
 fn percent_aura(percent: f32) -> f32 {
@@ -154,17 +172,17 @@ pub unsafe fn fighter_aura(boma: &mut BattleObjectModuleAccessor) -> f32 {
 
 // the fighter a weapon belongs to (the founder, past any weapons that made it), if it's an aura fighter
 unsafe fn weapon_owner(boma: &mut BattleObjectModuleAccessor) -> Option<&'static mut BattleObjectModuleAccessor> {
-    let id = boma.get_int(*WEAPON_INSTANCE_WORK_ID_INT_ACTIVATE_FOUNDER_ID) as u32;
-    if !sv_battle_object::is_active(id) || sv_battle_object::category(id) != *BATTLE_OBJECT_CATEGORY_FIGHTER {
-        return None;
-    }
-    let owner = &mut *sv_battle_object::module_accessor(id);
+    let owner = active_fighter(boma.get_int(*WEAPON_INSTANCE_WORK_ID_INT_ACTIVATE_FOUNDER_ID) as u32)?;
     if is_aura_fighter(owner) { Some(owner) } else { None }
 }
 
 // a weapon's Aura, its owner's the first time it's asked for. not when it spawns: it doesn't know its owner
 // yet there (the ID reads 0, which is player 1), so everyone's weapons took player 1's
 unsafe fn weapon_aura(boma: &mut BattleObjectModuleAccessor) -> f32 {
+    // these stay around, so theirs is never kept
+    if FOLLOWERS.contains(&boma.kind()) {
+        return weapon_owner(boma).map_or(1.0, |owner| fighter_aura(owner));
+    }
     if !VarModule::has_var_module(boma.object()) {
         return 1.0;
     }
@@ -184,34 +202,91 @@ unsafe fn weapon_aura(boma: &mut BattleObjectModuleAccessor) -> f32 {
 
 // what a hitbox's damage gets multiplied by (attack.rs)
 pub unsafe fn power_mul(boma: &mut BattleObjectModuleAccessor) -> f32 {
-    if !is_aura_on() {
-        return 1.0;
-    }
     if boma.is_fighter() {
         fighter_aura(boma)
-    } else if boma.is_weapon() {
+    } else if is_aura_on() && boma.is_weapon() {
         weapon_aura(boma)
     } else {
         1.0
     }
 }
 
-// true for a weapon whose size takes its owner's Aura (not a summon or held weapon)
+// true for a weapon that can take its owner's Aura as a projectile
 unsafe fn is_projectile(boma: &mut BattleObjectModuleAccessor) -> bool {
-    is_aura_on() && boma.is_weapon() && !NOT_PROJECTILES.contains(&boma.kind())
+    is_aura_on() && boma.is_weapon() && !FOLLOWERS.contains(&boma.kind()) && !NOT_PROJECTILES.contains(&boma.kind())
     && VarModule::has_var_module(boma.object())
 }
 
 // called as a weapon puts out a hitbox (attack.rs): the first time, its size takes its Aura. the scale
-// is set back to itself, and the set_scale hook (below, scale_mul) does the multiplying
+// is set back to itself, and the set_scale hook (below, scale_mul) does the multiplying. not while it's pinned to its
+// fighter, where it has their Aura already (size_article)
 pub unsafe fn scale_projectile(boma: &mut BattleObjectModuleAccessor) {
     if !is_projectile(boma)
     || VarModule::is_flag(boma.object(), vars::common::instance::AURA_WEAPON_SCALED)
+    || pinned_owner(boma).is_some()
     || weapon_aura(boma) == 1.0 {
         return;
     }
     VarModule::on_flag(boma.object(), vars::common::instance::AURA_WEAPON_SCALED);
-    PostureModule::set_scale(boma, PostureModule::scale(boma), false);
+    PostureModule::set_scale(boma, PostureModule::base_scale(boma), false);
+}
+
+// claude code: a size that follows Aura: (the size without it, the size with it). a size other than the last one set
+// came from the game, so it's the new one to multiply, and the multiplier never stacks
+fn follow_size(now: f32, base: f32, set: f32, aura: f32) -> (f32, f32) {
+    let base = if set == 0.0 || (now - set).abs() > 0.0001 { now } else { base };
+    (base, base * aura)
+}
+
+// the followers' size, from their owner's Aura this frame. hitboxes go by the same scale
+unsafe fn size_follower(boma: &mut BattleObjectModuleAccessor) {
+    let object = boma.object();
+    let now = PostureModule::base_scale(boma);
+    let (base, size) = follow_size(
+        now,
+        VarModule::get_float(object, vars::common::instance::AURA_SIZE_BASE),
+        VarModule::get_float(object, vars::common::instance::AURA_SIZE_SET),
+        weapon_aura(boma)
+    );
+    if size != now {
+        PostureModule::set_scale(boma, size, false);
+    }
+    VarModule::set_float(object, vars::common::instance::AURA_SIZE_BASE, base);
+    VarModule::set_float(object, vars::common::instance::AURA_SIZE_SET, size);
+}
+
+// claude code: the items out: object id, size without Aura, size with it. items have no VarModule of their own
+static mut ITEM_SIZES: Vec<(u32, f32, f32)> = Vec::new();
+
+// every item's size and damage, by the Aura of the fighter who owns it (held, or the last to throw it), normal with
+// no owner. each fighter's frame runs this; a second time in the same frame changes nothing
+unsafe fn item_auras() {
+    let Some(manager) = smash_rs::app::ItemManager::instance() else { return };
+    let mut sizes = Vec::new();
+    for index in 0..manager.get_num_of_active_item_all() {
+        let item = manager.get_active_item(index as u64) as *mut smash::app::Item;
+        if item.is_null() {
+            continue;
+        }
+        let accessor = lua_bind::Item::item_module_accessor(item) as *mut ItemModuleAccessor;
+        if accessor.is_null() {
+            continue;
+        }
+        let boma = &mut (*accessor).battle_object_module_accessor;
+        let aura = active_fighter(lua_bind::Item::owner_id(item) as u32).map_or(1.0, |owner| fighter_aura(owner));
+        // a power slot, not the ATTACK hook: items' scripts are Lua, and the game's Lua ATTACK doesn't go through the
+        // function that hook replaces. the slot is Shulk's, so no item uses it, and knockback reads it too
+        AttackModule::set_power_mul_5th(boma, aura);
+        let id = boma.battle_object_id;
+        let now = PostureModule::base_scale(boma);
+        let (_, base, set) = ITEM_SIZES.iter().find(|size| size.0 == id).copied().unwrap_or((id, now, 0.0));
+        let (base, size) = follow_size(now, base, set, aura);
+        if size != now {
+            PostureModule::set_scale(boma, size, false);
+        }
+        sizes.push((id, base, size));
+    }
+    ITEM_SIZES = sizes;
 }
 
 // what a scale a weapon sets gets multiplied by, once its size has taken its Aura
@@ -289,105 +364,841 @@ unsafe fn move_farther(boma: &mut BattleObjectModuleAccessor, aura: f32) {
     KineticModule::add_speed_outside(boma, *KINETIC_OUTSIDE_ENERGY_TYPE_WIND_NO_ADDITION, &push);
 }
 
-// where the aura goes: both hands, both feet if the model has no hands, or the middle of the body if it
-// has neither. kept in AURA_SPOT, 0 = not worked out yet
-const SPOT_HANDS: i32 = 1;
-const SPOT_FEET: i32 = 2;
-const SPOT_CENTER: i32 = 3;
+// the body parts a fighter has, for effects that go on them (the aura, the art glows), worked out once from the model
+// (body_model). every skeleton has a hip
+const BODY_SWORD: i32 = 1;
+const BODY_HANDS: i32 = 2;
+const BODY_FEET: i32 = 4;
+const BODY_WAIST: i32 = 8;
+const BODY_HIP: i32 = 16;
+// an effect whose part is missing goes on the next one the fighter has
+const BODY_CHAIN: [i32; 5] = [BODY_SWORD, BODY_HANDS, BODY_FEET, BODY_WAIST, BODY_HIP];
+
+// how many costumes the game has for each fighter. the ones past them only exist in mods
+const GAME_COSTUMES: i32 = 8;
+
+// a file in a costume's folder, or the same file from another costume of that mod: movesets keep one copy and share it
+// across their slots (config.json's share-to-added)
+fn shared_file(costume: &std::path::Path, file: &str) -> Option<std::path::PathBuf> {
+    let own = costume.join(file);
+    if own.exists() {
+        return Some(own);
+    }
+    config::entries(costume.parent()?).map(|other| other.path().join(file)).find(|path| path.exists())
+}
+
+// the model a mod has for a costume. one of the game's own costumes only counts with a model of its own
+fn costume_model(body: &std::path::Path, color: i32) -> Option<std::path::PathBuf> {
+    let costume = body.join(format!("c{:02}", color));
+    if !costume.exists() || (color < GAME_COSTUMES && !costume.join("model.numshb").exists()) {
+        return None;
+    }
+    shared_file(&costume, "model.numshb")
+}
 
 // the model a mod folder has for this fighter's costume, found by the fighter's own name
 unsafe fn modded_model(boma: &mut BattleObjectModuleAccessor) -> Option<std::path::PathBuf> {
     let agent = boma.object().agent_kind_hash.hash;
-    let model = format!("model/body/c{:02}/model.numshb", boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_COLOR));
+    let color = boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_COLOR);
     config::entries("sd:/ultimate/mods")
         .filter(|folder| !folder.file_name().to_string_lossy().starts_with('.'))
         .flat_map(|folder| config::entries(folder.path().join("fighter")))
         .filter(|fighter| hash40(&format!("fighter_kind_{}", fighter.file_name().to_string_lossy())) == agent)
-        .map(|fighter| fighter.path().join(&model))
-        .find(|path| path.exists())
+        .find_map(|fighter| costume_model(&fighter.path().join("model/body"), color))
 }
 
-// a model file lists the bones its vertices follow, so one with no hands never names a hand. the names:
-// the game's own bones, plus the usual words on custom skeletons. read a piece at a time (a model can be
-// 25 MB), keeping each piece's tail so a name cut in two is still found
-fn model_spot(path: &std::path::Path) -> Option<i32> {
-    use std::io::Read;
-    const HANDS: [&[u8]; 4] = [b"handl\0", b"handr\0", b"finger", b"wrist"];
-    const FEET: [&[u8]; 3] = [b"footl\0", b"footr\0", b"ankle"];
-    const TAIL: usize = 8;
-    let mut file = std::fs::File::open(path).ok()?;
-    let mut buffer = vec![0; 0x10000 + TAIL];
-    let mut kept = 0;
-    let mut has_feet = false;
-    loop {
-        let read = file.read(&mut buffer[kept..]).ok()?;
-        if read == 0 {
-            return Some(if has_feet { SPOT_FEET } else { SPOT_CENTER });
+// claude code: one of the game's own files, read through ARCropolis (its arcrop_load_file, looked up by name so the plugin
+// still loads without it). None if it can't be read or there's no memory for it
+unsafe fn game_file(path: &str) -> Option<Vec<u8>> {
+    type FileSize = extern "C" fn(u64, &mut usize) -> bool;
+    type LoadFile = extern "C" fn(u64, *mut u8, usize, &mut usize) -> bool;
+    let mut size_address: usize = 0;
+    let mut load_address: usize = 0;
+    skyline::nn::ro::LookupSymbol(&mut size_address, "arcrop_get_decompressed_size\0".as_ptr() as _);
+    skyline::nn::ro::LookupSymbol(&mut load_address, "arcrop_load_file\0".as_ptr() as _);
+    if size_address == 0 || load_address == 0 {
+        return None;
+    }
+    let file_size: FileSize = std::mem::transmute(size_address);
+    let load_file: LoadFile = std::mem::transmute(load_address);
+    let mut size = 0;
+    if !file_size(hash40(path), &mut size) || size == 0 {
+        return None;
+    }
+    let mut data: Vec<u8> = Vec::new();
+    data.try_reserve_exact(size).ok()?;
+    data.resize(size, 0);
+    let mut read = 0;
+    if !load_file(hash40(path), data.as_mut_ptr(), size, &mut read) {
+        return None;
+    }
+    Some(data)
+}
+
+// the game's table of fighter names by kind (smashline reads the same one)
+const FIGHTER_NAMES: usize = 0x4f81e20;
+const FIGHTER_NAME_COUNT: i32 = 118;
+
+// a fighter's name in the game's files
+unsafe fn fighter_name(kind: i32) -> Option<&'static str> {
+    if !(0..FIGHTER_NAME_COUNT).contains(&kind) {
+        return None;
+    }
+    let names = skyline::hooks::getRegionAddress(skyline::hooks::Region::Text) as usize + FIGHTER_NAMES;
+    std::ffi::CStr::from_ptr(*(names as *const *const u8).add(kind as usize) as _).to_str().ok()
+}
+
+// the model and skeleton this fighter's costume uses: a mod's, or else the game's own. added skins often leave the
+// skeleton out
+unsafe fn open_model(boma: &mut BattleObjectModuleAccessor) -> Option<(SsbhFile, Vec<u8>)> {
+    let name = fighter_name(boma.kind());
+    let color = boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_COLOR);
+    let from_game = |file: &str| game_file(&format!("fighter/{}/model/body/c{:02}/{}", name?, color, file));
+    if let Some(model) = modded_model(boma) {
+        let skeleton = model.parent()
+            .and_then(|costume| shared_file(costume, "model.nusktb"))
+            .and_then(|path| std::fs::read(path).ok())
+            .filter(|skeleton| !skeleton.is_empty())
+            .or_else(|| from_game("model.nusktb"))
+            .unwrap_or_default();
+        return Some((SsbhFile::new(std::fs::File::open(model).ok()?), skeleton));
+    }
+    Some((SsbhFile::new(std::io::Cursor::new(from_game("model.numshb")?)), from_game("model.nusktb")?))
+}
+
+trait ReadSeek: std::io::Read + std::io::Seek {}
+impl<T: std::io::Read + std::io::Seek> ReadSeek for T {}
+
+// claude code: reads model files (SSBH) in pieces of 64 KB, so a modded 15 MB model is never whole in memory.
+// pointers in them count from where they're written, and an array is a pointer and a count
+struct SsbhFile {
+    file: Box<dyn ReadSeek>,
+    pieces: std::collections::HashMap<u64, Vec<u8>>
+}
+
+impl SsbhFile {
+    const PIECE: u64 = 0x10000;
+    const MAX_PIECES: usize = 32;
+
+    fn new(file: impl ReadSeek + 'static) -> Self {
+        Self { file: Box::new(file), pieces: Default::default() }
+    }
+
+    fn bytes<const N: usize>(&mut self, offset: u64) -> Option<[u8; N]> {
+        use std::io::{Read, Seek, SeekFrom};
+        let mut out = [0; N];
+        for (i, byte) in out.iter_mut().enumerate() {
+            let at = offset.checked_add(i as u64)?;
+            let piece = at / Self::PIECE;
+            if !self.pieces.contains_key(&piece) {
+                if self.pieces.len() >= Self::MAX_PIECES {
+                    self.pieces.clear();
+                }
+                let mut data = Vec::new();
+                self.file.seek(SeekFrom::Start(piece * Self::PIECE)).ok()?;
+                (&mut self.file).take(Self::PIECE).read_to_end(&mut data).ok()?;
+                self.pieces.insert(piece, data);
+            }
+            *byte = *self.pieces.get(&piece)?.get((at % Self::PIECE) as usize)?;
         }
-        let end = kept + read;
-        buffer[kept..end].make_ascii_lowercase();
-        let has = |name: &&[u8]| buffer[..end].windows(name.len()).any(|window| window == *name);
-        if HANDS.iter().any(has) {
-            return Some(SPOT_HANDS);
+        Some(out)
+    }
+
+    fn u16(&mut self, offset: u64) -> Option<u16> { self.bytes(offset).map(u16::from_le_bytes) }
+    fn u32(&mut self, offset: u64) -> Option<u32> { self.bytes(offset).map(u32::from_le_bytes) }
+    fn u64(&mut self, offset: u64) -> Option<u64> { self.bytes(offset).map(u64::from_le_bytes) }
+    fn f32(&mut self, offset: u64) -> Option<f32> { self.bytes(offset).map(f32::from_le_bytes) }
+
+    fn pointer(&mut self, offset: u64) -> Option<u64> {
+        self.u64(offset)?.checked_add(offset)
+    }
+
+    fn array(&mut self, offset: u64) -> Option<(u64, u64)> {
+        Some((self.pointer(offset)?, self.u64(offset + 8)?))
+    }
+
+    // a name, lower case
+    fn name(&mut self, offset: u64) -> Option<String> {
+        let mut at = self.pointer(offset)?;
+        let mut name = String::new();
+        if at == offset {
+            return Some(name);
         }
-        has_feet = has_feet || FEET.iter().any(has);
-        kept = end.min(TAIL);
-        buffer.copy_within(end - kept..end, 0);
+        loop {
+            let [byte] = self.bytes::<1>(at)?;
+            if byte == 0 || name.len() > 64 {
+                return Some(name);
+            }
+            name.push(byte.to_ascii_lowercase() as char);
+            at += 1;
+        }
     }
 }
 
-// a modded costume's model decides for itself; vanilla's handless models are known
-unsafe fn aura_spot(boma: &mut BattleObjectModuleAccessor) -> i32 {
-    let spot = VarModule::get_int(boma.object(), vars::common::instance::AURA_SPOT);
-    if spot != 0 {
-        return spot;
+// a skeleton file: each bone's name, the bone it hangs from (-1 = none), and its matrix (from the bone's space to the
+// model's) and the inverse of that
+#[derive(Default)]
+struct Skeleton {
+    names: Vec<String>,
+    parents: Vec<i16>,
+    matrices: Vec<[f32; 16]>,
+    inverses: Vec<[f32; 16]>
+}
+
+impl Skeleton {
+    fn read(data: Vec<u8>) -> Option<Self> {
+        let mut file = SsbhFile::new(std::io::Cursor::new(data));
+        let (entries, count) = file.array(0x18)?;
+        let (matrices, inverses) = (file.pointer(0x28)?, file.pointer(0x38)?);
+        let mut skeleton = Self::default();
+        for i in 0..count.min(0x1000) {
+            skeleton.names.push(file.name(entries + i * 0x10)?);
+            skeleton.parents.push(file.u16(entries + i * 0x10 + 0xA)? as i16);
+            let mut matrix = [0.0; 16];
+            let mut inverse = [0.0; 16];
+            for j in 0..16 {
+                matrix[j] = file.f32(matrices + i * 0x40 + j as u64 * 4)?;
+                inverse[j] = file.f32(inverses + i * 0x40 + j as u64 * 4)?;
+            }
+            skeleton.matrices.push(matrix);
+            skeleton.inverses.push(inverse);
+        }
+        Some(skeleton)
     }
-    let spot = match modded_model(boma).and_then(|path| model_spot(&path)) {
-        Some(spot) => spot,
-        None if [*FIGHTER_KIND_KIRBY, *FIGHTER_KIND_PURIN].contains(&boma.kind()) => SPOT_FEET,
-        None => SPOT_HANDS
+
+    fn has(&self, bone: &str) -> bool {
+        self.index(bone).is_some()
+    }
+
+    fn index(&self, bone: &str) -> Option<usize> {
+        self.names.iter().position(|name| name == bone)
+    }
+
+    // a bone and every bone under it
+    fn tree(&self, bone: &str) -> Vec<String> {
+        let Some(root) = self.index(bone) else { return Vec::new() };
+        let is_under = |index: usize| {
+            let mut at = index;
+            for _ in 0..self.names.len() {
+                if at == root {
+                    return true;
+                }
+                match self.parents.get(at) {
+                    Some(parent) if *parent >= 0 => at = *parent as usize,
+                    _ => return false
+                }
+            }
+            false
+        };
+        (0..self.names.len()).filter(|index| is_under(*index)).map(|index| self.names[index].clone()).collect()
+    }
+}
+
+// one piece of a model: where its vertices are, the bone it's on as a whole (empty if none), and the bones its
+// vertices follow (name, where the weights are, how many)
+struct Mesh {
+    parent: String,
+    positions: u64,
+    stride: u64,
+    vertex_count: u64,
+    bones: Vec<(String, u64, u64)>
+}
+
+// every piece of a model. numshb version 1.10, the one the game's and the modding tools' models use
+fn read_meshes(file: &mut SsbhFile) -> Option<Vec<Mesh>> {
+    if (file.u16(0x14)?, file.u16(0x16)?) != (1, 10) {
+        return None;
+    }
+    let (objects, object_count) = file.array(0x88)?;
+    let (buffers, _) = file.array(0xB0)?;
+    let (riggings, rigging_count) = file.array(0xD0)?;
+    // the first vertex buffer holds the positions
+    let positions = file.pointer(buffers)?;
+    let mut rigs = Vec::new();
+    for i in 0..rigging_count.min(0x1000) {
+        let rigging = riggings + i * 0x28;
+        let key = (file.name(rigging)?, file.u64(rigging + 8)?);
+        let (bones, bone_count) = file.array(rigging + 0x18)?;
+        let mut followed = Vec::new();
+        for j in 0..bone_count.min(0x1000) {
+            let bone = bones + j * 0x18;
+            let (weights, size) = file.array(bone + 8)?;
+            followed.push((file.name(bone)?, weights, size / 6));
+        }
+        rigs.push((key, followed));
+    }
+    let mut meshes = Vec::new();
+    for i in 0..object_count.min(0x1000) {
+        let object = objects + i * 0xD0;
+        let key = (file.name(object)?, file.u64(object + 8)?);
+        meshes.push(Mesh {
+            parent: file.name(object + 0x10)?,
+            positions: positions + file.u32(object + 0x24)? as u64,
+            stride: file.u32(object + 0x34)? as u64,
+            vertex_count: file.u32(object + 0x18)? as u64,
+            bones: rigs.iter().filter(|(rig, _)| *rig == key).flat_map(|(_, followed)| followed.iter().cloned()).collect()
+        });
+    }
+    Some(meshes)
+}
+
+// a point through a matrix of a skeleton file
+fn through(point: [f32; 3], matrix: &[f32; 16]) -> [f32; 3] {
+    let mut out = [0.0; 3];
+    for i in 0..3 {
+        out[i] = point[0] * matrix[i] + point[1] * matrix[4 + i] + point[2] * matrix[8 + i] + matrix[12 + i];
+    }
+    out
+}
+
+// claude code: the middle of a weapon, from its bone: halfway to the farthest the vertices on that bone (or one under it) reach,
+// along the way they reach the most. None if nothing in the model follows it
+fn weapon_middle(file: &mut SsbhFile, meshes: &[Mesh], skeleton: &Skeleton, bone: &str) -> Option<[f32; 3]> {
+    let inverse = skeleton.inverses[skeleton.index(bone)?];
+    let tree = skeleton.tree(bone);
+    let mut reach = [0.0f32; 3];
+    for mesh in meshes {
+        let mut vertices: Vec<u64> = Vec::new();
+        // a mesh on one bone as a whole is in that bone's space, any other in the model's
+        let parent = if tree.contains(&mesh.parent) { skeleton.index(&mesh.parent) } else { None };
+        if parent.is_some() {
+            vertices.extend(0..mesh.vertex_count);
+        }
+        // the vertices that mostly follow the bone
+        for (_, weights, count) in mesh.bones.iter().filter(|followed| tree.contains(&followed.0)) {
+            for i in 0..*count {
+                let at = *weights + i * 6;
+                if file.f32(at + 2)? >= 0.5 {
+                    vertices.push(file.u16(at)? as u64);
+                }
+            }
+        }
+        for vertex in vertices {
+            let at = mesh.positions + vertex * mesh.stride;
+            let mut pos = [file.f32(at)?, file.f32(at + 4)?, file.f32(at + 8)?];
+            if let Some(parent) = parent {
+                pos = through(pos, &skeleton.matrices[parent]);
+            }
+            for (axis, value) in through(pos, &inverse).iter().copied().enumerate() {
+                if value.abs() > reach[axis].abs() {
+                    reach[axis] = value;
+                }
+            }
+        }
+    }
+    let longest = (0..3).fold(0, |best, axis| if reach[axis].abs() > reach[best].abs() { axis } else { best });
+    if reach[longest] == 0.0 {
+        return None;
+    }
+    let mut middle = [0.0; 3];
+    middle[longest] = reach[longest] / 2.0;
+    Some(middle)
+}
+
+// what a model says about its fighter: its body parts (BODY_*), the bones its weapons are on, those and every bone under
+// them, and the blade effects go on (its bone, and its middle from there)
+#[derive(Default)]
+struct BodyModel {
+    bones: i32,
+    weapons: Vec<u64>,
+    weapon_tree: Vec<u64>,
+    blade: Option<(u64, [f32; 3])>
+}
+
+// claude code: a weapon is whatever the model has on a bone named like one, or on the bones that hold things (haver, havel).
+// the same search for the game's fighters and custom movesets: on the game's own models it finds each sword, plus hammers,
+// bats, staffs and the like. a sheath or a sword on the back doesn't count
+const WEAPON_WORDS: [&str; 11] = ["sword", "katana", "saber", "knife", "blade", "hammer", "stick", "spear", "axe", "staff", "wand"];
+const NOT_WEAPON_WORDS: [&str; 5] = ["back", "strap", "holder", "sheath", "case"];
+
+// true for a bone named like a weapon
+fn is_weapon_name(name: &str) -> bool {
+    WEAPON_WORDS.iter().any(|word| name.contains(word)) && !NOT_WEAPON_WORDS.iter().any(|word| name.contains(word))
+}
+
+// reads a model and its skeleton. an empty skeleton still gives the hands and feet, and the waist everyone but R.O.B. has
+fn read_body(file: &mut SsbhFile, skeleton: Vec<u8>) -> Option<BodyModel> {
+    let meshes = read_meshes(file)?;
+    let skeleton = Skeleton::read(skeleton).unwrap_or_default();
+    // a model with no hands never names a hand
+    let mut bones = BODY_HIP;
+    for mesh in meshes.iter() {
+        for name in mesh.bones.iter().map(|followed| followed.0.as_str()).chain(std::iter::once(mesh.parent.as_str())) {
+            if name == "handl" || name == "handr" || name.contains("finger") || name.contains("wrist") {
+                bones |= BODY_HANDS;
+            } else if name == "footl" || name == "footr" || name.contains("ankle") {
+                bones |= BODY_FEET;
+            }
+        }
+    }
+    if skeleton.names.is_empty() {
+        return Some(BodyModel { bones: bones | BODY_WAIST, ..Default::default() });
+    }
+    // a hand or foot under another name can't be followed. R.O.B.'s skeleton has no waist, and its hands are havel and haver
+    let hands = if skeleton.has("waist") { ["handl", "handr"] } else { ["havel", "haver"] };
+    if !hands.iter().all(|bone| skeleton.has(bone)) {
+        bones &= !BODY_HANDS;
+    }
+    if !(skeleton.has("footl") && skeleton.has("footr")) {
+        bones &= !BODY_FEET;
+    }
+    if skeleton.has("waist") {
+        bones |= BODY_WAIST;
+    }
+
+    let named = skeleton.names.iter().map(|name| name.as_str()).filter(|name| is_weapon_name(name));
+    let mut found: Vec<(&str, [f32; 3])> = Vec::new();
+    let mut weapon_tree: Vec<String> = Vec::new();
+    for bone in named.chain(["haver", "havel"].iter().copied()) {
+        // a weapon inside another is the same one, and would grow twice
+        let tree = skeleton.tree(bone);
+        if weapon_tree.iter().any(|known| known == bone) || found.iter().any(|(weapon, _)| tree.iter().any(|name| name == weapon)) {
+            continue;
+        }
+        if let Some(middle) = weapon_middle(file, &meshes, &skeleton, bone) {
+            found.push((bone, middle));
+            weapon_tree.extend(tree);
+        }
+    }
+    // effects go on the longest, the first one if they're alike
+    let mut blade = None;
+    let mut longest = 0.0;
+    for (bone, middle) in found.iter() {
+        let length = middle.iter().fold(0.0f32, |most, value| most.max(value.abs()));
+        if length > longest + 0.1 {
+            longest = length;
+            blade = Some((hash40(bone), *middle));
+        }
+    }
+    if blade.is_some() {
+        bones |= BODY_SWORD;
+    }
+    Some(BodyModel {
+        bones,
+        weapons: found.iter().map(|(bone, _)| hash40(bone)).collect(),
+        weapon_tree: weapon_tree.iter().map(|bone| hash40(bone)).collect(),
+        blade
+    })
+}
+
+// claude code: every model read so far, by fighter, costume and whether it's a custom moveset. the files don't change
+// while the game runs, so each is read once
+static mut BODY_MODELS: Vec<((u64, i32, bool), &'static BodyModel)> = Vec::new();
+
+// what a fighter's model says. their place in BODY_MODELS is kept in BODY_MODEL for the match
+unsafe fn body_model(boma: &mut BattleObjectModuleAccessor) -> &'static BodyModel {
+    let place = VarModule::get_int(boma.object(), vars::common::instance::BODY_MODEL);
+    if place > 0 {
+        return BODY_MODELS[place as usize - 1].1;
+    }
+    let is_custom = config::is_custom_fighter(boma);
+    let key = (boma.object().agent_kind_hash.hash, boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_COLOR), is_custom);
+    let place = match BODY_MODELS.iter().position(|(seen, _)| *seen == key) {
+        Some(place) => place,
+        None => {
+            let model = find_body(boma, is_custom);
+            BODY_MODELS.push((key, Box::leak(Box::new(model))));
+            BODY_MODELS.len() - 1
+        }
     };
-    VarModule::set_int(boma.object(), vars::common::instance::AURA_SPOT, spot);
-    spot
+    VarModule::set_int(boma.object(), vars::common::instance::BODY_MODEL, place as i32 + 1);
+    BODY_MODELS[place].1
 }
 
-// the joints it follows there. R.O.B.'s skeleton names its hands differently
-unsafe fn aura_joints(boma: &mut BattleObjectModuleAccessor) -> &'static [&'static str] {
-    match aura_spot(boma) {
-        SPOT_FEET => &["footl", "footr"],
-        SPOT_CENTER => &["hip"],
-        _ if boma.kind() == *FIGHTER_KIND_ROBOT => &["havel", "haver"],
-        _ => &["handl", "handr"]
+// reads a fighter's model, then adds the few things the game's own models don't say about their fighters
+unsafe fn find_body(boma: &mut BattleObjectModuleAccessor, is_custom: bool) -> BodyModel {
+    let kind = boma.kind();
+    let read = open_model(boma).and_then(|(mut file, skeleton)| read_body(&mut file, skeleton));
+    if read.is_none() {
+        crate::log(&format!("[Divergence] aura: couldn't read the model of fighter kind {:#x}, costume {}", kind, boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_COLOR)));
+    }
+    let mut model = read.unwrap_or(BodyModel { bones: BODY_HANDS | BODY_FEET | BODY_WAIST | BODY_HIP, ..Default::default() });
+    if is_custom {
+        return model;
+    }
+    if kind == *FIGHTER_KIND_PICKEL {
+        // his blocky model names no hand or foot, but his skeleton has them
+        model.bones |= BODY_HANDS | BODY_FEET;
+    } else if kind == *FIGHTER_KIND_EFLAME || kind == *FIGHTER_KIND_ELIGHT {
+        // their sword is an article, always in hand
+        model.bones |= BODY_SWORD;
+        model.blade = Some((hash40("sword1"), [if kind == *FIGHTER_KIND_EFLAME { 5.7 } else { 5.4 }, 0.0, 0.0]));
+    } else if kind == *FIGHTER_KIND_MIISWORDSMAN && model.weapons.is_empty() {
+        // a Mii's model may not be in the usual place
+        model.bones |= BODY_SWORD;
+        model.weapons.push(hash40("haver"));
+        model.weapon_tree.push(hash40("haver"));
+        model.blade = Some((hash40("haver"), [0.0, 4.9, 0.0]));
+    } else if [
+        *FIGHTER_KIND_NESS, *FIGHTER_KIND_LUCAS, *FIGHTER_KIND_PEACH, *FIGHTER_KIND_DAISY, *FIGHTER_KIND_DIDDY, *FIGHTER_KIND_MURABITO,
+        *FIGHTER_KIND_SHIZUE, *FIGHTER_KIND_GAMEWATCH, *FIGHTER_KIND_SZEROSUIT, *FIGHTER_KIND_BAYONETTA
+    ].contains(&kind) {
+        // theirs only show in some moves, so effects go on the hands
+        model.bones &= !BODY_SWORD;
+    }
+    model
+}
+
+// where an effect meant for a body part goes: the bones (0 = no second one) and the spot from there. a part the
+// fighter doesn't have hands it down BODY_CHAIN
+unsafe fn body_spot(boma: &mut BattleObjectModuleAccessor, part: i32) -> ([u64; 2], Vector3f) {
+    let model = body_model(boma);
+    let found = BODY_CHAIN.iter().copied().skip_while(|link| *link != part).find(|link| model.bones & *link != 0).unwrap_or(BODY_HIP);
+    if let (BODY_SWORD, Some((joint, [x, y, z]))) = (found, model.blade) {
+        return ([joint, 0], Vector3f::new(x, y, z));
+    }
+    let joints = match found {
+        // R.O.B.'s, the only skeleton with no waist
+        BODY_HANDS if model.bones & BODY_WAIST == 0 => [hash40("havel"), hash40("haver")],
+        BODY_HANDS => [hash40("handl"), hash40("handr")],
+        BODY_FEET => [hash40("footl"), hash40("footr")],
+        BODY_WAIST => [hash40("waist"), 0],
+        _ => [hash40("hip"), 0]
+    };
+    (joints, Vector3f::zero())
+}
+
+// hdr: a sword's size is its bone's scale, set every frame (sword_length, fighters/chrom/src/opff.rs and others)
+unsafe fn grow_weapons(boma: &mut BattleObjectModuleAccessor, aura: f32) {
+    for joint in body_model(boma).weapons.iter() {
+        ModelModule::set_joint_scale(boma, Hash40::new_raw(*joint), &Vector3f::new(aura, aura, aura));
     }
 }
 
-// kills both aura effects and clears their handles
-unsafe fn kill_aura_effects(boma: &mut BattleObjectModuleAccessor) {
-    for id in [vars::common::instance::AURA_EFFECT_L, vars::common::instance::AURA_EFFECT_R] {
-        let handle = VarModule::get_int(boma.object(), id) as u32;
-        if handle != 0 {
-            EffectModule::kill(boma, handle, false, false);
-            VarModule::set_int(boma.object(), id, 0);
+// the fighter an article is pinned to, if that's who it belongs to. the followers have their own size
+unsafe fn pinned_owner(boma: &mut BattleObjectModuleAccessor) -> Option<&'static mut BattleObjectModuleAccessor> {
+    if !boma.is_weapon() || FOLLOWERS.contains(&boma.kind()) || !LinkModule::is_model_constraint(boma) {
+        return None;
+    }
+    let owner = weapon_owner(boma)?;
+    let target = LinkModule::get_parent_object_id(boma, LinkModule::get_model_constraint_no(boma) as i32) as u32;
+    // stuck on a foe, or on another article
+    if sv_battle_object::is_active(target) && target != owner.object().battle_object_id {
+        return None;
+    }
+    Some(owner)
+}
+
+// claude code: the size an article's own animation gives a bone this frame (0.01 hides a prop), from its pose: the game's joint_local_tra
+// (0x49c780) reads the same entry, where the size comes after the place and rotation. None if it has no motion
+unsafe fn animated_size(boma: &mut BattleObjectModuleAccessor, joint: u64) -> Option<[f32; 3]> {
+    const MOTION_MODULE: usize = 0x4f70900;
+    const POSE_ENTRY: usize = 0x2c;
+    const POSE_SIZE: usize = 0x1c;
+    // one of an object's functions, by its place in the vtable
+    unsafe fn method(object: usize, place: usize) -> usize {
+        *((*(object as *const usize) + place) as *const usize)
+    }
+    let text = skyline::hooks::getRegionAddress(skyline::hooks::Region::Text) as usize;
+    let motion = *((boma as *mut BattleObjectModuleAccessor as usize + 0x88) as *const usize);
+    if motion == 0 || *(motion as *const usize) != text + MOTION_MODULE || *((motion + 0x10) as *const usize) == 0 {
+        return None;
+    }
+    // brings the pose up to date
+    let mut place = Vector3f::zero();
+    MotionModule::joint_local_tra(boma, Hash40::new_raw(joint), false, &mut place);
+
+    let find_joint: extern "C" fn(usize, u64, u32) -> u32 = std::mem::transmute(method(motion, 0x648));
+    let index = find_joint(motion, joint, 0) as usize;
+    let skeleton = *((*((motion + 0x10) as *const usize) + 0x10) as *const usize);
+    let get_pose: extern "C" fn(usize, u32) -> usize = std::mem::transmute(method(skeleton, 0x38));
+    let pose = get_pose(skeleton, 0);
+    let get_holder: extern "C" fn(usize) -> usize = std::mem::transmute(method(pose, 0x18));
+    let buffer = **((get_holder(pose) + 8) as *const *const usize);
+    let get_entries: extern "C" fn(usize) -> usize = std::mem::transmute(method(pose, 0x58));
+    let entries = get_entries(pose);
+    let finish: extern "C" fn(usize) = std::mem::transmute(method(buffer, 0x10));
+    finish(buffer);
+    Some(*((entries + index * POSE_ENTRY + POSE_SIZE) as *const [f32; 3]))
+}
+
+// how many bones a fighter can have articles pinned to at once
+const HELD_SLOTS: i32 = 3;
+
+// claude code: an article tells its fighter which bone it's on (HELD_JOINT), good for two frames, so the fighter's hitboxes know
+unsafe fn note_held(owner: &mut BattleObjectModuleAccessor, joint: u64) {
+    let mut free = None;
+    for slot in 0..HELD_SLOTS {
+        if VarModule::get_int(owner.object(), vars::common::instance::HELD_FRAME + slot) <= 0 {
+            free = free.or(Some(slot));
+        } else if VarModule::get_int64(owner.object(), vars::common::instance::HELD_JOINT + slot) == joint {
+            free = Some(slot);
+            break;
         }
     }
+    if let Some(slot) = free {
+        VarModule::set_int64(owner.object(), vars::common::instance::HELD_JOINT + slot, joint);
+        VarModule::set_int(owner.object(), vars::common::instance::HELD_FRAME + slot, 2);
+    }
 }
 
-// the aura on their hands (or feet, or center), always on while they're alive, sized by their Aura like
-// Lucario's
-unsafe fn aura_effects(boma: &mut BattleObjectModuleAccessor, aura: f32) {
-    if boma.is_status_one_of(&[*FIGHTER_STATUS_KIND_DEAD, *FIGHTER_STATUS_KIND_STANDBY]) {
-        kill_aura_effects(boma);
+// the bones a fighter has articles pinned to now
+unsafe fn held_joints(boma: &mut BattleObjectModuleAccessor) -> Vec<u64> {
+    let mut joints = Vec::new();
+    for slot in 0..HELD_SLOTS {
+        if VarModule::get_int(boma.object(), vars::common::instance::HELD_FRAME + slot) > 0 {
+            joints.push(VarModule::get_int64(boma.object(), vars::common::instance::HELD_JOINT + slot));
+        }
+    }
+    joints
+}
+
+// claude code: the articles out: object id, and true once it has been seen active. a status line only runs on an article that has
+// statuses, and Inkling's brush, blaster and slosher and many of the Animal Crossing props have none, so their fighter sizes them
+static mut ARTICLES: Vec<(u32, bool)> = Vec::new();
+
+// sizes every article of one fighter, and forgets the ones gone
+unsafe fn size_articles(owner: &mut BattleObjectModuleAccessor) {
+    let owner_id = owner.battle_object_id;
+    let mut articles = Vec::new();
+    for (id, was_active) in ARTICLES.iter().copied() {
+        if !sv_battle_object::is_active(id) {
+            if !was_active {
+                articles.push((id, false));
+            }
+            continue;
+        }
+        articles.push((id, true));
+        let boma = &mut *sv_battle_object::module_accessor(id);
+        if boma.get_int(*WEAPON_INSTANCE_WORK_ID_INT_ACTIVATE_FOUNDER_ID) as u32 == owner_id {
+            size_article(boma);
+        }
+    }
+    ARTICLES = articles;
+}
+
+// an article with statuses sizes itself too, after its own status, so its pose is this frame's
+unsafe extern "C" fn aura_article_frame(weapon: &mut L2CWeaponCommon) {
+    size_article(&mut *weapon.module_accessor);
+}
+
+// claude code: an article pinned to its fighter's model is as big as their Aura, from where it's pinned. one let go is a projectile
+// from then on (scale_projectile), and one caught again gives that size up.
+// the game has a size for a pin (CONSTRAINT_FLAG_OFFSET_SCALE), but only on one that copies the hand's whole matrix
+// (CONSTRAINT_FLAG_MTX). most copy just its place and rotation, so those are switched over without the hand's size, and the
+// size they had comes along: their own, times their animation's
+unsafe fn size_article(boma: &mut BattleObjectModuleAccessor) {
+    if !is_aura_on() || !VarModule::has_var_module(boma.object()) {
         return;
     }
+    if FOLLOWERS.contains(&boma.kind()) {
+        size_follower(boma);
+        return;
+    }
+    let scale_flag = *CONSTRAINT_FLAG_OFFSET_SCALE as u32;
+    let is_grown = VarModule::is_flag(boma.object(), vars::common::instance::AURA_ARTICLE_GROWN);
+    let Some(owner) = pinned_owner(boma) else {
+        if is_grown {
+            VarModule::off_flag(boma.object(), vars::common::instance::AURA_ARTICLE_GROWN);
+            LinkModule::off_model_constraint_flag(boma, scale_flag);
+        }
+        VarModule::off_flag(boma.object(), vars::common::instance::AURA_ARTICLE_MTX);
+        return;
+    };
+    if VarModule::is_flag(boma.object(), vars::common::instance::AURA_WEAPON_SCALED) {
+        let size = PostureModule::base_scale(boma) / weapon_aura(boma);
+        VarModule::off_flag(boma.object(), vars::common::instance::AURA_WEAPON_SCALED);
+        PostureModule::set_scale(boma, size, false);
+    }
+    // its Aura is its fighter's now, until it's let go
+    VarModule::set_float(boma.object(), vars::common::instance::AURA_POWER, 0.0);
+
+    let joint = LinkModule::get_model_constraint_target_joint(boma);
+    if [hash40("top"), hash40("trans")].contains(&joint) {
+        // pinned to the whole fighter, not held: Inkling's squid, Final Smash vehicles
+        return;
+    }
+    note_held(owner, joint);
+    let flags = LinkModule::get_model_constraint_flag(boma) as u32;
+    if flags & scale_flag != 0 && !is_grown {
+        // the game scales this one itself
+        return;
+    }
+    let mtx = *CONSTRAINT_FLAG_MTX as u32;
+    let no_scale = *CONSTRAINT_FLAG_MTX_NO_SCALE as u32;
+    let mut new_flags = flags | scale_flag;
+    let mut size = [fighter_aura(owner); 3];
+    if flags & mtx == 0 || VarModule::is_flag(boma.object(), vars::common::instance::AURA_ARTICLE_MTX) {
+        let place_and_rot = (*CONSTRAINT_FLAG_POSITION | *CONSTRAINT_FLAG_ORIENTATION) as u32;
+        if flags & place_and_rot != place_and_rot || flags & *CONSTRAINT_FLAG_SET_MATRIX as u32 != 0 {
+            return;
+        }
+        let own_joint = LinkModule::get_model_constraint_joint(boma);
+        // with no motion, nothing resizes it
+        let animated = animated_size(boma, own_joint).unwrap_or([1.0; 3]);
+        let own = PostureModule::scale(boma) * ModelModule::scale(boma);
+        for (size, animated) in size.iter_mut().zip(animated) {
+            *size *= own * animated;
+        }
+        new_flags |= mtx | no_scale;
+        VarModule::on_flag(boma.object(), vars::common::instance::AURA_ARTICLE_MTX);
+    } else if flags & no_scale == 0 && body_model(owner).weapon_tree.contains(&joint) {
+        // on a body weapon's bone, it takes that bone's size already
+        size = [1.0; 3];
+    }
+    // setting the flags replaces them all
+    LinkModule::set_model_constraint_flag(boma, new_flags);
+    LinkModule::set_constraint_scale_offset(boma, &Vector3f::new(size[0], size[1], size[2]));
+    VarModule::on_flag(boma.object(), vars::common::instance::AURA_ARTICLE_GROWN);
+}
+
+// a spot in the world, from a bone and an offset in its space
+unsafe fn joint_spot(boma: &mut BattleObjectModuleAccessor, joint: u64, offset: [f32; 3]) -> [f32; 3] {
+    let mut pos = Vector3f::zero();
+    ModelModule::joint_global_position_with_offset(boma, Hash40::new_raw(joint), &Vector3f::new(offset[0], offset[1], offset[2]), &mut pos, false);
+    [pos.x, pos.y, pos.z]
+}
+
+fn minus(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+
+fn dot(a: [f32; 3], b: [f32; 3]) -> f32 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+
+// claude code: where one bone is in another bone's space, read from that bone's place and one unit each way. None if it's flattened
+unsafe fn spot_from(boma: &mut BattleObjectModuleAccessor, joint: u64, bone: u64) -> Option<[f32; 3]> {
+    let origin = joint_spot(boma, bone, [0.0; 3]);
+    let away = minus(joint_spot(boma, joint, [0.0; 3]), origin);
+    let mut spot = [0.0; 3];
+    for i in 0..3 {
+        let mut unit = [0.0; 3];
+        unit[i] = 1.0;
+        let way = minus(joint_spot(boma, bone, unit), origin);
+        if dot(way, way) < 0.0001 {
+            return None;
+        }
+        spot[i] = dot(away, way) / dot(way, way);
+    }
+    Some(spot)
+}
+
+// claude code: a point moves away from a center by the Aura share of how far it is past the arm
+fn grow_out(point: [f32; 3], center: [f32; 3], arm: f32, aura: f32) -> [f32; 3] {
+    let away = minus(point, center);
+    let reach = dot(away, away).sqrt();
+    if reach <= arm || reach < 0.0001 {
+        return point;
+    }
+    let push = (reach - arm) * (aura - 1.0) / reach;
+    [point[0] + away[0] * push, point[1] + away[1] * push, point[2] + away[2] * push]
+}
+
+// claude code: how a fighter's hitbox grows with their weapon: the (center, arm) for grow_out, in its bone's space.
+// None if it isn't the weapon's
+// - on the weapon's bone, or one an article is pinned to: from that bone
+// - on the hand around the weapon (haver with sword1 in it): from the grip
+// - anywhere else its bone can't say: most swings are on top, like kicks. so only one the game marks as a weapon's
+//   (is_marked), out from the chest, past the arm that holds the weapon
+unsafe fn weapon_growth(boma: &mut BattleObjectModuleAccessor, bone: u64, is_marked: bool) -> Option<([f32; 3], f32)> {
+    const GRIP_REACH: f32 = 3.0;
+    let model = body_model(boma);
+    let held = held_joints(boma);
+    if model.weapon_tree.contains(&bone) || (held.contains(&bone) && bone != hash40("top")) {
+        return Some(([0.0; 3], 0.0));
+    }
+    let weapons: Vec<u64> = held.iter().chain(model.weapons.iter()).copied().collect();
+    if bone == hash40("haver") || bone == hash40("havel") {
+        for weapon in weapons.iter() {
+            if let Some(grip) = spot_from(boma, *weapon, bone) {
+                if dot(grip, grip).sqrt() <= GRIP_REACH {
+                    return Some((grip, 0.0));
+                }
+            }
+        }
+    }
+    if !is_marked {
+        return None;
+    }
+    let grip = spot_from(boma, *weapons.first()?, bone)?;
+    let chest = spot_from(boma, hash40("bust"), bone)?;
+    let arm = minus(grip, chest);
+    Some((chest, dot(arm, arm).sqrt()))
+}
+
+// grows one hitbox or grab box: its size, its place, and its far end if it's a capsule. size and points are where those
+// sit in its script call's params
+unsafe fn grow_box(params: &mut Vec<L2CValue>, size: usize, points: [usize; 2], growth: ([f32; 3], f32), aura: f32) {
+    let (center, arm) = growth;
+    let grown = params[size].get_f32() * aura;
+    params[size] = L2CValue::new_num(grown);
+    for first in points.iter().copied() {
+        if (first..first + 3).any(|i| params[i].val_type == L2CValueType::Void) {
+            continue;
+        }
+        let point = [params[first].get_f32(), params[first + 1].get_f32(), params[first + 2].get_f32()];
+        for (i, value) in grow_out(point, center, arm, aura).iter().copied().enumerate() {
+            params[first + i] = L2CValue::new_num(value);
+        }
+    }
+}
+
+// called as a hitbox comes out (attack.rs): the game leaves a bone's scale out of hitboxes, so a weapon's take its size
+// here, the fighter's and a pinned article's own
+pub unsafe fn weapon_hitbox(boma: &mut BattleObjectModuleAccessor, params: &mut Vec<L2CValue>) {
+    if !is_aura_on() {
+        return;
+    }
+    let (growth, aura) = if boma.is_fighter() {
+        let region = params[35].get_i32();
+        let is_weapon = [*ATTACK_REGION_SWORD, *ATTACK_REGION_HAMMER, *ATTACK_REGION_BAT, *ATTACK_REGION_PARASOL, *ATTACK_REGION_WHIP].contains(&region);
+        // an object is only a weapon with an article out
+        let is_object = region == *ATTACK_REGION_OBJECT && !held_joints(boma).is_empty();
+        let bone = params[2].get_hash().hash;
+        (weapon_growth(boma, bone, is_weapon || is_object), fighter_aura(boma))
+    } else if let Some(owner) = pinned_owner(boma) {
+        (Some(([0.0; 3], 0.0)), fighter_aura(owner))
+    } else {
+        return;
+    };
+    if let Some(growth) = growth {
+        if aura != 1.0 {
+            grow_box(params, 8, [9, 12], growth, aura);
+        }
+    }
+}
+
+// true if a fighter's grab boxes are a tether's: they have an article out. Pyra and Mythra always do, their sword
+pub unsafe fn is_tether_grab(boma: &mut BattleObjectModuleAccessor) -> bool {
+    is_aura_on() && boma.is_fighter()
+    && ![*FIGHTER_KIND_EFLAME, *FIGHTER_KIND_ELIGHT].contains(&boma.kind())
+    && !held_joints(boma).is_empty()
+}
+
+// called as a tether's grab box comes out (attack.rs): it takes the tether's size
+pub unsafe fn tether_grab(boma: &mut BattleObjectModuleAccessor, params: &mut Vec<L2CValue>) {
+    let bone = params[1].get_hash().hash;
+    let aura = fighter_aura(boma);
+    if let Some(growth) = weapon_growth(boma, bone, true) {
+        grow_box(params, 2, [3, 6], growth, aura);
+    }
+}
+
+// the size of an effect that goes by Aura, like Lucario's hands
+fn aura_effect_size(aura: f32) -> f32 {
     let t = ((aura - MIN_SCALE_AURA) / (MAX_SCALE_AURA - MIN_SCALE_AURA)).clamp(0.0, 1.0);
-    let size = MIN_SCALE + (MAX_SCALE - MIN_SCALE) * t;
+    MIN_SCALE + (MAX_SCALE - MIN_SCALE) * t
+}
+
+// the aura on their hands, or the next part down BODY_CHAIN, always on while they're alive, sized by their Aura
+// like Lucario's
+unsafe fn aura_effects(boma: &mut BattleObjectModuleAccessor, aura: f32) {
     let ids = [vars::common::instance::AURA_EFFECT_L, vars::common::instance::AURA_EFFECT_R];
-    for (id, joint) in ids.iter().zip(aura_joints(boma)) {
+    if boma.is_status_one_of(&[*FIGHTER_STATUS_KIND_DEAD, *FIGHTER_STATUS_KIND_STANDBY]) {
+        for id in ids.iter().copied() {
+            kill_kept(boma, id);
+        }
+        return;
+    }
+    let size = aura_effect_size(aura);
+    let (joints, pos) = body_spot(boma, BODY_HANDS);
+    for (id, joint) in ids.iter().zip(joints).filter(|(_, joint)| *joint != 0) {
         let mut handle = VarModule::get_int(boma.object(), *id) as u32;
         if handle == 0 || !EffectModule::is_exist_effect(boma, handle) {
-            handle = EffectModule::req_follow(boma, Hash40::new(AURA_EFFECT), Hash40::new(joint), &Vector3f::zero(), &Vector3f::zero(), size, false, 0, 0, 0, 0, 0, false, false) as u32;
+            handle = follow_effect(boma, AURA_EFFECT, Hash40::new_raw(joint), &pos, &Vector3f::zero(), size);
             if handle == 0 {
-                handle = EffectModule::req_follow(boma, Hash40::new(AURA_EFFECT_FALLBACK), Hash40::new(joint), &Vector3f::zero(), &Vector3f::zero(), size, false, 0, 0, 0, 0, 0, false, false) as u32;
+                handle = follow_effect(boma, AURA_EFFECT_FALLBACK, Hash40::new_raw(joint), &pos, &Vector3f::zero(), size);
             }
             VarModule::set_int(boma.object(), *id, handle as i32);
         }
@@ -397,16 +1208,23 @@ unsafe fn aura_effects(boma: &mut BattleObjectModuleAccessor, aura: f32) {
     }
 }
 
-// a fighter starting a match: where its aura goes is worked out again
+// a fighter starting a match: their model is looked up again, and they hold nothing
 unsafe extern "C" fn aura_fighter_start(fighter: &mut L2CFighterCommon) {
-    VarModule::set_int(fighter.battle_object, vars::common::instance::AURA_SPOT, 0);
+    VarModule::set_int(fighter.battle_object, vars::common::instance::BODY_MODEL, 0);
+    for slot in 0..HELD_SLOTS {
+        VarModule::set_int(fighter.battle_object, vars::common::instance::HELD_FRAME + slot, 0);
+    }
 }
 
 // every frame, every fighter (opff.rs): works out their Aura, keeps track of whether they're in a move,
 // carries their moves farther, and keeps the aura effects up
 pub unsafe extern "C" fn aura_fighter_frame(fighter: &mut L2CFighterCommon) {
     let boma = fighter.boma();
-    if !is_aura_on() || !is_aura_fighter(boma) {
+    if !is_aura_on() {
+        return;
+    }
+    item_auras();
+    if !is_aura_fighter(boma) {
         return;
     }
     let stock = update_stock_aura(boma);
@@ -421,6 +1239,11 @@ pub unsafe extern "C" fn aura_fighter_frame(fighter: &mut L2CFighterCommon) {
     VarModule::set_flag(boma.object(), vars::common::instance::AURA_IN_MOVE, in_move);
 
     move_farther(boma, aura);
+    grow_weapons(boma, aura);
+    size_articles(boma);
+    for slot in 0..HELD_SLOTS {
+        VarModule::countdown_int(boma.object(), vars::common::instance::HELD_FRAME + slot, 0);
+    }
     aura_effects(boma, aura);
 }
 
@@ -432,11 +1255,18 @@ pub unsafe extern "C" fn aura_weapon_start(weapon: &mut L2CWeaponCommon) {
         return;
     }
     VarModule::off_flag(boma.object(), vars::common::instance::AURA_WEAPON_SCALED);
+    VarModule::off_flag(boma.object(), vars::common::instance::AURA_ARTICLE_GROWN);
+    VarModule::off_flag(boma.object(), vars::common::instance::AURA_ARTICLE_MTX);
     VarModule::set_float(boma.object(), vars::common::instance::AURA_POWER, 0.0);
+    VarModule::set_float(boma.object(), vars::common::instance::AURA_SIZE_SET, 0.0);
+    let id = boma.battle_object_id;
+    if is_aura_on() && !ARTICLES.iter().any(|article| article.0 == id) {
+        ARTICLES.push((id, false));
+    }
 }
 
 // claude code: monado arts mode, Shulk's Monado Arts for everyone but Shulk (who keeps his
-// own). shield + B starts a pick, the way Shulk's B does: tap it for the next art, or hold it past
+// own). shield + B, or the input config.toml gives (mode_inputs.rs), starts a pick, the way Shulk's B does: tap it for the next art, or hold it past
 // circle_menu_frame for the wheel, point the stick at an art and let go of B. an art lasts active_time,
 // its cooldown (unavailable_time) counts from the moment it starts, and an art on cooldown can't be
 // picked. how Shulk does it is in the divergence skill's studies/monado-arts.md: every number below is
@@ -448,13 +1278,8 @@ pub unsafe extern "C" fn aura_weapon_start(weapon: &mut L2CWeaponCommon) {
 //   with jump speeds worked out again from the new heights and gravity
 // Shulk's up-B height (Jump art) only his up-B reads, so here it's an upward push in SPECIAL_HI
 unsafe fn is_monado_on() -> bool {
-    config::modes().monado_arts && MONADO_BISECT != Some("nofighter")
+    config::modes().monado_arts.is_some() && !is_results_screen()
 }
-
-// claude code: crash bisect builds, set at build time with DIVERGENCE_MONADO_BISECT:
-// "nohud" = no Dionysus layout and no HUD calls; "nofighter" = layout only, no fighter code or param changes.
-// unset = normal build
-const MONADO_BISECT: Option<&str> = option_env!("DIVERGENCE_MONADO_BISECT");
 
 const ART_COUNT: usize = 5;
 const ART_NAMES: [&str; ART_COUNT] = ["jump", "speed", "shield", "buster", "smash"];
@@ -522,15 +1347,19 @@ const SHIELD_ENDURE_REGEN_MUL: f32 = 2.0;
 // Jump's jump_special_hi_height_mul
 const SPECIAL_HI_HEIGHT_MUL: f32 = 1.5;
 
-// the art glow: Shulk's own shulk_monad_<art> sets added to the common bank as sys_shulk_monad_<art>,
+// the art glow: the aura on Shulk's body, his shulk_monadarts_<art>_ef sets added to the common bank as sys_monadarts_<art>_ef,
 // or, while the common bank doesn't have them, the common buff glow tinted the art's colour
-const GLOW_EFFECT: [&str; ART_COUNT] = ["sys_shulk_monad_jump", "sys_shulk_monad_speed", "sys_shulk_monad_shield", "sys_shulk_monad_buster", "sys_shulk_monad_smash"];
+const GLOW_EFFECT: [&str; ART_COUNT] = ["sys_monadarts_jump_ef", "sys_monadarts_speed_ef", "sys_monadarts_shield_ef", "sys_monadarts_buster_ef", "sys_monadarts_smash_ef"];
+// Buster's for fighters with no sword in hand: Smash's round aura in Buster's colours, since Buster's own is a line made for a blade
+const BUSTER_BODY_EFFECT: &str = "sys_monadarts_buster_body_ef";
 const GLOW_EFFECT_FALLBACK: &str = "sys_status_all_up";
 const HUD_LAYOUT: &str = "ui/layout/hud/monado/layout.arc";
 // Shulk's sounds, added to the common bank (se_common): the wheel's per-art sound when the pick moves to
-// an art (main 0x11651e0, table 0x71044709e0), and the one art start plays (main 0x116b880, 0x1771c58b2f)
+// an art (main 0x11651e0, table 0x71044709e0), and the one each art starts with (main 0x116b880, se_shulk_special_n03_01 to 05)
 const PICK_SOUND: [&str; ART_COUNT] = ["se_common_monado_jump", "se_common_monado_speed", "se_common_monado_shield", "se_common_monado_buster", "se_common_monado_smash"];
-const START_SOUND: &str = "se_common_monado_end";
+const START_SOUND: [&str; ART_COUNT] = ["se_common_monado_end", "se_common_monado_start_speed", "se_common_monado_start_shield", "se_common_monado_start_buster", "se_common_monado_start_smash"];
+// the wheel opening, and the first tap of a scroll (se_shulk_special_n01 in 0x11651e0)
+const OPEN_SOUND: &str = "se_common_monado_open";
 // the sound an art running out plays (main 0x116a420 with 1, the timeout branch of the tick 0x11651e0:
 // se_shulk_special_N05, 0x14113cd927), added to se_common the same way
 const TIMEOUT_SOUND: &str = "se_common_monado_timeout";
@@ -551,7 +1380,6 @@ const WHEEL_ZOOM_FRAME: i32 = 8;
 // 0x116d930 places it): shulk_monadarts_gauge, never ending, tinted with the art's colour (vl.prc list 0x1e8ee78282,
 // probably the table 0x116acb0 reads)
 const WHEEL_GAUGE: &str = "sys_monadarts_gauge";
-const GAUGE_COLOR: [(f32, f32, f32); ART_COUNT] = [(0.1, 1.0, 0.1), (0.0, 0.62, 1.0), (1.0, 0.9, 0.0), (0.4, 0.0, 1.0), (1.0, 0.0, 0.0)];
 // what Shulk's symbol spawn (main 0x116b490, 0x116b330 for _impossible) does right after req: EffectModule
 // vtable +0x360 with the symbol's kind and 20.0, then set_alpha. +0x360 is set_offset_to_camera_flat by
 // kind (unexported; +0x368 is the same by handle, +0x370 the last effect's, which the ACMD command
@@ -613,25 +1441,6 @@ unsafe fn effect_entry(handle: u32) -> Option<*mut u8> {
     Some(entry)
 }
 
-// claude code: keep-alive debug: what effect_entry sees for one handle
-unsafe fn log_effect_entry(tag: &str, handle: u32) {
-    let manager = EFFECT_MANAGER;
-    if manager.is_null() || (handle as i32) <= 0 {
-        crate::log(&format!("[monado] {} handle {:#x}: manager {:p}, no entry", tag, handle, manager));
-        return;
-    }
-    let table = *(manager as *const *mut u8);
-    if table.is_null() {
-        crate::log(&format!("[monado] {} handle {:#x}: manager {:p}, table null", tag, handle, manager));
-        return;
-    }
-    let entry = table.add((handle >> 24) as usize * 0x300);
-    crate::log(&format!(
-        "[monado] {} handle {:#x}: table {:p}, entry +4 {:#x}, +0x2d7 {}, +0x260 {}, +0x2d2 {}",
-        tag, handle, table, *(entry.add(4) as *const u32), *entry.add(0x2d7),
-        *(entry.add(0x260) as *const f32), *entry.add(0x2d2)
-    ));
-}
 
 // the effect's time scale (EffectManager entry +0x260)
 unsafe fn set_effect_time_scale(handle: u32, scale: f32) {
@@ -647,23 +1456,44 @@ unsafe fn set_effect_stop(handle: u32, stop: bool) {
     }
 }
 
-// fighters whose own HUD part sits in the card's gauge slot get the HUD lifted just above it, by the
-// frame of anim raise (studies/monado-hud.md, build.py RAISE_RANGE): frame f moves the HUD up f card
-// units from the vanilla slot (y 52), and a part reaching y top needs y top + 53, so f = top + 1.
-// a custom moveset's own gauge (src/hud_gauges.rs, read from its info_melee layout.arc at boot) wins over
-// the base fighter's. base tops are info_melee_lct_player_00's part position + the part's visible panes
-unsafe fn raise_frame(boma: &mut BattleObjectModuleAccessor) -> f32 {
-    let kind = boma.kind();
-    let slot = WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_COLOR) as usize;
-    let top = if let Some(top) = crate::hud_gauges::added_gauge_top_of(kind, slot) { top }
-    else if kind == *FIGHTER_KIND_CLOUD { 57.0 }                                          // limit
-    else if kind == *FIGHTER_KIND_MURABITO || kind == *FIGHTER_KIND_SHIZUE { 69.0 }       // set_parts_villager
-    else if kind == *FIGHTER_KIND_INKLING || kind == *FIGHTER_KIND_PICKEL { 78.0 }        // ink / pickel
-    else if kind == *FIGHTER_KIND_LITTLEMAC { 83.0 }                                      // ko
-    else if kind == *FIGHTER_KIND_JACK { 91.0 }                                           // jack
-    else if kind == *FIGHTER_KIND_TRAIL || kind == *FIGHTER_KIND_BRAVE { 114.0 }          // trail / brave (magic 101.8)
-    else { return 0.0 };                                                                  // Kazuya's demon sits under the card
-    (top + 1.0).max(0.0)
+// claude code: keeps the HUD clear of the gauges on the fighter's card, at the nearest height with room (src/hud_gauges.rs reads
+// them as they are this frame). it only moves once it has been in the way a while, so a flash or a flare doesn't shake it, and
+// later still when somewhere nearer its own place opens up
+unsafe fn raise_hud(boma: &mut BattleObjectModuleAccessor) {
+    const COVERED_FRAMES: i32 = 15;
+    const NEARER_FRAMES: i32 = 60;
+    const SPEED: f32 = 4.0;
+    let object = boma.object();
+    let entry = WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID);
+    let mut goal = VarModule::get_float(object, vars::common::instance::MONADO_RAISE_GOAL);
+    let manager = function_hooks::fighter_manager() as usize;
+    let Some((best, is_free)) = crate::hud_gauges::arts_height(manager, entry as usize, goal) else { return };
+    let mut frames = VarModule::get_int(object, vars::common::instance::MONADO_RAISE_FRAME);
+    frames = if !is_free {
+        frames.max(0) + 1
+    } else if best.abs() < goal.abs() - 1.0 {
+        frames.min(0) - 1
+    } else {
+        0
+    };
+    if frames >= COVERED_FRAMES || frames <= -NEARER_FRAMES {
+        frames = 0;
+        goal = best;
+        VarModule::set_float(object, vars::common::instance::MONADO_RAISE_GOAL, goal);
+    }
+    VarModule::set_int(object, vars::common::instance::MONADO_RAISE_FRAME, frames);
+
+    let now = VarModule::get_float(object, vars::common::instance::MONADO_RAISE);
+    if now != goal {
+        set_hud_height(boma, now + (goal - now).clamp(-SPEED, SPEED));
+    }
+}
+
+// puts the HUD this many card units up from its own place, by the frame of anim raise: frame 0 is the lowest it goes, and each
+// frame is one unit up (studies/monado-hud.md, build.py RAISE_RANGE)
+unsafe fn set_hud_height(boma: &mut BattleObjectModuleAccessor, height: f32) {
+    VarModule::set_float(boma.object(), vars::common::instance::MONADO_RAISE, height);
+    monado_hud(boma, dionysus_api::HudAction::Frame("raise", height - crate::hud_gauges::ARTS_LOWEST));
 }
 
 // plays a sound effect on the fighter
@@ -671,9 +1501,14 @@ unsafe fn play_sound(boma: &mut BattleObjectModuleAccessor, sound: &str) {
     SoundModule::play_se(boma, Hash40::new(sound), true, false, false, false, enSEType(0));
 }
 
-// fighters who get the mode: everyone but Shulk
+// fighters who have the mode: everyone but Shulk, while it's on
 unsafe fn is_monado_fighter(boma: &mut BattleObjectModuleAccessor) -> bool {
-    boma.is_fighter() && boma.kind() != *FIGHTER_KIND_SHULK
+    is_monado_on() && boma.is_fighter() && boma.kind() != *FIGHTER_KIND_SHULK
+}
+
+// the input that starts a pick for this fighter, None when they don't have the mode (mode_inputs.rs)
+pub unsafe fn monado_input(boma: &mut BattleObjectModuleAccessor) -> Option<mode_input::ModeInput> {
+    if is_monado_fighter(boma) { config::modes().monado_arts } else { None }
 }
 
 // the art active now, if any
@@ -689,7 +1524,7 @@ unsafe fn cooldown(boma: &mut BattleObjectModuleAccessor, art: usize) -> i32 {
 
 // the param hook's question (function_hooks/get_param.rs): the art's multiplier for this fighter param
 pub unsafe fn monado_param(boma: &mut BattleObjectModuleAccessor, param_type: u64, value: f32) -> f32 {
-    if !is_monado_on() || !is_monado_fighter(boma) {
+    if !is_monado_fighter(boma) {
         return value;
     }
     let Some(art) = active_art(boma) else { return value };
@@ -701,12 +1536,12 @@ pub unsafe fn monado_param(boma: &mut BattleObjectModuleAccessor, param_type: u6
 
 // whether the active art changes jump heights or gravity, so the jump speeds need working out again
 pub unsafe fn monado_rebuilds_jumps(boma: &mut BattleObjectModuleAccessor) -> bool {
-    is_monado_on() && is_monado_fighter(boma) && matches!(active_art(boma), Some(JUMP | SPEED | SHIELD))
+    is_monado_fighter(boma) && matches!(active_art(boma), Some(JUMP | SPEED | SHIELD))
 }
 
 // the common shield params under Shield: shield_max (its size) and shield_recovery1 (its regen)
 pub unsafe fn monado_common_param(boma: &mut BattleObjectModuleAccessor, param_hash: u64, value: f32) -> f32 {
-    if !is_monado_on() || !is_monado_fighter(boma) || active_art(boma) != Some(SHIELD) {
+    if !is_monado_fighter(boma) || active_art(boma) != Some(SHIELD) {
         return value;
     }
     if param_hash == hash40("shield_max") {
@@ -720,20 +1555,14 @@ pub unsafe fn monado_common_param(boma: &mut BattleObjectModuleAccessor, param_h
 
 // the player's HUD card (studies/monado-hud.md). a missing Dionysus or layout only logs
 unsafe fn monado_hud(boma: &mut BattleObjectModuleAccessor, action: dionysus_api::HudAction) {
-    if MONADO_BISECT == Some("nohud") {
-        return;
-    }
     let entry = WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID) as u32;
     let _ = dionysus_api::hud_entry(entry, &action);
 }
 
 // the icon shows art `art`, the last one picked as the old icon sliding out, coloured if it can be
 // picked and grey if it's on cooldown
-unsafe fn hud_show_art(boma: &mut BattleObjectModuleAccessor, art: usize, sound: bool) {
+unsafe fn hud_show_art(boma: &mut BattleObjectModuleAccessor, art: usize) {
     use dionysus_api::HudAction::*;
-    if sound {
-        play_sound(boma, PICK_SOUND[art]);
-    }
     let last = VarModule::get_int(boma.object(), vars::common::instance::MONADO_LAST);
     for (index, name) in ART_NAMES.iter().enumerate() {
         monado_hud(boma, Show(&format!("art_{}", name), index == art));
@@ -744,11 +1573,8 @@ unsafe fn hud_show_art(boma: &mut BattleObjectModuleAccessor, art: usize, sound:
         monado_hud(boma, Play("mode_all_in"));
     }
     monado_hud(boma, Play("mode_change"));
-    if cooldown(boma, art) > 0 {
-        monado_hud(boma, Play(&format!("mode_empty_{:02}", art)));
-    } else {
-        monado_hud(boma, Play(&format!("mode_select_{:02}", art)));
-    }
+    let state = if cooldown(boma, art) > 0 { "empty" } else { "select" };
+    monado_hud(boma, Play(&format!("mode_{}_{:02}", state, art)));
 }
 
 // slides the HUD icon out, once
@@ -767,37 +1593,98 @@ unsafe fn set_slots(boma: &mut BattleObjectModuleAccessor, (power, reaction, dam
     DamageModule::set_reaction_mul_4th(boma, blown);
 }
 
-// kills the art glow and clears its handle
+// the game's own effect size for each fighter (fighter_param's effect_scale), next to Shulk's, since the glows
+// are made for his body
+const SHULK_EFFECT_SCALE: f32 = 1.05;
+unsafe fn glow_size(boma: &mut BattleObjectModuleAccessor) -> f32 {
+    let scale = WorkModule::get_param_float(boma, hash40("effect_scale"), 0);
+    if scale > 0.0 { scale / SHULK_EFFECT_SCALE } else { 1.0 }
+}
+
+// what Aura multiplies the arts' body effects by, the same as the aura on the hands. 1.0 without aura mode, or for Lucario
+unsafe fn glow_aura(boma: &mut BattleObjectModuleAccessor) -> f32 {
+    if is_aura_on() && is_aura_fighter(boma) { aura_effect_size(fighter_aura(boma)) } else { 1.0 }
+}
+
+// the part each art's glow goes on, as on Shulk (main 0x116cf10 on): feet, torso, sword, hands
+const GLOW_PART: [i32; ART_COUNT] = [BODY_FEET, BODY_FEET, BODY_WAIST, BODY_SWORD, BODY_HANDS];
+
+const GLOW_HANDLES: [i32; 2] = [vars::common::instance::MONADO_EFFECT, vars::common::instance::MONADO_EFFECT_2];
+
+// kills the art glow and clears its handles
 unsafe fn kill_glow(boma: &mut BattleObjectModuleAccessor) {
-    let handle = VarModule::get_int(boma.object(), vars::common::instance::MONADO_EFFECT) as u32;
-    if handle != 0 {
-        EffectModule::kill(boma, handle, false, false);
-        VarModule::set_int(boma.object(), vars::common::instance::MONADO_EFFECT, 0);
+    for id in GLOW_HANDLES {
+        kill_kept(boma, id);
     }
 }
 
-// the glow stays up for the whole art; an effect cut off (status change, hitlag) is asked for again
-unsafe fn keep_glow(boma: &mut BattleObjectModuleAccessor, art: usize) {
-    let handle = VarModule::get_int(boma.object(), vars::common::instance::MONADO_EFFECT) as u32;
+// one of the glow's effects stays up for the whole art; one cut off (status change, hitlag) is asked for again
+unsafe fn keep_glow_on(boma: &mut BattleObjectModuleAccessor, art: usize, effect: &str, id: i32, joint: Hash40, pos: &Vector3f, rot: &Vector3f, size: f32) {
+    let handle = VarModule::get_int(boma.object(), id) as u32;
     if handle != 0 && EffectModule::is_exist_effect(boma, handle) {
+        // Aura changes while the art is on
+        if is_aura_on() {
+            EffectModule::set_scale(boma, handle, &Vector3f::new(size, size, size));
+        }
         return;
     }
-    let mut handle = EffectModule::req_follow(boma, Hash40::new(GLOW_EFFECT[art]), Hash40::new("hip"), &Vector3f::zero(), &Vector3f::zero(), 1.0, false, 0, 0, 0, 0, 0, false, false) as u32;
+    let mut handle = follow_effect(boma, effect, joint, pos, rot, size);
     if handle == 0 {
-        handle = EffectModule::req_follow(boma, Hash40::new(GLOW_EFFECT_FALLBACK), Hash40::new("hip"), &Vector3f::zero(), &Vector3f::zero(), 1.0, false, 0, 0, 0, 0, 0, false, false) as u32;
+        handle = follow_effect(boma, GLOW_EFFECT_FALLBACK, joint, pos, rot, size);
         if handle != 0 {
             let (r, g, b) = ART_COLOR[art];
             EffectModule::set_rgb(boma, handle, r, g, b);
         }
     }
-    VarModule::set_int(boma.object(), vars::common::instance::MONADO_EFFECT, handle as i32);
+    VarModule::set_int(boma.object(), id, handle as i32);
+}
+
+// claude code: where Buster's fire goes on a sword. it's made for the Monado: its emitters sit 5 to 8 units up +X from the bone,
+// in a line along it. so it starts at the grip, turned (degrees) the way the blade points and sized to it.
+// None without a blade
+unsafe fn buster_blade(boma: &mut BattleObjectModuleAccessor) -> Option<([u64; 2], Vector3f, f32)> {
+    const FIRE_MIDDLE: f32 = 7.0;
+    let (joints, middle) = body_spot(boma, BODY_SWORD);
+    let reach = middle.x.abs().max(middle.y.abs()).max(middle.z.abs());
+    if reach == 0.0 {
+        return None;
+    }
+    let (turn_y, turn_z) = if middle.y != 0.0 {
+        (0.0, 90.0 * middle.y.signum())
+    } else if middle.z != 0.0 {
+        (-90.0 * middle.z.signum(), 0.0)
+    } else if middle.x < 0.0 {
+        (0.0, 180.0)
+    } else {
+        (0.0, 0.0)
+    };
+    Some((joints, Vector3f::new(0.0, turn_y, turn_z), reach / FIRE_MIDDLE))
+}
+
+// the art's glow on each of its bones
+unsafe fn keep_glow(boma: &mut BattleObjectModuleAccessor, art: usize) {
+    let blade = if art == BUSTER { buster_blade(boma) } else { None };
+    let (effect, joints, pos, rot, size) = match blade {
+        Some((joints, rot, size)) => (GLOW_EFFECT[art], joints, Vector3f::zero(), rot, size),
+        None => {
+            let effect = if art == BUSTER { BUSTER_BODY_EFFECT } else { GLOW_EFFECT[art] };
+            let (joints, pos) = body_spot(boma, GLOW_PART[art]);
+            (effect, joints, pos, Vector3f::zero(), glow_size(boma))
+        }
+    };
+    let size = size * glow_aura(boma);
+    for (id, joint) in GLOW_HANDLES.iter().copied().zip(joints).filter(|(_, joint)| *joint != 0) {
+        keep_glow_on(boma, art, effect, id, Hash40::new_raw(joint), &pos, &rot, size);
+    }
 }
 
 // Shulk's activation flash (effect_specialn<art>): sys_equip_end on both feet, scale 0.4, the art's colour
 unsafe fn start_flash(boma: &mut BattleObjectModuleAccessor, art: usize) {
     let (r, g, b) = ART_COLOR[art];
-    for joint in ["footr", "footl"] {
-        let handle = EffectModule::req_follow(boma, Hash40::new("sys_equip_end"), Hash40::new(joint), &Vector3f::zero(), &Vector3f::zero(), 0.4, false, 0, 0, 0, 0, 0, false, false) as u32;
+    let size = 0.4 * glow_size(boma) * glow_aura(boma);
+    let (joints, pos) = body_spot(boma, BODY_FEET);
+    for joint in joints.iter().copied().filter(|joint| *joint != 0) {
+        let handle = follow_effect(boma, "sys_equip_end", Hash40::new_raw(joint), &pos, &Vector3f::zero(), size);
         if handle != 0 {
             EffectModule::set_rgb(boma, handle, r, g, b);
         }
@@ -815,7 +1702,7 @@ unsafe fn start_art(boma: &mut BattleObjectModuleAccessor, art: usize) {
     VarModule::set_int(object, vars::common::instance::MONADO_FLASH_TIER, 0);
     set_slots(boma, ART_SLOTS[art]);
     start_flash(boma, art);
-    play_sound(boma, START_SOUND);
+    play_sound(boma, START_SOUND[art]);
     keep_glow(boma, art);
     use dionysus_api::HudAction::*;
     monado_hud(boma, Play(&format!("mode_decide_{:02}", art)));
@@ -832,7 +1719,7 @@ unsafe fn effect_at(boma: &mut BattleObjectModuleAccessor, effect: &str, pos: &V
 // an effect following the fighter's top bone at TOP_OFFSET
 unsafe fn effect_on_top(boma: &mut BattleObjectModuleAccessor, effect: &str) -> u32 {
     let (x, y, z) = TOP_OFFSET;
-    EffectModule::req_follow(boma, Hash40::new(effect), Hash40::new("top"), &Vector3f::new(x, y, z), &Vector3f::zero(), 1.0, false, 0, 0, 0, 0, 0, false, false) as u32
+    follow_effect(boma, effect, Hash40::new("top"), &Vector3f::new(x, y, z), &Vector3f::zero(), 1.0)
 }
 
 // kill the effect whose handle is in work int `id`, and clear it
@@ -854,10 +1741,7 @@ unsafe fn wheel_tick(boma: &mut BattleObjectModuleAccessor) {
     let size = PostureModule::scale(boma);
     let center = VarModule::get_int(object, vars::common::instance::MONADO_CENTER_EFFECT) as u32;
     if center == 0 || !EffectModule::is_exist_effect(boma, center) {
-        if center != 0 {
-            crate::log(&format!("[monado] wheel centre ran out, wheel open {} frames", open));
-        }
-        let handle = EffectModule::req_follow(boma, Hash40::new(WHEEL_CENTER), Hash40::new("bust"), &Vector3f::zero(), &Vector3f::zero(), 1.0, false, 0, 0, 0, 0, 0, false, false) as u32;
+        let handle = follow_effect(boma, WHEEL_CENTER, Hash40::new("bust"), &Vector3f::zero(), &Vector3f::zero(), 1.0);
         VarModule::set_int(object, vars::common::instance::MONADO_CENTER_EFFECT, handle as i32);
     }
     let pointed = VarModule::get_int(object, vars::common::instance::MONADO_SELECT) - 1;
@@ -868,17 +1752,12 @@ unsafe fn wheel_tick(boma: &mut BattleObjectModuleAccessor) {
     if pointed >= 0 {
         let sector = VarModule::get_int(object, vars::common::instance::MONADO_SECTOR_EFFECT) as u32;
         if sector == 0 || !EffectModule::is_exist_effect(boma, sector) {
-            if sector != 0 {
-                crate::log(&format!("[monado] wheel art effect gone after {} frames", age));
-            }
             wheel_point(boma, pointed as usize);
         } else if age > WHEEL_HOLD_FRAME {
             set_effect_time_scale(sector, WHEEL_HOLD_RATE);
         }
     }
     let age = VarModule::get_int(object, vars::common::instance::MONADO_SECTOR_FRAME);
-    // the pointed art's effect on top plays 44 frames, then holds still (WHEEL_HOLD_FRAME). one a status
-    // change took is asked for again, and logged with how long it lasted
     for art in 0..ART_COUNT {
         let id = vars::common::instance::MONADO_SYMBOL_JUMP + art as i32;
         let (spot_x, spot_y) = WHEEL_SPOT[art];
@@ -898,9 +1777,6 @@ unsafe fn wheel_tick(boma: &mut BattleObjectModuleAccessor) {
         }
         let frame_id = vars::common::instance::MONADO_SYMBOL_FRAME_JUMP + art as i32;
         if handle == 0 || !EffectModule::is_exist_effect(boma, handle) {
-            if handle != 0 {
-                crate::log(&format!("[monado] wheel symbol {} gone, wheel open {} frames", art, open));
-            }
             let effect = if ready { WHEEL_SYMBOL[art] } else { WHEEL_IMPOSSIBLE[art] };
             handle = effect_at(boma, effect, &pos, scale);
             offset_to_camera(boma, effect, WHEEL_CAMERA_OFFSET);
@@ -931,9 +1807,6 @@ unsafe fn wheel_tick(boma: &mut BattleObjectModuleAccessor) {
             } else if age > WHEEL_HOLD_FRAME && frame > WHEEL_IMPOSSIBLE_HOLD_FRAME {
                 set_effect_time_scale(handle, WHEEL_HOLD_RATE);
             }
-        }
-        if art == 0 && (open == 3 || open == 60) {
-            log_effect_entry(&format!("symbol 0 open {}", open), handle);
         }
         if art as i32 == pointed {
             let sector = VarModule::get_int(object, vars::common::instance::MONADO_SECTOR_EFFECT) as u32;
@@ -974,7 +1847,7 @@ unsafe fn wheel_gauge(boma: &mut BattleObjectModuleAccessor, art: usize, pos: &V
             return;
         }
         offset_to_camera(boma, WHEEL_GAUGE, WHEEL_CAMERA_OFFSET);
-        let (r, g, b) = GAUGE_COLOR[art];
+        let (r, g, b) = ART_COLOR[art];
         EffectModule::set_rgb(boma, gauge, r, g, b);
         EffectModule::set_visible(boma, gauge, false);
     }
@@ -1024,8 +1897,6 @@ unsafe fn wheel_close(boma: &mut BattleObjectModuleAccessor) {
             EffectModule::kill(boma, kept.unsigned_abs(), false, false);
             VarModule::set_int(boma.object(), id, 0);
         }
-    }
-    for art in 0..ART_COUNT {
         kill_kept(boma, vars::common::instance::MONADO_GAUGE_JUMP + art as i32);
     }
     VarModule::set_int(boma.object(), vars::common::instance::MONADO_WHEEL_FRAME, 0);
@@ -1051,12 +1922,13 @@ unsafe fn end_art(boma: &mut BattleObjectModuleAccessor, timeout: bool) {
     hud_hide_art(boma);
 }
 
-// a tap: the next art's pick sound and its effect on top now, the art itself (and the HUD) only once no
+// a tap: its sound and the next art's effect on top now, the art itself (and the HUD) only once no
 // other tap comes for neutral_frame (Shulk's param_special_n, 30)
 unsafe fn tap_scroll(boma: &mut BattleObjectModuleAccessor) {
     let object = boma.object();
     let Some(art) = next_art(boma) else { return };
-    play_sound(boma, PICK_SOUND[art]);
+    let is_first = VarModule::get_int(object, vars::common::instance::MONADO_PENDING) == 0;
+    play_sound(boma, if is_first { OPEN_SOUND } else { PICK_SOUND[art] });
     kill_kept(boma, vars::common::instance::MONADO_SECTOR_EFFECT);
     let handle = effect_on_top(boma, WHEEL_SECTOR[art]);
     offset_to_camera(boma, WHEEL_SECTOR[art], WHEEL_TOP_CAMERA_OFFSET);
@@ -1064,11 +1936,6 @@ unsafe fn tap_scroll(boma: &mut BattleObjectModuleAccessor) {
     VarModule::set_int(object, vars::common::instance::MONADO_SECTOR_FRAME, 0);
     VarModule::set_int(object, vars::common::instance::MONADO_PENDING, art as i32 + 1);
     VarModule::set_int(object, vars::common::instance::MONADO_PENDING_FRAME, TAP_WAIT_FRAME);
-}
-
-// the air statuses a pick can start from
-unsafe fn pick_air_statuses() -> [i32; 4] {
-    [*FIGHTER_STATUS_KIND_JUMP, *FIGHTER_STATUS_KIND_JUMP_AERIAL, *FIGHTER_STATUS_KIND_FALL, *FIGHTER_STATUS_KIND_FALL_AERIAL]
 }
 
 // Shulk's neutral_frame: a tapped art starts this long after the last tap
@@ -1118,7 +1985,7 @@ unsafe fn pending_tick(boma: &mut BattleObjectModuleAccessor) {
     finish_art_effect(boma);
     let art = pending as usize - 1;
     if cooldown(boma, art) == 0 {
-        hud_show_art(boma, art, false);
+        hud_show_art(boma, art);
         start_art(boma, art);
     }
 }
@@ -1151,72 +2018,40 @@ unsafe fn wheel_art(boma: &mut BattleObjectModuleAccessor) -> Option<usize> {
     if cooldown(boma, art) == 0 { Some(art) } else { None }
 }
 
-// while B is held in shield, it can't roll, dodge, jump or up-B out, so the stick only points the wheel.
-// only touched in shield: a status the fighter leaves shield for sets its own transitions
-// in the air (jump or fall) the same goes for air dodge, specials and the double jump
-unsafe fn lock_shield(boma: &mut BattleObjectModuleAccessor, lock: bool) {
-    let groups = if boma.is_status_one_of(&[*FIGHTER_STATUS_KIND_GUARD_ON, *FIGHTER_STATUS_KIND_GUARD]) {
-        [*FIGHTER_STATUS_TRANSITION_GROUP_CHK_GROUND_ESCAPE, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_GROUND_JUMP, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_GROUND_SPECIAL]
-    } else if boma.is_status_one_of(&pick_air_statuses()) {
-        [*FIGHTER_STATUS_TRANSITION_GROUP_CHK_AIR_ESCAPE, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_AIR_JUMP_AERIAL, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_AIR_SPECIAL]
-    } else {
-        return;
-    };
-    for group in groups {
-        if lock {
-            WorkModule::unable_transition_term_group(boma, group);
-        } else {
-            WorkModule::enable_transition_term_group(boma, group);
-        }
-    }
-}
-
-// closes an open pick: menu and wheel flags off, shield unlocked, wheel gone
+// closes an open pick: menu and wheel flags off, moves given back, wheel gone
 unsafe fn close_menu(boma: &mut BattleObjectModuleAccessor) {
     if VarModule::is_flag(boma.object(), vars::common::instance::MONADO_MENU) {
         VarModule::off_flag(boma.object(), vars::common::instance::MONADO_MENU);
         VarModule::off_flag(boma.object(), vars::common::instance::MONADO_WHEEL);
-        lock_shield(boma, false);
     }
+    mode_inputs::close(boma);
     wheel_close(boma);
 }
 
-// the pick: shield + B both held (not up-B) starts it, from any status; B let go before circle_menu_frame is a tap; held longer,
-// the wheel opens and letting go starts the art the stick points at
+// the pick: the mode's input starts it (mode_inputs.rs), from any status, and lasts while all its buttons are
+// held. any of them let go ("B let go" below) before circle_menu_frame is a tap; held longer, the wheel opens
+// and letting go starts the art the stick points at
 unsafe fn monado_menu(boma: &mut BattleObjectModuleAccessor) {
     let object = boma.object();
     if !VarModule::is_flag(object, vars::common::instance::MONADO_MENU) {
-        // guard and B both held, in any order and from any status (hitstun included), starts a pick. the
-        // buffered guard / B presses are cleared so no air dodge or special comes after. a B press that
-        // went to an up-B is spent: holding B on through the up-B and adding guard opens nothing
-        if !boma.is_button_on(Buttons::Special) {
-            VarModule::off_flag(object, vars::common::instance::MONADO_B_SPENT);
-        }
-        if !boma.is_button_on(Buttons::Guard) || !boma.is_button_on(Buttons::Special)
-        || VarModule::is_flag(object, vars::common::instance::MONADO_B_SPENT) {
+        // the input opens it from any status, hitstun included
+        if !mode_inputs::is_open(boma, InputMode::MonadoArts) {
             return;
         }
-        if boma.is_cat_flag(Cat1::SpecialHi) {
-            VarModule::on_flag(object, vars::common::instance::MONADO_B_SPENT);
-            return;
-        }
-        ControlModule::clear_command(boma, true);
         VarModule::on_flag(object, vars::common::instance::MONADO_MENU);
-        crate::log(&format!("[monado] pick start, status {:#x}, buttons {:#x}", StatusModule::status_kind(boma), ControlModule::get_button(boma)));
         VarModule::set_int(object, vars::common::instance::MONADO_MENU_FRAME, 0);
         VarModule::set_int(object, vars::common::instance::MONADO_SELECT, 0);
-        lock_shield(boma, true);
         return;
     }
-    if boma.is_button_on(Buttons::Special) {
+    if mode_inputs::is_held(boma, InputMode::MonadoArts) {
         let frame = VarModule::get_int(object, vars::common::instance::MONADO_MENU_FRAME) + 1;
         VarModule::set_int(object, vars::common::instance::MONADO_MENU_FRAME, frame);
-        lock_shield(boma, true);
         if frame < CIRCLE_MENU_FRAME {
             return;
         }
         if !VarModule::is_flag(object, vars::common::instance::MONADO_WHEEL) {
             VarModule::on_flag(object, vars::common::instance::MONADO_WHEEL);
+            play_sound(boma, OPEN_SOUND);
             VarModule::set_int(object, vars::common::instance::MONADO_PENDING, 0);
             kill_kept(boma, vars::common::instance::MONADO_SECTOR_EFFECT);
         }
@@ -1235,34 +2070,25 @@ unsafe fn monado_menu(boma: &mut BattleObjectModuleAccessor) {
         wheel_tick(boma);
         return;
     }
-    // a tap scrolls to the next art (its pick sound plays now); a wheel pick already played its sound
-    // when the stick reached it
-    let wheel = VarModule::is_flag(object, vars::common::instance::MONADO_WHEEL);
-    crate::log(&format!("[monado] B let go after {} frames, wheel {}, status {:#x}, buttons {:#x}",
-        VarModule::get_int(object, vars::common::instance::MONADO_MENU_FRAME), wheel, StatusModule::status_kind(boma), ControlModule::get_button(boma)));
-    if !wheel {
+    if !VarModule::is_flag(object, vars::common::instance::MONADO_WHEEL) {
         // a tap (B let go before the wheel opened) scrolls; Shulk goes straight to the wheel on a hold, so
         // nothing shows on the press
         VarModule::off_flag(object, vars::common::instance::MONADO_MENU);
-        lock_shield(boma, false);
+        mode_inputs::close(boma);
         tap_scroll(boma);
         return;
     }
     // the pointed art's effect, held still while the wheel was open, plays on to its end (Shulk's release
     // branch, flag 0x200000e8: time scale 1.0, stop flag off); the rest of the wheel goes
-    let sector = VarModule::get_int(object, vars::common::instance::MONADO_SECTOR_EFFECT) as u32;
     finish_art_effect(boma);
     close_menu(boma);
     VarModule::set_int(object, vars::common::instance::MONADO_PENDING, 0);
     let select = VarModule::get_int(object, vars::common::instance::MONADO_SELECT);
-    let art = if select > 0 { Some(select as usize - 1) } else { None };
-    match art {
-        Some(art) => {
-            hud_show_art(boma, art, !wheel);
-            start_art(boma, art);
-        }
-        None if active_art(boma).is_none() => hud_hide_art(boma),
-        None => {}
+    if select > 0 {
+        hud_show_art(boma, select as usize - 1);
+        start_art(boma, select as usize - 1);
+    } else if active_art(boma).is_none() {
+        hud_hide_art(boma);
     }
 }
 
@@ -1295,12 +2121,12 @@ unsafe fn hud_tick(boma: &mut BattleObjectModuleAccessor, art: usize, left: i32)
 }
 
 // a fighter starting a match, or a training-mode reset (L+R+A, the menu's reset): no art, no
-// cooldowns, no pick, nothing on screen, the HUD part on, lifted for fighters with their own gauge.
+// cooldowns, no pick, nothing on screen, the HUD part on.
 // on_start runs once a match; a training reset runs the fighter's init again (the vtable on_init
 // Training Modpack hooks), so this sits on both
 unsafe extern "C" fn monado_fighter_start(fighter: &mut L2CFighterCommon) {
     let boma = fighter.boma();
-    if !is_monado_on() || !is_monado_fighter(boma) {
+    if !is_monado_fighter(boma) {
         return;
     }
     monado_reset(boma);
@@ -1317,46 +2143,44 @@ unsafe fn monado_reset(boma: &mut BattleObjectModuleAccessor) {
     monado_hud(boma, Play("gauge_all_off"));
     let object = boma.object();
     for id in [vars::common::instance::MONADO_ART, vars::common::instance::MONADO_ACTIVE_FRAME, vars::common::instance::MONADO_LAST,
-               vars::common::instance::MONADO_EFFECT, vars::common::instance::MONADO_FLASH_TIER, vars::common::instance::MONADO_SELECT,
+               vars::common::instance::MONADO_FLASH_TIER, vars::common::instance::MONADO_SELECT,
                vars::common::instance::MONADO_PENDING, vars::common::instance::MONADO_PENDING_FRAME] {
         VarModule::set_int(object, id, 0);
     }
     for art in 0..ART_COUNT {
         VarModule::set_int(object, vars::common::instance::MONADO_COOLDOWN_JUMP + art as i32, 0);
     }
-    VarModule::off_flag(object, vars::common::instance::MONADO_MENU);
-    VarModule::off_flag(object, vars::common::instance::MONADO_WHEEL);
-    VarModule::off_flag(object, vars::common::instance::MONADO_ICON_SHOWN);
     // the HUD part goes on at the fighter's first frame (hud_setup): at on_start the entry id and costume
     // slot aren't set yet (both read 0), so every fighter's HUD call landed on player 1's card
     VarModule::off_flag(object, vars::common::instance::MONADO_HUD_SET);
 }
 
-// the HUD part on, cleared, and lifted for fighters with their own gauge, once per reset
+// the HUD part on, cleared, and down at its own place, once per reset
 unsafe fn hud_setup(boma: &mut BattleObjectModuleAccessor) {
     use dionysus_api::HudAction::*;
-    if MONADO_BISECT == Some("nohud") || VarModule::is_flag(boma.object(), vars::common::instance::MONADO_HUD_SET) {
+    if VarModule::is_flag(boma.object(), vars::common::instance::MONADO_HUD_SET) {
         return;
     }
     VarModule::on_flag(boma.object(), vars::common::instance::MONADO_HUD_SET);
     monado_hud(boma, Play("mode_all_out"));
     monado_hud(boma, Play("gauge_all_off"));
     monado_hud(boma, Show("monado", true));
-    let raise = raise_frame(boma);
-    let entry = WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID) as u32;
-    let result = dionysus_api::hud_entry(entry, &Frame("raise", raise));
-    crate::log(&format!("[monado] entry {} kind {} slot {}: Frame(raise, {}) -> {:?}", entry, boma.kind(),
-        WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_COLOR), raise, result));
+    VarModule::set_float(boma.object(), vars::common::instance::MONADO_RAISE_GOAL, 0.0);
+    VarModule::set_int(boma.object(), vars::common::instance::MONADO_RAISE_FRAME, 0);
+    set_hud_height(boma, 0.0);
 }
 
 // every frame, every fighter (opff.rs): cooldowns and the active art count down, the pick runs, the glow
 // stays up. a KO ends the art and the pick
 pub unsafe extern "C" fn monado_fighter_frame(fighter: &mut L2CFighterCommon) {
     let boma = fighter.boma();
-    if !is_monado_on() || !is_monado_fighter(boma) {
+    if !is_monado_fighter(boma) {
         return;
     }
     hud_setup(boma);
+    raise_hud(boma);
+    // reads the model now, as the match starts, not when the first art does
+    body_model(boma);
     let object = boma.object();
     for art in 0..ART_COUNT {
         let id = vars::common::instance::MONADO_COOLDOWN_JUMP + art as i32;
@@ -1392,7 +2216,7 @@ pub unsafe extern "C" fn monado_fighter_frame(fighter: &mut L2CFighterCommon) {
 // the mode off stay clear
 fn monado_hud_layout() {
     static ADDED: std::sync::Once = std::sync::Once::new();
-    if !config::config().mode_listed("monado_arts") || MONADO_BISECT == Some("nohud") {
+    if !config::config().mode_listed("monado_arts") {
         return;
     }
     ADDED.call_once(|| {
@@ -1444,22 +2268,20 @@ const WITCH_END_SOUND: &str = "se_common_witchtime_end";
 
 // the fighters (by entry) slowed now, the screen effect stays while any is
 static mut WITCH_SLOWED: [bool; 8] = [false; 8];
+// the fighter holding the screen effect: only they can take it off
+static mut WITCH_SCREEN_OWNER: Option<u32> = None;
 
 // the fighter a hitbox's object traces back to, itself if it's one
 unsafe fn hit_owner(attacker_id: u32) -> Option<u32> {
     if !sv_battle_object::is_active(attacker_id) {
         return None;
     }
-    let mut owner = attacker_id;
-    if sv_battle_object::category(attacker_id) != *BATTLE_OBJECT_CATEGORY_FIGHTER {
-        owner = TeamModule::team_owner_id(sv_battle_object::module_accessor(attacker_id)) as u32;
-    }
-    if owner == *BATTLE_OBJECT_ID_INVALID as u32
-    || !sv_battle_object::is_active(owner)
-    || sv_battle_object::category(owner) != *BATTLE_OBJECT_CATEGORY_FIGHTER {
-        return None;
-    }
-    Some(owner)
+    let owner = if sv_battle_object::category(attacker_id) == *BATTLE_OBJECT_CATEGORY_FIGHTER {
+        attacker_id
+    } else {
+        TeamModule::team_owner_id(sv_battle_object::module_accessor(attacker_id)) as u32
+    };
+    active_fighter(owner).map(|_| owner)
 }
 
 // true if the hit is indirect: the byte vanilla reads off the hitbox (attack data +0x67), or with no hitbox
@@ -1479,19 +2301,15 @@ unsafe fn witch_indirect(attacker: *mut BattleObjectModuleAccessor) -> bool {
 // a hit landed: Witch Time notes it, and a crit shows
 #[skyline::hook(offset = 0x67a7b0)]
 unsafe extern "C" fn collision_hit_hook(manager: u64, attacker_id: u32, foe_id: u32, damage: f32, kind: i32, meteor: bool) -> u64 {
-    if !is_witch_on() && !is_crit_on() {
-        return original!()(manager, attacker_id, foe_id, damage, kind, meteor);
-    }
     if is_witch_on() {
         witch_hit(attacker_id, foe_id, damage);
     }
     let result = original!()(manager, attacker_id, foe_id, damage, kind, meteor);
-    if is_crit_on()
-    && sv_battle_object::is_active(foe_id)
-    && sv_battle_object::category(foe_id) == *BATTLE_OBJECT_CATEGORY_FIGHTER {
-        let foe = &mut *sv_battle_object::module_accessor(foe_id);
-        if VarModule::has_var_module(foe.object()) {
-            crit_show(foe);
+    if is_crit_on() {
+        if let Some(foe) = active_fighter(foe_id) {
+            if VarModule::has_var_module(foe.object()) {
+                crit_show(foe);
+            }
         }
     }
     result
@@ -1500,17 +2318,11 @@ unsafe extern "C" fn collision_hit_hook(manager: u64, attacker_id: u32, foe_id: 
 // Witch Time's checks and formula: the foe keeps the longest base slow and whose it is until they can be slowed
 // (witch_apply)
 unsafe fn witch_hit(attacker_id: u32, foe_id: u32, damage: f32) {
-    if damage <= 0.0
-    || !sv_battle_object::is_active(foe_id)
-    || sv_battle_object::category(foe_id) != *BATTLE_OBJECT_CATEGORY_FIGHTER {
-        return;
-    }
-    let Some(owner_id) = hit_owner(attacker_id) else { return };
-    if owner_id == foe_id {
+    let (Some(foe), Some(owner_id)) = (active_fighter(foe_id), hit_owner(attacker_id)) else { return };
+    if damage <= 0.0 || owner_id == foe_id {
         return;
     }
     let owner = &mut *sv_battle_object::module_accessor(owner_id);
-    let foe = &mut *sv_battle_object::module_accessor(foe_id);
     if !VarModule::has_var_module(owner.object()) || !VarModule::has_var_module(foe.object()) {
         return;
     }
@@ -1596,7 +2408,7 @@ unsafe fn witch_attacker_tick(boma: &mut BattleObjectModuleAccessor) {
     }
 }
 
-// the foe's effects, loop sound and screen effect off
+// the foe's effects and loop sound off
 unsafe fn witch_foe_clear(boma: &mut BattleObjectModuleAccessor) {
     kill_kept(boma, vars::common::instance::WITCH_FOE_SLOW);
     kill_kept(boma, vars::common::instance::WITCH_FOE_CLOCK);
@@ -1610,12 +2422,45 @@ unsafe fn witch_foe_clear(boma: &mut BattleObjectModuleAccessor) {
         WITCH_SLOWED[entry as usize] = false;
     }
     if (0..8).all(|entry| !WITCH_SLOWED[entry]) {
-        EffectModule::remove_screen(boma, Hash40::new(WITCH_SCREEN), WITCH_SCREEN_FADE);
         play_sound(boma, WITCH_END_SOUND);
     }
 }
 
-// the foe's clock, purple glow, loop sound and screen effect
+// true while a cut-in (a crit's zoom, or any other) is up, or its backdrop is still being cleared
+unsafe fn is_cut_in_up() -> bool {
+    let text = skyline::hooks::getRegionAddress(skyline::hooks::Region::Text) as usize;
+    // FighterCutInManager's singleton
+    let instance = *((text + 0x52b9850) as *const *const *const u8);
+    if instance.is_null() || (*instance).is_null() {
+        return false;
+    }
+    let manager = *instance;
+    *manager.add(0xb9) != 0 || *manager.add(0x1e8) != 0
+}
+
+// the screen effect off, by the fighter holding it
+unsafe fn witch_screen_clear() {
+    if let Some(owner_id) = WITCH_SCREEN_OWNER {
+        if sv_battle_object::is_active(owner_id) {
+            EffectModule::remove_screen(sv_battle_object::module_accessor(owner_id), Hash40::new(WITCH_SCREEN), WITCH_SCREEN_FADE);
+        }
+    }
+    WITCH_SCREEN_OWNER = None;
+}
+
+// claude code: the screen effect is on while anyone's slowed, but waits out cut-ins. the game shows one screen
+// effect at a time, and a cut-in ending wipes the tint of whichever is up
+unsafe fn witch_screen_tick(boma: &mut BattleObjectModuleAccessor) {
+    let is_wanted = (0..8).any(|entry| WITCH_SLOWED[entry]) && !is_cut_in_up();
+    if is_wanted && WITCH_SCREEN_OWNER.is_none() {
+        EffectModule::req_screen(boma, Hash40::new(WITCH_SCREEN), false, false, false);
+        WITCH_SCREEN_OWNER = Some(boma.battle_object_id);
+    } else if !is_wanted && WITCH_SCREEN_OWNER.is_some() {
+        witch_screen_clear();
+    }
+}
+
+// the foe's clock, purple glow and loop sound
 unsafe fn witch_foe_start(boma: &mut BattleObjectModuleAccessor, frames: i32) {
     kill_kept(boma, vars::common::instance::WITCH_FOE_SLOW);
     kill_kept(boma, vars::common::instance::WITCH_FOE_CLOCK);
@@ -1631,7 +2476,6 @@ unsafe fn witch_foe_start(boma: &mut BattleObjectModuleAccessor, frames: i32) {
     if (0..8).contains(&entry) {
         WITCH_SLOWED[entry as usize] = true;
     }
-    EffectModule::req_screen(boma, Hash40::new(WITCH_SCREEN), false, false, false);
     let sound = SoundModule::play_se(boma, Hash40::new(WITCH_LOOP_SOUND), true, false, false, false, enSEType(0));
     VarModule::set_int(boma.object(), vars::common::instance::WITCH_SOUND, sound as i32);
 }
@@ -1670,6 +2514,7 @@ pub unsafe extern "C" fn witch_fighter_frame(fighter: &mut L2CFighterCommon) {
     if !is_witch_on() || !boma.is_fighter() {
         return;
     }
+    witch_screen_tick(boma);
     if boma.is_status_one_of(&[*FIGHTER_STATUS_KIND_DEAD, *FIGHTER_STATUS_KIND_STANDBY]) {
         VarModule::set_float(boma.object(), vars::common::instance::WITCH_PENDING, 0.0);
         if VarModule::is_flag(boma.object(), vars::common::instance::WITCH_SLOWED) {
@@ -1696,6 +2541,7 @@ unsafe extern "C" fn witch_fighter_start(fighter: &mut L2CFighterCommon) {
     witch_foe_clear(boma);
     witch_attacker_clear(boma);
     WITCH_SLOWED = [false; 8];
+    witch_screen_clear();
     VarModule::set_float(boma.object(), vars::common::instance::WITCH_PENDING, 0.0);
     VarModule::set_float(boma.object(), vars::common::instance::WITCH_PENALTY, 0.0);
 }
@@ -1787,25 +2633,18 @@ unsafe fn crit_log(log: *const u8) -> (u32, i32, bool) {
 // the hit's damage (DamageModule's listener for event 8). on a crit, the power it's worked out from is doubled
 #[skyline::hook(offset = 0x4026c0)]
 unsafe extern "C" fn crit_damage_hook(damage_module: *const u64, event: *mut u8) {
-    // claude code: every hit (crit mode or not) marks the foe inescapable or not (general_statuses/damage.rs)
-    {
-        let foe = *damage_module.add(1) as *mut BattleObjectModuleAccessor;
-        let log = *(event.add(0x28) as *const *const u8);
-        if !log.is_null() && *log.add(0x37) == 0 {
-            let (attacker_id, id, is_abs) = crit_log(log);
-            crate::fighters::common::general_statuses::damage::note_inescapable(foe, attacker_id, id, is_abs);
-        }
-    }
-    if !is_crit_on() {
-        return original!()(damage_module, event);
-    }
     let foe = *damage_module.add(1) as *mut BattleObjectModuleAccessor;
     let log = *(event.add(0x28) as *const *const u8);
     // skipped by the original
-    if *log.add(0x37) != 0 {
+    if log.is_null() || *log.add(0x37) != 0 {
         return original!()(damage_module, event);
     }
     let (attacker_id, id, is_abs) = crit_log(log);
+    // claude code: every hit (crit mode or not) marks the foe inescapable or not (general_statuses/damage.rs)
+    crate::fighters::common::general_statuses::damage::note_inescapable(foe, attacker_id, id, is_abs);
+    if !is_crit_on() {
+        return original!()(damage_module, event);
+    }
     let owner = crit_hit(foe, attacker_id, id, is_abs);
     // the knockback that follows goes by this
     if !foe.is_null() && (*foe).is_fighter() && VarModule::has_var_module((*foe).object()) {
@@ -1902,6 +2741,10 @@ unsafe fn set_scale_hook(boma: &mut BattleObjectModuleAccessor, scale: f32, arg3
 unsafe extern "C" fn match_setup_hook_divergence(scene: u64) -> u64 {
     config::reload();
     monado_hud_layout();
+    // the last match's are gone, and their ids get used again
+    ARTICLES.clear();
+    ITEM_SIZES.clear();
+    crate::hud_gauges::forget_cards();
     original!()(scene)
 }
 
@@ -1917,7 +2760,9 @@ pub fn install() {
     skyline::nro::add_hook(monado_nro_hook);
     smashline::Agent::new("weapon")
         .on_start(aura_weapon_start)
+        .on_line(Main, aura_article_frame)
         .install();
+    crate::hud_gauges::install();
     skyline::install_hooks!(
         match_setup_hook_divergence,
         set_power_hook,

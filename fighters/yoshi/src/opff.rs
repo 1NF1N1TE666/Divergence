@@ -1,11 +1,7 @@
-// Yoshi's per-frame code: the Egg Roll customs.
-
 use super::*;
 use globals::*;
 use config::Special;
 
-// claude code: Heavy Egg Roll (side B custom 2) has super armor while rolling, like Sm4sh's loop script
-// (2A25155D(1,0)). Armor goes on in SPECIAL_S_LOOP and comes off on the first frame of whatever follows it.
 unsafe fn heavy_roll_armor(boma: *mut BattleObjectModuleAccessor) {
     if config::custom_number(boma, Special::Side) != 2 {
         return;
@@ -18,9 +14,6 @@ unsafe fn heavy_roll_armor(boma: *mut BattleObjectModuleAccessor) {
     }
 }
 
-// claude code: Sm4sh's custom egg looks follow the rolling egg (SSBWiki portraits), from Yoshi's transplant bank:
-// Heavy's pink spikes and glow, Light's blue rays and glow. The bursts are short, so they respawn every 8 loop frames.
-// Light also leaves a thin blue ring where the egg was every 5 frames.
 unsafe fn roll_looks(boma: *mut BattleObjectModuleAccessor) {
     let custom = config::custom_number(boma, Special::Side);
     if custom == 1
@@ -39,7 +32,6 @@ unsafe fn roll_looks(boma: *mut BattleObjectModuleAccessor) {
     }
 }
 
-// claude code: Light Egg Roll (side B custom 3) always ends when Yoshi lands (SSBWiki: "Always ends on landing").
 unsafe fn light_roll_landing(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
     if config::custom_number(boma, Special::Side) != 3
@@ -51,9 +43,6 @@ unsafe fn light_roll_landing(fighter: &mut L2CFighterCommon) {
     fighter.change_status(FIGHTER_YOSHI_STATUS_KIND_SPECIAL_S_END.into(), false.into());
 }
 
-// claude code: Light Egg Roll launch speed. Sm4sh's loop script adds x+3 on its first frame (F1FBEFEE(3,0)).
-// The loop always starts airborne (the start hop), and the loop helper carries sum speed through CONTROL (air) or
-// STOP (ground) each frame, so the add goes on that energy once, y untouched, capped like Sm4sh (air 3.3, ground 1.47).
 unsafe fn light_roll_launch(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
     if config::custom_number(boma, Special::Side) != 3
@@ -74,7 +63,6 @@ unsafe fn light_roll_launch(fighter: &mut L2CFighterCommon) {
     app::sv_kinetic_energy::set_speed(fighter.lua_state_agent);
 }
 
-// runs the Egg Roll custom checks each frame
 unsafe extern "C" fn yoshi_frame(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
     heavy_roll_armor(boma);
@@ -83,7 +71,6 @@ unsafe extern "C" fn yoshi_frame(fighter: &mut L2CFighterCommon) {
     light_roll_landing(fighter);
 }
 
-// installs this file's hooks
 pub fn install(agent: &mut Agent) {
     agent.on_line(Main, yoshi_frame);
 }

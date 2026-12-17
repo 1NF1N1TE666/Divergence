@@ -9,19 +9,18 @@
 #![allow(improper_ctypes)]
 #![allow(static_mut_refs)]
 #![feature(proc_macro_hygiene)]
-#![feature(seek_stream_len)]
 #![feature(repr_simd)]
 #![feature(simd_ffi)]
 
 extern crate skyline;
 extern crate smash;
-#[macro_use] extern crate modular_bitfield;
 #[macro_use] extern crate smash_script;
 
 pub mod offsets;
 pub mod consts;
 pub mod ext;
 pub mod config;
+pub mod mode_input;
 pub mod hud_gauges;
 
 // claude code: a log line Ryujinx shows (svc 0x27, OutputDebugString, the way Dionysus logs) as well as

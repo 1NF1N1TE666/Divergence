@@ -189,7 +189,6 @@ unsafe extern "C" fn sound_specialairlw_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Substitute Ambush: counterattack, stronger, by direction.
 unsafe extern "C" fn game_specialairlwattack_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -278,7 +277,6 @@ unsafe extern "C" fn game_specialairlwend_c3(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn sound_specialairnhold_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-
 }
 
 unsafe extern "C" fn game_specialairnmaxshot_c2(agent: &mut L2CAgentBase) {
@@ -391,7 +389,6 @@ unsafe extern "C" fn sound_specialairsattack_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Shadow Strike: aerial back attack.
 unsafe extern "C" fn game_specialairsattackb_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -418,7 +415,6 @@ unsafe extern "C" fn game_specialairsattackb_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Shadow Dash: aerial back attack.
 unsafe extern "C" fn game_specialairsattackb_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -529,7 +525,6 @@ unsafe extern "C" fn sound_specialairsattackb_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Shadow Strike: aerial front attack.
 unsafe extern "C" fn game_specialairsattackf_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -556,7 +551,6 @@ unsafe extern "C" fn game_specialairsattackf_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Shadow Dash: aerial front attack.
 unsafe extern "C" fn game_specialairsattackf_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -836,7 +830,6 @@ unsafe extern "C" fn sound_specials_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Shadow Strike: back attack.
 unsafe extern "C" fn game_specialsattackb_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -864,7 +857,6 @@ unsafe extern "C" fn game_specialsattackb_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Shadow Dash: back attack.
 unsafe extern "C" fn game_specialsattackb_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -895,7 +887,6 @@ unsafe extern "C" fn game_specialsattackb_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Shadow Strike: front attack.
 unsafe extern "C" fn game_specialsattackf_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -923,7 +914,6 @@ unsafe extern "C" fn game_specialsattackf_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Shadow Dash: front attack.
 unsafe extern "C" fn game_specialsattackf_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1010,10 +1000,4 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "sound_specialsattackf", 2 => sound_specialairsattackb_c2, 3 => sound_specialairsattackb_c3);
     config::custom_acmd!(agent, Special::Side, "game_specialsendb", 2 => game_specialairsendb_c2);
     config::custom_acmd!(agent, Special::Side, "game_specialsendf", 2 => game_specialairsendf_c2);
-}
-
-pub fn install_water(agent: &mut Agent) {
-}
-
-pub fn install_shuriken(agent: &mut Agent) {
 }

@@ -1,9 +1,6 @@
-// Zero Suit Samus paralyzer bullet: ACMD for the Neutral customs (Blast Shot, Electromagnetic Net).
-
 use super::*;
 use config::Special;
 
-// Blast Shot: fast elec bolt, power drops at frame 8.
 unsafe extern "C" fn game_shoot_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -36,7 +33,6 @@ unsafe extern "C" fn game_shoot_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Electromagnetic Net: slow multihit ball that grows, then bursts into a paralyzing net.
 unsafe extern "C" fn game_shoot_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -105,7 +101,6 @@ unsafe extern "C" fn game_shoot_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Blast Shot: green Laser Blaze bolt (merged into ef_common).
 unsafe extern "C" fn effect_shoot_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -114,7 +109,6 @@ unsafe extern "C" fn effect_shoot_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Blast Shot: green Laser Blaze bolt (merged into ef_common).
 unsafe extern "C" fn effect_shoottame_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -123,7 +117,6 @@ unsafe extern "C" fn effect_shoottame_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Electromagnetic Net: crackling blue ball that grows and leaves sparks, bursts into rays and lightning, crackles, fizzles out.
 unsafe fn effect_net(agent: &mut L2CAgentBase, balls: [f32; 3], k: f32) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -164,17 +157,14 @@ unsafe fn effect_net(agent: &mut L2CAgentBase, balls: [f32; 3], k: f32) {
     }
 }
 
-// Electromagnetic Net, uncharged.
 unsafe extern "C" fn effect_shoot_c3(agent: &mut L2CAgentBase) {
     effect_net(agent, [1.0, 1.1, 1.5], 1.0);
 }
 
-// Electromagnetic Net, charged: bigger ball and burst.
 unsafe extern "C" fn effect_shoottame_c3(agent: &mut L2CAgentBase) {
     effect_net(agent, [1.2, 1.7, 2.3], 1.3);
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_shoot", 2 => game_shoot_c2, 3 => game_shoot_c3);
     config::custom_acmd!(agent, Special::Neutral, "game_shoottame", 2 => game_shoot_c2, 3 => game_shoot_c3);

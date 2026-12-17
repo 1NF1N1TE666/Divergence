@@ -24,6 +24,7 @@ pub mod opff;
 pub mod general_statuses;
 pub mod function_hooks;
 pub mod divergent_variants;
+pub mod mode_inputs;
 pub mod modes;
 
 // installs every common system and hook
@@ -32,5 +33,6 @@ pub fn install() {
     general_statuses::install();
     function_hooks::install();
     divergent_variants::install();
+    mode_inputs::install();
     modes::install();
 }

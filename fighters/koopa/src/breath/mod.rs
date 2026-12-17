@@ -1,5 +1,3 @@
-// Bowser's fire breath article: the Fire Shot custom's status code.
-
 use super::*;
 use config::Special;
 
@@ -16,8 +14,6 @@ unsafe extern "C" fn breath_move_main(weapon: &mut L2CWeaponCommon) -> L2CValue 
     ret
 }
 
-// Fire Shot's end, from HDR's breath main loop + effect_end: the following fire fades and a fire burst
-// is left where the fireball dies (last life frame or touching the floor/wall)
 unsafe extern "C" fn fire_shot_end(weapon: &mut L2CWeaponCommon) {
     let boma = weapon.module_accessor;
     if config::custom_number(boma, Special::Neutral) != 2
@@ -35,7 +31,6 @@ unsafe extern "C" fn fire_shot_end(weapon: &mut L2CWeaponCommon) {
     EffectModule::req(boma, Hash40::new("sys_damage_fire"), &Vector3f::new(pos.x + 4.0 * lr, pos.y, pos.z), &Vector3f::zero(), 2.0, 0, -1, false, 0);
 }
 
-// installs this file's hooks
 pub fn install() {
     let agent = &mut config::agent("koopa_breath");
     acmd::install(agent);

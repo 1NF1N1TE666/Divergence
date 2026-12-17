@@ -1,9 +1,6 @@
-// Robin's thunder: ACMD scripts for the custom versions.
-
 use super::*;
 use config::Special;
 
-// Thunder+: Thunder.
 unsafe extern "C" fn game_shoot0_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -14,7 +11,6 @@ unsafe extern "C" fn game_shoot0_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Thunder+: Elthunder.
 unsafe extern "C" fn game_shoot1_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -25,7 +21,6 @@ unsafe extern "C" fn game_shoot1_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Thunder+: Arcthunder.
 unsafe extern "C" fn game_shoot2_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -40,7 +35,6 @@ unsafe extern "C" fn game_shoot2_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Speed Thunder: Thunder.
 unsafe extern "C" fn game_shoot0_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -50,7 +44,6 @@ unsafe extern "C" fn game_shoot0_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Speed Thunder: Elthunder.
 unsafe extern "C" fn game_shoot1_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -60,7 +53,6 @@ unsafe extern "C" fn game_shoot1_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Speed Thunder: Arcthunder.
 unsafe extern "C" fn game_shoot2_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -74,7 +66,6 @@ unsafe extern "C" fn game_shoot2_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Thunder+: Thoron.
 unsafe extern "C" fn game_tron0_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -83,14 +74,12 @@ unsafe extern "C" fn game_tron0_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Speed Thunder: Thoron, one hit.
 unsafe extern "C" fn game_tron0_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("top"), 10.0, 40, 58, 0, 128, 3.0, 0.0, 0.0, 0.0, Some(0.0), Some(0.0), Some(0.0), 1.0, 0.5, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0.0, 0.0, 0, true, true, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_MAGIC);
     }
 }
 
-// Thunder+: Arcthunder's burst.
 unsafe extern "C" fn game_gigaspark_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -111,7 +100,6 @@ unsafe extern "C" fn game_gigaspark_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Speed Thunder: Arcthunder's burst.
 unsafe extern "C" fn game_gigaspark_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -131,7 +119,6 @@ unsafe extern "C" fn game_gigaspark_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_shoot0", 2 => game_shoot0_c2, 3 => game_shoot0_c3);
     config::custom_acmd!(agent, Special::Neutral, "game_shoot1", 2 => game_shoot1_c2, 3 => game_shoot1_c3);

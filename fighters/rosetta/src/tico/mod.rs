@@ -1,11 +1,8 @@
-// Luma: the custom specials' scripts, and the cleanup when one is cut short.
-
 use super::*;
 use config::Special;
 
 mod acmd;
 
-// Luma Warp and Guardian Luma: shows Luma, makes it hittable and resets its size once it leaves the move
 unsafe extern "C" fn custom_cleanup(weapon: &mut L2CWeaponCommon) {
     let boma = weapon.module_accessor;
     if (*boma).status_frame() > 1 {
@@ -25,7 +22,6 @@ unsafe extern "C" fn custom_cleanup(weapon: &mut L2CWeaponCommon) {
     }
 }
 
-// installs this file's hooks
 pub fn install() {
     let agent = &mut config::agent("rosetta_tico");
     acmd::install(agent);

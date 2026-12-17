@@ -1,6 +1,5 @@
 use super::*;
 
-// Advancing: flatter first slash angles
 unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -55,7 +54,6 @@ unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Mighty: two-box rising slash, stronger, shorter active, no control at F25
 unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -106,7 +104,6 @@ unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Mighty: smaller blade glow, shorter trail, pink flash on the sword
 unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -142,7 +139,6 @@ unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Mighty: smaller blade glow, shorter trail, pink flash on the sword
 unsafe extern "C" fn effect_specialairhi_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -174,7 +170,6 @@ unsafe extern "C" fn effect_specialairhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Advancing: fast windup, forward dash through a weaker slash, earlier control
 unsafe extern "C" fn game_specialhiadd_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -223,7 +218,6 @@ unsafe extern "C" fn game_specialhiadd_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Mighty: stronger, higher-angle slash with longer hitlag
 unsafe extern "C" fn game_specialhiadd_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -254,7 +248,6 @@ unsafe extern "C" fn game_specialhiadd_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Advancing: take-off dust and speed lines on the dash
 unsafe extern "C" fn effect_specialhiadd_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -290,7 +283,6 @@ unsafe extern "C" fn effect_specialhiadd_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Mighty: smaller blade glow, red short trail, pink flash on the sword
 unsafe extern "C" fn effect_specialhiadd_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -317,7 +309,6 @@ unsafe extern "C" fn effect_specialhiadd_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Advancing: Monado open tone in place of the windup
 unsafe extern "C" fn sound_specialhiadd_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -331,7 +322,6 @@ unsafe extern "C" fn sound_specialhiadd_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Mighty: swing tone 3 frames later like Sm4sh
 unsafe extern "C" fn sound_specialhiadd_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -345,7 +335,6 @@ unsafe extern "C" fn sound_specialhiadd_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Up, "game_specialhi", 2 => game_specialhi_c2, 3 => game_specialhi_c3);
     config::custom_acmd!(agent, Special::Up, "game_specialairhi", 2 => game_specialhi_c2, 3 => game_specialhi_c3);

@@ -1,14 +1,10 @@
-// Villager's balloon: ACMD scripts for the custom versions.
-
 use super::*;
 use config::Special;
 
-// Idle, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_wait_c2(agent: &mut L2CAgentBase) {
     set_scale(agent, 1.1);
 }
 
-// Burst, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_burst_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -31,7 +27,6 @@ unsafe extern "C" fn game_burst_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Burst, custom 2: effects.
 unsafe extern "C" fn effect_burst_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -55,7 +50,6 @@ unsafe extern "C" fn effect_burst_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Burst, custom 2: sounds.
 unsafe extern "C" fn sound_burst_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -65,7 +59,6 @@ unsafe extern "C" fn sound_burst_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Up, "game_wait", 2 => game_wait_c2, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Up, "game_burst", 2 => game_burst_c2);

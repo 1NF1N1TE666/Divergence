@@ -1,12 +1,7 @@
-// Villager's balloon article: the Extreme Balloon Trip bursts.
-
 use super::*;
 
 mod acmd;
 
-// claude code: Extreme Balloon Trip (up B custom 2). After landing the balloons float off in DETACH. Ultimate removes
-// them when their life ends; Sm4sh blows them up then, or when Villager uses up special again. FLAG_BURST makes
-// DETACH's own main_loop switch to BURST (the c2 burst script holds the explosion box).
 unsafe extern "C" fn extreme_detach(weapon: &mut L2CWeaponCommon) {
     let boma = weapon.module_accessor;
     if config::custom_number(boma, Special::Up) != 2
@@ -23,9 +18,6 @@ unsafe extern "C" fn extreme_detach(weapon: &mut L2CWeaponCommon) {
     }
 }
 
-// claude code: Ultimate's 2 balloons are 2 articles, Sm4sh's popped one per press. When both burst on the same frame
-// (attack-button cancel, life out, next up B) only the one with the lower object id spawns the explosion boxes, so a
-// foe takes one 9%/6% explosion and not two.
 pub unsafe fn lead_burst(boma: *mut BattleObjectModuleAccessor) -> bool {
     let owner = match config::fighter_of(boma) {
         Some(owner) => owner,
@@ -52,7 +44,6 @@ pub unsafe fn lead_burst(boma: *mut BattleObjectModuleAccessor) -> bool {
     true
 }
 
-// installs this file's hooks
 pub fn install() {
     let agent = &mut config::agent("murabito_balloon");
     acmd::install(agent);

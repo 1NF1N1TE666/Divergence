@@ -1,9 +1,6 @@
-// Robin's Elwind blades: ACMD scripts for the custom versions.
-
 use super::*;
 use config::Special;
 
-// Soaring Elwind: first blade, no meteor.
 unsafe extern "C" fn game_shoot0_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -17,7 +14,6 @@ unsafe extern "C" fn game_shoot0_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Soaring Elwind: second blade.
 unsafe extern "C" fn game_shoot1_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -34,7 +30,6 @@ unsafe extern "C" fn game_shoot1_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Gliding Elwind: second blade, meteor then weak.
 unsafe extern "C" fn game_shoot1_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("top"), 7.0, 260, 90, 0, 50, 6.0, 0.0, 2.0, 0.5, Some(0.0), Some(-3.5), Some(0.0), 2.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0.0, 0.0, 0, true, true, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_CUTUP, *ATTACK_REGION_MAGIC);
@@ -49,7 +44,6 @@ unsafe extern "C" fn game_shoot1_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Up, "game_shoot0", 2 => game_shoot0_c2);
     config::custom_acmd!(agent, Special::Up, "game_shoot1", 2 => game_shoot1_c2, 3 => game_shoot1_c3);

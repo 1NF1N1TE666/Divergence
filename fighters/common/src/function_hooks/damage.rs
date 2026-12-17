@@ -1,12 +1,12 @@
 use super::*;
 
 // hdr: HDR's hitstun physics (fighters/common/src/function_hooks/energy/damage.rs): hitstun uses the
-// fighter's own gravity and fall speed, plus the patches in install(). the gravity reads are changed
+// fighter's own gravity and fall speed (fixed ones on inescapable hits), plus the patches in install(). the gravity reads are changed
 #[skyline::hook(offset = 0x6d2498, inline)]
 unsafe fn hitstun_gravity_1(ctx: &mut skyline::hooks::InlineCtx) {
     let work_module = ctx.registers[19].x();
     let boma = *(work_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let air_accel_y = WorkModule::get_param_float(boma, hash40("air_accel_y"), 0);
+    let air_accel_y = crate::fighters::common::general_statuses::damage::hitstun_gravity(boma);
     ctx.registers_f[0].set_s(air_accel_y)
 }
 
@@ -15,7 +15,7 @@ unsafe fn hitstun_gravity_1(ctx: &mut skyline::hooks::InlineCtx) {
 unsafe fn hitstun_fall_speed_1(ctx: &mut skyline::hooks::InlineCtx) {
     let work_module = ctx.registers[19].x();
     let boma = *(work_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let air_speed_y_stable = WorkModule::get_param_float(boma, hash40("air_speed_y_stable"), 0);
+    let air_speed_y_stable = crate::fighters::common::general_statuses::damage::hitstun_fall_speed(boma);
     ctx.registers_f[0].set_s(air_speed_y_stable)
 }
 
@@ -24,7 +24,7 @@ unsafe fn hitstun_fall_speed_1(ctx: &mut skyline::hooks::InlineCtx) {
 unsafe fn hitstun_gravity_2(ctx: &mut skyline::hooks::InlineCtx) {
     let work_module = ctx.registers[23].x();
     let boma = *(work_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let air_accel_y = WorkModule::get_param_float(boma, hash40("air_accel_y"), 0);
+    let air_accel_y = crate::fighters::common::general_statuses::damage::hitstun_gravity(boma);
     ctx.registers_f[0].set_s(air_accel_y);
 }
 
@@ -33,7 +33,7 @@ unsafe fn hitstun_gravity_2(ctx: &mut skyline::hooks::InlineCtx) {
 unsafe fn hitstun_fall_speed_2(ctx: &mut skyline::hooks::InlineCtx) {
     let work_module = ctx.registers[23].x();
     let boma = *(work_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let air_speed_y_stable = WorkModule::get_param_float(boma, hash40("air_speed_y_stable"), 0);
+    let air_speed_y_stable = crate::fighters::common::general_statuses::damage::hitstun_fall_speed(boma);
     ctx.registers_f[0].set_s(air_speed_y_stable);
 }
 
@@ -42,7 +42,7 @@ unsafe fn hitstun_fall_speed_2(ctx: &mut skyline::hooks::InlineCtx) {
 unsafe fn hitstun_gravity_3(ctx: &mut skyline::hooks::InlineCtx) {
     let work_module = ctx.registers[20].x();
     let boma = *(work_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let air_accel_y = WorkModule::get_param_float(boma, hash40("air_accel_y"), 0);
+    let air_accel_y = crate::fighters::common::general_statuses::damage::hitstun_gravity(boma);
     ctx.registers_f[0].set_s(air_accel_y)
 }
 
@@ -51,7 +51,7 @@ unsafe fn hitstun_gravity_3(ctx: &mut skyline::hooks::InlineCtx) {
 unsafe fn hitstun_fall_speed_3(ctx: &mut skyline::hooks::InlineCtx) {
     let work_module = ctx.registers[20].x();
     let boma = *(work_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let air_speed_y_stable = WorkModule::get_param_float(boma, hash40("air_speed_y_stable"), 0);
+    let air_speed_y_stable = crate::fighters::common::general_statuses::damage::hitstun_fall_speed(boma);
     ctx.registers_f[0].set_s(air_speed_y_stable)
 }
 

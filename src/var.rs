@@ -1,7 +1,6 @@
 // hdr: HDR's VarModule (utils/src/modules/var.rs), the per-object variable storage. unchanged but
 // for the export names (below)
 use smash::app::BattleObject;
-use smash::phx::{Vector2f, Vector3f, Vector4f};
 
 use super::VAR_MODULE_OFFSET;
 
@@ -70,22 +69,6 @@ impl VarModule {
     pub const RESET_STATUS_FLOAT: u8 = 0b01000000;
     /// Resets all flags that are within the status array
     pub const RESET_STATUS_FLAG:  u8 = 0b10000000;
-
-    /// Resets all integers
-    pub const RESET_INT:   u8 = Self::RESET_INSTANCE_INT | Self::RESET_STATUS_INT;
-    /// Resets all 64-bit values
-    pub const RESET_INT64: u8 = Self::RESET_INSTANCE_INT64 | Self::RESET_STATUS_INT64;
-    /// Resets all floats
-    pub const RESET_FLOAT: u8 = Self::RESET_INSTANCE_FLOAT | Self::RESET_STATUS_FLOAT;
-    /// Resets all flags
-    pub const RESET_FLAG:  u8 = Self::RESET_INSTANCE_FLAG | Self::RESET_STATUS_FLAG;
-
-    /// Resets all values in the instance array
-    pub const RESET_INSTANCE: u8 = 0xF;
-    /// Resets all values in the status array
-    pub const RESET_STATUS:   u8 = 0xF0;
-    /// Resets all values
-    pub const RESET_ALL:      u8 = 0xFF;
 
     /// Constructs a new instance of `VarModule` that defaults all values to either `0` or `false`
     /// # Returns
@@ -349,145 +332,4 @@ impl VarModule {
         module.float[vec_index][index] += amount;
     }
 
-    /// Subtracts a value from a float
-    /// # Arguments
-    /// * `object` - The owning `BattleObject` instance
-    /// * `what` - The variable to subtract from
-    /// * `amount` - The amount to subtract from the variable
-    #[export_name = "DivergenceVarModule__sub_float"]
-    pub extern "Rust" fn sub_float(object: *mut BattleObject, what: i32, amount: f32) {
-        let module = require_var_module!(object);
-        let vec_index = ((what >> 0xC) & 0x1) as usize;
-        let index = (what & 0xFFF) as usize;
-        module.float[vec_index][index] -= amount;
-    }
-
-    /// Sets a 2-dimensional vector
-    /// # Arguments
-    /// * `object` - The owning `BattleObject` instance
-    /// * `what` - Where to start setting the vector
-    /// * `val` - The vector to set
-    /// # Panics
-    /// This function requires that the last 3 bytes of `what` are less than `0xFFF`
-    #[export_name = "DivergenceVarModule__set_vec2"]
-    pub extern "Rust" fn set_vec2(object: *mut BattleObject, what: i32, val: Vector2f) {
-        let module = require_var_module!(object);
-        let vec_index = ((what >> 0xC) & 0x1) as usize;
-        let index = (what & 0xFFF) as usize;
-        if index >= 0xFFF {
-            panic!("Cannot set Vec2 on index that will overflow!");
-        }
-        module.float[vec_index][index + 0] = val.x;
-        module.float[vec_index][index + 1] = val.y;
-    }
-
-    /// Sets a 3-dimensional vector
-    /// # Arguments
-    /// * `object` - The owning `BattleObject` instance
-    /// * `what` - Where to start setting the vector
-    /// * `val` - The vector to set
-    /// # Panics
-    /// This function requires that the last 3 bytes of `what` are less than `0xFFE`
-    #[export_name = "DivergenceVarModule__set_vec3"]
-    pub extern "Rust" fn set_vec3(object: *mut BattleObject, what: i32, val: Vector3f) {
-        let module = require_var_module!(object);
-        let vec_index = ((what >> 0xC) & 0x1) as usize;
-        let index = (what & 0xFFF) as usize;
-        if index >= 0xFFE {
-            panic!("Cannot set Vec2 on index that will overflow!");
-        }
-        module.float[vec_index][index + 0] = val.x;
-        module.float[vec_index][index + 1] = val.y;
-        module.float[vec_index][index + 2] = val.z;
-    }
-
-    /// Sets a 4-dimensional vector
-    /// # Arguments
-    /// * `object` - The owning `BattleObject` instance
-    /// * `what` - Where to start setting the vector
-    /// * `val` - The vector to set
-    /// # Panics
-    /// This function requires that the last 3 bytes of `what` are less than `0xFFD`
-    #[export_name = "DivergenceVarModule__set_vec4"]
-    pub extern "Rust" fn set_vec4(object: *mut BattleObject, what: i32, val: Vector4f) {
-        let module = require_var_module!(object);
-        let vec_index = ((what >> 0xC) & 0x1) as usize;
-        let index = (what & 0xFFF) as usize;
-        if index >= 0xFFD {
-            panic!("Cannot set Vec2 on index that will overflow!");
-        }
-        module.float[vec_index][index + 0] = val.x;
-        module.float[vec_index][index + 1] = val.y;
-        module.float[vec_index][index + 2] = val.z;
-        module.float[vec_index][index + 3] = val.w;
-    }
-
-    /// Gets a 2-dimensional vector
-    /// # Arguments
-    /// * `object` - The owning `BattleObject` instance
-    /// * `what` - Where to start setting the vector
-    /// # Returns
-    /// The 2-dimensional vector starting at the value specified
-    /// # Panics
-    /// This function requires that the last 3 bytes of `what` are less than `0xFFF`
-    #[export_name = "DivergenceVarModule__get_vec2"]
-    pub extern "Rust" fn get_vec2(object: *mut BattleObject, what: i32) -> Vector2f {
-        let module = require_var_module!(object);
-        let vec_index = ((what >> 0xC) & 0x1) as usize;
-        let index = (what & 0xFFF) as usize;
-        if index >= 0xFFF {
-            panic!("Cannot get Vec2 with index that will overflow!");
-        }
-        Vector2f {
-            x: module.float[vec_index][index + 0],
-            y: module.float[vec_index][index + 1]
-        }
-    }
-
-    /// Gets a 3-dimensional vector
-    /// # Arguments
-    /// * `object` - The owning `BattleObject` instance
-    /// * `what` - Where to start setting the vector
-    /// # Returns
-    /// The 3-dimensional vector starting at the value specified
-    /// # Panics
-    /// This function requires that the last 3 bytes of `what` are less than `0xFFE`
-    #[export_name = "DivergenceVarModule__get_vec3"]
-    pub extern "Rust" fn get_vec3(object: *mut BattleObject, what: i32) -> Vector3f {
-        let module = require_var_module!(object);
-        let vec_index = ((what >> 0xC) & 0x1) as usize;
-        let index = (what & 0xFFF) as usize;
-        if index >= 0xFFE {
-            panic!("Cannot get Vec2 with index that will overflow!");
-        }
-        Vector3f {
-            x: module.float[vec_index][index + 0],
-            y: module.float[vec_index][index + 1],
-            z: module.float[vec_index][index + 2]
-        }
-    }
-
-    /// Gets a 4-dimensional vector
-    /// # Arguments
-    /// * `object` - The owning `BattleObject` instance
-    /// * `what` - Where to start setting the vector
-    /// # Returns
-    /// The 4-dimensional vector starting at the value specified
-    /// # Panics
-    /// This function requires that the last 3 bytes of `what` are less than `0xFFD`
-    #[export_name = "DivergenceVarModule__get_vec4"]
-    pub extern "Rust" fn get_vec4(object: *mut BattleObject, what: i32) -> Vector4f {
-        let module = require_var_module!(object);
-        let vec_index = ((what >> 0xC) & 0x1) as usize;
-        let index = (what & 0xFFF) as usize;
-        if index >= 0xFFD {
-            panic!("Cannot get Vec2 with index that will overflow!");
-        }
-        Vector4f {
-            x: module.float[vec_index][index + 0],
-            y: module.float[vec_index][index + 1],
-            z: module.float[vec_index][index + 2],
-            w: module.float[vec_index][index + 3]
-        }
-    }
 }

@@ -1,14 +1,10 @@
-// Villager's Lloid Rocket: ACMD scripts for the custom versions.
-
 use super::*;
 use config::Special;
 
-// the flying rocket's hitbox
 unsafe fn fly_box(agent: &mut L2CAgentBase, damage: f32, angle: u64, kbg: i32, fkb: i32, bkb: i32, size: f32, sdi: f32, rehit: i32) {
     ATTACK(agent, 0, 0, Hash40::new("top"), damage, angle, kbg, fkb, bkb, size, 0.0, 0.0, 0.0, None, None, None, 0.8, sdi, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, fkb > 0, -3.5, 0.0, rehit, true, false, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_OBJECT);
 }
 
-// the rocket's explosion hitbox and wind
 unsafe fn burst_box(agent: &mut L2CAgentBase, damage: f32, angle: u64, kbg: i32, bkb: i32, size: f32, y: f32, hitlag: f32, wind: f32) {
     let boma = agent.boma();
     VisibilityModule::set_whole(boma, false);
@@ -16,7 +12,6 @@ unsafe fn burst_box(agent: &mut L2CAgentBase, damage: f32, angle: u64, kbg: i32,
     AREA_WIND_2ND_RAD(agent, 0, 1, 0.02, 1000, 1, 0, 0, wind);
 }
 
-// Flying, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_fly_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -38,7 +33,6 @@ unsafe extern "C" fn game_fly_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Flying, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_fly_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     set_scale(agent, 1.3);
@@ -48,7 +42,6 @@ unsafe extern "C" fn game_fly_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Flying, custom 2: effects.
 unsafe extern "C" fn effect_fly_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -87,7 +80,6 @@ unsafe extern "C" fn effect_fly_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Flying, custom 3: effects. Pushy Rocket glows red-hot under a bigger jet (portrait).
 unsafe extern "C" fn effect_fly_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -121,7 +113,6 @@ unsafe extern "C" fn effect_fly_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Flying, custom 3: sounds.
 unsafe extern "C" fn sound_fly_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         STOP_SE(agent, Hash40::new("se_murabito_special_s01"));
@@ -129,7 +120,6 @@ unsafe extern "C" fn sound_fly_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fall, custom 2: effects.
 unsafe extern "C" fn effect_fall_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("murabito_clayrocket_jet"), Hash40::new("top"), 0, -5.5, 0, 0, 0, 0, 1.5, true);
@@ -137,25 +127,21 @@ unsafe extern "C" fn effect_fall_c2(agent: &mut L2CAgentBase) {
     config::vanilla_acmd(agent, "effect_fall");
 }
 
-// Fall, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_fall_c3(agent: &mut L2CAgentBase) {
     set_scale(agent, 1.3);
     config::vanilla_acmd(agent, "game_fall");
 }
 
-// Scale, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_scale_c3(agent: &mut L2CAgentBase) {
     set_scale(agent, 1.3);
 }
 
-// Ridden, custom 2: effects.
 unsafe extern "C" fn effect_ride_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("murabito_erase_smoke"), Hash40::new("top"), 0, -4, 0, 0, 0, 0, 0.85, 0, 0, 0, 0, 0, 0, true);
     }
 }
 
-// Burst, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_burst_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -167,7 +153,6 @@ unsafe extern "C" fn game_burst_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Burst, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_burst_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     set_scale(agent, 1.3);
@@ -180,7 +165,6 @@ unsafe extern "C" fn game_burst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Lodged burst, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_lodgedburst_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -192,7 +176,6 @@ unsafe extern "C" fn game_lodgedburst_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Lodged burst, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_lodgedburst_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     set_scale(agent, 1.3);
@@ -205,7 +188,6 @@ unsafe extern "C" fn game_lodgedburst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// effect for the rocket explosion
 unsafe fn bomb(agent: &mut L2CAgentBase, rot: f32, scale: f32) {
     if is_excute(agent) {
         QUAKE(agent, *CAMERA_QUAKE_KIND_S);
@@ -214,17 +196,14 @@ unsafe fn bomb(agent: &mut L2CAgentBase, rot: f32, scale: f32) {
     }
 }
 
-// Burst, custom 2: effects.
 unsafe extern "C" fn effect_burst_c2(agent: &mut L2CAgentBase) {
     bomb(agent, 0.0, 1.0);
 }
 
-// Burst, custom 3: effects.
 unsafe extern "C" fn effect_burst_c3(agent: &mut L2CAgentBase) {
     bomb(agent, 90.0, 0.7);
 }
 
-// Burst, custom 3: sounds.
 unsafe extern "C" fn sound_burst_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -234,7 +213,6 @@ unsafe extern "C" fn sound_burst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Lodged burst, custom 3: sounds.
 unsafe extern "C" fn sound_lodgedburst_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -245,7 +223,6 @@ unsafe extern "C" fn sound_lodgedburst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "game_fly", 2 => game_fly_c2, 3 => game_fly_c3);
     config::custom_acmd!(agent, Special::Side, "effect_fly", 2 => effect_fly_c2, 3 => effect_fly_c3);

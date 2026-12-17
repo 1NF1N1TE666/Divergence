@@ -1,6 +1,5 @@
 use super::*;
 
-// Dash Vision: dashes through a weaker, flatter slash
 unsafe extern "C" fn game_speciallwattack_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -30,7 +29,6 @@ unsafe extern "C" fn game_speciallwattack_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.8);
 }
 
-// Power Vision: slow, long-reaching, much stronger slash
 unsafe extern "C" fn game_speciallwattack_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -61,7 +59,6 @@ unsafe extern "C" fn game_speciallwattack_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.8);
 }
 
-// Dash Vision: speed lines through the dash, longer trail, dust further ahead
 unsafe extern "C" fn effect_speciallwattack_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -130,7 +127,6 @@ unsafe extern "C" fn effect_speciallwattack_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Power Vision: blue glints on the blade, longer trail
 unsafe extern "C" fn effect_speciallwattack_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -181,7 +177,6 @@ unsafe extern "C" fn effect_speciallwattack_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Dash Vision: speed lines through the dash
 unsafe extern "C" fn effect_specialairlwattack_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -228,7 +223,6 @@ unsafe extern "C" fn effect_specialairlwattack_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Power Vision: blue glints on the blade
 unsafe extern "C" fn effect_specialairlwattack_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -257,7 +251,6 @@ unsafe extern "C" fn effect_specialairlwattack_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Dash Vision: quick reposition, dashes through a weaker, flatter slash
 unsafe extern "C" fn game_speciallwf_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -281,7 +274,6 @@ unsafe extern "C" fn game_speciallwf_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Power Vision: slow windup, much stronger slash one frame later
 unsafe extern "C" fn game_speciallwf_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -304,7 +296,6 @@ unsafe extern "C" fn game_speciallwf_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Dash Vision: speed lines through the dash
 unsafe extern "C" fn effect_speciallwf_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -390,7 +381,6 @@ unsafe extern "C" fn effect_speciallwf_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Power Vision: blue glints on the blade, trail one frame later
 unsafe extern "C" fn effect_speciallwf_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -446,14 +436,12 @@ unsafe extern "C" fn effect_speciallwf_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Dash Vision: slower recovery
 unsafe extern "C" fn game_speciallwb_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 0.5);
 }
 
-// Power Vision: slower recovery, fast tail
 unsafe extern "C" fn game_speciallwb_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -462,7 +450,6 @@ unsafe extern "C" fn game_speciallwb_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 3);
 }
 
-// Power Vision: bigger vision burst above Shulk
 unsafe extern "C" fn effect_speciallwhit_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -486,7 +473,6 @@ unsafe extern "C" fn effect_speciallwhit_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "game_speciallwattack", 2 => game_speciallwattack_c2, 3 => game_speciallwattack_c3);
     config::custom_acmd!(agent, Special::Down, "game_specialairlwattack", 2 => game_speciallwattack_c2, 3 => game_speciallwattack_c3);

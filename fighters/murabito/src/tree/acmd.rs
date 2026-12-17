@@ -1,9 +1,6 @@
-// Villager's tree: ACMD scripts for the custom versions.
-
 use super::*;
 use config::Special;
 
-// hitbox of the growing tree
 unsafe fn grow_box(agent: &mut L2CAgentBase, first: bool, damage: f32, size: f32) {
     if first {
         ATTACK(agent, 0, 0, Hash40::new("tree"), damage, 80, 100, 0, 30, size, 0.0, 12.0, 0.0, Some(0.0), Some(5.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_POS, false, 6, 0.0, 0, false, false, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_CUTUP, *ATTACK_REGION_OBJECT);
@@ -12,12 +9,10 @@ unsafe fn grow_box(agent: &mut L2CAgentBase, first: bool, damage: f32, size: f32
     }
 }
 
-// hitbox of the falling tree
 unsafe fn fall_box(agent: &mut L2CAgentBase, id: u64, damage: f32, kbg: i32, bkb: i32, size: f32, y: f32, z: f32, hitlag: f32) {
     ATTACK(agent, id, 0, Hash40::new("tree"), damage, 60, kbg, 0, bkb, size, 0.0, y, z, None, None, None, hitlag, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 6, 0.0, 0, true, false, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_OBJECT);
 }
 
-// Appear, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_appear_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -35,7 +30,6 @@ unsafe extern "C" fn game_appear_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Appear, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_appear_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -58,7 +52,6 @@ unsafe extern "C" fn game_appear_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Appear, custom 3: sounds.
 unsafe extern "C" fn sound_appear_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 8.0);
@@ -67,7 +60,6 @@ unsafe extern "C" fn sound_appear_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Damaged, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_damage_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -81,7 +73,6 @@ unsafe extern "C" fn game_damage_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fallen, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_fallen_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 14.0);
@@ -92,7 +83,6 @@ unsafe extern "C" fn game_fallen_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fallen, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_fallen_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     set_scale(agent, 1.6);
@@ -111,7 +101,6 @@ unsafe extern "C" fn game_fallen_c3(agent: &mut L2CAgentBase) {
     MotionModule::set_rate(agent.module_accessor, 1.0);
 }
 
-// Damaged, custom 2: effects. The counter swing bursts a cloud off the leaves.
 unsafe extern "C" fn effect_damage_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -124,7 +113,6 @@ unsafe extern "C" fn effect_damage_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fallen, custom 2: effects.
 unsafe extern "C" fn effect_fallen_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -139,7 +127,6 @@ unsafe extern "C" fn effect_fallen_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fallen, custom 3: sounds.
 unsafe extern "C" fn sound_fallen_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -150,7 +137,6 @@ unsafe extern "C" fn sound_fallen_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Bound, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_bound_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         ATK_POWER(agent, 0, 8);
@@ -158,7 +144,6 @@ unsafe extern "C" fn game_bound_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Bound, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_bound_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -173,7 +158,6 @@ unsafe extern "C" fn game_bound_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Bound, custom 3: effects.
 unsafe extern "C" fn effect_bound_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 2.0);
@@ -186,7 +170,6 @@ unsafe extern "C" fn effect_bound_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Bound, custom 3: sounds.
 unsafe extern "C" fn sound_bound_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if WorkModule::get_int64(boma, *WEAPON_MURABITO_TREE_STATUS_FALLEN_WORK_INT_HIT_NUM) == 1 {
@@ -202,7 +185,6 @@ unsafe extern "C" fn sound_bound_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Broken by damage, custom 3: effects.
 unsafe extern "C" fn effect_damagedestruct_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 30.0);
@@ -220,7 +202,6 @@ unsafe extern "C" fn effect_damagedestruct_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Disappear, custom 3: effects.
 unsafe extern "C" fn effect_disappear_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 82.0);
@@ -229,7 +210,6 @@ unsafe extern "C" fn effect_disappear_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Broken after falling, custom 2: effects.
 unsafe extern "C" fn effect_fallendestruct_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -259,18 +239,15 @@ unsafe extern "C" fn effect_fallendestruct_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Destroyed, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_dead_c3(agent: &mut L2CAgentBase) {
     set_scale(agent, 1.6);
     config::vanilla_acmd(agent, "game_dead");
 }
 
-// Scale, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_scale_c3(agent: &mut L2CAgentBase) {
     set_scale(agent, 1.6);
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "game_appear", 2 => game_appear_c2, 3 => game_appear_c3);
     config::custom_acmd!(agent, Special::Down, "sound_appear", 3 => sound_appear_c3);

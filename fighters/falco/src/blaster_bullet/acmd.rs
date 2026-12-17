@@ -1,9 +1,6 @@
-// Falco's blaster shot: ACMD scripts for the custom versions.
-
 use super::*;
 use config::Special;
 
-// Explosive Blaster: wind push, then an electric blast at the end of the flight.
 unsafe extern "C" fn game_fly_explosive(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -33,14 +30,12 @@ unsafe extern "C" fn game_fly_explosive(agent: &mut L2CAgentBase) {
     }
 }
 
-// a one-shot effect at the shot's spot (its top bone is squashed to the bolt's length, so joint effects come out flat)
 unsafe fn effect_here(agent: &mut L2CAgentBase, effect: &str, scale: f32) -> u32 {
     let boma = agent.module_accessor;
     let pos = *PostureModule::pos(boma);
     EffectModule::req(boma, Hash40::new(effect), &pos, &Vector3f::zero(), scale, 0, -1, false, 0) as u32
 }
 
-// effect_here with a colour, for grey sets only
 unsafe fn effect_here_rgb(agent: &mut L2CAgentBase, effect: &str, scale: f32, r: f32, g: f32, b: f32) {
     let handle = effect_here(agent, effect, scale);
     if handle != 0 {
@@ -48,7 +43,6 @@ unsafe fn effect_here_rgb(agent: &mut L2CAgentBase, effect: &str, scale: f32, r:
     }
 }
 
-// Explosive Blaster: ball and trail in flight, spikes through the multihit, then the big blast.
 unsafe extern "C" fn effect_fly_explosive(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FLW_POS(agent, Hash40::new("falco_blast_ball"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.6, true);
@@ -86,7 +80,6 @@ unsafe extern "C" fn effect_fly_explosive(agent: &mut L2CAgentBase) {
     }
 }
 
-// Explosive Blaster: sounds.
 unsafe extern "C" fn sound_fly_explosive(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         agent.clear_lua_stack();
@@ -99,7 +92,6 @@ unsafe extern "C" fn sound_fly_explosive(agent: &mut L2CAgentBase) {
     }
 }
 
-// Burst Blaster: hitbox that weakens, no knockback.
 unsafe extern "C" fn game_fly_burst(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -112,7 +104,6 @@ unsafe extern "C" fn game_fly_burst(agent: &mut L2CAgentBase) {
     }
 }
 
-// Burst Blaster: a bigger bolt, crackling.
 unsafe extern "C" fn effect_fly_burst(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("falco_blaster_bullet"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.8, true);
@@ -120,7 +111,6 @@ unsafe extern "C" fn effect_fly_burst(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_fly", 2 => game_fly_explosive, 3 => game_fly_burst);
     config::custom_acmd!(agent, Special::Neutral, "effect_fly", 2 => effect_fly_explosive, 3 => effect_fly_burst, _ => acmd_stub);

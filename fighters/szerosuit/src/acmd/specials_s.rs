@@ -1,9 +1,6 @@
-// Zero Suit Samus side special scripts: Plasma Dash (custom 2), a whip dash with no tether.
-
 use super::*;
 use config::Special;
 
-// shared hit, speed and rate schedule; attack_sub starts at the dash
 unsafe fn plasma_dash(agent: &mut L2CAgentBase, air: bool, attack_sub: bool) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -64,22 +61,18 @@ unsafe fn plasma_dash(agent: &mut L2CAgentBase, air: bool, attack_sub: bool) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// grounded Plasma Dash
 unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     plasma_dash(agent, false, false);
 }
 
-// aerial Plasma Dash: small hop, never sets the lasso check
 unsafe extern "C" fn game_specialairs_c2(agent: &mut L2CAgentBase) {
     plasma_dash(agent, true, false);
 }
 
-// dash part on its own
 unsafe extern "C" fn game_specialsattacksub_c2(agent: &mut L2CAgentBase) {
     plasma_dash(agent, false, true);
 }
 
-// smoke, electric glow, muzzle glow and speed lines (Sm4sh order and spots)
 unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 22.0);
@@ -117,7 +110,6 @@ unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// vanilla whip sounds retimed to the dash
 unsafe extern "C" fn sound_specials_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 2.0);
@@ -134,7 +126,6 @@ unsafe extern "C" fn sound_specials_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "game_specials", 2 => game_specials_c2);
     config::custom_acmd!(agent, Special::Side, "game_specialairs", 2 => game_specialairs_c2);

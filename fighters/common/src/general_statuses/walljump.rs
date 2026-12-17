@@ -130,7 +130,7 @@ unsafe fn status_wall_jump(fighter: &mut L2CFighterCommon) -> L2CValue {
 
 // claude code: wall jumps out of the states that come right before special fall, and more. any air state, specials included,
 // can wall jump whenever it has no hitbox out (a special's end, like PK Thunder 2's window between its attack and special fall,
-// or an aerial's endlag). it runs the same wall jump test falling does (general_statuses::try_wall_jump: one wall jump per airtime,
+// or an aerial's endlag). it runs the same wall jump test falling does (general_statuses::try_wall_jump: general_statuses::WALL_JUMP_MAX per airtime,
 // facing either way), and the wall jump itself gives the specials back like any other
 // (general_statuses/walljump.rs).
 //

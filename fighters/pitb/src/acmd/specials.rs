@@ -1,15 +1,11 @@
-// Dark Pit special scripts: Smash 4 custom specials. Scripts with the same numbers on both fighters are Pit's.
-
 use super::*;
 use config::Special;
 use crate::fighters::pit::acmd::specials::*;
 
-// Piercing Bow, holding forward.
 unsafe extern "C" fn game_specialnholds_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.7);
 }
 
-// Electrocut Arm, air: waits in armor, no dash.
 unsafe extern "C" fn game_specialairsstart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -48,7 +44,6 @@ unsafe extern "C" fn game_specialairsstart_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Electrocut Arm, ground hit.
 unsafe extern "C" fn game_specialsend_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -76,7 +71,6 @@ unsafe extern "C" fn game_specialsend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Electrocut Arm, air hit.
 unsafe extern "C" fn game_specialairsend_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -107,7 +101,6 @@ unsafe extern "C" fn game_specialairsend_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.83);
 }
 
-// Quickshock Arm, ground hit: the dash slides on.
 unsafe extern "C" fn game_specialsend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -141,7 +134,6 @@ unsafe extern "C" fn game_specialsend_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Quickshock Arm, air hit: the dash carries on.
 unsafe extern "C" fn game_specialairsend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -176,7 +168,6 @@ unsafe extern "C" fn game_specialairsend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Striking Flight: hits on the way up.
 unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -208,7 +199,6 @@ unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Electrocut Arm, ground: effects.
 unsafe extern "C" fn effect_specialsstart_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 2.0);
@@ -248,7 +238,6 @@ unsafe extern "C" fn effect_specialsstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Electrocut Arm, air: effects.
 unsafe extern "C" fn effect_specialairsstart_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 2.0);
@@ -275,7 +264,6 @@ unsafe extern "C" fn effect_specialairsstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Quickshock Arm, ground: effects.
 unsafe extern "C" fn effect_specialsstart_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 2.0);
@@ -317,7 +305,6 @@ unsafe extern "C" fn effect_specialsstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Quickshock Arm, air: effects.
 unsafe extern "C" fn effect_specialairsstart_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 2.0);
@@ -349,7 +336,6 @@ unsafe extern "C" fn effect_specialairsstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Electrocut Arm, ground hit: effects.
 unsafe extern "C" fn effect_specialsend_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -370,7 +356,6 @@ unsafe extern "C" fn effect_specialsend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Electrocut Arm, air hit: effects.
 unsafe extern "C" fn effect_specialairsend_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -391,7 +376,6 @@ unsafe extern "C" fn effect_specialairsend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Electrocut Arm: sounds, no dash whoosh.
 unsafe extern "C" fn sound_specialsstart_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 2.0);
@@ -401,7 +385,6 @@ unsafe extern "C" fn sound_specialsstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Striking Flight: effects.
 unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -423,7 +406,6 @@ unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Breezy Flight: effects, a gust below.
 unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -450,7 +432,6 @@ unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Striking and Breezy Flight, end: sounds.
 unsafe extern "C" fn sound_specialairhiend_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 6.0);
@@ -459,7 +440,6 @@ unsafe extern "C" fn sound_specialairhiend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Orbitars, recovery: each one vanishes
 unsafe fn orbitars_vanish(agent: &mut L2CAgentBase, x: f32, rot_f: f32, rot_b: f32, z: f32, scale: f32) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("pitb_guardian_shield_end"), Hash40::new("virtualguardianf"), x, 3, z, 0, rot_f, 0, scale, 0, 0, 0, 0, 0, 0, true);
@@ -487,7 +467,6 @@ unsafe extern "C" fn effect_speciallwendr_c3(agent: &mut L2CAgentBase) {
     orbitars_vanish(agent, -2.0, 240.0, 120.0, 4.0, 0.867);
 }
 
-// Impact Orbitars: effects.
 unsafe extern "C" fn effect_speciallwhold_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("pitb_impact"), Hash40::new("top"), 2, 10, 11, 0, 0, 0, 0.8, true);
@@ -495,7 +474,6 @@ unsafe extern "C" fn effect_speciallwhold_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Amplifying Orbitars: sparkles around both
 unsafe extern "C" fn effect_speciallwhold_c3(agent: &mut L2CAgentBase) {
     loop {
         if is_excute(agent) {
@@ -506,7 +484,6 @@ unsafe extern "C" fn effect_speciallwhold_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Piercing Bow, forward shot: Sm4sh's bigger flash and smoke, the arrow's sparkle at the bow.
 unsafe extern "C" fn effect_specialnfires_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -526,7 +503,6 @@ unsafe extern "C" fn effect_specialnfires_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Piercing Bow, upward shot: Sm4sh's bigger flash and smoke, the arrow's sparkle at the bow.
 unsafe extern "C" fn effect_specialnfirehi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;

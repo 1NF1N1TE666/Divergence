@@ -1,9 +1,6 @@
-// Luma: ACMD scripts for the custom specials.
-
 use super::*;
 use config::Special;
 
-// Luma Warp
 unsafe extern "C" fn effect_specialnstart_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -78,7 +75,6 @@ unsafe extern "C" fn sound_specialnend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Power Luma Shot
 unsafe extern "C" fn game_specialnfly_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -106,7 +102,6 @@ unsafe extern "C" fn effect_specialnfly_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Floaty Star Bit and Shooting Star Bit
 unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -151,7 +146,6 @@ unsafe extern "C" fn sound_specials_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Guardian Luma
 unsafe extern "C" fn game_speciallw_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -223,7 +217,6 @@ unsafe extern "C" fn effect_speciallw_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "effect_specialnstart", 2 => effect_specialnstart_c2, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "game_specialnfly", 2 => game_specialnfly_c2, 3 => game_specialnfly_c3);

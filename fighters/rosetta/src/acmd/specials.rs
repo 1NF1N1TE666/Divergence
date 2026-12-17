@@ -1,9 +1,6 @@
-// Rosalina's specials: ACMD scripts for the custom versions.
-
 use super::*;
 use config::Special;
 
-// Luma Warp
 unsafe extern "C" fn game_specialn_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -93,25 +90,6 @@ unsafe extern "C" fn game_specialnreturn_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.75);
 }
 
-unsafe extern "C" fn effect_specialnreturn_c2(agent: &mut L2CAgentBase) {
-    let lua_state = agent.lua_state_agent;
-    let boma = agent.boma();
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("rosetta_wand_light"), Hash40::new("havel"), 0, 7.5, 0, 0, 0, 0, 1, true);
-    }
-    frame(lua_state, 2.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("rosetta_wand_stardust"), Hash40::new("havel"), 0, 7.5, 0, 0, 0, 0, 1, true);
-        EffectModule::enable_sync_init_pos_last(boma);
-    }
-    frame(lua_state, 23.0);
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("rosetta_wand_light"), false, false);
-        EFFECT_OFF_KIND(agent, Hash40::new("rosetta_wand_stardust"), false, false);
-    }
-}
-
-// Power Luma Shot
 unsafe extern "C" fn effect_specialn_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -147,7 +125,6 @@ unsafe extern "C" fn effect_specialnshoot_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Floaty Star Bit
 unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -157,7 +134,6 @@ unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Shooting Star Bit
 unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -167,7 +143,6 @@ unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Launch Star Plus
 unsafe extern "C" fn game_specialhistart_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -211,7 +186,6 @@ unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Launch Star Attack
 unsafe extern "C" fn game_specialhistart_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -338,7 +312,6 @@ unsafe extern "C" fn sound_specialhiend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Catch & Release
 unsafe extern "C" fn game_speciallw_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -433,7 +406,6 @@ unsafe extern "C" fn sound_speciallw_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Guardian Luma
 unsafe extern "C" fn game_speciallw_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.1);
     config::vanilla_acmd(agent, "game_speciallw");
@@ -459,7 +431,6 @@ unsafe extern "C" fn effect_speciallw_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_specialn", 2 => game_specialn_c2);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairn", 2 => game_specialn_c2);
@@ -469,8 +440,8 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "effect_specialairnshoot", 2 => effect_specialnshoot_c2, 3 => effect_specialnshoot_c3);
     config::custom_acmd!(agent, Special::Neutral, "game_specialnreturn", 2 => game_specialnreturn_c2);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairnreturn", 2 => game_specialnreturn_c2);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnreturn", 2 => effect_specialnreturn_c2);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnreturn", 2 => effect_specialnreturn_c2);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialnreturn", 2 => effect_specialnshoot_c2);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnreturn", 2 => effect_specialnshoot_c2);
     config::custom_acmd!(agent, Special::Side, "game_specials", 2 => game_specials_c2, 3 => game_specials_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Side, "game_specialairs", 2 => game_specials_c2, 3 => game_specials_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Up, "game_specialhistart", 2 => game_specialhistart_c2, 3 => game_specialhistart_c3);

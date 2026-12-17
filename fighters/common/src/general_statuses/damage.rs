@@ -575,6 +575,29 @@ pub unsafe fn is_inescapable(boma: &mut BattleObjectModuleAccessor) -> bool {
     && hit_statuses().contains(&StatusModule::status_kind(boma))
 }
 
+// claude code: the last hit was inescapable. asked while the hit's knockback is being set up, before the foe is in a hit status
+unsafe fn was_hit_inescapable(boma: *mut BattleObjectModuleAccessor) -> bool {
+    (*boma).is_fighter()
+    && VarModule::has_var_module((*boma).object())
+    && VarModule::is_flag((*boma).object(), vars::common::instance::INESCAPABLE_HIT)
+}
+
+// claude code: hitstun gravity: the foe's own, or common `damage_fix_gravity_accel` for everyone out of an inescapable hit
+pub unsafe fn hitstun_gravity(boma: *mut BattleObjectModuleAccessor) -> f32 {
+    if was_hit_inescapable(boma) {
+        return WorkModule::get_param_float(boma, hash40("common"), hash40("damage_fix_gravity_accel"));
+    }
+    WorkModule::get_param_float(boma, hash40("air_accel_y"), 0)
+}
+
+// claude code: hitstun fall speed, the same way: common `damage_fix_gravity_speed_y_stable`
+pub unsafe fn hitstun_fall_speed(boma: *mut BattleObjectModuleAccessor) -> f32 {
+    if was_hit_inescapable(boma) {
+        return WorkModule::get_param_float(boma, hash40("common"), hash40("damage_fix_gravity_speed_y_stable"));
+    }
+    WorkModule::get_param_float(boma, hash40("air_speed_y_stable"), 0)
+}
+
 // claude code: the mark goes once the fighter bounces (DAMAGE_FLY_REFLECT_*, so the bounce and the
 // knockback after it get normal DI, SDI, ASDI and drift DI), or is out of hitlag and every hit status
 pub unsafe extern "C" fn inescapable_reset(fighter: &mut L2CFighterCommon) {

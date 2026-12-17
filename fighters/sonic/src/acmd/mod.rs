@@ -4,7 +4,7 @@ mod ground;
 mod tilts;
 mod smashes;
 mod aerials;
-mod specials;
+pub mod specials;
 mod throws;
 mod other;
 
@@ -16,4 +16,8 @@ pub fn install(agent: &mut Agent) {
     specials::install(agent);
     throws::install(agent);
     other::install(agent);
+}
+
+pub fn install_gimmickjump(agent: &mut Agent) {
+    specials::install_gimmickjump(agent);
 }

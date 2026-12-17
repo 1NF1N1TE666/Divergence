@@ -12,7 +12,6 @@
 use super::*;
 use smash_rs::cpp::simd::Vector4;
 
-const WALL_HIT_MAX: i32 = 1; // wall_hit_max, latches until landing
 // degrees off upright (Byleth's wall_angle_max is 69; this is 45). wall jumps share it
 // (general_statuses::slanted_wall_jump)
 pub const WALL_ANGLE_MAX: f32 = 45.0;
@@ -139,25 +138,21 @@ unsafe fn try_latch(boma: &mut BattleObjectModuleAccessor) -> bool {
     }
     if !boma.is_fighter()
     || !boma.is_situation(*SITUATION_KIND_AIR)
-    || VarModule::get_int(boma.object(), vars::common::instance::TETHER_WALL_COUNT) >= WALL_HIT_MAX {
+    || boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_WALL_JUMP_COUNT) >= super::WALL_JUMP_MAX {
         return false;
     }
     let Some(reach) = reach(boma) else { return false };
     let Some((pos, side)) = find_wall(boma, &reach) else { return false };
     VarModule::on_flag(boma.object(), vars::common::instance::TETHER_WALL);
-    VarModule::inc_int(boma.object(), vars::common::instance::TETHER_WALL_COUNT);
     VarModule::set_float(boma.object(), vars::common::instance::TETHER_WALL_X, pos.x);
     VarModule::set_float(boma.object(), vars::common::instance::TETHER_WALL_Y, pos.y);
     VarModule::set_float(boma.object(), vars::common::instance::TETHER_WALL_LR, side);
     true
 }
 
-// every status request (lua_bind_hook.rs filter): latches reset on the ground, and a latch lets go once the
-// fighter heads anywhere but the tether's own statuses
+// every status request (lua_bind_hook.rs filter): a latch lets go once the fighter heads anywhere but the
+// tether's own statuses. latches share the wall jump limit (general_statuses::WALL_JUMP_MAX): each ends in one
 unsafe fn latch_request(boma: &mut BattleObjectModuleAccessor, status_kind: i32) {
-    if boma.is_situation(*SITUATION_KIND_GROUND) {
-        VarModule::set_int(boma.object(), vars::common::instance::TETHER_WALL_COUNT, 0);
-    }
     if is_latched(boma) && ![
         *FIGHTER_STATUS_KIND_AIR_LASSO_REACH,
         *FIGHTER_STATUS_KIND_AIR_LASSO_HANG,
@@ -309,10 +304,43 @@ unsafe fn divergence_on_link_event(fighter: *mut BattleObject, event: *mut u8) -
     ret
 }
 
+// claude code: the backstop. no ledges, so a fighter never starts a ledge status, whatever path asked for it
+// (a request ledge_request missed, or a change straight from a status script): a latched tether wall jumps
+// off the wall (it already passed the limit when it latched), anything else falls
+unsafe fn no_ledge(fighter: &mut L2CFighterCommon) -> L2CValue {
+    let boma = fighter.boma();
+    let kind = if is_latched(boma) { *FIGHTER_STATUS_KIND_WALL_JUMP } else { *FIGHTER_STATUS_KIND_FALL };
+    boma.set_status_kind_interrupt(kind);
+    1.into()
+}
+
+// the ledge catch's slide to the ledge
+#[skyline::hook(replace = L2CFighterCommon_status_pre_CliffCatchMove)]
+unsafe fn status_pre_CliffCatchMove(fighter: &mut L2CFighterCommon) -> L2CValue {
+    no_ledge(fighter)
+}
+
+// the ledge catch
+#[skyline::hook(replace = L2CFighterCommon_status_pre_CliffCatch)]
+unsafe fn status_pre_CliffCatch(fighter: &mut L2CFighterCommon) -> L2CValue {
+    no_ledge(fighter)
+}
+
+// the ledge hang
+#[skyline::hook(replace = L2CFighterCommon_status_pre_CliffWait)]
+unsafe fn status_pre_CliffWait(fighter: &mut L2CFighterCommon) -> L2CValue {
+    no_ledge(fighter)
+}
+
 // installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
-        skyline::install_hooks!(sub_fighter_general_term_is_cliff_check_pos);
+        skyline::install_hooks!(
+            sub_fighter_general_term_is_cliff_check_pos,
+            status_pre_CliffCatchMove,
+            status_pre_CliffCatch,
+            status_pre_CliffWait
+        );
     }
 }
 

@@ -1,9 +1,6 @@
-// Yoshi's Star Drop star: ACMD scripts for the custom versions.
-
 use super::*;
 use config::Special;
 
-// Moving, custom 2: hitboxes and timing.
 unsafe extern "C" fn game_move_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -31,7 +28,6 @@ unsafe extern "C" fn game_move_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Moving, custom 2: effects.
 unsafe extern "C" fn effect_move_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -41,7 +37,6 @@ unsafe extern "C" fn effect_move_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Moving, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_move_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 2.0);
@@ -50,7 +45,6 @@ unsafe extern "C" fn game_move_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "game_move", 2 => game_move_c2, 3 => game_move_c3);
     config::custom_acmd!(agent, Special::Down, "effect_move", 2 => effect_move_c2, 3 => acmd_stub);

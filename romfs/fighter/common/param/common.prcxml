@@ -23,6 +23,7 @@
   <float hash="squat_damage_reaction_mul">1</float>
   <float hash="damage_reaction_mul_max">1</float>
   <float hash="0x2373146726">1</float>
+  <float hash="damage_fix_gravity_speed_y_stable">1.8</float>
   <float hash="shield_max">60</float>
   <float hash="shield_dec1">0</float>
   <float hash="shield_recovery1">0</float>

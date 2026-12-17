@@ -299,6 +299,71 @@ pub unsafe fn shield_respawn(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// exo: SSB EXO's shield look (PhazoGanon, with permission; fighters/common/src/status/guard). the shield itself never
+// shrinks, and a second, inner shield shows the health left
+// claude code: the shield's size (what it's drawn at and what it blocks with) is always the full one. how much smaller
+// vanilla's would be is kept for the inner shield
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_FighterStatusGuard__calc_shield_scale)]
+unsafe fn FighterStatusGuard__calc_shield_scale(fighter: &mut L2CFighterCommon, shield: L2CValue) -> L2CValue {
+    let shield_max = fighter.get_float(*FIGHTER_INSTANCE_WORK_ID_FLOAT_GUARD_SHIELD_MAX);
+    let vanilla = call_original!(fighter, shield).get_f32();
+    let full = call_original!(fighter, L2CValue::F32(shield_max)).get_f32();
+    let ratio = if full > 0.0 { (vanilla / full).clamp(0.1, 1.0) } else { 1.0 };
+    VarModule::set_float(fighter.battle_object, vars::common::instance::SHIELD_INNER_RATIO, ratio);
+    L2CValue::F32(full)
+}
+
+// the shield's effects: smoke, a faint outer shield, and the inner one on top
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterAnimcmdEffectCommon_effect_GuardOnCommon)]
+unsafe fn effect_GuardOnCommon(fighter: &mut smash::lua2cpp::L2CFighterAnimcmdEffectCommon) -> L2CValue {
+    let agent = &mut fighter.agent;
+    let lua_state = agent.lua_state_agent;
+    let boma = agent.module_accessor;
+    agent.clear_lua_stack();
+    smash::app::sv_animcmd::is_excute(lua_state);
+    if !agent.pop_lua_stack(1).get_bool() {
+        return 0.into();
+    }
+    agent.clear_lua_stack();
+    lua_args!(agent, Hash40::new("sys_shield_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, false);
+    smash::app::sv_animcmd::EFFECT_FLW_POS(lua_state);
+    agent.clear_lua_stack();
+    lua_args!(agent, *FT_VAR_INT_TEAM_COLOR);
+    let color = smash::app::sv_animcmd::get_value_int(lua_state, *FT_VAR_INT_TEAM_COLOR);
+    for (scale, alpha) in [(1.0f32, 0.22f32), (inner_shield_ratio(boma), 0.6f32)] {
+        agent.clear_lua_stack();
+        lua_args!(agent, Hash40::new("sys_shield"), Hash40::new("throw"), 0, 0, 0, 0, 0, 0, 0.1 * scale, false, 0, color);
+        smash::app::sv_animcmd::EFFECT_FOLLOW_arg12(lua_state);
+        agent.clear_lua_stack();
+        lua_args!(agent, alpha);
+        smash::app::sv_animcmd::LAST_EFFECT_SET_ALPHA(lua_state);
+    }
+    // the inner one came out last
+    VarModule::set_int((*boma).object(), vars::common::instance::SHIELD_INNER_EFFECT, EffectModule::get_last_handle(boma) as i32);
+    0.into()
+}
+
+// the inner shield's size next to the outer one (1.0 before the shield's first size is worked out)
+unsafe fn inner_shield_ratio(boma: *mut BattleObjectModuleAccessor) -> f32 {
+    let ratio = VarModule::get_float((*boma).object(), vars::common::instance::SHIELD_INNER_RATIO);
+    if ratio > 0.0 { ratio } else { 1.0 }
+}
+
+// the inner shield follows the health every frame, hitlag included (sys_line_system_control_fighter, opff.rs)
+pub unsafe fn inner_shield(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.module_accessor;
+    let handle = VarModule::get_int(fighter.battle_object, vars::common::instance::SHIELD_INNER_EFFECT) as u32;
+    if handle == 0 {
+        return;
+    }
+    if !EffectModule::is_exist_effect(boma, handle) {
+        VarModule::set_int(fighter.battle_object, vars::common::instance::SHIELD_INNER_EFFECT, 0);
+        return;
+    }
+    let scale = 0.1 * inner_shield_ratio(boma);
+    EffectModule::set_scale(boma, handle, &Vector3f::new(scale, scale, scale));
+}
+
 // installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
@@ -311,7 +376,9 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
             FighterStatusGuard__check_hit_stop_delay_flick,
             status_pre_ShieldBreakFly,
             sub_ftStatusUniqProcessShieldBreakFly_initStatus,
-            status_ShieldBreakFly
+            status_ShieldBreakFly,
+            FighterStatusGuard__calc_shield_scale,
+            effect_GuardOnCommon
         );
     }
 }

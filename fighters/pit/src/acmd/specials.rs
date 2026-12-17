@@ -1,23 +1,18 @@
-// Pit special scripts: Smash 4 custom specials. Dark Pit shares the public scripts.
-
 use super::*;
 use config::Special;
 
-// stops the rush flight's speed at a cap
 pub unsafe fn cap_rush(agent: &mut L2CAgentBase, cap: f32) {
     let boma = agent.boma();
     let speed = WorkModule::get_float(boma, *FIGHTER_PIT_STATUS_SPECIAL_HI_RUSH_FLOAT_SPEED);
     WorkModule::set_float(boma, speed.min(cap), *FIGHTER_PIT_STATUS_SPECIAL_HI_RUSH_FLOAT_SPEED);
 }
 
-// starts a ground slide, the friction slows it down
 pub unsafe fn slide(agent: &mut L2CAgentBase, speed: f32) {
     let speed = speed * PostureModule::lr(agent.module_accessor);
     sv_kinetic_energy!(reset_energy, agent, FIGHTER_KINETIC_ENERGY_ID_STOP, *ENERGY_STOP_RESET_TYPE_GROUND, speed, 0.0, 0.0, 0.0, 0.0);
     KineticModule::enable_energy(agent.module_accessor, *FIGHTER_KINETIC_ENERGY_ID_STOP);
 }
 
-// lowers the horizontal speed to a cap
 pub unsafe fn cap_speed_x(agent: &mut L2CAgentBase, cap: f32) {
     let speed = KineticModule::get_sum_speed_x(agent.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN).abs();
     if speed > cap {
@@ -25,7 +20,6 @@ pub unsafe fn cap_speed_x(agent: &mut L2CAgentBase, cap: f32) {
     }
 }
 
-// Piercing Bow, drawing: slow.
 pub unsafe extern "C" fn game_specialnstart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -39,7 +33,6 @@ pub unsafe extern "C" fn game_specialnstart_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Guiding Bow, drawing.
 pub unsafe extern "C" fn game_specialnstart_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -53,12 +46,10 @@ pub unsafe extern "C" fn game_specialnstart_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Piercing Bow, holding.
 pub unsafe extern "C" fn game_specialnhold_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.5);
 }
 
-// Piercing Bow, forward shot: slow release and recovery.
 pub unsafe extern "C" fn game_specialnfires_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -75,7 +66,6 @@ pub unsafe extern "C" fn game_specialnfires_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Guiding Bow, forward shot.
 pub unsafe extern "C" fn game_specialnfires_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -95,7 +85,6 @@ pub unsafe extern "C" fn game_specialnfires_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Piercing Bow, upward shot.
 pub unsafe extern "C" fn game_specialnfirehi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -112,7 +101,6 @@ pub unsafe extern "C" fn game_specialnfirehi_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Guiding Bow, upward shot.
 pub unsafe extern "C" fn game_specialnfirehi_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -130,7 +118,6 @@ pub unsafe extern "C" fn game_specialnfirehi_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Interception / Electrocut Arm, ground: waits in armor, no dash.
 pub unsafe extern "C" fn game_specialsstart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -172,7 +159,6 @@ pub unsafe extern "C" fn game_specialsstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Quickdash / Quickshock Arm, ground: long dash.
 pub unsafe extern "C" fn game_specialsstart_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -219,7 +205,6 @@ pub unsafe extern "C" fn game_specialsstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Quickdash / Quickshock Arm, air: long dash.
 pub unsafe extern "C" fn game_specialairsstart_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -261,7 +246,6 @@ pub unsafe extern "C" fn game_specialairsstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Striking Flight, startup: slow.
 pub unsafe extern "C" fn game_specialhistart_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 3.0);
@@ -271,12 +255,10 @@ pub unsafe extern "C" fn game_specialhistart_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Breezy Flight, startup: fast.
 pub unsafe extern "C" fn game_specialhistart_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.8);
 }
 
-// Breezy Flight: short rise over a pushing gust.
 pub unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -331,7 +313,6 @@ pub unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Impact Orbitars, ground startup: armor.
 pub unsafe extern "C" fn game_speciallwstart_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -342,19 +323,16 @@ pub unsafe extern "C" fn game_speciallwstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Impact Orbitars, air startup.
 pub unsafe extern "C" fn game_specialairlwstart_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.5);
 }
 
-// Amplifying Orbitars, startup.
 pub unsafe extern "C" fn game_speciallwstart_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 2.0);
     FT_MOTION_RATE(agent, 1.5);
 }
 
-// Impact Orbitars: hits on both sides, no shield or reflector.
 pub unsafe extern "C" fn game_speciallwhold_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -369,7 +347,6 @@ pub unsafe extern "C" fn game_speciallwhold_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Amplifying Orbitars: shield and reflector, no push.
 pub unsafe extern "C" fn game_speciallwhold_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         shield!(agent, *MA_MSC_CMD_SHIELD_ON, *COLLISION_KIND_SHIELD, 0, *FIGHTER_PIT_SHIELD_GROUP_KIND_SPECIAL_LW);
@@ -379,7 +356,6 @@ pub unsafe extern "C" fn game_speciallwhold_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Impact Orbitars, recovery.
 pub unsafe extern "C" fn game_speciallwend_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 2.0);
@@ -387,7 +363,6 @@ pub unsafe extern "C" fn game_speciallwend_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.2);
 }
 
-// Amplifying Orbitars, recovery.
 pub unsafe extern "C" fn game_speciallwend_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -396,7 +371,6 @@ pub unsafe extern "C" fn game_speciallwend_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Interception Arm, air: waits in armor, no dash.
 unsafe extern "C" fn game_specialairsstart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -435,7 +409,6 @@ unsafe extern "C" fn game_specialairsstart_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Interception Arm, ground hit.
 unsafe extern "C" fn game_specialsend_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -463,7 +436,6 @@ unsafe extern "C" fn game_specialsend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Interception Arm, air hit.
 unsafe extern "C" fn game_specialairsend_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -494,7 +466,6 @@ unsafe extern "C" fn game_specialairsend_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.83);
 }
 
-// Quickdash Arm, ground hit: the dash slides on.
 unsafe extern "C" fn game_specialsend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -528,7 +499,6 @@ unsafe extern "C" fn game_specialsend_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Quickdash Arm, air hit: the dash carries on.
 unsafe extern "C" fn game_specialairsend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -563,7 +533,6 @@ unsafe extern "C" fn game_specialairsend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Striking Flight: hits on the way up.
 unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -595,7 +564,6 @@ unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Interception Arm, ground: effects.
 unsafe extern "C" fn effect_specialsstart_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -633,7 +601,6 @@ unsafe extern "C" fn effect_specialsstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Interception Arm, air: effects.
 unsafe extern "C" fn effect_specialairsstart_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -658,7 +625,6 @@ unsafe extern "C" fn effect_specialairsstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Quickdash Arm, ground: effects.
 unsafe extern "C" fn effect_specialsstart_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -697,7 +663,6 @@ unsafe extern "C" fn effect_specialsstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Quickdash Arm, air: effects.
 unsafe extern "C" fn effect_specialairsstart_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -726,7 +691,6 @@ unsafe extern "C" fn effect_specialairsstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Interception Arm, ground hit: effects.
 unsafe extern "C" fn effect_specialsend_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -747,7 +711,6 @@ unsafe extern "C" fn effect_specialsend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Interception Arm, air hit: effects.
 unsafe extern "C" fn effect_specialairsend_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -768,7 +731,6 @@ unsafe extern "C" fn effect_specialairsend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Interception Arm: sounds, no dash whoosh.
 unsafe extern "C" fn sound_specialsstart_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -778,7 +740,6 @@ unsafe extern "C" fn sound_specialsstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Striking Flight: effects.
 unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -800,7 +761,6 @@ unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Breezy Flight: effects, a gust below.
 unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -827,7 +787,6 @@ unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Striking and Breezy Flight, end: sounds.
 unsafe extern "C" fn sound_specialairhiend_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 6.0);
@@ -836,7 +795,6 @@ unsafe extern "C" fn sound_specialairhiend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Orbitars, recovery: each one vanishes
 unsafe fn orbitars_vanish(agent: &mut L2CAgentBase, x: f32, rot_f: f32, rot_b: f32, z: f32, scale: f32) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("pit_guardian_shield_end"), Hash40::new("virtualguardianf"), x, 3, z, 0, rot_f, 0, scale, 0, 0, 0, 0, 0, 0, true);
@@ -864,7 +822,6 @@ unsafe extern "C" fn effect_speciallwendr_c3(agent: &mut L2CAgentBase) {
     orbitars_vanish(agent, -2.0, 240.0, 120.0, 4.0, 0.867);
 }
 
-// Impact Orbitars: effects.
 unsafe extern "C" fn effect_speciallwhold_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("pit_impact"), Hash40::new("top"), 2, 10, 11, 0, 0, 0, 0.8, true);
@@ -872,7 +829,6 @@ unsafe extern "C" fn effect_speciallwhold_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Amplifying Orbitars: sparkles around both
 unsafe extern "C" fn effect_speciallwhold_c3(agent: &mut L2CAgentBase) {
     loop {
         if is_excute(agent) {
@@ -883,7 +839,6 @@ unsafe extern "C" fn effect_speciallwhold_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Piercing Bow, forward shot: Sm4sh's bigger flash and smoke, the arrow's sparkle at the bow.
 unsafe extern "C" fn effect_specialnfires_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -903,7 +858,6 @@ unsafe extern "C" fn effect_specialnfires_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Piercing Bow, upward shot: Sm4sh's bigger flash and smoke, the arrow's sparkle at the bow.
 unsafe extern "C" fn effect_specialnfirehi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;

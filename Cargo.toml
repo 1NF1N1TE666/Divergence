@@ -14,7 +14,6 @@ smash_script = { git = "https://github.com/WuBoytH/smash-script", branch = "deve
 smashline = { git = "https://github.com/HDR-Development/smashline" }
 smash_rs = { package = "smash", git = "https://github.com/WuBoytH/smash-rs" }
 bitflags = "2"
-modular-bitfield = "0.11.2"
 dionysus_api = { git = "https://github.com/PropaSmike/ssbu_dionysus", rev = "caa0e8a41829ed715c563f6be92183e8d1873a2c" }
 
 [patch.crates-io]

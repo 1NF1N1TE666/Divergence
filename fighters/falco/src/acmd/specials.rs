@@ -1,9 +1,6 @@
-// Falco special scripts: Smash 4 custom specials.
-
 use super::*;
 use config::Special;
 
-// Explosive Blaster, drawing.
 unsafe extern "C" fn game_specialnstart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 1.0);
@@ -17,7 +14,6 @@ unsafe extern "C" fn game_specialnstart_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.5);
 }
 
-// Burst Blaster, drawing.
 unsafe extern "C" fn game_specialnstart_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 0.45);
@@ -28,7 +24,6 @@ unsafe extern "C" fn game_specialnstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Explosive Blaster, shooting: one shot, no loop.
 unsafe extern "C" fn game_specialnloop_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 4.0);
@@ -40,7 +35,6 @@ unsafe extern "C" fn game_specialnloop_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.7);
 }
 
-// Explosive Blaster, shooting in the air: one shot, no loop.
 unsafe extern "C" fn game_specialairnloop_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 4.0);
@@ -52,7 +46,6 @@ unsafe extern "C" fn game_specialairnloop_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.6);
 }
 
-// Burst Blaster, shooting: fast.
 unsafe extern "C" fn game_specialnloop_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 0.4);
@@ -71,7 +64,6 @@ unsafe extern "C" fn game_specialnloop_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Explosive Blaster, shooting: purple muzzle flash.
 unsafe extern "C" fn effect_specialnloop_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
@@ -82,7 +74,6 @@ unsafe extern "C" fn effect_specialnloop_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Explosive Blaster, shooting in the air: purple muzzle flash.
 unsafe extern "C" fn effect_specialairnloop_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
@@ -92,7 +83,6 @@ unsafe extern "C" fn effect_specialairnloop_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Burst Blaster, shooting: bigger muzzle flash.
 unsafe extern "C" fn effect_specialnloop_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
@@ -101,7 +91,6 @@ unsafe extern "C" fn effect_specialnloop_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Burst Blaster, shooting in the air: bigger muzzle flash.
 unsafe extern "C" fn effect_specialairnloop_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
@@ -109,7 +98,6 @@ unsafe extern "C" fn effect_specialairnloop_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Explosive Blaster, ending.
 unsafe extern "C" fn game_specialnend_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 0.94);
@@ -118,7 +106,6 @@ unsafe extern "C" fn game_specialnend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Burst Blaster, ending.
 unsafe extern "C" fn game_specialnend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 0.6);
@@ -127,17 +114,14 @@ unsafe extern "C" fn game_specialnend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Phase, charging: fast.
 unsafe extern "C" fn game_specialsstart_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.34);
 }
 
-// Falco Phase, charging in the air: fast.
 unsafe extern "C" fn game_specialairsstart_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.5);
 }
 
-// Falco Phase, charging: effects.
 unsafe extern "C" fn effect_specialsstart_c2(agent: &mut L2CAgentBase) {
     loop {
         if is_excute(agent) {
@@ -151,7 +135,6 @@ unsafe extern "C" fn effect_specialsstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Phase, dashing: intangible, no hitbox.
 unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 0.4);
@@ -169,7 +152,6 @@ unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Phase, dashing: effects.
 unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
@@ -189,7 +171,6 @@ unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Phase, ending.
 unsafe extern "C" fn game_specialsend_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -205,7 +186,6 @@ unsafe extern "C" fn game_specialsend_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Falco Phase, dashing in the air: effects.
 unsafe extern "C" fn effect_specialairs_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 5, 0, 0, 0, 0, 1, true);
@@ -223,7 +203,6 @@ unsafe extern "C" fn effect_specialairs_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Phase, ending in the air.
 unsafe extern "C" fn game_specialairsend_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -243,7 +222,6 @@ unsafe extern "C" fn game_specialairsend_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Falco Phase, ending: effects.
 unsafe extern "C" fn effect_specialsend_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("falco_vision_start"), Hash40::new("top"), 0, 7, 5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
@@ -260,7 +238,6 @@ unsafe extern "C" fn effect_specialsend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Charge, charging: bursts forward with a hit.
 unsafe extern "C" fn game_specialsstart_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.68);
     frame(agent.lua_state_agent, 5.0);
@@ -278,7 +255,6 @@ unsafe extern "C" fn game_specialsstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Charge, ending.
 unsafe extern "C" fn game_specialsend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     wait(agent.lua_state_agent, 2.0);
@@ -291,7 +267,6 @@ unsafe extern "C" fn game_specialsend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Charge, charging: effects.
 unsafe extern "C" fn effect_specialsstart_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("falco_vision_start"), Hash40::new("top"), 0, 5, 5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
@@ -312,7 +287,6 @@ unsafe extern "C" fn effect_specialsstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Charge, dashing: effects.
 unsafe extern "C" fn effect_specials_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 5, 0, 0, 0, 0, 1, true);
@@ -333,7 +307,6 @@ unsafe extern "C" fn effect_specials_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Charge, charging in the air: bursts forward with a hit.
 unsafe extern "C" fn game_specialairsstart_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
     frame(agent.lua_state_agent, 5.0);
@@ -351,7 +324,6 @@ unsafe extern "C" fn game_specialairsstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Charge, ending in the air.
 unsafe extern "C" fn game_specialairsend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     wait(agent.lua_state_agent, 2.0);
@@ -368,7 +340,6 @@ unsafe extern "C" fn game_specialairsend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Charge, charging in the air: effects.
 unsafe extern "C" fn effect_specialairsstart_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("falco_vision_start"), Hash40::new("top"), 0, 5, 5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
@@ -389,7 +360,6 @@ unsafe extern "C" fn effect_specialairsstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Charge, dashing in the air: effects.
 unsafe extern "C" fn effect_specialairs_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 5, 0, 0, 0, 0, 1, true);
@@ -409,7 +379,6 @@ unsafe extern "C" fn effect_specialairs_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Charge, dashing: short burst, the strong hit ends after 1 frame.
 unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 0.6);
@@ -429,7 +398,6 @@ unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Falco Charge, ending: effects.
 unsafe extern "C" fn effect_specialsend_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 3.0);
     if is_excute(agent) {
@@ -440,21 +408,18 @@ unsafe extern "C" fn effect_specialsend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fast Fire Bird, charging: fast, no hitbox.
 unsafe extern "C" fn game_specialhihold_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.1);
     frame(agent.lua_state_agent, 11.0);
     FT_MOTION_RATE(agent, 0.45);
 }
 
-// Distant Fire Bird, charging: slow, no hitbox.
 unsafe extern "C" fn game_specialhihold_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.25);
     frame(agent.lua_state_agent, 35.0);
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Fast Fire Bird, charging: effects.
 unsafe extern "C" fn effect_specialhihold_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     if is_excute(agent) {
@@ -483,7 +448,6 @@ unsafe extern "C" fn effect_specialhihold_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fast Fire Bird, charging in the air: effects.
 unsafe extern "C" fn effect_specialhiholdair_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     if is_excute(agent) {
@@ -510,7 +474,6 @@ unsafe extern "C" fn effect_specialhiholdair_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Distant Fire Bird, charging: effects.
 unsafe extern "C" fn effect_specialhihold_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     if is_excute(agent) {
@@ -540,7 +503,6 @@ unsafe extern "C" fn effect_specialhihold_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Distant Fire Bird, charging in the air: effects.
 unsafe extern "C" fn effect_specialhiholdair_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     if is_excute(agent) {
@@ -568,14 +530,12 @@ unsafe extern "C" fn effect_specialhiholdair_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fast Fire Bird, flying: one hit.
 unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("hip"), 2.0, 80, 40, 0, 68, 4.4, 0.0, 0.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BODY);
     }
 }
 
-// Distant Fire Bird, flying: strong burst, then trapping hits.
 unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 1.0);
@@ -593,7 +553,6 @@ unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fast Fire Bird, flying: effects.
 unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("falco_firebird_start"), Hash40::new("waist"), -8, 0, 0, 0, 90, 10, 0.7, 0, 0, 0, 0, 0, 0, true);
@@ -619,7 +578,6 @@ unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Distant Fire Bird, flying: effects.
 unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     if is_excute(agent) {
@@ -647,7 +605,6 @@ unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fast Fire Bird, falling: burning.
 unsafe extern "C" fn effect_specialhifall_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("falco_firebird"), false, false);
@@ -663,14 +620,12 @@ unsafe extern "C" fn effect_specialhifall_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fast Fire Bird, landing: slow.
 unsafe extern "C" fn game_specialhilanding_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.5);
     frame(agent.lua_state_agent, 15.0);
     FT_MOTION_RATE(agent, 2.0);
 }
 
-// Accele-Reflector: slow to come out, reflects for 11 frames.
 unsafe extern "C" fn game_speciallw_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 3.0);
@@ -699,7 +654,6 @@ unsafe extern "C" fn game_speciallw_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Reflector Void: slow, large kick with a strong hit.
 unsafe extern "C" fn game_speciallw_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 6.0);
@@ -726,7 +680,6 @@ unsafe extern "C" fn game_speciallw_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.2);
 }
 
-// Accele-Reflector: effects.
 unsafe extern "C" fn effect_speciallw_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
@@ -759,7 +712,6 @@ unsafe extern "C" fn effect_speciallw_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Reflector Void: effects.
 unsafe extern "C" fn effect_speciallw_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
@@ -793,7 +745,6 @@ unsafe extern "C" fn effect_speciallw_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Accele-Reflector in the air: effects.
 unsafe extern "C" fn effect_specialairlw_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         FLASH(agent, 1, 1, 1, 0.392);
@@ -825,7 +776,6 @@ unsafe extern "C" fn effect_specialairlw_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Reflector Void in the air: effects.
 unsafe extern "C" fn effect_specialairlw_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 2.0);
     if is_excute(agent) {
@@ -856,7 +806,6 @@ unsafe extern "C" fn effect_specialairlw_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_specialnstart", 2 => game_specialnstart_c2, 3 => game_specialnstart_c3);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairnstart", 2 => game_specialnstart_c2, 3 => game_specialnstart_c3);

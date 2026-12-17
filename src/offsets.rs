@@ -1,4 +1,4 @@
-// hdr: HDR's object module system (utils/src/modules.rs). every fighter, weapon and item vtable is
+// hdr: HDR's object module system (utils/src/modules.rs). every fighter and weapon vtable is
 // copied with room for extra entries and tagged with HDR's magic number, and VarModule lives in one
 // of those entries. the fixed vtable lengths are Divergence's (below)
 #[path = "var.rs"]
@@ -23,7 +23,6 @@ const TOTAL_SIZE_OFFSET:            isize = -6;
 // the game's first call past the copy jumps into unrelated memory. a fixed length copies their entries too
 const FIGHTER_VTABLE_LENGTH: usize = 177; // the vtable at main+0x4f7f210
 const WEAPON_VTABLE_LENGTH: usize = 210;  // main+0x51853b8 (13.0.4; Dionysus' WEAPON_VTABLE)
-const ITEM_VTABLE_LENGTH: usize = 163;    // main+0x4f75bb0
 
 // copies a vtable with room for extra entries, tagged with HDR's magic number
 #[allow(dropping_references)]
@@ -180,55 +179,10 @@ fn set_weapon_vtable_hook(ctx: &mut InlineCtx) {
     };
 }
 
-// swaps in the item vtable copy
-#[skyline::hook(offset = 0x14f5144, inline)]
-fn set_item_vtable_hook(ctx: &mut InlineCtx) {
-    static mut ITEM_DESTRUCTOR: usize = 0;
-    static mut ITEM_DELETER: usize = 0;
-
-    // item destructor: cleans the extra data, then runs the game's
-    #[skyline::hook(replace = ITEM_DESTRUCTOR)]
-    unsafe fn item_destructor_hook(item: *mut *mut *mut u64) {
-        clean_hdr_object(*item);
-        call_original!(item)
-    }
-    
-    // item deleter: cleans the extra data, then runs the game's
-    #[skyline::hook(replace = ITEM_DELETER)]
-    unsafe fn item_deleter_hook(item: *mut *mut *mut u64) {
-        clean_hdr_object(*item);
-        call_original!(item)
-    }
-
-    static DESTRUCTOR_HOOK: Once = Once::new();
-    DESTRUCTOR_HOOK.call_once(|| {
-        unsafe {
-            ITEM_DESTRUCTOR = *((ctx.registers[23].x() as usize + 0x340) as *mut usize) as usize;
-            ITEM_DELETER = *((ctx.registers[23].x() as usize + 0x348) as *mut usize) as usize;
-        }
-        skyline::install_hooks!(item_destructor_hook, item_deleter_hook);
-    });
-
-    unsafe {
-        let new_vtable = recreate_vtable_with_space(ctx.registers[23].x() as _, ITEM_VTABLE_LENGTH);
-        let var_module = Box::new(VarModule::new());
-        set_entry(new_vtable, Box::leak(var_module), VAR_MODULE_OFFSET);
-        *(ctx.registers[28].x() as *mut *mut *mut u64) = new_vtable as _;
-    };
-}
-
 // installs the fighter and weapon vtable hooks
 pub(crate) fn init() {
     skyline::install_hooks!(
         set_fighter_vtable_hook,
         set_weapon_vtable_hook
-    );
-}
-
-// installs the item vtable hooks
-#[allow(dead_code)]
-pub(crate) unsafe fn init_items() {
-    skyline::install_hooks!(
-        set_item_vtable_hook
     );
 }

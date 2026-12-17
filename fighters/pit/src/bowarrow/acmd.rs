@@ -1,9 +1,6 @@
-// Pit's arrow: scripts for the custom bows. The damage comes from param_bowarrow.
-
 use super::*;
 use config::Special;
 
-// Piercing Bow: the hitbox grows, sized for the doubled arrow.
 unsafe extern "C" fn game_fly_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -25,7 +22,6 @@ unsafe extern "C" fn game_fly_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Guiding Bow: hitbox.
 unsafe extern "C" fn game_fly_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -34,7 +30,6 @@ unsafe extern "C" fn game_fly_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Piercing Bow: the arrow, twice as big, glints trailing it.
 unsafe extern "C" fn effect_fly_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("pit_pa_fly_arrow"), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 2, true);
@@ -48,7 +43,6 @@ unsafe extern "C" fn effect_fly_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Guiding Bow: the arrow, glints left along its curve.
 unsafe extern "C" fn effect_fly_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("pit_pa_fly_arrow"), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 1, true);

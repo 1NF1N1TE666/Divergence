@@ -1,8 +1,5 @@
-// Star Bit: ACMD scripts for the custom versions.
-
 use super::*;
 
-// Floaty Star Bit
 unsafe extern "C" fn game_shoot_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -40,7 +37,6 @@ unsafe extern "C" fn effect_burst_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Shooting Star Bit
 unsafe extern "C" fn game_shoot_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
@@ -71,7 +67,6 @@ unsafe extern "C" fn effect_burst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// runs the custom's game_shoot, or the game's
 unsafe extern "C" fn game_shoot(agent: &mut L2CAgentBase) {
     match side_custom(agent.module_accessor) {
         2 => game_shoot_c2(agent),
@@ -80,7 +75,6 @@ unsafe extern "C" fn game_shoot(agent: &mut L2CAgentBase) {
     }
 }
 
-// runs the custom's effect_shoot, or the game's
 unsafe extern "C" fn effect_shoot(agent: &mut L2CAgentBase) {
     match side_custom(agent.module_accessor) {
         2 => effect_shoot_c2(agent),
@@ -89,7 +83,6 @@ unsafe extern "C" fn effect_shoot(agent: &mut L2CAgentBase) {
     }
 }
 
-// runs the custom's effect_burst, or the game's
 unsafe extern "C" fn effect_burst(agent: &mut L2CAgentBase) {
     match side_custom(agent.module_accessor) {
         2 => effect_burst_c2(agent),
@@ -98,7 +91,6 @@ unsafe extern "C" fn effect_burst(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     agent.acmd("game_shoot", game_shoot, Priority::High);
     agent.acmd("effect_shoot", effect_shoot, Priority::High);

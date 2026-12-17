@@ -1,9 +1,6 @@
-// Fox special scripts: Smash 4 custom specials.
-
 use super::*;
 use config::Special;
 
-// Impact Blaster, shooting.
 unsafe extern "C" fn game_specialnloop_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 4.0);
@@ -13,7 +10,6 @@ unsafe extern "C" fn game_specialnloop_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Impact Blaster, shooting: effects.
 unsafe extern "C" fn effect_specialnloop_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
@@ -29,7 +25,6 @@ unsafe extern "C" fn effect_specialnloop_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Impact Blaster, shooting in the air: effects.
 unsafe extern "C" fn effect_specialairnloop_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
@@ -44,7 +39,6 @@ unsafe extern "C" fn effect_specialairnloop_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Charge Blaster, drawing on the ground: slow.
 unsafe extern "C" fn game_specialnstart_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 3.0);
@@ -54,7 +48,6 @@ unsafe extern "C" fn game_specialnstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Charge Blaster, slow shot that pushes Fox back.
 unsafe extern "C" fn game_specialnloop_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 5.5);
@@ -67,7 +60,6 @@ unsafe extern "C" fn game_specialnloop_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 2.5);
 }
 
-// Charge Blaster, in the air: slow shot that pushes Fox back.
 unsafe extern "C" fn game_specialairnloop_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 5.5);
@@ -80,7 +72,6 @@ unsafe extern "C" fn game_specialairnloop_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 2.5);
 }
 
-// Charge Blaster, shooting: effects.
 unsafe extern "C" fn effect_specialnloop_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_charge_hold"), Hash40::new("haver"), 0, 1, 5, 0, 0, 0, 0.3, true);
@@ -108,7 +99,6 @@ unsafe extern "C" fn effect_specialnloop_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Charge Blaster, shooting in the air: effects.
 unsafe extern "C" fn effect_specialairnloop_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_charge_hold"), Hash40::new("haver"), 0, 1, 5, 0, 0, 0, 0.3, true);
@@ -123,7 +113,6 @@ unsafe extern "C" fn effect_specialairnloop_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Charge Blaster, ending.
 unsafe extern "C" fn game_specialnend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 0.8);
@@ -132,7 +121,6 @@ unsafe extern "C" fn game_specialnend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fox Burst, charging: effects.
 unsafe extern "C" fn effect_specialsstart_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("fox_illusion_start"), Hash40::new("top"), 0, 7, 13, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
@@ -147,7 +135,6 @@ unsafe extern "C" fn effect_specialsstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fox Burst, charging in the air: effects.
 unsafe extern "C" fn effect_specialairsstart_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("fox_illusion_start"), Hash40::new("top"), 0, 7, 13, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
@@ -159,7 +146,6 @@ unsafe extern "C" fn effect_specialairsstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fox Burst, dashing: no hitbox.
 unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -168,7 +154,6 @@ unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.5);
 }
 
-// Fox Burst, dashing: effects.
 unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_illusion_p"), Hash40::new("top"), 0, 5, 0, 0, 0, 0, 1, true);
@@ -183,7 +168,6 @@ unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fox Burst, dashing in the air: effects.
 unsafe extern "C" fn effect_specialairs_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_illusion_p"), Hash40::new("top"), 0, 7, 0, 0, 0, 0, 1, true);
@@ -198,7 +182,6 @@ unsafe extern "C" fn effect_specialairs_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fox Burst, explosion.
 unsafe extern "C" fn game_specialsend_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 1.0);
@@ -215,7 +198,6 @@ unsafe extern "C" fn game_specialsend_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.3);
 }
 
-// Fox Burst, explosion: effects.
 unsafe extern "C" fn effect_specialsend_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 3.0);
     if is_excute(agent) {
@@ -248,7 +230,6 @@ unsafe extern "C" fn effect_specialsend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fox Burst, explosion: sounds.
 unsafe extern "C" fn sound_specialsend_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 9.0);
     if is_excute(agent) {
@@ -256,7 +237,6 @@ unsafe extern "C" fn sound_specialsend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Wolf Flash, lifts off and dashes upward.
 unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -276,7 +256,6 @@ unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Wolf Flash, dashing upward in the air.
 unsafe extern "C" fn game_specialairs_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -294,7 +273,6 @@ unsafe extern "C" fn game_specialairs_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Wolf Flash, dashing: effects.
 unsafe extern "C" fn effect_specials_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_illusion_p"), Hash40::new("top"), 0, 2.5, 0, -25, 0, 0, 1, true);
@@ -320,7 +298,6 @@ unsafe extern "C" fn effect_specials_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Wolf Flash, charging: effects.
 unsafe extern "C" fn effect_specialsstart_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_h_smoke_a"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
@@ -331,7 +308,6 @@ unsafe extern "C" fn effect_specialsstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Wolf Flash, charging in the air: effects.
 unsafe extern "C" fn effect_specialairsstart_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_h_smoke_a"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
@@ -342,7 +318,6 @@ unsafe extern "C" fn effect_specialairsstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Wolf Flash, finishing hit with a meteor sweetspot.
 unsafe extern "C" fn game_specialsend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 2.0);
@@ -368,7 +343,6 @@ unsafe extern "C" fn game_specialsend_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.85);
 }
 
-// Wolf Flash, finishing: effects.
 unsafe extern "C" fn effect_specialsend_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 2.0);
     if is_excute(agent) {
@@ -382,12 +356,10 @@ unsafe extern "C" fn effect_specialsend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Flying Fox, charging: fast.
 unsafe extern "C" fn game_specialhihold_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.4);
 }
 
-// Flying Fox, flying: no hitbox.
 unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -396,7 +368,6 @@ unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 6.0);
 }
 
-// Flying Fox, flying: effects.
 unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_flying_trail"), Hash40::new("waist"), -5, 0, 0, 90, 0, 90, 1.5, true);
@@ -409,7 +380,6 @@ unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Flying Fox, charging: effects.
 unsafe extern "C" fn effect_specialhihold_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     if is_excute(agent) {
@@ -422,7 +392,6 @@ unsafe extern "C" fn effect_specialhihold_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Twisting Fox, charging: effects.
 unsafe extern "C" fn effect_specialhihold_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 5.0);
     for _ in 0..3 {
@@ -438,7 +407,6 @@ unsafe extern "C" fn effect_specialhihold_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Flying Fox, charging in the air: effects.
 unsafe extern "C" fn effect_specialhiholdair_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     if is_excute(agent) {
@@ -447,7 +415,6 @@ unsafe extern "C" fn effect_specialhiholdair_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Twisting Fox, charging in the air: effects.
 unsafe extern "C" fn effect_specialhiholdair_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 5.0);
     for _ in 0..3 {
@@ -458,7 +425,6 @@ unsafe extern "C" fn effect_specialhiholdair_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Twisting Fox, charging: spinning hits.
 unsafe extern "C" fn game_specialhihold_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.7);
     frame(agent.lua_state_agent, 20.0);
@@ -467,7 +433,6 @@ unsafe extern "C" fn game_specialhihold_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Twisting Fox, flying: spinning hits into a launcher.
 unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 1.8);
@@ -492,7 +457,6 @@ unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Twisting Fox, flying: two trails that spiral behind him, and wind rings.
 unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_twist_cyan"), Hash40::new("waist"), -2, 4.5, 0, 0, 0, 0, 1, true);
@@ -524,7 +488,6 @@ unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Flying Fox, bouncing: effects.
 unsafe extern "C" fn effect_specialhibound_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("fox_flying_trail"), false, true);
@@ -532,14 +495,12 @@ unsafe extern "C" fn effect_specialhibound_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Twisting Fox, bouncing: effects.
 unsafe extern "C" fn effect_specialhibound_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_landing_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
 }
 
-// Flying Fox, landing: effects.
 unsafe extern "C" fn effect_specialhilanding_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("fox_flying_trail"), false, true);
@@ -550,7 +511,6 @@ unsafe extern "C" fn effect_specialhilanding_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Flying Fox, falling: trail stops, smoke puff.
 unsafe extern "C" fn effect_specialhifall_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("fox_flying_trail"), false, true);
@@ -558,12 +518,9 @@ unsafe extern "C" fn effect_specialhifall_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Flying and Twisting Fox, falling: no fire.
 unsafe extern "C" fn effect_specialhinone(agent: &mut L2CAgentBase) {
-
 }
 
-// Big Reflector, starting: a push in place of the hit.
 unsafe extern "C" fn game_speciallwstart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 2.0);
@@ -577,17 +534,14 @@ unsafe extern "C" fn game_speciallwstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Amplifying Reflector, starting: slow, no hitbox.
 unsafe extern "C" fn game_speciallwstart_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 3.3);
 }
 
-// Amplifying Reflector, reflecting.
 unsafe extern "C" fn game_speciallwhit_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 2.0);
 }
 
-// Big Reflector, holding.
 unsafe extern "C" fn game_speciallwloop_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 1.0);
@@ -596,12 +550,10 @@ unsafe extern "C" fn game_speciallwloop_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Amplifying Reflector, ending.
 unsafe extern "C" fn game_speciallwend_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.8);
 }
 
-// Big Reflector, starting: effects.
 unsafe extern "C" fn effect_speciallwstart_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_ref_start"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1.5, false);
@@ -614,7 +566,6 @@ unsafe extern "C" fn effect_speciallwstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Amplifying Reflector, starting: effects.
 unsafe extern "C" fn effect_speciallwstart_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 3.0);
     if is_excute(agent) {
@@ -626,7 +577,6 @@ unsafe extern "C" fn effect_speciallwstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Big Reflector, holding: effects.
 unsafe extern "C" fn effect_speciallwloop_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     if is_excute(agent) {
@@ -647,7 +597,6 @@ unsafe extern "C" fn effect_speciallwloop_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Amplifying Reflector, holding: effects.
 unsafe extern "C" fn effect_speciallwloop_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     if is_excute(agent) {
@@ -687,7 +636,6 @@ unsafe extern "C" fn effect_speciallwloop_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Big Reflector, reflecting: effects.
 unsafe extern "C" fn effect_speciallwhit_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("fox_ref_loop"), true, true);
@@ -699,7 +647,6 @@ unsafe extern "C" fn effect_speciallwhit_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Amplifying Reflector, reflecting: effects.
 unsafe extern "C" fn effect_speciallwhit_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("fox_ref_loop"), true, true);
@@ -742,7 +689,6 @@ unsafe extern "C" fn effect_speciallwhit_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_specialnloop", 2 => game_specialnloop_c2, 3 => game_specialnloop_c3);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairnloop", 2 => game_specialnloop_c2, 3 => game_specialairnloop_c3);

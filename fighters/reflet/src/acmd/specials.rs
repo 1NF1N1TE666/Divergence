@@ -1,9 +1,6 @@
-// Robin's specials: ACMD scripts for the Sm4sh customs.
-
 use super::*;
 use config::Special;
 
-// Thunder+, casting: slower.
 unsafe extern "C" fn game_specialnshoot_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 1.0);
@@ -19,7 +16,6 @@ unsafe extern "C" fn game_specialnshoot_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Speed Thunder, casting: faster.
 unsafe extern "C" fn game_specialnshoot_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 1.0);
@@ -33,7 +29,6 @@ unsafe extern "C" fn game_specialnshoot_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Thunder+, charging: rings of dust that speed up.
 unsafe extern "C" fn effect_specialnhold_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 10.0);
     for _ in 0..4 {
@@ -56,7 +51,6 @@ unsafe extern "C" fn effect_specialnhold_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Speed Thunder, charging: quick dust.
 unsafe extern "C" fn effect_specialnhold_c3(agent: &mut L2CAgentBase) {
     loop {
         if is_excute(agent) {
@@ -67,7 +61,6 @@ unsafe extern "C" fn effect_specialnhold_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Speed Thunder, starting: flash.
 unsafe extern "C" fn effect_specialnstart_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 2.0);
     if is_excute(agent) {
@@ -75,7 +68,6 @@ unsafe extern "C" fn effect_specialnstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Thunder+, starting Thoron: slower.
 unsafe extern "C" fn game_specialntronstart_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     FT_MOTION_RATE(agent, 2.4);
@@ -85,7 +77,6 @@ unsafe extern "C" fn game_specialntronstart_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Speed Thunder, starting Thoron: faster.
 unsafe extern "C" fn game_specialntronstart_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     FT_MOTION_RATE(agent, 0.94444);
@@ -93,7 +84,6 @@ unsafe extern "C" fn game_specialntronstart_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.8);
 }
 
-// Thunder+, ending Thoron: slower.
 unsafe extern "C" fn game_specialntronend_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 8.0);
     FT_MOTION_RATE(agent, 2.0);
@@ -101,7 +91,6 @@ unsafe extern "C" fn game_specialntronend_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Arcfire+, casting: slower.
 unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 8.0);
@@ -118,7 +107,6 @@ unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Fire Wall, casting: faster.
 unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 1.0);
@@ -133,7 +121,6 @@ unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Fire Wall, casting in the air: faster, drift held down.
 unsafe extern "C" fn game_specialairs_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 1.0);
@@ -151,7 +138,6 @@ unsafe extern "C" fn game_specialairs_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Arcfire+, casting: no voice.
 unsafe extern "C" fn sound_specials_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 4.0);
@@ -168,7 +154,6 @@ unsafe extern "C" fn sound_specials_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Soaring Elwind, first blade.
 unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 2.0);
@@ -189,7 +174,6 @@ unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Gliding Elwind, first blade.
 unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 3.0);
@@ -209,7 +193,6 @@ unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Gliding Elwind, first blade: sounds.
 unsafe extern "C" fn sound_specialhi_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 8.0);
     if is_excute(agent) {
@@ -221,7 +204,6 @@ unsafe extern "C" fn sound_specialhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Soaring Elwind, second blade.
 unsafe extern "C" fn game_specialhi2_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 11.0);
@@ -235,7 +217,6 @@ unsafe extern "C" fn game_specialhi2_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Soaring Elwind, second blade: effects.
 unsafe extern "C" fn effect_specialhi2_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 9.0);
     if is_excute(agent) {
@@ -277,7 +258,6 @@ unsafe extern "C" fn effect_specialhi2_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Soaring Elwind, second blade in the air: effects.
 unsafe extern "C" fn effect_specialairhi2_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 9.0);
     if is_excute(agent) {
@@ -318,7 +298,6 @@ unsafe extern "C" fn effect_specialairhi2_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Soaring Elwind, second blade: sounds.
 unsafe extern "C" fn sound_specialhi2_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 17.0);
     if is_excute(agent) {
@@ -327,7 +306,6 @@ unsafe extern "C" fn sound_specialhi2_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Distant Nosferatu, grabbing far away.
 unsafe extern "C" fn game_speciallwstart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 4.0);
@@ -348,7 +326,6 @@ unsafe extern "C" fn game_speciallwstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Goetia, pulling foes in, then grabbing.
 unsafe extern "C" fn game_speciallwstart_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 11.0);
@@ -373,7 +350,6 @@ unsafe extern "C" fn game_speciallwstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Distant Nosferatu, casting: effects.
 unsafe extern "C" fn effect_speciallwstart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if !WorkModule::is_flag(boma, *FIGHTER_REFLET_INSTANCE_WORK_ID_FLAG_SPECIAL_FAILURE) {
@@ -388,7 +364,6 @@ unsafe extern "C" fn effect_speciallwstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Goetia, casting: effects.
 unsafe extern "C" fn effect_speciallwstart_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if !WorkModule::is_flag(boma, *FIGHTER_REFLET_INSTANCE_WORK_ID_FLAG_SPECIAL_FAILURE) {
@@ -413,7 +388,6 @@ unsafe extern "C" fn effect_speciallwstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Goetia, casting: no voice.
 unsafe extern "C" fn sound_speciallwstart_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 22.0);
@@ -430,7 +404,6 @@ unsafe extern "C" fn sound_speciallwstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Distant Nosferatu, draining.
 unsafe extern "C" fn game_speciallwcapture_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -450,7 +423,6 @@ unsafe extern "C" fn game_speciallwcapture_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Distant Nosferatu, draining: effects.
 unsafe extern "C" fn effect_speciallwcapture_c2(agent: &mut L2CAgentBase) {
     loop {
         if is_excute(agent) {
@@ -464,7 +436,6 @@ unsafe extern "C" fn effect_speciallwcapture_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Distant Nosferatu, ending: effects.
 unsafe extern "C" fn effect_speciallwend_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if WorkModule::is_flag(boma, *FIGHTER_REFLET_STATUS_SPECIAL_LW_CAPTURE_FLAG_MISS) {
@@ -479,7 +450,6 @@ unsafe extern "C" fn effect_speciallwend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Goetia, draining.
 unsafe extern "C" fn game_speciallwcapture_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -499,7 +469,6 @@ unsafe extern "C" fn game_speciallwcapture_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Goetia, draining: effects.
 unsafe extern "C" fn effect_speciallwcapture_c3(agent: &mut L2CAgentBase) {
     loop {
         if is_excute(agent) {
@@ -513,7 +482,6 @@ unsafe extern "C" fn effect_speciallwcapture_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Goetia, ending: effects.
 unsafe extern "C" fn effect_speciallwend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if WorkModule::is_flag(boma, *FIGHTER_REFLET_STATUS_SPECIAL_LW_CAPTURE_FLAG_MISS) {
@@ -528,7 +496,6 @@ unsafe extern "C" fn effect_speciallwend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Goetia, draining: sounds.
 unsafe extern "C" fn sound_speciallwcapture_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 45.0);
     if is_excute(agent) {
@@ -544,7 +511,6 @@ unsafe extern "C" fn sound_speciallwcapture_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Distant Nosferatu, ending: slower.
 unsafe extern "C" fn game_speciallwend_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 12.0);
     FT_MOTION_RATE(agent, 1.16666);
@@ -556,7 +522,6 @@ unsafe extern "C" fn game_speciallwend_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// Goetia, ending: slower.
 unsafe extern "C" fn game_speciallwend_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 12.0);
     FT_MOTION_RATE(agent, 1.33333);
@@ -568,7 +533,6 @@ unsafe extern "C" fn game_speciallwend_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_specialnshoot", 2 => game_specialnshoot_c2, 3 => game_specialnshoot_c3);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairnshoot", 2 => game_specialnshoot_c2, 3 => game_specialnshoot_c3);

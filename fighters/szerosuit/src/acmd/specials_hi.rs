@@ -1,11 +1,6 @@
-// Zero Suit Samus up special scripts: Impact Kick (custom 2, launcher kick then a strong spin kick)
-// and Lateral Kick (custom 3, a forward-angled Boost Kick). Hits after the multihits sit 4 frames
-// earlier than in Smash 4, like the default, to match Ultimate's shorter animation.
-
 use super::*;
 use config::Special;
 
-// kick hitbox in Ultimate's default argument shape
 unsafe fn kick(agent: &mut L2CAgentBase, id: u64, part: u64, dmg: f32, ang: u64, kbg: i32, fkb: i32, bkb: i32, size: f32, y: f32, z: f32, end: Option<(f32, f32)>, hitlag: f32, sdi: f32, rehit: i32, rush: bool) {
     let (x2, y2, z2) = match end { Some((a, b)) => (Some(0.0), Some(a), Some(b)), None => (None, None, None) };
     let lr = if rush { *ATTACK_LR_CHECK_F } else { *ATTACK_LR_CHECK_POS };
@@ -14,7 +9,6 @@ unsafe fn kick(agent: &mut L2CAgentBase, id: u64, part: u64, dmg: f32, ang: u64,
     ATTACK(agent, id, part, Hash40::new("top"), dmg, ang, kbg, fkb, bkb, size, 0.0, y, z, x2, y2, z2, hitlag, sdi, *ATTACK_SETOFF_KIND_ON, lr, false, 0, 0.0, rehit, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, attr, level, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_KICK);
 }
 
-// Impact Kick: slow launcher kick, a hang, then a strong spin kick
 unsafe fn impact_kick(agent: &mut L2CAgentBase, air: bool) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -33,7 +27,6 @@ unsafe fn impact_kick(agent: &mut L2CAgentBase, air: bool) {
     frame(lua_state, 8.0);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("top"), 6.0, 368, 100, 0, 0, 5.4, 0.0, 9.0, 6.0, None, None, None, 0.5, 0.2, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_KICK);
-        // 368 carries the foe to this spot (from her launcher position) over 22 frames, arriving as the spin kick lands
         let target = if air { Vector2f{x: 16.5, y: 58.0} } else { Vector2f{x: 17.0, y: 66.0} };
         AttackModule::set_vec_target_pos(boma, 0, Hash40::new("top"), &target, 22, false);
     }
@@ -73,7 +66,6 @@ unsafe fn impact_kick(agent: &mut L2CAgentBase, air: bool) {
     }
 }
 
-// Lateral Kick: Boost Kick tilted forward, a sweep, then a low launch kick
 unsafe fn lateral_kick(agent: &mut L2CAgentBase, air: bool) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -165,7 +157,6 @@ unsafe extern "C" fn game_specialairhi_c2(agent: &mut L2CAgentBase) { impact_kic
 unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) { lateral_kick(agent, false); }
 unsafe extern "C" fn game_specialairhi_c3(agent: &mut L2CAgentBase) { lateral_kick(agent, true); }
 
-// Impact Kick effects: foot fire at the windup, big spin kick trail
 unsafe fn impact_kick_effect(agent: &mut L2CAgentBase, air: bool) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -198,7 +189,6 @@ unsafe fn impact_kick_effect(agent: &mut L2CAgentBase, air: bool) {
     }
 }
 
-// Lateral Kick effects: default Boost Kick effects plus speed lines on both rushes
 unsafe fn lateral_kick_effect(agent: &mut L2CAgentBase, air: bool) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -259,7 +249,6 @@ unsafe extern "C" fn effect_specialairhi_c2(agent: &mut L2CAgentBase) { impact_k
 unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) { lateral_kick_effect(agent, false); }
 unsafe extern "C" fn effect_specialairhi_c3(agent: &mut L2CAgentBase) { lateral_kick_effect(agent, true); }
 
-// Impact Kick sounds: default boost sounds retimed to the slower kick
 unsafe extern "C" fn sound_specialhi_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 2.0);
@@ -276,7 +265,6 @@ unsafe extern "C" fn sound_specialhi_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Lateral Kick sounds: default boost sounds, kick sound 2 frames before the last kick
 unsafe extern "C" fn sound_specialhi_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 10.0);

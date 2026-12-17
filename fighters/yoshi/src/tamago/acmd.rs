@@ -1,16 +1,12 @@
-// Yoshi's egg: ACMD scripts for the custom versions.
-
 use super::*;
 use config::Special;
 
-// Thrown, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_throwed_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         PostureModule::set_scale(agent.boma(), 1.4, false);
     }
 }
 
-// Burst, custom 3: hitboxes and timing.
 unsafe extern "C" fn game_burst_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -24,7 +20,6 @@ unsafe extern "C" fn game_burst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Burst, custom 3: effects.
 unsafe extern "C" fn effect_burst_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -42,7 +37,6 @@ unsafe extern "C" fn effect_burst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Burst, custom 3: sounds.
 unsafe extern "C" fn sound_burst_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         PLAY_SE(agent, Hash40::new("se_yoshi_special_h02"));
@@ -50,7 +44,6 @@ unsafe extern "C" fn sound_burst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Up, "game_throwed", 3 => game_throwed_c3);
     config::custom_acmd!(agent, Special::Up, "effect_throwed", 3 => acmd_stub);

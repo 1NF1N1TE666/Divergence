@@ -67,7 +67,6 @@ pub mod vars {
     pub mod common {
         pub mod instance {
             // flags
-            pub const SPECIAL_WALL_JUMP: i32 = 0x0004;
             pub const IS_LATE_PIVOT: i32 = 0x0007;
             pub const CAN_PERFECT_PIVOT: i32 = 0x0008;
             pub const IS_SMASH_TURN: i32 = 0x0009;
@@ -86,6 +85,8 @@ pub mod vars {
             // claude code: aura mode (fighters/common/src/modes.rs)
             pub const AURA_WEAPON_SCALED: i32 = 0x0030; // a weapon's size has had its Aura applied
             pub const AURA_IN_MOVE: i32 = 0x0031; // the current status is an attack or special, or follows on from one
+            pub const AURA_ARTICLE_GROWN: i32 = 0x0032; // a pinned article has its fighter's Aura as its size (modes.rs, size_article)
+            pub const AURA_ARTICLE_MTX: i32 = 0x0033; // a pinned article's pin was switched to one that can be scaled (modes.rs, size_article)
             // claude code: wall jump lock override (fighters/common/src/general_statuses/walljump.rs)
             pub const SPECIAL_N_AIR_USED: i32 = 0x0040; // started in the air since landing or the last wall jump
             pub const SPECIAL_S_AIR_USED: i32 = 0x0041;
@@ -101,25 +102,25 @@ pub mod vars {
             pub const DOWN_STARTED: i32 = 0x0051; // claude code: this down's lying time is set (general_statuses/down.rs)
             pub const THROW_PENDING: i32 = 0x0052; // claude code: a throw hit them; its numbers are in THROW_* (general_statuses/down.rs)
             // claude code: monado arts mode (fighters/common/src/modes.rs)
-            pub const MONADO_MENU: i32 = 0x0060; // shield + B started a pick and B is still held
-            pub const MONADO_WHEEL: i32 = 0x0061; // B held past circle_menu_frame, the stick picks
+            pub const MONADO_MENU: i32 = 0x0060; // the mode's input started a pick and its buttons are all still held
+            pub const MONADO_WHEEL: i32 = 0x0061; // the buttons held past circle_menu_frame, the stick picks
             pub const MONADO_ICON_SHOWN: i32 = 0x0062; // the HUD art icon is in (mode_all_in played)
             pub const MONADO_HUD_SET: i32 = 0x0063; // the HUD part is on and lifted for this fighter (first frame after a reset)
-            pub const MONADO_B_SPENT: i32 = 0x0064; // this B hold went to an up-B, no pick from it until B is let go
+            // claude code: mode inputs (fighters/common/src/mode_inputs.rs)
+            pub const INPUT_B_SPENT: i32 = 0x0064; // this B hold went to an up-B, it opens no mode until B is let go
             // Witch Time mode (fighters/common/src/modes.rs)
             pub const WITCH_SLOWED: i32 = 0x0068; // slowed by the mode now
             // crit mode (fighters/common/src/modes.rs), kept on the foe
             pub const CRIT_ROLLED: i32 = 0x0069; // the last hit rolled a crit
             pub const CRIT_PENDING: i32 = 0x006A; // a crit hit them, its zoom and sound are still to come
             // claude code: Second Jump Recovery (fighters/common/src/general_statuses/landing.rs)
-            pub const SJR_USED: i32 = 0x006B; // used this airtime, none until a grounded non-landing status
-            pub const SJR_AERIAL_HIT: i32 = 0x006C; // the aerial had a hitbox out on its last frame: no SJR on its landing lag
-            pub const SJR_JUMP_REFUND: i32 = 0x006E; // claude code: an SJR double jump is coming out; sjr_flags gives its jump back
+            pub const SJR_JUMP_REFUND: i32 = 0x006E; // claude code: an SJR double jump is coming out; sjr_jump_refund gives its jump back
             // claude code: inescapable hits (fighters/common/src/general_statuses/damage.rs)
             pub const INESCAPABLE_HIT: i32 = 0x006D; // on the foe: the last hit was autolink or set knockback, no SDI/ASDI/DI/drift DI
             // claude code: platform cancel (fighters/common/src/opff.rs)
             pub const PLAT_CANCEL_BUFFERED: i32 = 0x006F; // down flick saved this rise: lands on the next soft platform the ECB's bottom reaches
             pub const PLAT_CANCEL_LAND: i32 = 0x0070; // platform cancel landing this frame: any landing request becomes LANDING
+            pub const IS_BACKDASH: i32 = 0x0071; // claude code: this DASH is a backdash: letting go on its first frame is a late pivot
 
             // ints
             pub const LEFT_STICK_FLICK_X: i32 = 0x0003;
@@ -128,16 +129,17 @@ pub mod vars {
             pub const RIGHT_STICK_FLICK_Y: i32 = 0x0006;
             pub const PARRY_WINDOW_FRAME: i32 = 0x0008; // claude code: frames left in the open parry window
             pub const LAST_SPECIAL_KIND: i32 = 0x0007; // claude code: generic SPECIAL_* status last started, 0 = none
-            pub const DJC_KINETIC: i32 = 0x0009; // claude code: kinetic a DJC'd non-aerial goes back to when its jump ends
-            pub const DJC_FRAMES_LEFT: i32 = 0x000A; // claude code: frames left of a DJC'd non-aerial's double jump
             pub const STATUS_REQUESTS_THIS_FRAME: i32 = 0x000B; // claude code: status requests so far this frame (crash guard, lua_bind_hook.rs)
-            pub const TETHER_WALL_COUNT: i32 = 0x000C; // claude code: wall latches since landing (general_statuses/lasso.rs)
             // claude code: held SDI (fighters/common/src/general_statuses/mod.rs)
             pub const SDI_COUNT: i32 = 0x000E; // SDI nudges so far this hitlag
             pub const SDI_WAIT: i32 = 0x000F; // frames until the next nudge
+            pub const SHIELD_INNER_EFFECT: i32 = 0x0070; // claude code: the inner shield's effect handle, 0 = none (general_statuses/shield.rs)
             pub const AURA_EFFECT_L: i32 = 0x0010; // claude code: aura mode's left effect handle, 0 = none
             pub const AURA_EFFECT_R: i32 = 0x0011; // claude code: aura mode's right effect handle, 0 = none
-            pub const AURA_SPOT: i32 = 0x0012; // claude code: aura mode, where the effect goes (modes.rs, SPOT_*), 0 = not worked out yet
+            pub const BODY_MODEL: i32 = 0x0012; // claude code: aura and monado arts modes, what the fighter's model says (its place in modes.rs's BODY_MODELS, + 1), 0 = not looked up yet
+            pub const HELD_JOINT: i32 = 0x0054; // claude code: aura mode, int64: the bones articles are pinned to (0x54..0x56)
+            pub const HELD_FRAME: i32 = 0x0055; // claude code: frames each HELD_JOINT is still good for (0x55..0x57)
+            pub const MONADO_RAISE_FRAME: i32 = 0x0058; // claude code: monado arts mode, frames in a row the HUD has covered a gauge (above 0), or had room nearer its own place (below 0)
             pub const DOWN_FRAME: i32 = 0x0013; // claude code: lying frames left before they can act (general_statuses/down.rs)
             pub const SPECIAL_SPLIT_KIND: i32 = 0x0014; // claude code: own status a generic special handed over to on its first frame (ground/air split), 0 = none
             // claude code: monado arts mode (fighters/common/src/modes.rs). arts are stored as index + 1
@@ -145,10 +147,11 @@ pub mod vars {
             pub const MONADO_ART: i32 = 0x0020; // the art active now
             pub const MONADO_ACTIVE_FRAME: i32 = 0x0021; // frames left of the active art
             pub const MONADO_COOLDOWN_JUMP: i32 = 0x0022; // frames left of each art's cooldown, jump to smash (0x22..0x26)
-            pub const MONADO_MENU_FRAME: i32 = 0x0027; // frames B has been held since the pick started
+            pub const MONADO_MENU_FRAME: i32 = 0x0027; // frames the buttons have been held since the pick started
             pub const MONADO_SELECT: i32 = 0x0028; // the art the wheel points at
             pub const MONADO_LAST: i32 = 0x0029; // the last art picked (taps go on from it, the HUD's old icon)
             pub const MONADO_EFFECT: i32 = 0x002A; // the art glow's effect handle, 0 = none
+            pub const MONADO_EFFECT_2: i32 = 0x0053; // the second one, on arts that glow on both hands or feet
             pub const MONADO_FLASH_TIER: i32 = 0x002B; // mode_flashing_0K playing on the HUD, K + 1, 0 = none
             pub const MONADO_WHEEL_FRAME: i32 = 0x002C; // frames the wheel has been open (its zoom-in)
             pub const MONADO_CENTER_EFFECT: i32 = 0x002D; // the wheel's centre effect handle, 0 = none
@@ -173,6 +176,12 @@ pub mod vars {
             pub const CRIT_OWNER: i32 = 0x0050; // object id of the fighter whose crit is pending
             pub const STEP_DASH_FRAME: i32 = 0x0052; // claude code: frames left to re-step after a walk; -1 = this walk is a step dash (general_statuses/walk-dash-run-turn.rs)
             pub const INESCAPABLE_IDS: i32 = 0x0051; // claude code: on the attacker, bit N = hitbox id N is inescapable (general_statuses/damage.rs)
+            // claude code: mode inputs (fighters/common/src/mode_inputs.rs)
+            pub const INPUT_OPEN: i32 = 0x0060; // the mode its input opened (InputMode), 0 = none
+            pub const INPUT_HISTORY_NEXT: i32 = 0x0061; // the INPUT_HISTORY slot the next frame goes in
+            pub const INPUT_LEFT: i32 = 0x0062; // the buttons that opened a mode and are still down since (src/mode_input.rs bits)
+            pub const INPUT_HELD: i32 = 0x0068; // frames each mode's buttons have all been down, by InputMode (0x69..0x7F)
+            pub const INPUT_HISTORY: i32 = 0x0080; // the stick's last 96 frames (0x80..0xDF), see stick_entry in src/mode_input.rs
 
             // floats
             pub const ECB_BOTTOM_Y_OFFSET: i32 = 0x0006;
@@ -182,6 +191,7 @@ pub mod vars {
             pub const TETHER_WALL_X: i32 = 0x000A; // claude code: where a tether is latched (general_statuses/lasso.rs)
             pub const TETHER_WALL_Y: i32 = 0x000B;
             pub const TETHER_WALL_LR: i32 = 0x000C; // claude code: the way to the wall
+            pub const SHIELD_INNER_RATIO: i32 = 0x0041; // claude code: the inner shield's size next to the full outer one (general_statuses/shield.rs)
             // claude code: the last throw hit on them, for a grab slam's lying time (general_statuses/down.rs)
             pub const THROW_DAMAGE: i32 = 0x000E;
             pub const THROW_KBG: i32 = 0x000F;
@@ -193,6 +203,11 @@ pub mod vars {
             pub const AURA_STOCK_MUL: i32 = 0x0031; // Stock Aura multiplier now (eases toward the target)
             pub const AURA_STOCK_TARGET: i32 = 0x0032; // Stock Aura multiplier the current stock standings call for
             pub const AURA_STOCK_STEP: i32 = 0x0033; // how far the Stock Aura multiplier moves per frame toward the target
+            pub const AURA_SIZE_BASE: i32 = 0x003A; // Luma, Pikmin and Wario's bike: their size before Aura
+            pub const AURA_SIZE_SET: i32 = 0x003B; // Luma, Pikmin and Wario's bike: the size Aura last gave them, 0 = none yet
+            // monado arts mode (fighters/common/src/modes.rs), in card units up from the HUD's own place
+            pub const MONADO_RAISE: i32 = 0x003C; // how high the HUD is now
+            pub const MONADO_RAISE_GOAL: i32 = 0x003D; // how high it's going
             // Witch Time mode (fighters/common/src/modes.rs)
             pub const WITCH_PENALTY: i32 = 0x0038; // frames off this attacker's next Witch Time, wears off
             pub const WITCH_PENDING: i32 = 0x0039; // a caught hit's base slow frames, 0 = none
@@ -203,13 +218,11 @@ pub mod vars {
             pub const DISABLE_ECB_SHIFT: i32 = 0x1001;
             pub const IS_DASH_TO_RUN_FRAME: i32 = 0x1002;
             pub const IS_AFTER_DASH_TO_RUN_FRAME: i32 = 0x1003;
-            pub const CHECK_HOLD_INPUT: i32 = 0x1011;
             pub const EDGE_STOP_SLIPPED: i32 = 0x1013; // claude code: this status asked to stop at edges and got plain ground correction instead
             pub const SLID_OFF_OWN_STATUS: i32 = 0x1014; // claude code: it slid off and runs on in the air under slide-off physics (opff.rs)
             pub const AURA_STATUS_ATTACKED: i32 = 0x1015; // claude code: this fighter-specific status has had a hitbox out, so it's a move (modes.rs)
             pub const BOUNCE_RELEASED: i32 = 0x1016; // claude code: this bounce's DI and ASDI are done (general_statuses/damage.rs)
             pub const GROUND_METEOR_REBOUND: i32 = 0x1012; // claude code: this grounded spike's rebound is set (general_statuses/damage.rs)
-            pub const IS_MOONWALK: i32 = 0x1018; // claude code: this dash is moonwalking and owns the control energy (general_statuses/walk-dash-run-turn.rs)
             pub const BOUNCE_AIRBORNE: i32 = 0x1017; // claude code: this floor bounce has left the floor again (general_statuses/damage.rs)
 
             // ints
@@ -217,6 +230,11 @@ pub mod vars {
             // floats
             pub const INITIAL_KNOCKBACK_VEL_X: i32 = 0x1001;
             pub const INITIAL_KNOCKBACK_VEL_Y: i32 = 0x1002;
+        }
+    }
+    pub mod sonic {
+        pub mod instance {
+            pub const SPRINGS_USED: i32 = 0x0100; // Double Spring: up specials since the ground or a hit
         }
     }
 }

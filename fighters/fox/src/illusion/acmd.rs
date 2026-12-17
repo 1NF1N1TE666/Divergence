@@ -1,9 +1,6 @@
-// Fox's illusion: ACMD scripts for the custom versions.
-
 use super::*;
 use config::Special;
 
-// Wolf Flash, air: hitbox for 3 frames.
 unsafe extern "C" fn game_moveair_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -15,7 +12,6 @@ unsafe extern "C" fn game_moveair_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Wolf Flash, ground: hitbox for 3 frames.
 unsafe extern "C" fn game_moveground_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -27,7 +23,6 @@ unsafe extern "C" fn game_moveground_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "game_moveair", 3 => game_moveair_c3);
     config::custom_acmd!(agent, Special::Side, "game_moveground", 3 => game_moveground_c3);

@@ -1,6 +1,5 @@
 use super::*;
 
-// Leap: faster swing into a higher jump, weaker hit
 unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -17,7 +16,6 @@ unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Charge: super armor through a slower startup
 unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -36,7 +34,6 @@ unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Leap: jump smoke at take-off; Ult default's swing effects (Ult runs them 1 frame early on ground)
 unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -60,7 +57,6 @@ unsafe extern "C" fn effect_specials_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Leap: Sm4sh frames; its own swing tones stood in by the default's s01/s03
 unsafe extern "C" fn sound_specials_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -82,7 +78,6 @@ unsafe extern "C" fn sound_specials_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Charge: Sm4sh frames, default sounds
 unsafe extern "C" fn sound_specials_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -104,7 +99,6 @@ unsafe extern "C" fn sound_specials_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Charge: weak front, weaker back slash on the way down
 unsafe extern "C" fn game_specialairsfall_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -128,7 +122,6 @@ unsafe extern "C" fn game_specialairsfall_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Leap: fast slash trace respawned every 6 frames, no sword trail
 unsafe extern "C" fn effect_specialairsfall_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -141,7 +134,6 @@ unsafe extern "C" fn effect_specialairsfall_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Charge: fast slash trace; sword trail at Ult's F16
 unsafe extern "C" fn effect_specialairsfall_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -155,7 +147,6 @@ unsafe extern "C" fn effect_specialairsfall_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Leap: wide, strong landing slash, longer landing
 unsafe extern "C" fn game_specialslanding_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -182,7 +173,6 @@ unsafe extern "C" fn game_specialslanding_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1);
 }
 
-// Charge: weaker landing slash that keeps sliding forward, long landing
 unsafe extern "C" fn game_specialslanding_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -220,7 +210,6 @@ unsafe extern "C" fn game_specialslanding_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1);
 }
 
-// Leap: fall trace replaced by a fast landing trace, smaller ground smoke
 unsafe extern "C" fn effect_specialslanding_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -247,7 +236,6 @@ unsafe extern "C" fn effect_specialslanding_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-// Charge: fast landing trace and slide smoke puffs
 unsafe extern "C" fn effect_specialslanding_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -274,7 +262,6 @@ unsafe extern "C" fn effect_specialslanding_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// Charge: landing sound 1 frame early like Sm4sh
 unsafe extern "C" fn sound_specialslanding_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -284,7 +271,6 @@ unsafe extern "C" fn sound_specialslanding_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "game_specials", 2 => game_specials_c2, 3 => game_specials_c3);
     config::custom_acmd!(agent, Special::Side, "game_specialairs", 2 => game_specials_c2, 3 => game_specials_c3);

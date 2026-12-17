@@ -24,11 +24,16 @@ unsafe fn attack_replace(lua_state: u64) {
     // claude code: aura mode, damage times Aura, and a projectile's size takes it (modes.rs)
     let aura = modes::power_mul(boma);
     modes::scale_projectile(boma);
+    // claude code: and one on a weapon takes the weapon's size
+    modes::weapon_hitbox(boma, &mut hitbox_params);
     for i in 0..36 {
         if i == 3 {
             l2c_agent.push_lua_stack(&mut L2CValue::new_num(hitbox_params[i].get_f32() * aura));
         } else if i == 18 && !is_inescapable && can_reverse {
             l2c_agent.push_lua_stack(&mut L2CValue::new_int(*ATTACK_LR_CHECK_POS as u64));
+        } else if i == 19 && is_inescapable {
+            // claude code: an inescapable hit ignores the foe's weight (and gravity: general_statuses/damage.rs)
+            l2c_agent.push_lua_stack(&mut L2CValue::Bool(true));
         } else {
             l2c_agent.push_lua_stack(&mut hitbox_params[i].clone());
         }
@@ -90,6 +95,22 @@ unsafe fn attack_abs_replace(lua_state: u64) {
     original!()(lua_state);
 }
 
+// claude code: CATCH: aura mode, a tether's grab boxes take the tether's size (modes.rs). any other grab goes by untouched
+#[skyline::hook(replace = smash::app::sv_animcmd::CATCH)]
+unsafe fn catch_replace(lua_state: u64) {
+    let boma = &mut *sv_system::battle_object_module_accessor(lua_state);
+    if modes::is_tether_grab(boma) {
+        let mut l2c_agent = L2CAgent::new(lua_state);
+        let mut params: Vec<L2CValue> = (0..11).map(|i| l2c_agent.pop_lua_stack(i + 1)).collect();
+        l2c_agent.clear_lua_stack();
+        modes::tether_grab(boma, &mut params);
+        for param in params.iter_mut() {
+            l2c_agent.push_lua_stack(param);
+        }
+    }
+    original!()(lua_state);
+}
+
 // hdr: this and attack_module_set_power_hook_pattern are HDR's (fighters/common/src/function_hooks/attack.rs)
 #[skyline::hook(offset = 0x46b648, inline)]
 unsafe fn get_hitstop_mul(ctx: &mut skyline::hooks::InlineCtx) {
@@ -126,6 +147,7 @@ pub fn install() {
     skyline::install_hooks!(
         attack_replace,
         attack_abs_replace,
+        catch_replace,
         get_hitstop_mul,
         attack_module_set_power_hook_pattern
     );

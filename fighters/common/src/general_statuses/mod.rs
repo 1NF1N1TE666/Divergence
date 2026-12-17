@@ -62,6 +62,10 @@ pub unsafe fn sdi_reset(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// claude code: wall jumps per airtime, every kind counted together (FIGHTER_INSTANCE_WORK_ID_INT_WALL_JUMP_COUNT,
+// raised by the WALL_JUMP status): plain ones, a tether's reel off a wall (lasso.rs) and Byleth's up special
+pub const WALL_JUMP_MAX: i32 = 3;
+
 // claude code: the wall jump test itself, without the fighter's own callback (global 0x31) the hook
 // below runs first. that callback belongs to the statuses that set it up; wall_jump_anytime
 // (walljump.rs) calls this from any air state, where the callback would loop back into the wall
@@ -69,7 +73,7 @@ pub unsafe fn sdi_reset(fighter: &mut L2CFighterCommon) {
 pub unsafe fn try_wall_jump(fighter: &mut L2CFighterCommon) -> bool {
     if fighter.global_table[SITUATION_KIND].get_i32() != *SITUATION_KIND_AIR
     || fighter.is_status(*FIGHTER_STATUS_KIND_WALL_JUMP)
-    || fighter.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_WALL_JUMP_COUNT) >= 1
+    || fighter.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_WALL_JUMP_COUNT) >= WALL_JUMP_MAX
     || fighter.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_DISABLE_WALL_JUMP_FRAME) > 0 {
         return false;
     }

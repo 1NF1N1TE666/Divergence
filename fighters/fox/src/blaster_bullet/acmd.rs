@@ -1,9 +1,6 @@
-// Fox's blaster shot: ACMD scripts for the custom versions.
-
 use super::*;
 use config::Special;
 
-// Impact Blaster: hitbox that weakens with distance.
 unsafe extern "C" fn game_fly_impact(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -24,7 +21,6 @@ unsafe extern "C" fn game_fly_impact(agent: &mut L2CAgentBase) {
     }
 }
 
-// Charge Blaster: one strong hitbox.
 unsafe extern "C" fn game_fly_charge(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
@@ -33,7 +29,6 @@ unsafe extern "C" fn game_fly_charge(agent: &mut L2CAgentBase) {
     }
 }
 
-// Charge Blaster: ball of energy in place of the laser.
 unsafe extern "C" fn effect_fly_charge(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("fox_charge_bullet"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.6, true);
@@ -46,7 +41,6 @@ unsafe extern "C" fn effect_fly_charge(agent: &mut L2CAgentBase) {
     }
 }
 
-// installs this file's scripts
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_fly", 2 => game_fly_impact, 3 => game_fly_charge);
     config::custom_acmd!(agent, Special::Neutral, "effect_fly", 3 => effect_fly_charge, _ => acmd_stub);

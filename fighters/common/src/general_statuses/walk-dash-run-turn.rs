@@ -28,10 +28,11 @@ macro_rules! ok {
     () => { return L2CValue::I32(0) };
 }
 
-macro_rules! ok_if {
-    ($e:expr) => {{
-        if $e { ok!() }
-    }}
+// the fighter's own horizontal speed, without moving ground or wind
+unsafe fn own_speed_x(fighter: &mut L2CFighterCommon) -> f32 {
+    KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_ALL)
+    - KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_GROUND)
+    - KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_EXTERN)
 }
 
 // ============================================================
@@ -44,7 +45,7 @@ unsafe fn status_pre_walk(fighter: &mut L2CFighterCommon) -> L2CValue {
     let ground_brake = fighter.get_param_float("ground_brake", "");
 	let mut initial_speed = VarModule::get_float(fighter.battle_object, vars::common::instance::CURR_DASH_SPEED);
 	if ![*FIGHTER_STATUS_KIND_DASH].contains(&StatusModule::prev_status_kind(fighter.module_accessor, 0)) {
-		initial_speed = KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_ALL) - KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_GROUND) - KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_EXTERN);
+		initial_speed = own_speed_x(fighter);
 	}
     // claude code: Smash 4 step dash. a new step inside STEP_DASH_FRAME of the last one keeps the
     // speed it had plus one frame of walk accel, so quick re-steps build a slide
@@ -427,42 +428,16 @@ unsafe extern "C" fn status_dash_main_common(fighter: &mut L2CFighterCommon, arg
         VarModule::on_flag(fighter.battle_object, vars::common::status::IS_AFTER_DASH_TO_RUN_FRAME);
     }
     interrupt_if!(fighter.sub_transition_group_check_ground_jump().get_bool());
-    // claude code: HDR moonwalk, reworked to work for the whole DASH. holding the stick down past -0.5
-    // blocks the dashback so you can moonwalk instead of turning around
-    let is_moonwalk = fighter.global_table[STICK_Y].get_f32() <= -0.5;
     // claude code: HDR perfect pivot, reworked to work for the whole DASH. HDR allows it in the first
     // 3 frames (and the vanilla turn-dash window). here any backdash input, on any dash frame, smash-turns
-    // with the perfect pivot armed; letting go of the stick in TURN then pivots (see turn.rs)
-    if !is_moonwalk && is_backdash_input {
+    // with the perfect pivot armed; letting go of the stick in TURN then pivots (status_turn_main)
+    if is_backdash_input {
         VarModule::on_flag(fighter.battle_object, vars::common::instance::CAN_PERFECT_PIVOT);
         VarModule::on_flag(fighter.battle_object, vars::common::instance::IS_SMASH_TURN);
         interrupt!(fighter, FIGHTER_STATUS_KIND_TURN, true);
     }
-    // claude code: Melee moonwalk slide. a back tilt that isn't a dashback (held down-back, or eased
-    // back past dash_flick_x frames) moves the fighter backward at up to dash_speed, any dash frame
-    let walk_threshold = WorkModule::get_param_float(fighter.module_accessor, hash40("common"), 0x206138766c);
-    if stick_x * fighter.lr() <= -walk_threshold {
-        fighter.clear_lua_stack();
-        lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_MOTION);
-        let speed_motion = app::sv_kinetic_energy::get_speed_x(fighter.lua_state_agent);
-        let moonwalk_speed = stick_x * fighter.get_param_float("dash_speed", "");
-        fighter.clear_lua_stack();
-        lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL);
-        app::sv_kinetic_energy::enable(fighter.lua_state_agent);
-        fighter.clear_lua_stack();
-        lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, moonwalk_speed - speed_motion);
-        app::sv_kinetic_energy::set_speed(fighter.lua_state_agent);
-        VarModule::on_flag(fighter.battle_object, vars::common::status::IS_MOONWALK);
-    } else if VarModule::is_flag(fighter.battle_object, vars::common::status::IS_MOONWALK) {
-        VarModule::off_flag(fighter.battle_object, vars::common::status::IS_MOONWALK);
-        fighter.clear_lua_stack();
-        lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL);
-        app::sv_kinetic_energy::unable(fighter.lua_state_agent);
-    }
-    // claude code: dash-cancel crouch on any DASH frame, like the run's. stick held back is a
-    // moonwalk (above) instead, so the down-back notch still moonwalks
-    if fighter.left_stick_y() < fighter.get_param_float("common", "pass_stick_y")
-    && stick_x * fighter.lr() > -walk_threshold {
+    // claude code: dash-cancel crouch on any DASH frame, like the run's
+    if fighter.left_stick_y() < fighter.get_param_float("common", "pass_stick_y") {
         interrupt!(fighter, FIGHTER_STATUS_KIND_SQUAT, true);
     }
     if WorkModule::is_enable_transition_term(fighter.module_accessor, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_DASH)
@@ -500,8 +475,9 @@ unsafe extern "C" fn status_dash_main_common(fighter: &mut L2CFighterCommon, arg
     );
     interrupt_if!(fighter.sub_ground_check_stop_wall().get_bool());
     if fighter.global_table[CURRENT_FRAME].get_i32() == 1
+    && VarModule::is_flag(fighter.battle_object, vars::common::instance::IS_BACKDASH)
     && fighter.boma().is_prev_status(*FIGHTER_STATUS_KIND_TURN)
-    && StatusModule::prev_status_kind(fighter.module_accessor, 1) == *FIGHTER_STATUS_KIND_DASH
+    && is_dash_or_run(StatusModule::prev_status_kind(fighter.module_accessor, 1))
     && stick_x.abs() < dash_stick_x {
         VarModule::on_flag(fighter.battle_object, vars::common::instance::IS_LATE_PIVOT);
         PostureModule::reverse_lr(fighter.module_accessor);
@@ -622,7 +598,7 @@ unsafe fn sub_dash_uniq_process_main_internal(fighter: &mut L2CFighterCommon, pa
 // hdr: based on HDR's version (fighters/common/src/general_statuses/dash.rs)
 #[skyline::hook(replace = L2CFighterCommon_status_end_Dash)]
 unsafe fn status_end_dash(fighter: &mut L2CFighterCommon) -> L2CValue {
-	let mut initial_speed = KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_ALL) - KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_GROUND) - KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_EXTERN);
+	let mut initial_speed = own_speed_x(fighter);
 	let run_speed_max = fighter.get_param_float("run_speed_max", "");
 	if [*FIGHTER_STATUS_KIND_RUN, *FIGHTER_STATUS_KIND_WALK].contains(&StatusModule::status_kind_next(fighter.module_accessor)) {
         let applied_speed_clamped = initial_speed.clamp(-run_speed_max, run_speed_max);
@@ -648,6 +624,7 @@ unsafe fn status_end_dash(fighter: &mut L2CFighterCommon) -> L2CValue {
         VarModule::off_flag(fighter.battle_object, vars::common::instance::CAN_PERFECT_PIVOT);
     }
     VarModule::set_float(fighter.battle_object, vars::common::instance::CURR_DASH_SPEED, initial_speed);
+    VarModule::off_flag(fighter.battle_object, vars::common::instance::IS_BACKDASH);
     call_original!(fighter)
 }
 
@@ -665,12 +642,36 @@ unsafe fn status_pre_turndash(fighter: &mut L2CFighterCommon) -> L2CValue {
 // RUN
 // ============================================================
 
+// claude code: the statuses a backdash and perfect pivot come out of
+unsafe fn is_dash_or_run(status: i32) -> bool {
+    [*FIGHTER_STATUS_KIND_DASH, *FIGHTER_STATUS_KIND_RUN, *FIGHTER_STATUS_KIND_RUN_BRAKE].contains(&status)
+}
+
+// claude code: RUN turns around like DASH: stick back is a smash turn with the perfect pivot armed, never the
+// TURN_RUN skid. RUN_BRAKE has it too, since a stick on its way back passes neutral and starts the brake first.
+// a grab, special or jump on the same frame goes first. true = status changed
+unsafe fn run_backdash(fighter: &mut L2CFighterCommon) -> bool {
+    let cat1 = fighter.global_table[CMD_CAT1].get_i32();
+    if fighter.global_table[SITUATION_KIND] != SITUATION_KIND_GROUND
+    || fighter.global_table[STICK_X].get_f32() * fighter.lr() > -0.55
+    || cat1 & *FIGHTER_PAD_CMD_CAT1_FLAG_CATCH != 0
+    || fighter.boma().is_cat_flag(Cat1::SpecialAny | Cat1::JumpButton) {
+        return false;
+    }
+    let speed = KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN);
+    VarModule::set_float(fighter.battle_object, vars::common::instance::CURR_DASH_SPEED, speed);
+    VarModule::on_flag(fighter.battle_object, vars::common::instance::CAN_PERFECT_PIVOT);
+    VarModule::on_flag(fighter.battle_object, vars::common::instance::IS_SMASH_TURN);
+    fighter.change_status(FIGHTER_STATUS_KIND_TURN.into(), true.into());
+    true
+}
+
 // hdr: HDR's version (fighters/common/src/general_statuses/run.rs)
 #[skyline::hook(replace = L2CFighterCommon_status_pre_Run)]
 unsafe fn status_pre_run(fighter: &mut L2CFighterCommon) -> L2CValue {
 	let mut initial_speed = VarModule::get_float(fighter.battle_object, vars::common::instance::CURR_DASH_SPEED);
 	if ![*FIGHTER_STATUS_KIND_DASH, *FIGHTER_STATUS_KIND_TURN].contains(&StatusModule::prev_status_kind(fighter.module_accessor, 0)) {
-		initial_speed = KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_ALL) - KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_GROUND) - KineticModule::get_sum_speed_x(fighter.module_accessor, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_EXTERN);
+		initial_speed = own_speed_x(fighter);
 	}
 	VarModule::set_float(fighter.battle_object, vars::common::instance::CURR_DASH_SPEED, initial_speed);
     call_original!(fighter)
@@ -696,7 +697,6 @@ unsafe fn status_run_sub(fighter: &mut L2CFighterCommon) {
     fighter.enable_transition_term(*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_ITEM_SWING_DASH);
     fighter.enable_transition_term(*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_ATTACK_HI4_START);
     fighter.enable_transition_term(*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_ATTACK_DASH);
-    fighter.enable_transition_term(*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_TURN_RUN);
     if fighter.is_flag(*FIGHTER_INSTANCE_WORK_ID_FLAG_GEKIKARA) {
         fighter.enable_transition_term(*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_ITEM_GEKIKARA_RUN_BRAKE);
     }
@@ -708,8 +708,8 @@ unsafe fn status_run_sub(fighter: &mut L2CFighterCommon) {
 // hdr: based on HDR's version (fighters/common/src/general_statuses/run.rs)
 #[skyline::hook(replace = L2CFighterCommon_status_Run_Main)]
 unsafe extern "C" fn status_run_main(fighter: &mut L2CFighterCommon) -> L2CValue {
-    let run_accel_mul = fighter.get_param_float("run_accel_add", "");
-    let run_accel_add = fighter.get_param_float("run_accel_mul", "");
+    let run_accel_add = fighter.get_param_float("run_accel_add", "");
+    let run_accel_mul = fighter.get_param_float("run_accel_mul", "");
     let run_speed_max = fighter.get_param_float("run_speed_max", "");
 	let stick_x = fighter.global_table[STICK_X].get_f32();
     // platform drop out of run (was in opff.rs pass_statuses), then the Melee run-cancel crouch:
@@ -723,12 +723,13 @@ unsafe extern "C" fn status_run_main(fighter: &mut L2CFighterCommon) -> L2CValue
         // claude code: run-cancel crouch
         interrupt!(fighter, FIGHTER_STATUS_KIND_SQUAT, true);
     }
+    interrupt_if!(run_backdash(fighter));
 	let prev_speed = VarModule::get_float(fighter.battle_object, vars::common::instance::CURR_DASH_SPEED);
 	fighter.clear_lua_stack();
 	lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_MOTION);
 	let mut speed_motion = app::sv_kinetic_energy::get_speed_x(fighter.lua_state_agent);
 	if prev_speed * fighter.lr() < 0.0 {
-		let added_speed = (stick_x.signum() * ((run_accel_mul + (run_accel_add * stick_x.abs())))) + prev_speed;
+		let added_speed = (stick_x.signum() * ((run_accel_add + (run_accel_mul * stick_x.abs())))) + prev_speed;
 		let applied_speed = added_speed - speed_motion;
 		let applied_speed_clamped = applied_speed.clamp(-run_speed_max, run_speed_max);
 		fighter.clear_lua_stack();
@@ -742,7 +743,7 @@ unsafe extern "C" fn status_run_main(fighter: &mut L2CFighterCommon) -> L2CValue
 		fighter.clear_lua_stack();
 		lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL);
 		app::sv_kinetic_energy::unable(fighter.lua_state_agent);
-	} else {}
+	}
     let ret = call_original!(fighter);
     if ret.get_i32() != 0 {
         if (
@@ -794,6 +795,8 @@ unsafe fn status_runbrake_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     if fighter.sub_transition_group_check_ground_guard().get_bool() {
         return true.into();
     }
+    interrupt_if!(run_backdash(fighter));
+    fighter.unable_transition_term(*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_TURN_RUN);
 	call_original!(fighter)
 }
 
@@ -848,28 +851,38 @@ unsafe extern "C" fn status_turn_main(fighter: &mut L2CFighterCommon) -> L2CValu
         let dash_stick_x: f32 = fighter.get_param_float("common", "dash_stick_x");
         let stick_x = fighter.global_table[STICK_X].get_f32();
         let turn_work_lr: f32 = fighter.get_float(*FIGHTER_STATUS_TURN_WORK_FLOAT_LR);
+        let is_from_dash = is_dash_or_run(StatusModule::prev_status_kind(fighter.module_accessor, 0));
+        let is_smash_turn = VarModule::is_flag(fighter.battle_object, vars::common::instance::IS_SMASH_TURN);
+        let is_fresh_flick = fighter.global_table[FLICK_X].get_i32() <= fighter.get_param_int("common", "dash_flick_x");
+        // the stick still held the way it was flicked: a backdash
+        let is_held_backdash = is_smash_turn && fighter.motion_frame() == 1.0 && stick_x * -turn_work_lr >= dash_stick_x;
         if fighter.global_table[SITUATION_KIND] == SITUATION_KIND_GROUND
-        && stick_x * -1.0 * turn_work_lr < dash_stick_x
-        && VarModule::is_flag(fighter.battle_object, vars::common::instance::IS_SMASH_TURN)
-        && fighter.boma().is_prev_status(*FIGHTER_STATUS_KIND_DASH)
+        && !is_held_backdash
+        && stick_x * -turn_work_lr < dash_stick_x
+        && is_smash_turn
+        && is_from_dash
         && fighter.motion_frame() == 1.0
         && VarModule::is_flag(fighter.battle_object, vars::common::instance::CAN_PERFECT_PIVOT) {
             VarModule::off_flag(fighter.battle_object, vars::common::instance::IS_SMASH_TURN);
             VarModule::off_flag(fighter.battle_object, vars::common::instance::CAN_PERFECT_PIVOT);
-            let dash_speed: f32 = fighter.get_param_float("dash_speed", "");
-            let speed_mul = -1.0;
-            let pivot_boost = dash_speed * speed_mul * fighter.lr();
+            // claude code: a pivot out of a run slides at run speed
+            let pivot_speed = if fighter.boma().is_prev_status(*FIGHTER_STATUS_KIND_DASH) {
+                fighter.get_param_float("dash_speed", "")
+            } else {
+                fighter.get_param_float("run_speed_max", "")
+            };
+            let pivot_boost = pivot_speed * -1.0 * fighter.lr();
             fighter.clear_lua_stack();
             lua_args!(fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, pivot_boost);
             app::sv_kinetic_energy::set_speed(fighter.lua_state_agent);
         }
         if !fighter.status_TurnCommon().get_bool() {
             if fighter.global_table[SITUATION_KIND] == SITUATION_KIND_GROUND && fighter.motion_frame() >= 1.0 {
-                if (
-                    VarModule::is_flag(fighter.battle_object, vars::common::instance::IS_SMASH_TURN)
-                    && fighter.motion_frame() == 1.0 
-                    && stick_x * -1.0 * turn_work_lr >= dash_stick_x
-                ) || fighter.global_table[CMD_CAT1].get_i32() & *FIGHTER_PAD_CMD_CAT1_FLAG_DASH != 0 {
+                if is_held_backdash || fighter.global_table[CMD_CAT1].get_i32() & *FIGHTER_PAD_CMD_CAT1_FLAG_DASH != 0 {
+                    // claude code: a slow flick that only gets there now is still the backdash. one that started during the turn
+                    // is a new dash, which the late pivot in DASH leaves alone
+                    let is_same_flick = fighter.global_table[FLICK_X].get_i32() >= fighter.boma().status_frame();
+                    VarModule::set_flag(fighter.battle_object, vars::common::instance::IS_BACKDASH, is_held_backdash || is_same_flick);
                     VarModule::off_flag(fighter.battle_object, vars::common::instance::IS_SMASH_TURN);
                     interrupt!(fighter, FIGHTER_STATUS_KIND_DASH, true);
                 }
@@ -880,9 +893,11 @@ unsafe extern "C" fn status_turn_main(fighter: &mut L2CFighterCommon) -> L2CValu
                 }
                 // claude code: Brawl dash pivot cancel. once a pivot out of DASH has flipped the
                 // fighter, a tilt (not a smash) back toward the dash direction turns them back to face
-                // it, keeping the slide. a tilt held from earlier in the turn counts, so no tight window
+                // it, keeping the slide. a tilt held from earlier in the turn counts, so no tight window. a fresh
+                // flick is left alone, it may be on its way to a dash
                 let walk_threshold = WorkModule::get_param_float(fighter.module_accessor, hash40("common"), 0x206138766c);
-                if fighter.boma().is_prev_status(*FIGHTER_STATUS_KIND_DASH)
+                if is_from_dash
+                && !is_fresh_flick
                 && fighter.lr() != turn_work_lr
                 && stick_x * turn_work_lr >= walk_threshold
                 && stick_x * turn_work_lr < dash_stick_x {
@@ -900,6 +915,7 @@ unsafe extern "C" fn status_turn_main(fighter: &mut L2CFighterCommon) -> L2CValu
 unsafe fn status_end_turn(fighter: &mut L2CFighterCommon) -> L2CValue {
     VarModule::off_flag(fighter.battle_object, vars::common::instance::IS_LATE_PIVOT);
     if StatusModule::status_kind_next(fighter.module_accessor) != *FIGHTER_STATUS_KIND_DASH {
+        VarModule::off_flag(fighter.battle_object, vars::common::instance::IS_BACKDASH);
         VarModule::off_flag(fighter.battle_object, vars::common::instance::CAN_PERFECT_PIVOT);
     }
     if StatusModule::status_kind_next(fighter.module_accessor) != *FIGHTER_STATUS_KIND_TURN_DASH {
