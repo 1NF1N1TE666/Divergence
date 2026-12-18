@@ -98,7 +98,7 @@ pub unsafe extern "C" fn platform_cancel(fighter: &mut L2CFighterCommon) {
     GroundModule::correct(boma, GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND));
     VarModule::off_flag(object, vars::common::instance::PLAT_CANCEL_BUFFERED);
     VarModule::on_flag(object, vars::common::instance::PLAT_CANCEL_LAND);
-    fighter.change_status(FIGHTER_STATUS_KIND_LANDING.into(), false.into());
+    fighter.change_status(FIGHTER_STATUS_KIND_LANDING_LIGHT.into(), false.into());
 }
 
 pub unsafe extern "C" fn attack_air_fastfall_hitfall(fighter: &mut L2CFighterCommon) {
@@ -154,6 +154,8 @@ pub fn install() {
         .on_line(Main, general_statuses::walljump::wall_jump_count_reset)
         .on_line(Main, general_statuses::walljump::wall_jump_anytime)
         .on_line(Main, function_hooks::lua_bind_hook::no_special_fall)
+        .on_line(Main, general_statuses::air_specials::command_b_reverse)
+        .on_line(Main, general_statuses::air_specials::special_fastfall)
         .on_line(Main, general_statuses::damage::non_tumble_di)
         .on_line(Main, general_statuses::damage::drift_di)
         .on_line(Main, general_statuses::damage::hitstun_z_drop)

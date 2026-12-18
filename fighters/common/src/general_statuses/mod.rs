@@ -4,6 +4,7 @@ use globals::*;
 
 #[path = "walk-dash-run-turn.rs"]
 pub mod walk_dash_run_turn;
+pub mod air_specials;
 mod attackx4;
 pub mod damage;
 pub mod djc;
@@ -334,6 +335,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
 // installs this file's hooks
 pub fn install() {
     walk_dash_run_turn::install();
+    air_specials::install();
     attackx4::install();
     damage::install();
     djc::install();

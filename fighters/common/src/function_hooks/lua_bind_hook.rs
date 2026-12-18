@@ -490,10 +490,10 @@ unsafe fn filter_common_request(boma: &mut BattleObjectModuleAccessor, status_ki
     // claude code: a tether latched onto a wall doesn't grab a ledge (general_statuses/lasso.rs)
     let status_kind = general_statuses::lasso::ledge_request(boma, status_kind)?;
     let status_kind = standard_grab_request(boma, status_kind);
-    // claude code: a platform cancel always lands in LANDING (platform_cancel, opff.rs)
-    let status_kind = if status_kind == *FIGHTER_STATUS_KIND_LANDING_LIGHT
+    // claude code: a platform cancel always lands in LANDING_LIGHT (platform_cancel, opff.rs)
+    let status_kind = if status_kind == *FIGHTER_STATUS_KIND_LANDING
     && VarModule::is_flag(boma.object(), vars::common::instance::PLAT_CANCEL_LAND) {
-        *FIGHTER_STATUS_KIND_LANDING
+        *FIGHTER_STATUS_KIND_LANDING_LIGHT
     } else {
         status_kind
     };
@@ -527,6 +527,7 @@ unsafe fn filter_common_request(boma: &mut BattleObjectModuleAccessor, status_ki
         lock_last_special(boma);
         return Some(*FIGHTER_STATUS_KIND_FALL);
     }
+    general_statuses::air_specials::note_start(boma, status_kind);
     Some(status_kind)
 }
 
@@ -637,6 +638,8 @@ unsafe fn init_settings_hook(boma: &mut BattleObjectModuleAccessor, mut situatio
         VarModule::reset(boma.object(), mask);
     }
     note_edge_stop(boma, asked_correct);
+    // claude code: after the reset above, which clears the last status's flags
+    kinetic_type = general_statuses::air_specials::free_fall_kinetic(boma, kinetic_type);
 
     original!()(boma, situation, kinetic_type, ground_correct_kind, ground_cliff_check_kind, jostle, keep_flag, keep_int, keep_float, arg10)
 }
@@ -680,9 +683,10 @@ unsafe fn can_entry_cliff_hook(boma: &mut BattleObjectModuleAccessor) -> bool {
     general_statuses::lasso::is_latched(boma)
 }
 
-// change_kinetic passthrough
+// change_kinetic: specials that only stall fall freely instead (general_statuses/air_specials.rs)
 #[skyline::hook(replace=KineticModule::change_kinetic)]
 unsafe fn change_kinetic_hook(boma: &mut BattleObjectModuleAccessor, kinetic_type: i32) -> i32 {
+    let kinetic_type = general_statuses::air_specials::free_fall_kinetic(boma, kinetic_type);
     original!()(boma, kinetic_type)
 }
 

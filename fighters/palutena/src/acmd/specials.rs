@@ -227,15 +227,45 @@ unsafe extern "C" fn effect_speciallw2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 2.0);
     if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_landing_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
         EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("stick"), 0, 8.5, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spirits_up"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.9, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.85, 0.95, 1.0);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_item_get"), Hash40::new("top"), 0, 12, 0, 0, 0, 0, 1.3, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.35, 0.9, 1.0);
     }
     frame(lua_state, 3.0);
     if is_excute(agent) {
         EFFECT_FOLLOW_ALPHA(agent, Hash40::new("palutena_backlight"), Hash40::new("top"), 1, 22, -1, 0, -80, 0, 1, true, 0.7);
+    }
+    frame(lua_state, 8.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("palutena_star_gold"), Hash40::new("top"), 0, 11, 0, 0, 0, 0, 0.9, 0, 16, 18, 0, 0, 0, true);
+    }
+    frame(lua_state, 12.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("palutena_star_gold"), Hash40::new("top"), 0, 11, 0, 0, 0, 0, 0.9, 0, 16, 18, 0, 0, 0, true);
+    }
+    frame(lua_state, 16.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("palutena_escape_twinkle"), Hash40::new("top"), 0, 11, 0, 0, 0, 0, 0.8, 0, 16, 18, 0, 0, 0, true);
+    }
+    frame(lua_state, 20.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("palutena_star_gold"), Hash40::new("top"), 0, 11, 0, 0, 0, 0, 0.9, 0, 16, 18, 0, 0, 0, true);
+    }
+    frame(lua_state, 24.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("palutena_star_gold"), Hash40::new("top"), 0, 11, 0, 0, 0, 0, 0.9, 0, 16, 18, 0, 0, 0, true);
+    }
+    frame(lua_state, 28.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("palutena_escape_twinkle"), Hash40::new("top"), 0, 11, 0, 0, 0, 0, 0.8, 0, 16, 18, 0, 0, 0, true);
+    }
+    frame(lua_state, 32.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("palutena_star_gold"), Hash40::new("top"), 0, 11, 0, 0, 0, 0, 0.9, 0, 16, 18, 0, 0, 0, true);
+    }
+    frame(lua_state, 36.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("palutena_star_gold"), Hash40::new("top"), 0, 11, 0, 0, 0, 0, 0.9, 0, 16, 18, 0, 0, 0, true);
     }
     frame(lua_state, 40.0);
     if is_excute(agent) {
@@ -244,7 +274,6 @@ unsafe extern "C" fn effect_speciallw2(agent: &mut L2CAgentBase) {
     frame(lua_state, 62.0);
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("sys_spirits_up"), false, false);
-        EFFECT_OFF_KIND(agent, Hash40::new("sys_item_get"), false, false);
     }
 }
 

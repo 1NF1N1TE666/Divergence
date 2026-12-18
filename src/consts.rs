@@ -119,7 +119,7 @@ pub mod vars {
             pub const INESCAPABLE_HIT: i32 = 0x006D; // on the foe: the last hit was autolink or set knockback, no SDI/ASDI/DI/drift DI
             // claude code: platform cancel (fighters/common/src/opff.rs)
             pub const PLAT_CANCEL_BUFFERED: i32 = 0x006F; // down flick saved this rise: lands on the next soft platform the ECB's bottom reaches
-            pub const PLAT_CANCEL_LAND: i32 = 0x0070; // platform cancel landing this frame: any landing request becomes LANDING
+            pub const PLAT_CANCEL_LAND: i32 = 0x0070; // platform cancel landing this frame: any landing request becomes LANDING_LIGHT
             pub const IS_BACKDASH: i32 = 0x0071; // claude code: this DASH is a backdash: letting go on its first frame is a late pivot
 
             // ints
@@ -141,6 +141,7 @@ pub mod vars {
             pub const HELD_FRAME: i32 = 0x0055; // claude code: frames each HELD_JOINT is still good for (0x55..0x57)
             pub const MONADO_RAISE_FRAME: i32 = 0x0058; // claude code: monado arts mode, frames in a row the HUD has covered a gauge (above 0), or had room nearer its own place (below 0)
             pub const DOWN_FRAME: i32 = 0x0013; // claude code: lying frames left before they can act (general_statuses/down.rs)
+            pub const SPECIAL_TURN_FRAME: i32 = 0x0015; // claude code: frames left for a motion input special's B-reverse (general_statuses/air_specials.rs)
             pub const SPECIAL_SPLIT_KIND: i32 = 0x0014; // claude code: own status a generic special handed over to on its first frame (ground/air split), 0 = none
             // claude code: monado arts mode (fighters/common/src/modes.rs). arts are stored as index + 1
             // (jump 1, speed 2, shield 3, buster 4, smash 5), 0 = none
@@ -225,7 +226,11 @@ pub mod vars {
             pub const GROUND_METEOR_REBOUND: i32 = 0x1012; // claude code: this grounded spike's rebound is set (general_statuses/damage.rs)
             pub const BOUNCE_AIRBORNE: i32 = 0x1017; // claude code: this floor bounce has left the floor again (general_statuses/damage.rs)
 
+            pub const SPECIAL_FREE_FALL: i32 = 0x1018; // claude code: FALL stands in for the kinetic type this special asked for (general_statuses/air_specials.rs)
+            pub const SPECIAL_OWN_MOVEMENT: i32 = 0x1019; // claude code: this special moves the fighter itself, so no free fall
+
             // ints
+            pub const SPECIAL_KINETIC: i32 = 0x1001; // claude code: the kinetic type a free falling special asked for
 
             // floats
             pub const INITIAL_KNOCKBACK_VEL_X: i32 = 0x1001;

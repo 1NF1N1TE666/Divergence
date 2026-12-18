@@ -823,12 +823,15 @@ unsafe extern "C" fn effect_specialn_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 21.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), -5, 10, 12, 0, 0, 0, 1.3, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), -5, 10, 20, 90, 0, 0, 1.5, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), -5, 10, 30, 90, 0, 0, 1.2, true);
     }
     frame(lua_state, 24.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), -5, 10, 26, 0, 0, 0, 1.3, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), -5, 10, 34, 90, 0, 0, 1.2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), -5, 10, 34, 0, 0, 0, 1.2, true);
     }
 }
 
@@ -901,12 +904,15 @@ unsafe extern "C" fn effect_specialairn_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 21.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), -5, 10, 12, 0, 0, 0, 1.3, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), -5, 10, 20, 90, 0, 0, 1.5, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), -5, 10, 30, 90, 0, 0, 1.2, true);
     }
     frame(lua_state, 24.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), -5, 10, 26, 0, 0, 0, 1.3, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), -5, 10, 34, 90, 0, 0, 1.2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), -5, 10, 34, 0, 0, 0, 1.2, true);
     }
 }
 
@@ -1004,11 +1010,13 @@ unsafe extern "C" fn effect_specialnmax_c3(agent: &mut L2CAgentBase) {
     frame(lua_state, 21.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("donkey_giantpunch_hold"), Hash40::new("arml"), 0, 0, 0, 0, -10, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), 0, 10, 12, 0, 0, 0, 1.8, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 20, 90, 0, 0, 1.5, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 30, 90, 0, 0, 1.2, true);
     }
     frame(lua_state, 24.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), 0, 10, 26, 0, 0, 0, 1.8, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 34, 90, 0, 0, 1.5, true);
     }
     frame(lua_state, 26.0);
@@ -1017,12 +1025,15 @@ unsafe extern "C" fn effect_specialnmax_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 27.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), 0, 10, 32, 0, 0, 0, 1.8, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 40, 90, 0, 0, 2.5, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 56, 90, 0, 0, 2, true);
     }
     frame(lua_state, 30.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), 0, 10, 54, 0, 0, 0, 1.8, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 62, 90, 0, 0, 2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), 0, 10, 62, 0, 0, 0, 1.6, true);
     }
     frame(lua_state, 31.0);
     if is_excute(agent) {
@@ -1120,21 +1131,26 @@ unsafe extern "C" fn effect_specialairnmax_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 21.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), 0, 10, 12, 0, 0, 0, 1.8, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 20, 90, 0, 0, 1.5, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 30, 90, 0, 0, 1.2, true);
     }
     frame(lua_state, 24.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), 0, 10, 26, 0, 0, 0, 1.8, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 34, 90, 0, 0, 1.5, true);
     }
     frame(lua_state, 27.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), 0, 10, 32, 0, 0, 0, 1.8, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 40, 90, 0, 0, 2.5, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 56, 90, 0, 0, 2, true);
     }
     frame(lua_state, 30.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), 0, 10, 54, 0, 0, 0, 1.8, true);
         EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 62, 90, 0, 0, 2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("donkey_wind"), Hash40::new("top"), 0, 10, 62, 0, 0, 0, 1.6, true);
     }
 }
 

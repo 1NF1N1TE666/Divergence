@@ -144,8 +144,15 @@ unsafe extern "C" fn game_specialsaircatch_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 7.0);
     if is_excute(agent) {
         grab!(agent, *MA_MSC_CMD_GRAB_CLEAR_ALL);
-        cap_speed_x(agent, 1.2);
         GrabModule::set_rebound(boma, false);
+    }
+    let mut cap = 2.3;
+    while cap > 1.21 {
+        cap -= 1.1 / 14.0;
+        if is_excute(agent) {
+            cap_speed_x(agent, cap);
+        }
+        wait(lua_state, 1.0);
     }
 }
 

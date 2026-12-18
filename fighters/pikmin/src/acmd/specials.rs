@@ -181,8 +181,26 @@ unsafe extern "C" fn effect_specialairhi_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 3.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("pikmin_jet_line"), Hash40::new("top"), 0, 0, 0, 90, 0, 0, 1.0, true);
-        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, false);
-        EFFECT(agent, Hash40::new("sys_jump_aerial"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, false);
+        EFFECT_FOLLOW(agent, Hash40::new("pikmin_wind"), Hash40::new("top"), 0, 6, 0, 90, 0, 0, 1.0, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.45, 0.8, 1.0);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, -3, 90, 0, 0, 0.8, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, 3, 90, 0, 0, 0.8, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
+    }
+    frame(lua_state, 9.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, -3, 90, 0, 0, 0.8, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, 3, 90, 0, 0, 0.8, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
+    }
+    frame(lua_state, 15.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, -3, 90, 0, 0, 0.8, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, 3, 90, 0, 0, 0.8, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
     }
 }
 
@@ -215,6 +233,7 @@ unsafe extern "C" fn effect_specialairlw_c2(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn effect_specialairhiend_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("pikmin_jet_line"), false, true);
+        EFFECT_OFF_KIND(agent, Hash40::new("pikmin_wind"), false, true);
     }
 }
 
@@ -223,8 +242,26 @@ unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 3.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("pikmin_jet_line"), Hash40::new("top"), 0, 0, 0, 90, 0, 0, 1.0, true);
-        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, false);
-        LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_v"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, false);
+        EFFECT_FOLLOW(agent, Hash40::new("pikmin_wind"), Hash40::new("top"), 0, 6, 0, 90, 0, 0, 1.0, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.45, 0.8, 1.0);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, -3, 90, 0, 0, 0.8, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, 3, 90, 0, 0, 0.8, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
+    }
+    frame(lua_state, 9.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, -3, 90, 0, 0, 0.8, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, 3, 90, 0, 0, 0.8, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
+    }
+    frame(lua_state, 15.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, -3, 90, 0, 0, 0.8, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, 3, 90, 0, 0, 0.8, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
     }
 }
 
