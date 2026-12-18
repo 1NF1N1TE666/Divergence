@@ -3,6 +3,10 @@ use config::Special;
 
 pub unsafe fn from_spin_charge(boma: *mut BattleObjectModuleAccessor) -> bool {
     let status = StatusModule::status_kind(boma);
+    if [*FIGHTER_SONIC_STATUS_KIND_SPECIAL_LW_HOLD, *FIGHTER_STATUS_KIND_SPECIAL_LW].contains(&status)
+    || (status == *FIGHTER_SONIC_STATUS_KIND_SPIN_JUMP && StatusModule::prev_status_kind(boma, 0) == *FIGHTER_SONIC_STATUS_KIND_SPECIAL_LW_HOLD) {
+        return true;
+    }
     let flag = if status == *FIGHTER_SONIC_STATUS_KIND_SPECIAL_S_DASH {
         *FIGHTER_SONIC_STATUS_SPECIAL_S_DASH_FLAG_SPECIAL_LW_HOLD
     } else if status == *FIGHTER_SONIC_STATUS_KIND_SPECIAL_S_HOLD {

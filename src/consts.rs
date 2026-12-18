@@ -232,6 +232,12 @@ pub mod vars {
             pub const INITIAL_KNOCKBACK_VEL_Y: i32 = 0x1002;
         }
     }
+    pub mod pikachu {
+        pub mod instance {
+            pub const JOLT_X: i32 = 0x0100; // Thunder Wave: where the ground jolt's ball was last frame
+            pub const JOLT_Y: i32 = 0x0101;
+        }
+    }
     pub mod sonic {
         pub mod instance {
             pub const SPRINGS_USED: i32 = 0x0100; // Double Spring: up specials since the ground or a hit
