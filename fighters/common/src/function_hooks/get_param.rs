@@ -16,9 +16,11 @@ unsafe fn universal_param(param_type: u64, ret: f32, get: impl Fn(u64) -> f32) -
     if param_type == hash40("ground_brake") {
         return Some(ret * 0.5);
     }
-    if param_type == hash40("tread_jump_speed_y_mul")
-    || param_type == hash40("tread_mini_jump_speed_y_mul") {
+    if param_type == hash40("tread_jump_speed_y_mul") {
         return Some(1.0);
+    }
+    if param_type == hash40("tread_mini_jump_speed_y_mul") {
+        return Some(0.5);
     }
     // claude code: a fighter whose initial dash is faster than their run trades the two, so every run
     // is the faster of the pair and every dash the slower. foxtrotting (re-dashing, `re_dash_frame`) is
@@ -116,7 +118,7 @@ pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: 
             (hash40("tread_mini_jump_speed_y"), hash40("tread_jump_speed_y")),
         ].iter().find(|(speed, _)| *speed == param_type).map(|(_, base)| *base);
         if let Some(base) = base {
-            return WorkModule::get_param_float(boma, base, 0) * 1.6;
+            return WorkModule::get_param_float(boma, base, 0);
         }
     }
     // claude code: the game turns each jump height into a launch speed once, at load (0x6f21d0:
