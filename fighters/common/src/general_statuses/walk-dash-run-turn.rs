@@ -1,4 +1,4 @@
-// Ground movement statuses: walk, dash, run and turn, mostly HDR's
+// ground movement statuses: walk, dash, run and turn, mostly HDR's
 use super::*;
 
 // hdr: based on HDR's version (fighters/common/src/general_statuses/dash.rs)

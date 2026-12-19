@@ -1,4 +1,4 @@
-// Hitbox hooks: every ATTACK and ATTACK_ABS call passes through here, so Divergence's
+// hitbox hooks: every ATTACK and ATTACK_ABS call passes through here, so Divergence's
 // aura mode, reverse-hit rules and inescapable-hit marks apply to every fighter and article
 use super::*;
 

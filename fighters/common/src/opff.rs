@@ -121,6 +121,7 @@ pub unsafe fn sys_line_system_control_fighter_hook(fighter: &mut L2CFighterCommo
     let ret = original!()(fighter);
     left_stick_flick_counter(fighter);
     right_stick_flick_counter(fighter);
+    general_statuses::shield_button::shield_press_counter(fighter);
     general_statuses::shield::parry_reward(fighter);
     general_statuses::damage::bounce_collision(fighter);
     general_statuses::damage::ground_meteor_rebound(fighter);
@@ -162,6 +163,7 @@ pub fn install() {
         .on_line(Main, attack_air_fastfall_hitfall)
         .on_line(Main, general_statuses::damage::inescapable_reset)
         .on_line(Main, general_statuses::landing::sjr_jump_refund)
+        .on_line(Main, general_statuses::shield_button::super_jump_cost)
         .on_line(Main, modes::aura_fighter_frame)
         .on_line(Main, mode_inputs::mode_input_frame)
         .on_line(Main, modes::monado_fighter_frame)

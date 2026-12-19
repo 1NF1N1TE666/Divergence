@@ -1,4 +1,4 @@
-// General statuses: common status hooks for movement, landing, wall jumps and the modules below
+// general statuses: common status hooks for movement, landing, wall jumps and the modules below
 use super::*;
 use globals::*;
 
@@ -11,9 +11,11 @@ pub mod djc;
 pub mod down;
 mod items;
 mod downdamage;
+pub mod footstool;
 pub mod landing;
 pub mod lasso;
 pub mod shield;
+pub mod shield_button;
 pub mod walljump;
 
 // claude code: held SDI, shared by hitstun (damage.rs) and shield (shield.rs). no mashing: holding the
@@ -74,6 +76,7 @@ pub const WALL_JUMP_MAX: i32 = 3;
 pub unsafe fn try_wall_jump(fighter: &mut L2CFighterCommon) -> bool {
     if fighter.global_table[SITUATION_KIND].get_i32() != *SITUATION_KIND_AIR
     || fighter.is_status(*FIGHTER_STATUS_KIND_WALL_JUMP)
+    || footstool::is_footstool_fall(fighter.boma())
     || fighter.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_WALL_JUMP_COUNT) >= WALL_JUMP_MAX
     || fighter.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_DISABLE_WALL_JUMP_FRAME) > 0 {
         return false;
@@ -251,6 +254,13 @@ pub unsafe fn end_pass_ground(fighter: &mut L2CFighterCommon) -> L2CValue {
     call_original!(fighter)
 }
 
+// claude code: platform drops play at twice the speed, so they can act out of them in half the time
+#[skyline::hook(replace = L2CFighterCommon_status_Pass_common)]
+unsafe fn status_Pass_common_hook(fighter: &mut L2CFighterCommon) {
+    call_original!(fighter);
+    fighter.boma().set_rate(2.0);
+}
+
 // hdr: based on HDR's version (fighters/common/src/general_statuses/mod.rs)
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_sub_is_dive)]
 pub unsafe fn sub_is_dive(fighter: &mut L2CFighterCommon) -> L2CValue {
@@ -325,6 +335,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
             sub_transition_group_check_ground,
             status_FallSub_hook,
             end_pass_ground,
+            status_Pass_common_hook,
             sub_is_dive,
             sub_transition_group_check_air_wall_jump,
             sub_fighter_general_term_is_can_attach_wall
@@ -342,9 +353,11 @@ pub fn install() {
     down::install();
     items::install();
     downdamage::install();
+    footstool::install();
     landing::install();
     lasso::install();
     shield::install();
+    shield_button::install();
     walljump::install();
 
     skyline::nro::add_hook(nro_hook);

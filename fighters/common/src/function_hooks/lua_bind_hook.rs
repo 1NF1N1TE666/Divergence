@@ -1,4 +1,4 @@
-// Lua bind hooks: ground correction, edge slip-offs, status request filters and the
+// lua bind hooks: ground correction, edge slip-offs, status request filters and the
 // situation kind, the module calls Divergence changes for every fighter
 use super::*;
 
@@ -439,7 +439,11 @@ pub unsafe extern "C" fn no_special_fall(fighter: &mut L2CFighterCommon) {
         VarModule::set_int(fighter.battle_object, vars::common::instance::LAST_SPECIAL_KIND, status_kind);
     }
 
-    if status_kind == *FIGHTER_STATUS_KIND_FALL_SPECIAL {
+    if status_kind != *FIGHTER_STATUS_KIND_FALL_SPECIAL {
+        VarModule::off_flag(fighter.battle_object, vars::common::instance::FOOTSTOOLED);
+    }
+    // a footstool's special fall is the one that stays (general_statuses/footstool.rs)
+    else if !general_statuses::footstool::is_footstool_fall(fighter.boma()) {
         lock_last_special(fighter.boma());
         fighter.change_status_req(*FIGHTER_STATUS_KIND_FALL, false);
         return;
@@ -640,6 +644,10 @@ unsafe fn init_settings_hook(boma: &mut BattleObjectModuleAccessor, mut situatio
     note_edge_stop(boma, asked_correct);
     // claude code: after the reset above, which clears the last status's flags
     kinetic_type = general_statuses::air_specials::free_fall_kinetic(boma, kinetic_type);
+    // claude code: special fall drifts like a normal fall
+    if boma.is_fighter() && boma.is_status(*FIGHTER_STATUS_KIND_FALL_SPECIAL) {
+        kinetic_type = *FIGHTER_KINETIC_TYPE_FALL;
+    }
 
     original!()(boma, situation, kinetic_type, ground_correct_kind, ground_cliff_check_kind, jostle, keep_flag, keep_int, keep_float, arg10)
 }

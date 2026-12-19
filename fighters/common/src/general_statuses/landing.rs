@@ -1,4 +1,4 @@
-// Landing: Second Jump Recovery out of LANDING and LANDING_LIGHT, halved LANDING_FALL_SPECIAL lag
+// landing: Second Jump Recovery out of LANDING and LANDING_LIGHT, halved LANDING_FALL_SPECIAL lag
 use super::*;
 
 // claude code: Second Jump Recovery. a jump input on any frame of LANDING or LANDING_LIGHT is a free double jump, and nothing

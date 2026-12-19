@@ -1,4 +1,4 @@
-// Function hooks: game functions Divergence replaces or patches for every fighter
+// function hooks: game functions Divergence replaces or patches for every fighter
 use super::*;
 
 pub mod attack;

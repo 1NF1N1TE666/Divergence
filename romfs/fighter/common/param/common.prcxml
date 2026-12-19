@@ -46,6 +46,8 @@
   <int hash="passive_trigger_frame">6</int>
   <int hash="passive_wall_stop_frame">6</int>
   <float hash="invalid_passive_speed">999999</float>
+  <float hash="tread_jump_speed_dec">1</float>
+  <float hash="tread_jump_speed_limit">0</float>
   <float hash="wall_jump_speed_dec">1</float>
   <float hash="wall_jump_x_speed_dec">1</float>
   <int hash="wall_jump_disable_frame">1</int>

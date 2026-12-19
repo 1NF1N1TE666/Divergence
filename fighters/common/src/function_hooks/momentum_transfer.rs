@@ -1,4 +1,4 @@
-// Momentum transfer: jumps and aerials carry ground speed into the air
+// momentum transfer: jumps and aerials carry ground speed into the air
 use super::*;
 
 // hdr: based on HDR's momentum transfer (fighters/common/src/function_hooks/momentum_transfer.rs)

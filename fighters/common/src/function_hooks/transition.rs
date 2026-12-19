@@ -1,4 +1,4 @@
-// Transition hooks: turns off the transitions for features Divergence removes (ledges, dodges)
+// transition hooks: turns off the transitions for features Divergence removes (ledges, dodges)
 use super::*;
 
 // transition term check: switches off ledge and dodge transitions for every fighter

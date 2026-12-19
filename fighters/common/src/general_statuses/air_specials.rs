@@ -1,4 +1,4 @@
-// Air specials: turnarounds and B-reverses on every special, free drift and fast falls in the specials that
+// air specials: turnarounds and B-reverses on every special, free drift and fast falls in the specials that
 // only stall
 use super::*;
 
@@ -49,6 +49,11 @@ unsafe fn is_special_opening(boma: &mut BattleObjectModuleAccessor, status_kind:
 #[skyline::hook(replace = FighterStatusModuleImpl::set_fighter_status_data)]
 unsafe fn special_start_turn(boma: &mut BattleObjectModuleAccessor, arg2: bool, treaded_kind: i32, arg4: bool, arg5: bool, arg6: bool, log_mask: u64, status_attr: u32, power_up_bit: u32, arg10: u32) {
     let mut status_attr = status_attr;
+    // claude code: no footstools on the special fall landing, so they can't loop (footstool.rs)
+    let mut treaded_kind = treaded_kind;
+    if boma.is_fighter() && boma.is_status(*FIGHTER_STATUS_KIND_LANDING_FALL_SPECIAL) {
+        treaded_kind = *FIGHTER_TREADED_KIND_DISABLE;
+    }
     if boma.is_fighter()
     && boma.is_situation(*SITUATION_KIND_AIR)
     && VarModule::has_var_module(boma.object()) {

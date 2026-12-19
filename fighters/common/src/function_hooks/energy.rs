@@ -1,6 +1,6 @@
 #![allow(improper_ctypes_definitions)]
 
-// Energy hooks: Divergence's own motion energy update replaces the game's
+// energy hooks: Divergence's own motion energy update replaces the game's
 use super::*;
 use std::mem::transmute;
 use smash_rs::cpp::simd::{Vector2, Vector3, Vector4};

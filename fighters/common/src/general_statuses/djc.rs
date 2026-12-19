@@ -1,4 +1,4 @@
-// Double jump cancels: aerials and other air statuses keep the double jump's rise while they start
+// double jump cancels: aerials and other air statuses keep the double jump's rise while they start
 use super::*;
 
 // hdr: based on HDR's double jump cancel (fighters/common/src/djc.rs)

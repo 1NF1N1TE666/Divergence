@@ -122,11 +122,14 @@ pub mod vars {
             pub const PLAT_CANCEL_LAND: i32 = 0x0070; // platform cancel landing this frame: any landing request becomes LANDING_LIGHT
             pub const IS_BACKDASH: i32 = 0x0071; // claude code: this DASH is a backdash: letting go on its first frame is a late pivot
 
+            pub const FOOTSTOOLED: i32 = 0x0072; // claude code: this FALL_SPECIAL came from a footstool, so it isn't turned into FALL (general_statuses/footstool.rs)
+
             // ints
             pub const LEFT_STICK_FLICK_X: i32 = 0x0003;
             pub const LEFT_STICK_FLICK_Y: i32 = 0x0004;
             pub const RIGHT_STICK_FLICK_X: i32 = 0x0005;
             pub const RIGHT_STICK_FLICK_Y: i32 = 0x0006;
+            pub const SHIELD_PRESS_FRAME: i32 = 0x0016; // claude code: frames since the last unused shield press (general_statuses/shield_button.rs)
             pub const PARRY_WINDOW_FRAME: i32 = 0x0008; // claude code: frames left in the open parry window
             pub const LAST_SPECIAL_KIND: i32 = 0x0007; // claude code: generic SPECIAL_* status last started, 0 = none
             pub const STATUS_REQUESTS_THIS_FRAME: i32 = 0x000B; // claude code: status requests so far this frame (crash guard, lua_bind_hook.rs)
@@ -227,6 +230,7 @@ pub mod vars {
             pub const BOUNCE_AIRBORNE: i32 = 0x1017; // claude code: this floor bounce has left the floor again (general_statuses/damage.rs)
 
             pub const SPECIAL_FREE_FALL: i32 = 0x1018; // claude code: FALL stands in for the kinetic type this special asked for (general_statuses/air_specials.rs)
+            pub const SUPER_JUMP: i32 = 0x101A; // claude code: this JUMP is a super jump (general_statuses/shield_button.rs)
             pub const SPECIAL_OWN_MOVEMENT: i32 = 0x1019; // claude code: this special moves the fighter itself, so no free fall
 
             // ints

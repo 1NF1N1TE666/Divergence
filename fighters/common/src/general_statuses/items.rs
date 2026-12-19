@@ -1,4 +1,4 @@
-// Item hooks: grounded Z-drop for every non-heavy item
+// item hooks: grounded Z-drop for every non-heavy item
 use super::*;
 use globals::*;
 

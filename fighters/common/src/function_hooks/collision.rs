@@ -1,4 +1,4 @@
-// Collision hooks: ECB measuring, ground landing checks and the BattleObjectSlow link
+// collision hooks: ECB measuring, ground landing checks and the BattleObjectSlow link
 use super::*;
 
 // claude code: links the game's BattleObjectSlow singleton directly (same way smash_rs links

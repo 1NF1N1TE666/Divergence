@@ -1,4 +1,4 @@
-// Damage statuses: hitstun, launches, floor/wall/ceiling bounces and the DI they allow
+// damage statuses: hitstun, launches, floor/wall/ceiling bounces and the DI they allow
 use super::*;
 
 // hdr: based on HDR's version (fighters/common/src/general_statuses/damage.rs)
