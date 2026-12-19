@@ -71,14 +71,23 @@ unsafe fn status_LandingLight_Main(fighter: &mut L2CFighterCommon) -> L2CValue {
 }
 
 // claude code: LANDING_FALL_SPECIAL's lag is halved. the special's own value is put back after, so it never halves twice;
-// 0 means the motion at its own length, which plays twice as fast
+// 0 means the motion at its own length, which plays twice as fast. after a footstool, the motion is stretched to fit
+// footstool::LANDING_FRAME instead
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_sub_landing_fall_special_init)]
 unsafe fn sub_landing_fall_special_init(fighter: &mut L2CFighterCommon, motion: L2CValue) {
     let lag = fighter.get_float(*FIGHTER_INSTANCE_WORK_ID_FLOAT_LANDING_FRAME);
     fighter.set_float(lag * 0.5, *FIGHTER_INSTANCE_WORK_ID_FLOAT_LANDING_FRAME);
     call_original!(fighter, motion);
     fighter.set_float(lag, *FIGHTER_INSTANCE_WORK_ID_FLOAT_LANDING_FRAME);
-    if lag == 0.0 {
+    if VarModule::is_flag(fighter.battle_object, vars::common::instance::FOOTSTOOLED) {
+        let motion_kind = MotionModule::motion_kind(fighter.module_accessor);
+        let mut cancel_frame = FighterMotionModuleImpl::get_cancel_frame(fighter.module_accessor, Hash40::new_raw(motion_kind), true);
+        if cancel_frame <= 0.0 {
+            cancel_frame = MotionModule::end_frame(fighter.module_accessor);
+        }
+        MotionModule::set_rate(fighter.module_accessor, cancel_frame / footstool::LANDING_FRAME);
+    }
+    else if lag == 0.0 {
         MotionModule::set_rate(fighter.module_accessor, 2.0);
     }
 }
