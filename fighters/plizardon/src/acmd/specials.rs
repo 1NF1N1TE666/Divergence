@@ -357,7 +357,7 @@ unsafe extern "C" fn effect_specialnend_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_bomb_a"), Hash40::new("head"), 0, 6, 0, -90, 0, 30, 0.7, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_hit_fire"), Hash40::new("head"), 0, 6, 0, -90, 0, 30, 0.7, true);
         FLASH(agent, 1, 0.8, 0.4, 0.7);
         FLASH_FRM(agent, 8, 1, 0.4, 0.1, 0);
     }

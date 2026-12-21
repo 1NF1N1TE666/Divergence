@@ -199,7 +199,6 @@ unsafe extern "C" fn effect_specials_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
         EFFECT(agent, Hash40::new("pikachu_rocket_bomb"), Hash40::new("top"), 0, 4, 0, 0, 0, 0, 1.1, 0, 0, 0, 0, 0, 0, false);
-        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 5, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 2.0);
     if is_excute(agent) {

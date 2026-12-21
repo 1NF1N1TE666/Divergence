@@ -173,7 +173,6 @@ unsafe fn impact_kick_effect(agent: &mut L2CAgentBase, air: bool) {
     frame(lua_state, 31.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("szero_boost_kick_a"), Hash40::new("top"), -3, 9, -4, -21, -31, 24.7, 1.5, true);
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("toer"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
     }
     frame(lua_state, 32.0);
     if is_excute(agent) {

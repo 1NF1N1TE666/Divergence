@@ -381,9 +381,7 @@ unsafe extern "C" fn effect_specialairlwl_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 185.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 4, 2, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 2.5, 0, 0, 0, 0, 0, 0, true);
-        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_hit_normal_l"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
         FLASH(agent, 1, 1, 1, 0.75);
     }
     wait(lua_state, 4.0);
@@ -569,9 +567,7 @@ unsafe extern "C" fn effect_specialairlwr_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 185.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 4, 2, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 2.5, 0, 0, 0, 0, 0, 0, true);
-        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_hit_normal_l"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
         FLASH(agent, 1, 1, 1, 0.75);
     }
     wait(lua_state, 4.0);

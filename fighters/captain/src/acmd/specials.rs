@@ -1039,7 +1039,6 @@ unsafe extern "C" fn effect_specialsend_heavy(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 0, true);
         LAST_EFFECT_SET_COLOR(agent, 1.0, 0.4, 0.05);
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("handl"), 0, 0, 0, 0, 0, 45, 1.0, 0, 0, 0, 0, 0, 0, true);
         EFFECT(agent, Hash40::new("sys_damage_fire"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
     }
     frame(lua_state, 7.0);
@@ -1060,7 +1059,6 @@ unsafe extern "C" fn effect_specialairsend_heavy(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 0, true);
         LAST_EFFECT_SET_COLOR(agent, 1.0, 0.4, 0.05);
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("handl"), 0, 0, 0, 0, 0, 45, 1.0, 0, 0, 0, 0, 0, 0, true);
         EFFECT(agent, Hash40::new("sys_damage_fire"), Hash40::new("handl"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
     }
 }
@@ -1200,7 +1198,7 @@ unsafe extern "C" fn effect_specialhi_strike(agent: &mut L2CAgentBase) {
     }
     for _ in 0..3 {
         if is_excute(agent) {
-            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 5, 4, 270, 0, 0, 0.7, true);
+            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 5, 4, 90, 0, 0, 0.7, true);
             LAST_EFFECT_SET_COLOR(agent, 0.25, 0.8, 1.0);
             FLASH(agent, 1, 1, 0.392, 0.392);
         }
@@ -1229,7 +1227,6 @@ unsafe extern "C" fn effect_specialhithrow_explosive(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 7.5, 12, 0, 0, 0, 0, 1.1, 0, 0, 0, 0, 0, 0, false);
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 7.5, 12, 0, 0, 0, 0, 2.0, 0, 0, 0, 0, 0, 0, false);
         EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 7.5, 12, 0, 0, 0, 45, 1.6, 0, 0, 0, 0, 0, 0, false);
         LAST_EFFECT_SET_COLOR(agent, 1.0, 0.15, 0.05);
         FLASH(agent, 1, 1, 1, 0.6);
@@ -1307,7 +1304,7 @@ unsafe extern "C" fn effect_specialairhi_strike(agent: &mut L2CAgentBase) {
     }
     for _ in 0..3 {
         if is_excute(agent) {
-            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 5, 3, 270, 0, 0, 0.7, true);
+            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 5, 3, 90, 0, 0, 0.7, true);
             LAST_EFFECT_SET_COLOR(agent, 0.25, 0.8, 1.0);
             FLASH(agent, 1, 1, 0.392, 0.392);
         }
@@ -1747,7 +1744,6 @@ unsafe extern "C" fn effect_speciallw_fury(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 7, 17, 0, 0, 0, 1.8, 0, 0, 0, 0, 0, 0, true);
         LAST_EFFECT_SET_COLOR(agent, 1, 0.55, 0.8);
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 7, 17, 0, 0, 45, 1.2, 0, 0, 0, 0, 0, 0, true);
         FLASH(agent, 1, 1, 1, 0.5);
     }
     frame(lua_state, 36.0);
@@ -1891,7 +1887,6 @@ unsafe extern "C" fn effect_specialairlw_fury(agent: &mut L2CAgentBase) {
         EFFECT_OFF_KIND(agent, Hash40::new("sys_spin_wind"), false, true);
         EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, -7, 10, 0, 0, 0, 1.8, 0, 0, 0, 0, 0, 0, true);
         LAST_EFFECT_SET_COLOR(agent, 1, 0.55, 0.8);
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, -7, 10, 0, 0, 45, 1.2, 0, 0, 0, 0, 0, 0, true);
         FLASH(agent, 1, 1, 1, 0.5);
     }
     frame(lua_state, 31.0);

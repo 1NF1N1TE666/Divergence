@@ -330,7 +330,6 @@ unsafe extern "C" fn effect_specials_c3(agent: &mut L2CAgentBase) {
     frame(lua_state, 1.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 5, 0, 0, 180, 0, 1.2, true);
-        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.3, 0.25);
         LAST_EFFECT_SET_ALPHA(agent, 0.8);
     }
     frame(lua_state, 3.0);
@@ -341,7 +340,6 @@ unsafe extern "C" fn effect_specials_c3(agent: &mut L2CAgentBase) {
     for _ in 0..5 {
         if is_excute(agent) {
             EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 5, 0, 0, 180, 0, 1.2, true);
-            LAST_EFFECT_SET_COLOR(agent, 1.0, 0.3, 0.25);
             LAST_EFFECT_SET_ALPHA(agent, 0.8);
         }
         wait(lua_state, 3.0);

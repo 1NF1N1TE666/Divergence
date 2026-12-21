@@ -126,7 +126,7 @@ unsafe extern "C" fn missile_main_loop(fighter: &mut L2CFighterCommon) -> L2CVal
             // claude code: red-orange streaks behind her (Sm4sh Missile e3-e5 flame lines, portrait Side2);
             // sys_attack_speedline lives 4 frames, so respawned every 4
             if t % 4 == 1 {
-                macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 7.5, -5, 0, 0, 0, 1, true);
+                macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 7.5, -5, 0, 180, 0, 1, true);
                 macros::LAST_EFFECT_SET_COLOR(fighter, 1.0, 0.35, 0.15);
             }
             if t == 2 {

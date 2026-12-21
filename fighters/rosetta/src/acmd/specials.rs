@@ -345,12 +345,12 @@ unsafe extern "C" fn effect_speciallw_c2(agent: &mut L2CAgentBase) {
         EFFECT_FOLLOW(agent, Hash40::new("rosetta_wand_light"), Hash40::new("havel"), 0, 7.5, 0, 0, 0, 0, 1, true);
         EFFECT_FOLLOW(agent, Hash40::new("rosetta_wand_stardust"), Hash40::new("havel"), 0, 7.5, 0, 0, 0, 0, 1, true);
         EffectModule::enable_sync_init_pos_last(boma);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 11, 0, 0, 90, 0, 2.0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 11, 0, 0, 0, 90, 2.0, true);
         LAST_EFFECT_SET_RATE(agent, 1.1);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 11, 0, 0, 90, 0, 1.4, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 11, 0, 0, 0, 90, 1.4, true);
         LAST_EFFECT_SET_RATE(agent, 1.2);
     }
     frame(lua_state, 32.0);
@@ -373,12 +373,12 @@ unsafe extern "C" fn effect_specialairlw_c2(agent: &mut L2CAgentBase) {
         EFFECT_FOLLOW(agent, Hash40::new("rosetta_wand_light"), Hash40::new("havel"), 0, 7.5, 0, 0, 0, 0, 1, true);
         EFFECT_FOLLOW(agent, Hash40::new("rosetta_wand_stardust"), Hash40::new("havel"), 0, 7.5, 0, 0, 0, 0, 1, true);
         EffectModule::enable_sync_init_pos_last(boma);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 11, 0, 0, 90, 0, 2.0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 11, 0, 0, 0, 90, 2.0, true);
         LAST_EFFECT_SET_RATE(agent, 1.1);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 11, 0, 0, 90, 0, 1.4, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 11, 0, 0, 0, 90, 1.4, true);
         LAST_EFFECT_SET_RATE(agent, 1.2);
     }
     frame(lua_state, 32.0);

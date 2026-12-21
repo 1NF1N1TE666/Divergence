@@ -361,8 +361,6 @@ unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 18.0);
     FT_MOTION_RATE(agent, 1.5);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 20.0);
     FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
@@ -394,8 +392,6 @@ unsafe extern "C" fn game_specialairs_c3(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 18.0);
     FT_MOTION_RATE(agent, 1.5);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 20.0);
     FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
@@ -427,8 +423,6 @@ unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 1.0);
     FT_MOTION_RATE(agent, 0.41379);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 30.0);
     FT_MOTION_RATE(agent, 0.40476);
     if is_excute(agent) {
@@ -443,8 +437,6 @@ unsafe extern "C" fn game_specialairhi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 0.33333);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
         HIT_NODE(agent, Hash40::new("armr"), *HIT_STATUS_XLU);
@@ -452,8 +444,6 @@ unsafe extern "C" fn game_specialairhi_c2(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 7.0);
     FT_MOTION_RATE(agent, 0.2459);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 8.0);
     FT_MOTION_RATE(agent, 0.2459);
     if is_excute(agent) {
@@ -466,12 +456,8 @@ unsafe extern "C" fn game_specialairhi_c2(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 68.0);
     FT_MOTION_RATE(agent, 0.5);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 70.0);
     FT_MOTION_RATE(agent, 1.0);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 94.0);
     FT_MOTION_RATE(agent, 1.0);
 }
@@ -585,8 +571,6 @@ unsafe extern "C" fn game_specialairhi_c3(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 68.0);
     FT_MOTION_RATE(agent, 0.65384);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 94.0);
     FT_MOTION_RATE(agent, 0.65384);
 }
@@ -596,8 +580,6 @@ unsafe extern "C" fn game_speciallwstart_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(agent.lua_state_agent, 1.0);
     FT_MOTION_RATE(agent, 0.625);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 9.0);
     FT_MOTION_RATE(agent, 0.6);
 }
@@ -607,8 +589,6 @@ unsafe extern "C" fn game_speciallwstart_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(agent.lua_state_agent, 1.0);
     FT_MOTION_RATE(agent, 0.375);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 9.0);
     FT_MOTION_RATE(agent, 0.375);
 }
@@ -618,8 +598,6 @@ unsafe extern "C" fn game_speciallwloop_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(agent.lua_state_agent, 1.0);
     FT_MOTION_RATE(agent, 0.75);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 5.0);
     FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
@@ -651,8 +629,6 @@ unsafe extern "C" fn game_speciallwloop_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(agent.lua_state_agent, 1.0);
     FT_MOTION_RATE(agent, 0.75);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 5.0);
     FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
@@ -685,8 +661,6 @@ unsafe extern "C" fn game_speciallwend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 1.31428);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 36.0);
     FT_MOTION_RATE(agent, 1.3);
 }
@@ -695,12 +669,8 @@ unsafe extern "C" fn game_specialairlw_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 0.8);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 16.0);
     FT_MOTION_RATE(agent, 1.0);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 18.0);
     if is_excute(agent) {
         ATTACK(agent, 0, 0, Hash40::new("handr"), 7.0, 85, 100, 20, 0, 4.5, 4.0, 0.0, 2.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_PUNCH);
@@ -724,12 +694,8 @@ unsafe extern "C" fn game_specialairlw_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 0.53333);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 16.0);
     FT_MOTION_RATE(agent, 0.5);
-    if is_excute(agent) {
-    }
     frame(agent.lua_state_agent, 18.0);
     FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
@@ -774,9 +740,6 @@ unsafe extern "C" fn effect_specialn_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("donkey_giantpunch_impact"), Hash40::new("donkey_giantpunch_impact"), Hash40::new("top"), -2, 8, 30, 0, 0, 0, 0.7, true, *EF_FLIP_YZ);
         LAST_EFFECT_SET_RATE(agent, 0.7);
-    }
-    if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_hit_elec"), Hash40::new("arml"), 8, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
@@ -857,9 +820,6 @@ unsafe extern "C" fn effect_specialairn_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 19.0);
     if is_excute(agent) {
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("donkey_giantpunch_impact"), Hash40::new("donkey_giantpunch_impact"), Hash40::new("top"), -2, 6, 33, 0, 0, 0, 1.5, true, *EF_FLIP_YZ);
-    }
-    if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_hit_elec"), Hash40::new("arml"), 8, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
@@ -942,9 +902,6 @@ unsafe extern "C" fn effect_specialnmax_c2(agent: &mut L2CAgentBase) {
         LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("donkey_giantpunch_impact"), Hash40::new("donkey_giantpunch_impact"), Hash40::new("top"), -2, 6, 31, 0, 0, 0, 1.5, true, *EF_FLIP_YZ);
         LAST_EFFECT_SET_COLOR(agent, 1, 0.992, 0.04);
-    }
-    if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_hit_elec"), Hash40::new("arml"), 8, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
@@ -1078,7 +1035,6 @@ unsafe extern "C" fn effect_specialairnmax_c2(agent: &mut L2CAgentBase) {
         COL_NORMAL(agent);
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("donkey_giantpunch_impact"), Hash40::new("donkey_giantpunch_impact"), Hash40::new("top"), -2, 6, 33, 0, 0, 0, 1.5, true, *EF_FLIP_YZ);
         LAST_EFFECT_SET_COLOR(agent, 1, 0.472, 0);
-        EFFECT(agent, Hash40::new("sys_hit_elec"), Hash40::new("arml"), 8, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
         EFFECT_FOLLOW(agent, Hash40::new("sys_damage_elec"), Hash40::new("top"), -3, 6, 25, 0, 0, 0, 2.0, true);
     }
     frame(lua_state, 24.0);

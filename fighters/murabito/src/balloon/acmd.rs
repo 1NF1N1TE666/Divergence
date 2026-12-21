@@ -35,13 +35,10 @@ unsafe extern "C" fn effect_burst_c2(agent: &mut L2CAgentBase) {
         let r = WorkModule::get_float(boma, *WEAPON_MURABITO_BALLOON_INSTANCE_WORK_ID_FLOAT_TEAM_COLOR_R);
         let g = WorkModule::get_float(boma, *WEAPON_MURABITO_BALLOON_INSTANCE_WORK_ID_FLOAT_TEAM_COLOR_G);
         let b = WorkModule::get_float(boma, *WEAPON_MURABITO_BALLOON_INSTANCE_WORK_ID_FLOAT_TEAM_COLOR_B);
-        EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 15, 0, 0, 0, 0, 0.6, 0, 0, 0, 0, 0, 0, true);
         EFFECT(agent, Hash40::new("murabito_balloon_piece"), Hash40::new("top"), 0, 15, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
         LAST_EFFECT_SET_COLOR(agent, r, g, b);
         if super::lead_burst(boma) {
-            EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 15, 0, 0, 0, 0, 2.2, 0, 0, 0, 0, 0, 360, true);
-            EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 15, 0, 0, 0, 45, 1.6, 0, 0, 0, 0, 0, 360, true);
-            LAST_EFFECT_SET_COLOR(agent, 1.0, 0.15, 0.15);
+            EFFECT(agent, Hash40::new("sys_hit_normal_l"), Hash40::new("top"), 0, 15, 0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
         }
     }
     frame(lua_state, 2.0);

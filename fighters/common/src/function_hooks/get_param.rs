@@ -19,6 +19,7 @@ const LANDING_FRAME: u64 = hash40("landing_frame");
 const LANDING_FRAME_LIGHT: u64 = hash40("landing_frame_light");
 const TREAD_RANGE_W: u64 = hash40("tread_range_w");
 const TREAD_RANGE_H: u64 = hash40("tread_range_h");
+const TREAD_FALL_RECOVERY_FRAME: u64 = hash40("tread_fall_recovery_frame");
 const TREAD_JUMP_SPEED_Y: u64 = hash40("tread_jump_speed_y");
 const TREAD_JUMP_SPEED_Y_MUL: u64 = hash40("tread_jump_speed_y_mul");
 const TREAD_MINI_JUMP_SPEED_Y: u64 = hash40("tread_mini_jump_speed_y");
@@ -43,6 +44,7 @@ unsafe fn universal_param(param_type: u64, ret: f32, get: impl Fn(u64) -> f32) -
         DIVE_SPEED_Y => get(AIR_SPEED_Y_STABLE) * 1.6,
         GROUND_BRAKE => ret * 0.5,
         TREAD_JUMP_SPEED_Y_MUL => 1.0,
+        // the short footstool's share of the full one's height, not speed (live_jump_speed)
         TREAD_MINI_JUMP_SPEED_Y_MUL => 0.5,
         // the faster of dash and run is the run, the slower is the dash. foxtrotting (re-dashing, `re_dash_frame`) is
         // control and pivots, running is speed, and the player picks one
@@ -53,13 +55,19 @@ unsafe fn universal_param(param_type: u64, ret: f32, get: impl Fn(u64) -> f32) -
 }
 
 // claude code: the speeds the game works out once, at load, worked out live from the current values. None for any other param
-// - footstool jumps (0x6f23e8): full = jump speed x its mul, short = full x its mul. both muls are 0.5 for everyone, undone here
+// - footstool jumps (0x6f23e8): full = the fighter's jump speed, short = the speed that reaches its mul (universal_param) of the
+//   full one's height. height grows with speed squared, so it's the jump formula below, solved for the scaled height
 // - jumps (0x6f21d0): sqrt(2 x gravity x height) + gravity / 2, for a fighter whose height or gravity a slot, Monado Art
 //   or rand_stats can change
 unsafe fn live_jump_speed(boma: &mut BattleObjectModuleAccessor, param_type: u64) -> Option<f32> {
     let height = match param_type {
         TREAD_JUMP_SPEED_Y => return Some(WorkModule::get_param_float(boma, JUMP_SPEED_Y, 0)),
-        TREAD_MINI_JUMP_SPEED_Y => return Some(WorkModule::get_param_float(boma, TREAD_JUMP_SPEED_Y, 0)),
+        TREAD_MINI_JUMP_SPEED_Y => {
+            let full = WorkModule::get_param_float(boma, TREAD_JUMP_SPEED_Y, 0);
+            let height_mul = WorkModule::get_param_float(boma, TREAD_MINI_JUMP_SPEED_Y_MUL, 0);
+            let half_gravity = WorkModule::get_param_float(boma, hash40("air_accel_y"), 0) * 0.5;
+            return Some((full - half_gravity) * height_mul.sqrt() + half_gravity);
+        },
         JUMP_SPEED_Y => hash40("jump_y"),
         MINI_JUMP_SPEED_Y => hash40("mini_jump_y"),
         JUMP_AERIAL_SPEED_Y => hash40("jump_aerial_y"),
@@ -93,6 +101,10 @@ static FLOAT_SEARCH_CODE: &[u8] = &[
 pub unsafe fn get_param_int_hook_divergence(module_accessor: u64, param_type: u64, param_hash: u64) -> i32 {
     let ret = original!()(module_accessor, param_type, param_hash);
     let boma = &mut *(*((module_accessor as *mut u64).offset(1)) as *mut BattleObjectModuleAccessor);
+    // claude code: an airborne footstooled foe never recovers before landing, on every slot (general_statuses/footstool.rs)
+    if param_hash == 0 && param_type == TREAD_FALL_RECOVERY_FRAME && boma.is_fighter() {
+        return 999999;
+    }
     // claude code: the fighter's own params, on Divergence's slots (src/config)
     if let Some(config::Param::Int(value)) = config::slot_param(boma, param_type, param_hash) {
         return value;

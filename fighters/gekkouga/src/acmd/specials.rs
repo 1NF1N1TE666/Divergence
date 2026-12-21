@@ -33,8 +33,6 @@ unsafe extern "C" fn effect_specialairhi_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("gekkouga_pump_splash"), Hash40::new("rot"), 0, -8, 0, 90, 0, 0, 1, true);
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("rot"), 0, -8, 0, 0, 0, 0, 1.8, 0, 0, 0, 0, 0, 0, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.85, 0.2, 1.0);
     }
     frame(lua_state, 2.0);
     if is_excute(agent) {
@@ -469,7 +467,6 @@ unsafe extern "C" fn effect_specialairsattackb_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 6.0);
     if is_excute(agent) {
-        EFFECT_FLIP_ALPHA(agent, Hash40::new("sys_attack_impact"), Hash40::new("sys_attack_impact"), Hash40::new("top"), -20, 7.5, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 360, false, *EF_FLIP_NONE, 0.8);
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), -3, 0, 0, 0, 180, 0, 0.9, 0, 0, 0, 0, 0, 0, false);
         EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 8.25, -13.5, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 0, true);
         LAST_EFFECT_SET_COLOR(agent, 1.0, 0.8, 0.2);
@@ -609,7 +606,6 @@ unsafe extern "C" fn effect_specialairsattackf_c2(agent: &mut L2CAgentBase) {
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 6, 0, 0, 0, 0, 0, 1.1, 0, 0, 0, 0, 0, 0, false);
         EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 12.5, 14.5, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 0, true);
         LAST_EFFECT_SET_COLOR(agent, 1.0, 0.8, 0.2);
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 12.5, 14.5, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, true);
     }
     frame(lua_state, 7.0);
     if is_excute(agent) {

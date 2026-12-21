@@ -32,6 +32,45 @@ unsafe extern "C" fn game_specialn_orb(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 54.0);
 }
 
+unsafe extern "C" fn effect_specialn_fast(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_h"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 13.0);
+    if sv_animcmd::get_value_float(lua_state, *SO_VAR_FLOAT_LR) < 0.0 {
+        if is_excute(agent) {
+            EFFECT_FOLLOW(agent, Hash40::new("mario_fb_shoot"), Hash40::new("havel"), 0, 0, 0, 0, 45, 0, 1, true);
+        }
+    } else {
+        if is_excute(agent) {
+            EFFECT_FOLLOW(agent, Hash40::new("mario_fb_shoot"), Hash40::new("havel"), 0, 0, 0, 0, -45, 0, 1, true);
+        }
+    }
+    frame(lua_state, 14.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_jump_aerial"), Hash40::new("top"), 0, 6.5, 6, 90, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.15, 0.25);
+    }
+    frame(lua_state, 15.0);
+    if is_excute(agent) {
+        FLASH(agent, 1, 0, 0, 0.353);
+    }
+    frame(lua_state, 17.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+    frame(lua_state, 27.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+    frame(lua_state, 40.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("mario_fb_shoot"), false, false);
+    }
+}
+
 unsafe extern "C" fn effect_specialn_orb(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -47,6 +86,42 @@ unsafe extern "C" fn effect_specialn_orb(agent: &mut L2CAgentBase) {
         if is_excute(agent) {
             EFFECT_FOLLOW(agent, Hash40::new("mario_fb_shoot"), Hash40::new("havel"), 0, 0, 0, 0, -45, 0, 1.5, true);
         }
+    }
+    frame(lua_state, 15.0);
+    if is_excute(agent) {
+        FLASH(agent, 1, 0, 0, 0.353);
+    }
+    frame(lua_state, 17.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+    frame(lua_state, 27.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+    frame(lua_state, 40.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("mario_fb_shoot"), false, false);
+    }
+}
+
+unsafe extern "C" fn effect_specialairn_fast(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 13.0);
+    if sv_animcmd::get_value_float(lua_state, *SO_VAR_FLOAT_LR) < 0.0 {
+        if is_excute(agent) {
+            EFFECT_FOLLOW(agent, Hash40::new("mario_fb_shoot"), Hash40::new("havel"), 0, 0, 0, 0, 45, 0, 1, true);
+        }
+    } else {
+        if is_excute(agent) {
+            EFFECT_FOLLOW(agent, Hash40::new("mario_fb_shoot"), Hash40::new("havel"), 0, 0, 0, 0, -45, 0, 1, true);
+        }
+    }
+    frame(lua_state, 14.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_jump_aerial"), Hash40::new("top"), 0, 6.5, 6, 90, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.15, 0.25);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
@@ -245,8 +320,8 @@ unsafe extern "C" fn effect_specials_shocking(agent: &mut L2CAgentBase) {
         LANDING_EFFECT_FLIP(agent, Hash40::new("sys_whirlwind_r"), Hash40::new("sys_whirlwind_l"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true, *EF_FLIP_NONE);
     }
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 8, 12, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 360, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.9, 0.3, 1.0);
+        EFFECT(agent, Hash40::new("sys_smash_flash_s"), Hash40::new("top"), 0, 6, 10, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_smash_flash_s"), Hash40::new("top"), 0, 9, 14, 0, 0, 0, 1.1, 0, 0, 0, 0, 0, 0, true);
     }
     for _ in 0..3 {
         if is_excute(agent) {
@@ -297,8 +372,8 @@ unsafe extern "C" fn effect_specialairs_shocking(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 13.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 8, 12, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 360, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.9, 0.3, 1.0);
+        EFFECT(agent, Hash40::new("sys_smash_flash_s"), Hash40::new("top"), 0, 6, 10, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_smash_flash_s"), Hash40::new("top"), 0, 9, 14, 0, 0, 0, 1.1, 0, 0, 0, 0, 0, 0, true);
     }
     for _ in 0..3 {
         if is_excute(agent) {
@@ -733,8 +808,8 @@ unsafe extern "C" fn expression_speciallwheavy_pressure(agent: &mut L2CAgentBase
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_specialn", 2 => game_specialn_fast, 3 => game_specialn_orb);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairn", 2 => game_specialn_fast, 3 => game_specialn_orb);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialn", 3 => effect_specialn_orb);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairn", 3 => effect_specialairn_orb);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialn", 2 => effect_specialn_fast, 3 => effect_specialn_orb);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairn", 2 => effect_specialairn_fast, 3 => effect_specialairn_orb);
     config::custom_acmd!(agent, Special::Neutral, "expression_specialn", 3 => expression_specialn_orb);
     config::custom_acmd!(agent, Special::Neutral, "expression_specialairn", 3 => expression_specialn_orb);
     config::custom_acmd!(agent, Special::Side, "game_specials", 2 => game_specials_shocking, 3 => game_specials_gust);

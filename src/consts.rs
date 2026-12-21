@@ -122,7 +122,6 @@ pub mod vars {
             pub const PLAT_CANCEL_LAND: i32 = 0x0070; // platform cancel landing this frame: any landing request becomes LANDING_LIGHT
             pub const IS_BACKDASH: i32 = 0x0071; // claude code: this DASH is a backdash: letting go on its first frame is a late pivot
 
-            pub const FOOTSTOOLED: i32 = 0x0072; // claude code: this FALL_SPECIAL or LANDING_FALL_SPECIAL came from a footstool: the fall stays, the landing has its own length (general_statuses/footstool.rs)
             // claude code: float mode (fighters/common/src/modes)
             pub const FLOAT_ON: i32 = 0x0073; // floating now: gravity is off
             pub const FLOAT_USED: i32 = 0x0074; // this airtime's float is spent; landing gives it back

@@ -70,7 +70,7 @@ unsafe extern "C" fn effect_speciallwattack_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 5.0);
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, -5, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 8.0);
@@ -81,12 +81,12 @@ unsafe extern "C" fn effect_speciallwattack_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 9.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 13.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 14.0);
@@ -99,12 +99,12 @@ unsafe extern "C" fn effect_speciallwattack_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 17.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 21.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 23.0);
@@ -185,7 +185,7 @@ unsafe extern "C" fn effect_specialairlwattack_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 5.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 7.0);
@@ -194,18 +194,18 @@ unsafe extern "C" fn effect_specialairlwattack_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 9.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 13.0);
     if is_excute(agent) {
         AFTER_IMAGE_OFF(agent, 4);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 17.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 19.0);
@@ -316,12 +316,12 @@ unsafe extern "C" fn effect_speciallwf_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 17.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 21.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 23.0);
@@ -338,12 +338,12 @@ unsafe extern "C" fn effect_speciallwf_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 25.0);
     if is_excute(agent) {
         FOOT_EFFECT(agent, Hash40::new("sys_turn_smoke"), Hash40::new("top"), 6.5, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 29.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 31.0);
@@ -352,18 +352,18 @@ unsafe extern "C" fn effect_speciallwf_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 33.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 37.0);
     if is_excute(agent) {
         AFTER_IMAGE_OFF(agent, 4);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 41.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 8, 0, 0, 180, 0, 1, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.85, 1);
     }
     frame(lua_state, 42.0);

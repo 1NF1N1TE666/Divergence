@@ -42,11 +42,7 @@ pub unsafe extern "C" fn no_special_fall(fighter: &mut L2CFighterCommon) {
         VarModule::set_int(fighter.battle_object, vars::common::instance::LAST_SPECIAL_KIND, status_kind);
     }
 
-    if status_kind != *FIGHTER_STATUS_KIND_FALL_SPECIAL {
-        VarModule::off_flag(fighter.battle_object, vars::common::instance::FOOTSTOOLED);
-    }
-    // a footstool's special fall is the one that stays (general_statuses/footstool.rs)
-    else if !general_statuses::footstool::is_footstool_fall(fighter.boma()) {
+    if status_kind == *FIGHTER_STATUS_KIND_FALL_SPECIAL {
         lock_last_special(fighter.boma());
         fighter.change_status_req(*FIGHTER_STATUS_KIND_FALL, false);
         return;

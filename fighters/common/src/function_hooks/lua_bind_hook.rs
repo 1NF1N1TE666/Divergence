@@ -170,10 +170,8 @@ unsafe fn init_settings_hook(boma: &mut BattleObjectModuleAccessor, mut situatio
     general_statuses::slide_off::note_edge_stop(boma, asked_correct);
     // claude code: after the reset above, which clears the last status's flags
     kinetic_type = general_statuses::air_specials::free_fall_kinetic(boma, kinetic_type);
-    // claude code: special fall drifts like a normal fall
-    if boma.is_fighter() && boma.is_status(*FIGHTER_STATUS_KIND_FALL_SPECIAL) {
-        kinetic_type = *FIGHTER_KINETIC_TYPE_FALL;
-    }
+    // claude code: a footstooled foe drifts like a normal fall
+    kinetic_type = general_statuses::footstool::free_drift_kinetic(boma, kinetic_type);
 
     original!()(boma, situation, kinetic_type, ground_correct_kind, ground_cliff_check_kind, jostle, keep_flag, keep_int, keep_float, arg10)
 }

@@ -203,17 +203,9 @@ unsafe extern "C" fn effect_speciallw_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         WorkModule::on_flag(boma, *WEAPON_ROSETTA_TICO_INSTANCE_WORK_ID_FLAG_TOGGLE_TWINKLE_EFFECT);
     }
-    frame(lua_state, 6.0);
-    if is_excute(agent) {
-        EFFECT(agent, Hash40::new("rosetta_tico_impact_light"), Hash40::new("trans"), 0, 4, 2, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
-    }
     frame(lua_state, 36.0);
     if is_excute(agent) {
         WorkModule::on_flag(boma, *WEAPON_ROSETTA_TICO_INSTANCE_WORK_ID_FLAG_TOGGLE_TWINKLE_EFFECT);
-    }
-    frame(lua_state, 37.0);
-    if is_excute(agent) {
-        EFFECT(agent, Hash40::new("rosetta_tico_impact_light"), Hash40::new("trans"), 0, 4, 2, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
     }
 }
 

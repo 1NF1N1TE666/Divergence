@@ -78,7 +78,6 @@ pub const WALL_JUMP_MAX: i32 = 3;
 pub unsafe fn try_wall_jump(fighter: &mut L2CFighterCommon) -> bool {
     if fighter.global_table[SITUATION_KIND].get_i32() != *SITUATION_KIND_AIR
     || fighter.is_status(*FIGHTER_STATUS_KIND_WALL_JUMP)
-    || footstool::is_footstool_fall(fighter.boma())
     || fighter.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_WALL_JUMP_COUNT) >= WALL_JUMP_MAX
     || fighter.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_DISABLE_WALL_JUMP_FRAME) > 0 {
         return false;

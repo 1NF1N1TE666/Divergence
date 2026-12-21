@@ -25,7 +25,7 @@ unsafe extern "C" fn effect_burst_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("yoshi_tamagonage"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.91, 0, 0, 0, 0, 0, 0, true);
-        EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.79, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_hit_normal_l"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
     }
     frame(lua_state, 1.0);
     if is_excute(agent) {
