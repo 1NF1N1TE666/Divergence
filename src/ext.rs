@@ -39,6 +39,50 @@ pub trait Vec3Ext {
         Self: Sized;
 }
 
+// claude code: room for a Vector2f the game writes. the game's is 16 bytes (it moves them in whole SIMD
+// registers), smash's binding only 8, so a plain Vector2f lets the write run over whatever sits next to it on the
+// stack, a return address included (wall jumps crashed on it)
+#[repr(C, align(16))]
+struct WideVector2f([f32; 4]);
+
+impl WideVector2f {
+    fn new(vector: &Vector2f) -> Self {
+        Self([vector.x, vector.y, 0.0, 0.0])
+    }
+
+    fn as_ptr(&mut self) -> *mut Vector2f {
+        self.0.as_mut_ptr() as *mut Vector2f
+    }
+
+    fn get(&self) -> Vector2f {
+        Vector2f { x: self.0[0], y: self.0[1] }
+    }
+}
+
+// where a ray first meets the stage or a platform, and that surface's normal
+pub unsafe fn ray_hit(boma: *mut BattleObjectModuleAccessor, start: &Vector2f, ray: &Vector2f) -> Option<(Vector2f, Vector2f)> {
+    let mut start = WideVector2f::new(start);
+    let mut ray = WideVector2f::new(ray);
+    let mut pos = WideVector2f([0.0; 4]);
+    let mut normal = WideVector2f([0.0; 4]);
+    if GroundModule::ray_check_hit_pos_normal(boma, start.as_ptr(), ray.as_ptr(), pos.as_ptr(), normal.as_ptr(), true) & 1 == 0 {
+        return None;
+    }
+    Some((pos.get(), normal.get()))
+}
+
+// where a line from one point to another meets the stage, platforms counted or not
+pub unsafe fn line_hit(boma: *mut BattleObjectModuleAccessor, from: &Vector2f, to: &Vector2f, platforms: bool) -> Option<Vector2f> {
+    let mut from = WideVector2f::new(from);
+    let mut to = WideVector2f::new(to);
+    let mut offset = WideVector2f([0.0; 4]);
+    let mut pos = WideVector2f([0.0; 4]);
+    if GroundModule::line_segment_check(boma, from.as_ptr(), to.as_ptr(), offset.as_ptr(), pos.as_ptr(), platforms).is_null() {
+        return None;
+    }
+    Some(pos.get())
+}
+
 impl Vec2Ext for Vector2f {
     fn new(x: f32, y: f32) -> Self {
         Self { x, y }

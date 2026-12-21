@@ -48,44 +48,34 @@ const COLUMN: &str = "palutena_heaven_light";
 // the light boxes' rehit, read by acmd/specials.rs game_specialn3
 pub const REHIT: i32 = 5;
 
-#[derive(Clone, Copy, PartialEq)]
-enum Phase { Start, Hold, End }
-
-#[derive(Clone, Copy)]
-struct Light { phase: Phase, timer: i32 }
-
-static mut LIGHTS: [Light; 8] = [Light { phase: Phase::Start, timer: 0 }; 8];
-
-// this fighter's Heavenly Light state
-unsafe fn light(boma: *mut BattleObjectModuleAccessor) -> &'static mut Light {
-    &mut LIGHTS[WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID).clamp(0, 7) as usize]
-}
+// the move's phases
+const PHASE_START: i32 = 0;
+const PHASE_HOLD: i32 = 1;
+const PHASE_END: i32 = 2;
 
 // the phase's motion and ground handling for the situation. inherit: keep the frame (landing or walking off
 // mid-move)
 unsafe fn set_motion(fighter: &mut L2CFighterCommon, inherit: bool) {
     let boma = fighter.module_accessor;
-    let ground = fighter.global_table[SITUATION_KIND] == SITUATION_KIND_GROUND;
-    let phase = light(boma).phase;
-    let motion = match (phase, ground) {
-        (Phase::Start, true) => "special_n3_start",
-        (Phase::Hold, true) => "special_n3",
-        (Phase::End, true) => "special_n3_end",
-        (Phase::Start, false) => "special_air_n3_start",
-        (Phase::Hold, false) => "special_air_n3",
-        (Phase::End, false) => "special_air_n3_end"
+    let ground = grounded(fighter);
+    let motion = match (phase(fighter), ground) {
+        (PHASE_START, true) => "special_n3_start",
+        (PHASE_HOLD, true) => "special_n3",
+        (PHASE_END, true) => "special_n3_end",
+        (PHASE_START, false) => "special_air_n3_start",
+        (PHASE_HOLD, false) => "special_air_n3",
+        _ => "special_air_n3_end"
     };
     GroundModule::correct(boma, GroundCorrectKind(if ground {*GROUND_CORRECT_KIND_GROUND_CLIFF_STOP_ATTACK} else {*GROUND_CORRECT_KIND_AIR}));
     if inherit {
         KineticModule::change_kinetic(boma, if ground {*FIGHTER_KINETIC_TYPE_GROUND_STOP} else {*FIGHTER_KINETIC_TYPE_AIR_STOP});
-        MotionModule::change_motion_inherit_frame(boma, Hash40::new(motion), -1.0, 1.0, 0.0, false, false);
-    } else {
-        MotionModule::change_motion(boma, Hash40::new(motion), 0.0, 1.0, false, 0.0, false, false);
     }
+    play_motion(boma, motion, 1.0, inherit);
 }
 
 // light off: column and wand effects gone
 unsafe fn light_off(fighter: &mut L2CFighterCommon) {
+    VarModule::off_flag(fighter.battle_object, vars::palutena::instance::HEAVENLY_LIGHT_COLUMN);
     for effect in [COLUMN, "palutena_wand_light1", "palutena_backlight", "palutena_backlight2"] {
         macros::EFFECT_OFF_KIND(fighter, Hash40::new(effect), false, false);
     }
@@ -94,7 +84,7 @@ unsafe fn light_off(fighter: &mut L2CFighterCommon) {
 // status main: start phase, then the loop
 unsafe extern "C" fn heavenly_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
-    *light(boma) = Light { phase: Phase::Start, timer: 0 };
+    set_phase(fighter, PHASE_START);
     set_motion(fighter, false);
     ItemModule::set_have_item_visibility(boma, false, 0);
     macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_wand_light1"), Hash40::new("stick"), 0, 8.65, 0, 0, 0, 0, 1, true);
@@ -104,29 +94,27 @@ unsafe extern "C" fn heavenly_main(fighter: &mut L2CFighterCommon) -> L2CValue {
 // status main loop: start, hold with the column, end
 unsafe extern "C" fn heavenly_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
-    let light = light(boma);
-    if light.phase == Phase::End && MotionModule::is_end(boma) {
-        let next = if fighter.global_table[SITUATION_KIND] == SITUATION_KIND_GROUND {FIGHTER_STATUS_KIND_WAIT} else {FIGHTER_STATUS_KIND_FALL};
-        fighter.change_status(next.into(), false.into());
+    if phase(fighter) == PHASE_END && MotionModule::is_end(boma) {
+        wait_or_fall(fighter);
         return 0.into();
     }
-    if !StatusModule::is_changing(boma) && StatusModule::situation_kind(boma) != StatusModule::prev_situation_kind(boma) {
+    if is_situation_changed(boma) {
         set_motion(fighter, true);
     }
-    light.timer += 1;
-    let t = light.timer;
-    match light.phase {
-        Phase::Start => {
+    let t = count_frame(fighter);
+    match phase(fighter) {
+        PHASE_START => {
             if t == 12 {
                 macros::EFFECT_FOLLOW_ALPHA(fighter, Hash40::new("palutena_backlight"), Hash40::new("top"), 1, 22, -3, 0, 50, 0, 1, true, 0.6);
             }
             if t >= START {
-                *light = Light { phase: Phase::Hold, timer: 0 };
+                set_phase(fighter, PHASE_HOLD);
                 set_motion(fighter, false);
             }
         }
-        Phase::Hold => {
+        PHASE_HOLD => {
             if t == 1 {
+                VarModule::on_flag(fighter.battle_object, vars::palutena::instance::HEAVENLY_LIGHT_COLUMN);
                 macros::EFFECT_FOLLOW(fighter, Hash40::new(COLUMN), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, true);
                 macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_wand_light1"), Hash40::new("stick"), 0, 8.65, 0, 0, 0, 0, 1, true);
                 macros::PLAY_STATUS(fighter, Hash40::new("se_palutena_special_n3_hold"));
@@ -139,14 +127,14 @@ unsafe extern "C" fn heavenly_main_loop(fighter: &mut L2CFighterCommon) -> L2CVa
             }
             let held = ControlModule::check_button_on(boma, *CONTROL_PAD_BUTTON_SPECIAL);
             if t >= HOLD_MAX || (t >= HOLD_MIN && !held) {
-                *light = Light { phase: Phase::End, timer: 0 };
+                set_phase(fighter, PHASE_END);
                 set_motion(fighter, false);
                 light_off(fighter);
                 macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_appeal_twinkle"), Hash40::new("top"), 0, 12, 0, 0, 0, 0, 1, true);
                 SoundModule::stop_status_se(boma);
             }
         }
-        Phase::End => {
+        _ => {
             if t == 20 {
                 macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_appeal_twinkle"), false, false);
             }
@@ -158,7 +146,8 @@ unsafe extern "C" fn heavenly_main_loop(fighter: &mut L2CFighterCommon) -> L2CVa
 // opff: the looping column goes when the status ends without the end phase (hit, grabbed, ledge)
 pub unsafe extern "C" fn column_off(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
-    if StatusModule::status_kind(boma) != *FIGHTER_STATUS_KIND_SPECIAL_N {
+    if VarModule::is_flag(fighter.battle_object, vars::palutena::instance::HEAVENLY_LIGHT_COLUMN) && StatusModule::status_kind(boma) != *FIGHTER_STATUS_KIND_SPECIAL_N {
+        VarModule::off_flag(fighter.battle_object, vars::palutena::instance::HEAVENLY_LIGHT_COLUMN);
         EffectModule::kill_kind(boma, Hash40::new(COLUMN), false, false);
     }
 }

@@ -10,8 +10,7 @@ pub const ATTACK: u8 = 4;
 pub const SPECIAL: u8 = 8;
 pub const BUTTONS: [u8; 4] = [GUARD, JUMP, ATTACK, SPECIAL];
 
-// every motion, in numpad digits (6 = forward), with its steps. 5 is the stick let go between two taps.
-// later ones win a tie, so the shoryus come after the quarter circles
+// every motion, in numpad digits (6 = forward), with its steps. 5 is the stick let go between two taps
 const MOTIONS: [(&str, &[u8]); 13] = [
     ("22", &[2, 5, 2]),
     ("44", &[4, 5, 4]),
@@ -84,11 +83,6 @@ impl ModeInput {
     // true when the input starts with a motion
     pub fn has_motion(&self) -> bool {
         self.motion.is_some()
-    }
-
-    // how specific the input is, for two that match at once: the longer motion, then more buttons
-    pub fn rank(&self) -> (usize, u32, Option<usize>) {
-        (self.motion.map_or(0, |motion| MOTIONS[motion].0.len()), self.buttons.count_ones(), self.motion)
     }
 
     // true when the stick just finished the motion, or there is none. `at` gives the stick's entry

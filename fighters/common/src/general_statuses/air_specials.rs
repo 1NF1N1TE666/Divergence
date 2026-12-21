@@ -36,7 +36,7 @@ unsafe fn is_command_special(boma: &mut BattleObjectModuleAccessor, status_kind:
 
 // claude code: the opening of a special: the generic statuses and the own status one hands over to on its first frame
 unsafe fn is_special_opening(boma: &mut BattleObjectModuleAccessor, status_kind: i32) -> bool {
-    function_hooks::lua_bind_hook::special_used_flag(status_kind).is_some()
+    general_statuses::special_lock::special_used_flag(status_kind).is_some()
         || (status_kind >= *FIGHTER_STATUS_KIND_SPECIAL_N
             && status_kind == VarModule::get_int(boma.object(), vars::common::instance::SPECIAL_SPLIT_KIND))
 }
@@ -158,96 +158,35 @@ pub unsafe extern "C" fn special_fastfall(fighter: &mut L2CFighterCommon) {
 }
 
 // claude code: the script calls that edit a fighter's movement, each one reported to own_movement first
-#[skyline::hook(replace = app::sv_kinetic_energy::set_speed)]
-unsafe fn special_movement_set_speed(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
+macro_rules! script_movement_hooks {
+    ($($hook:ident => $call:ident),+) => {$(
+        #[skyline::hook(replace = app::sv_kinetic_energy::$call)]
+        unsafe fn $hook(lua_state: u64) {
+            own_movement(sv_system::battle_object_module_accessor(lua_state));
+            original!()(lua_state)
+        }
+    )+};
 }
 
-#[skyline::hook(replace = app::sv_kinetic_energy::add_speed)]
-unsafe fn special_movement_add_speed(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
-}
+script_movement_hooks!(
+    special_movement_set_speed => set_speed,
+    special_movement_add_speed => add_speed,
+    special_movement_mul_speed => mul_speed,
+    special_movement_clear_speed => clear_speed,
+    special_movement_set_accel => set_accel,
+    special_movement_mul_accel => mul_accel,
+    special_movement_set_brake => set_brake,
+    special_movement_set_stable_speed => set_stable_speed,
+    special_movement_set_limit_speed => set_limit_speed,
+    special_movement_reset_energy => reset_energy,
+    special_movement_controller_set_accel_x_add => controller_set_accel_x_add,
+    special_movement_controller_set_accel_x_mul => controller_set_accel_x_mul,
+    special_movement_enable => enable,
+    special_movement_unable => unable,
+    special_movement_suspend => suspend
+);
 
-#[skyline::hook(replace = app::sv_kinetic_energy::mul_speed)]
-unsafe fn special_movement_mul_speed(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
-}
-
-#[skyline::hook(replace = app::sv_kinetic_energy::clear_speed)]
-unsafe fn special_movement_clear_speed(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
-}
-
-#[skyline::hook(replace = app::sv_kinetic_energy::set_accel)]
-unsafe fn special_movement_set_accel(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
-}
-
-#[skyline::hook(replace = app::sv_kinetic_energy::mul_accel)]
-unsafe fn special_movement_mul_accel(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
-}
-
-#[skyline::hook(replace = app::sv_kinetic_energy::set_brake)]
-unsafe fn special_movement_set_brake(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
-}
-
-#[skyline::hook(replace = app::sv_kinetic_energy::set_stable_speed)]
-unsafe fn special_movement_set_stable_speed(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
-}
-
-#[skyline::hook(replace = app::sv_kinetic_energy::set_limit_speed)]
-unsafe fn special_movement_set_limit_speed(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
-}
-
-#[skyline::hook(replace = app::sv_kinetic_energy::reset_energy)]
-unsafe fn special_movement_reset_energy(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
-}
-
-#[skyline::hook(replace = app::sv_kinetic_energy::controller_set_accel_x_add)]
-unsafe fn special_movement_controller_set_accel_x_add(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
-}
-
-#[skyline::hook(replace = app::sv_kinetic_energy::controller_set_accel_x_mul)]
-unsafe fn special_movement_controller_set_accel_x_mul(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
-}
-
-#[skyline::hook(replace = app::sv_kinetic_energy::enable)]
-unsafe fn special_movement_enable(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
-}
-
-#[skyline::hook(replace = app::sv_kinetic_energy::unable)]
-unsafe fn special_movement_unable(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
-}
-
-#[skyline::hook(replace = app::sv_kinetic_energy::suspend)]
-unsafe fn special_movement_suspend(lua_state: u64) {
-    own_movement(sv_system::battle_object_module_accessor(lua_state));
-    original!()(lua_state)
-}
-
+// the same for the module calls
 #[skyline::hook(replace = KineticModule::add_speed)]
 unsafe fn special_movement_module_add_speed(boma: *mut BattleObjectModuleAccessor, speed: *const Vector3f) -> u64 {
     own_movement(boma);

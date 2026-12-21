@@ -32,7 +32,6 @@ pub fn install() {
     opff::install();
     general_statuses::install();
     function_hooks::install();
-    divergent_variants::install();
     mode_inputs::install();
     modes::install();
 }

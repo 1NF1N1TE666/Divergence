@@ -1,3 +1,4 @@
+// knockdowns: no getups, a fighter lies for the hitstun they have left and then acts
 use super::*;
 
 // claude code: no getup mixups. a fighter knocked down lies there with every getup option (stand,

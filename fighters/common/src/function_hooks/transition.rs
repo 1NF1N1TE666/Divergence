@@ -4,8 +4,10 @@ use super::*;
 // transition term check: switches off ledge and dodge transitions for every fighter
 #[skyline::hook(replace = WorkModule::is_enable_transition_term)]
 unsafe fn is_enable_transition_term_hook(boma: &mut BattleObjectModuleAccessor, flag: i32) -> bool {
-    if boma.is_fighter()
-    && [
+    if !boma.is_fighter() {
+        return original!()(boma, flag);
+    }
+    if [
         *FIGHTER_STATUS_TRANSITION_TERM_ID_CLIFF_CATCH,
         *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_CLIFF_ATTACK,
         *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_CLIFF_ESCAPE,
@@ -33,8 +35,7 @@ unsafe fn is_enable_transition_term_hook(boma: &mut BattleObjectModuleAccessor, 
         return false;
     }
     // claude code: a broken shield is gone until respawn (general_statuses/shield.rs)
-    if boma.is_fighter()
-    && [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_GUARD_ON, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_GUARD].contains(&flag)
+    if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_GUARD_ON, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_GUARD].contains(&flag)
     && general_statuses::shield::is_shield_broken(boma) {
         return false;
     }
@@ -43,7 +44,7 @@ unsafe fn is_enable_transition_term_hook(boma: &mut BattleObjectModuleAccessor, 
         return false;
     }
     // claude code: specials locked this airtime (universal no special fall)
-    if boma.is_fighter() && lua_bind_hook::is_special_term_locked(boma, flag) {
+    if general_statuses::special_lock::is_special_term_locked(boma, flag) {
         return false;
     }
     // claude code: a special a wall jump gave back (general_statuses/walljump.rs)

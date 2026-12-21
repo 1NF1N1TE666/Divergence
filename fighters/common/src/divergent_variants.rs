@@ -2,7 +2,7 @@
 // carrying another fighter's sword gimmick, while the base fighter stays as it is. Dionysus falls back to
 // the base's files for anything a variant doesn't ship, so its romfs (romfs/fighter/<name>/) only holds
 // what it changes. without Dionysus installed, registration fails quietly and no variant exists. a player
-// can turn any variant off in config.toml ([variants], src/config.rs): it's then never registered, so it
+// can turn any variant off in config.toml ([variants], src/config): it's then never registered, so it
 // never reaches the select screen or takes up a fighter slot
 //
 // a variant is its own fighter folder (fighters/<base>_<donor>, behind a feature of the same name), laid
@@ -54,7 +54,13 @@ pub fn register(variant: &'static Fighter, manifest: Manifest, rewrite: Option<R
         }
     }
     if let Some(rewrite) = rewrite {
-        unsafe { VARIANTS.push((variant, rewrite)); }
+        unsafe {
+            // the command hooks only go in once a variant needs them
+            if VARIANTS.is_empty() {
+                install_command_hooks();
+            }
+            VARIANTS.push((variant, rewrite));
+        }
     }
 }
 
@@ -118,8 +124,8 @@ unsafe fn divergence_play_se(lua_state: u64) {
     original!()(lua_state);
 }
 
-// installs this file's hooks
-pub fn install() {
+// hooks the commands above, for the first variant that rewrites any
+fn install_command_hooks() {
     skyline::install_hooks!(
         divergence_after_image4_on,
         divergence_effect_follow,

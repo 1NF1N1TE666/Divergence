@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <struct>
+  <float hash="stick_clamp_max">110</float>
   <int hash="just_shield_hitstop_frame_add">0</int>
   <int hash="just_shield_hitstop_frame_max">999999</int>
   <float hash="just_shield_reflect_attack_mul">1</float>

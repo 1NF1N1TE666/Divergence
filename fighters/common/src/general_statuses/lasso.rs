@@ -13,7 +13,7 @@ use super::*;
 use smash_rs::cpp::simd::Vector4;
 
 // degrees off upright (Byleth's wall_angle_max is 69; this is 45). wall jumps share it
-// (general_statuses::slanted_wall_jump)
+// (general_statuses::face_wall)
 pub const WALL_ANGLE_MAX: f32 = 45.0;
 
 // how far a tether looks for a wall, from its ledge box (cliff_hang_data in the fighter's vl.prc): forward,
@@ -103,6 +103,15 @@ unsafe fn wall_pos(boma: &mut BattleObjectModuleAccessor) -> *const [f32; 4] {
     &WALL_POS[entry]
 }
 
+// where a ray meets a wall that faces it and is at most WALL_ANGLE_MAX off upright. wall jumps look with it too
+// (general_statuses::face_wall)
+pub unsafe fn wall_hit(boma: *mut BattleObjectModuleAccessor, start: &Vector2f, ray: &Vector2f) -> Option<Vector2f> {
+    let (pos, normal) = ray_hit(boma, start, ray)?;
+    let is_wall = normal.x * ray.x < 0.0
+        && normal.y.atan2(normal.x.abs()).to_degrees().abs() < WALL_ANGLE_MAX;
+    if is_wall { Some(pos) } else { None }
+}
+
 // looks for a wall within reach: level first (or the box's height nearest level), then up and down to the
 // corners of the ledge box. gives the spot and the side it's on (1 = right)
 unsafe fn find_wall(boma: &mut BattleObjectModuleAccessor, reach: &Reach) -> Option<(Vector2f, f32)> {
@@ -117,12 +126,8 @@ unsafe fn find_wall(boma: &mut BattleObjectModuleAccessor, reach: &Reach) -> Opt
     };
     for y in [0.0f32.clamp(reach.down, reach.up), reach.up, reach.down] {
         let ray = Vector2f::new(reach.forward.abs() * side * scale, y * scale);
-        let pos = &mut Vector2f::zero();
-        let normal = &mut Vector2f::zero();
-        if GroundModule::ray_check_hit_pos_normal(boma, &start, &ray, pos, normal, true) & 1 != 0
-        && normal.x * side < 0.0
-        && normal.y.atan2(normal.x.abs()).to_degrees().abs() < WALL_ANGLE_MAX {
-            return Some((Vector2f::new(pos.x, pos.y), side));
+        if let Some(pos) = wall_hit(boma, &start, &ray) {
+            return Some((pos, side));
         }
     }
     None

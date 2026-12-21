@@ -1,48 +1,39 @@
-// super jumps: the shield button pressed during (or just before) the jump squat, and the press tracker behind them
+// super jumps: a down flick during (or just before) the jump squat, and the flick tracker behind them
 use super::*;
 
-// a press nothing can use anymore
+// a flick nothing can use anymore
 const SPENT: i32 = 0xFF;
 
-// claude code: frames since the last shield press. the grab button is left out, it can report a shield press too.
-// runs every frame from sys_line_system_control_fighter (opff.rs)
-pub unsafe fn shield_press_counter(fighter: &mut L2CFighterCommon) {
-    if fighter.boma().is_button_trigger(Buttons::Guard | Buttons::GuardHold)
-    && !fighter.boma().is_button_on(Buttons::Catch) {
-        VarModule::set_int(fighter.battle_object, vars::common::instance::SHIELD_PRESS_FRAME, 0);
-    } else if VarModule::get_int(fighter.battle_object, vars::common::instance::SHIELD_PRESS_FRAME) < SPENT {
-        VarModule::inc_int(fighter.battle_object, vars::common::instance::SHIELD_PRESS_FRAME);
+// claude code: frames since the last grounded down flick, read like a fast fall (common `dive_cont_value` and
+// `dive_flick_frame_value`). runs every frame from sys_line_system_control_fighter (opff.rs), after the flick counters
+pub unsafe fn down_flick_counter(fighter: &mut L2CFighterCommon) {
+    let dive_cont_value = fighter.get_param_float("common", "dive_cont_value");
+    if fighter.is_situation(*SITUATION_KIND_GROUND)
+    && fighter.left_stick_y() <= dive_cont_value
+    && fighter.prev_left_stick_y() > dive_cont_value
+    && VarModule::get_int(fighter.battle_object, vars::common::instance::LEFT_STICK_FLICK_Y) < fighter.get_param_int("common", "dive_flick_frame_value") {
+        VarModule::set_int(fighter.battle_object, vars::common::instance::DOWN_FLICK_FRAME, 0);
+    } else if VarModule::get_int(fighter.battle_object, vars::common::instance::DOWN_FLICK_FRAME) < SPENT {
+        VarModule::inc_int(fighter.battle_object, vars::common::instance::DOWN_FLICK_FRAME);
     }
 }
 
-// claude code: true = shield was pressed in the last `window` frames and nothing has used the press yet
-unsafe fn is_shield_pressed(fighter: &mut L2CFighterCommon, window: i32) -> bool {
-    VarModule::get_int(fighter.battle_object, vars::common::instance::SHIELD_PRESS_FRAME) < window
+// claude code: uses the flick up, so it can't give a second super jump or a platform cancel (opff.rs) as the jump rises
+unsafe fn spend_down_flick(fighter: &mut L2CFighterCommon) {
+    VarModule::set_int(fighter.battle_object, vars::common::instance::DOWN_FLICK_FRAME, SPENT);
+    VarModule::set_int(fighter.battle_object, vars::common::instance::LEFT_STICK_FLICK_Y, u8::MAX as i32 - 1);
 }
 
-// claude code: uses the press up, so one press can't give two super jumps
-unsafe fn spend_shield_press(fighter: &mut L2CFighterCommon) {
-    VarModule::set_int(fighter.battle_object, vars::common::instance::SHIELD_PRESS_FRAME, SPENT);
-}
-
-// claude code: super jump input: shield pressed during JUMP_SQUAT, or up to the input buffer (common `precede`) before
-// it. out of shield only a new press during the jump squat counts, since the one before it was the shield itself
+// claude code: super jump input: down flick during JUMP_SQUAT, or up to the input buffer (common `precede`) before it
 unsafe fn is_super_jump_input(fighter: &mut L2CFighterCommon) -> bool {
     let boma = fighter.module_accessor;
     if !fighter.is_status(*FIGHTER_STATUS_KIND_JUMP)
     || StatusModule::prev_status_kind(boma, 0) != *FIGHTER_STATUS_KIND_JUMP_SQUAT {
         return false;
     }
-    let mut window = WorkModule::get_param_int(boma, hash40("jump_squat_frame"), 0) + 1;
-    if ![
-        *FIGHTER_STATUS_KIND_GUARD_ON,
-        *FIGHTER_STATUS_KIND_GUARD,
-        *FIGHTER_STATUS_KIND_GUARD_OFF,
-        *FIGHTER_STATUS_KIND_GUARD_DAMAGE
-    ].contains(&StatusModule::prev_status_kind(boma, 1)) {
-        window += fighter.get_param_int("common", "precede");
-    }
-    is_shield_pressed(fighter, window)
+    let window = WorkModule::get_param_int(boma, hash40("jump_squat_frame"), 0) + 1
+        + fighter.get_param_int("common", "precede");
+    VarModule::get_int(fighter.battle_object, vars::common::instance::DOWN_FLICK_FRAME) < window
 }
 
 // claude code: super jumps, set on the launch speeds as JUMP starts. full hop: twice the height, half the distance.
@@ -54,7 +45,7 @@ unsafe fn status_Jump_sub_hook(fighter: &mut L2CFighterCommon, arg1: L2CValue, a
     if !is_super_jump_input(fighter) {
         return ret;
     }
-    spend_shield_press(fighter);
+    spend_down_flick(fighter);
     VarModule::on_flag(fighter.battle_object, vars::common::status::SUPER_JUMP);
     let (height, distance): (f32, f32) = if fighter.is_flag(*FIGHTER_STATUS_WORK_ID_FLAG_RESERVE_JUMP_MINI) {
         (0.5, 2.0)

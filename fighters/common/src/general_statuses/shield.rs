@@ -35,7 +35,7 @@ pub unsafe fn close_parry_window(boma: &mut BattleObjectModuleAccessor) {
     VarModule::set_int(boma.object(), vars::common::instance::PARRY_WINDOW_FRAME, 0);
 }
 
-// claude code: counts down the parry window (general_statuses/shield.rs) and closes it at 0, or
+// claude code: counts down the parry window and closes it at 0, or
 // right away once the fighter leaves the shield statuses (a landed parry, jumping out, etc.)
 pub unsafe extern "C" fn parry_window(fighter: &mut L2CFighterCommon) {
     let frame = VarModule::get_int(fighter.battle_object, vars::common::instance::PARRY_WINDOW_FRAME);
@@ -47,7 +47,7 @@ pub unsafe extern "C" fn parry_window(fighter: &mut L2CFighterCommon) {
         *FIGHTER_STATUS_KIND_GUARD, 
         *FIGHTER_STATUS_KIND_GUARD_OFF
     ]) {
-        general_statuses::shield::close_parry_window(fighter.boma());
+        close_parry_window(fighter.boma());
     } else {
         VarModule::dec_int(fighter.battle_object, vars::common::instance::PARRY_WINDOW_FRAME);
     }
@@ -167,11 +167,10 @@ unsafe fn shield_breaker(fighter: &mut L2CFighterCommon) -> Option<u32> {
 // claude code: makes every hitbox the attacker has out over fresh: the same data under the same id and
 // group, with an empty hit log, so it can hit everything again, the defender included. a hitbox's data is
 // copied out before AttackModule::clear, since the game's AttackData is bigger than the part skyline-smash
-// knows (0x100 bytes covers it). false = nothing to make over
-unsafe fn rehit_breaking_hitboxes(fighter: &mut L2CFighterCommon) -> bool {
-    let Some(attacker_id) = shield_breaker(fighter) else { return false };
+// knows (0x100 bytes covers it)
+unsafe fn rehit_breaking_hitboxes(fighter: &mut L2CFighterCommon) {
+    let Some(attacker_id) = shield_breaker(fighter) else { return };
     let attacker = sv_battle_object::module_accessor(attacker_id);
-    let mut count = 0;
     for id in 0..8 {
         if !AttackModule::is_attack(attacker, id, false) {
             continue;
@@ -182,9 +181,7 @@ unsafe fn rehit_breaking_hitboxes(fighter: &mut L2CFighterCommon) -> bool {
         let group = AttackModule::group(attacker, id) as i32;
         AttackModule::clear(attacker, id, false);
         AttackModule::set_attack(attacker, id, group, copy.as_ptr() as *const smash::app::AttackData);
-        count += 1;
     }
-    count > 0
 }
 
 // claude code: SHIELD_BREAK_FLY is written over in place: a grounded standstill (no launch, no stun),

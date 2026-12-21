@@ -22,6 +22,7 @@ pub mod ext;
 pub mod config;
 pub mod mode_input;
 pub mod hud_gauges;
+pub mod hud_outlines;
 
 // claude code: a log line Ryujinx shows (svc 0x27, OutputDebugString, the way Dionysus logs) as well as
 // skyline's TCP logger. skyline's println! alone only goes over TCP, so Ryujinx never saw it

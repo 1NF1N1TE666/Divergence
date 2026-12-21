@@ -6,32 +6,71 @@ use skyline::hooks::{getRegionAddress, Region};
 static mut INT_OFFSET: usize = 0x4e53a0;
 static mut FLOAT_OFFSET: usize = 0x4e53e0;
 
-// claude code: universal movement rules for fighters' own attributes: traction is halved, and fast fall
-// speed ignores its own value: it's always fall speed x1.6. `get` reads another attribute the way the
-// hook sees it (slotted values included). None leaves the param as it is
-unsafe fn universal_param(param_type: u64, ret: f32, get: impl Fn(u64) -> f32) -> Option<f32> {
-    if param_type == hash40("dive_speed_y") {
-        return Some(get(hash40("air_speed_y_stable")) * 1.6);
+// the params these hooks change, hashed once here since the hooks run for every param the game reads
+const COMMON: u64 = hash40("common");
+const WALL_JUMP_TYPE: u64 = hash40("wall_jump_type");
+const AIR_LASSO_LANDING_FRAME: u64 = hash40("air_lasso_landing_frame");
+const LANDING_ATTACK_AIR_FRAME_N: u64 = hash40("landing_attack_air_frame_n");
+const LANDING_ATTACK_AIR_FRAME_F: u64 = hash40("landing_attack_air_frame_f");
+const LANDING_ATTACK_AIR_FRAME_B: u64 = hash40("landing_attack_air_frame_b");
+const LANDING_ATTACK_AIR_FRAME_HI: u64 = hash40("landing_attack_air_frame_hi");
+const LANDING_ATTACK_AIR_FRAME_LW: u64 = hash40("landing_attack_air_frame_lw");
+const LANDING_FRAME: u64 = hash40("landing_frame");
+const LANDING_FRAME_LIGHT: u64 = hash40("landing_frame_light");
+const TREAD_RANGE_W: u64 = hash40("tread_range_w");
+const TREAD_RANGE_H: u64 = hash40("tread_range_h");
+const TREAD_JUMP_SPEED_Y: u64 = hash40("tread_jump_speed_y");
+const TREAD_JUMP_SPEED_Y_MUL: u64 = hash40("tread_jump_speed_y_mul");
+const TREAD_MINI_JUMP_SPEED_Y: u64 = hash40("tread_mini_jump_speed_y");
+const TREAD_MINI_JUMP_SPEED_Y_MUL: u64 = hash40("tread_mini_jump_speed_y_mul");
+const JUMP_SPEED_Y: u64 = hash40("jump_speed_y");
+const MINI_JUMP_SPEED_Y: u64 = hash40("mini_jump_speed_y");
+const JUMP_AERIAL_SPEED_Y: u64 = hash40("jump_aerial_speed_y");
+const DIVE_SPEED_Y: u64 = hash40("dive_speed_y");
+const AIR_SPEED_Y_STABLE: u64 = hash40("air_speed_y_stable");
+const GROUND_BRAKE: u64 = hash40("ground_brake");
+const DASH_SPEED: u64 = hash40("dash_speed");
+const RUN_SPEED_MAX: u64 = hash40("run_speed_max");
+const HIT_STOP_DELAY_FLICK_MUL: u64 = hash40("hit_stop_delay_flick_mul");
+const HIT_STOP_DELAY_AUTO_MUL: u64 = hash40("hit_stop_delay_auto_mul");
+const DAMAGE_FLY_CORRECTION_MAX: u64 = hash40("damage_fly_correction_max");
+
+// claude code: universal movement rules for fighters' own attributes. `get` reads another attribute the way the hook
+// sees it (slotted values included)
+unsafe fn universal_param(param_type: u64, ret: f32, get: impl Fn(u64) -> f32) -> f32 {
+    match param_type {
+        // fast fall is always fall speed x1.6, whatever the fighter's own is
+        DIVE_SPEED_Y => get(AIR_SPEED_Y_STABLE) * 1.6,
+        GROUND_BRAKE => ret * 0.5,
+        TREAD_JUMP_SPEED_Y_MUL => 1.0,
+        TREAD_MINI_JUMP_SPEED_Y_MUL => 0.5,
+        // the faster of dash and run is the run, the slower is the dash. foxtrotting (re-dashing, `re_dash_frame`) is
+        // control and pivots, running is speed, and the player picks one
+        DASH_SPEED => ret.min(get(RUN_SPEED_MAX)),
+        RUN_SPEED_MAX => ret.max(get(DASH_SPEED)),
+        _ => ret
     }
-    if param_type == hash40("ground_brake") {
-        return Some(ret * 0.5);
+}
+
+// claude code: the speeds the game works out once, at load, worked out live from the current values. None for any other param
+// - footstool jumps (0x6f23e8): full = jump speed x its mul, short = full x its mul. both muls are 0.5 for everyone, undone here
+// - jumps (0x6f21d0): sqrt(2 x gravity x height) + gravity / 2, for a fighter whose height or gravity a slot, Monado Art
+//   or rand_stats can change
+unsafe fn live_jump_speed(boma: &mut BattleObjectModuleAccessor, param_type: u64) -> Option<f32> {
+    let height = match param_type {
+        TREAD_JUMP_SPEED_Y => return Some(WorkModule::get_param_float(boma, JUMP_SPEED_Y, 0)),
+        TREAD_MINI_JUMP_SPEED_Y => return Some(WorkModule::get_param_float(boma, TREAD_JUMP_SPEED_Y, 0)),
+        JUMP_SPEED_Y => hash40("jump_y"),
+        MINI_JUMP_SPEED_Y => hash40("mini_jump_y"),
+        JUMP_AERIAL_SPEED_Y => hash40("jump_aerial_y"),
+        _ => return None
+    };
+    if !config::has_params(boma.kind()) && !modes::monado_arts::monado_rebuilds_jumps(boma) && !modes::rand_stats::rand_stats_rebuilds_jumps(boma) {
+        return None;
     }
-    if param_type == hash40("tread_jump_speed_y_mul") {
-        return Some(1.0);
-    }
-    if param_type == hash40("tread_mini_jump_speed_y_mul") {
-        return Some(0.5);
-    }
-    // claude code: a fighter whose initial dash is faster than their run trades the two, so every run
-    // is the faster of the pair and every dash the slower. foxtrotting (re-dashing, `re_dash_frame`) is
-    // control and pivots, running is speed, and the player picks one
-    if param_type == hash40("dash_speed") {
-        return Some(ret.min(get(hash40("run_speed_max"))));
-    }
-    if param_type == hash40("run_speed_max") {
-        return Some(ret.max(get(hash40("dash_speed"))));
-    }
-    None
+    let gravity = WorkModule::get_param_float(boma, hash40("air_accel_y"), 0);
+    let height = WorkModule::get_param_float(boma, height, 0);
+    Some((2.0 * gravity * height).sqrt() + gravity * 0.5)
 }
 
 // byte search: index of needle in haystack
@@ -54,18 +93,15 @@ static FLOAT_SEARCH_CODE: &[u8] = &[
 pub unsafe fn get_param_int_hook_divergence(module_accessor: u64, param_type: u64, param_hash: u64) -> i32 {
     let ret = original!()(module_accessor, param_type, param_hash);
     let boma = &mut *(*((module_accessor as *mut u64).offset(1)) as *mut BattleObjectModuleAccessor);
-    // claude code: the fighter's own params, on Divergence's slots (src/config.rs)
+    // claude code: the fighter's own params, on Divergence's slots (src/config)
     if let Some(config::Param::Int(value)) = config::slot_param(boma, param_type, param_hash) {
         return value;
     }
-    if param_hash == 0
-    && param_type == hash40("wall_jump_type")
-    && boma.is_fighter() {
+    if param_hash == 0 && param_type == WALL_JUMP_TYPE && boma.is_fighter() {
         return 1;
     }
     // claude code: a tether's landing lag is halved too
-    if param_type == hash40("common")
-    && param_hash == hash40("air_lasso_landing_frame") {
+    if param_type == COMMON && param_hash == AIR_LASSO_LANDING_FRAME {
         return ret / 2;
     }
     ret
@@ -76,99 +112,51 @@ pub unsafe fn get_param_int_hook_divergence(module_accessor: u64, param_type: u6
 pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: u64, param_hash: u64) -> f32 {
     let ret = original!()(module_accessor, param_type, param_hash);
     let boma = &mut *(*((module_accessor as *mut u64).offset(1)) as *mut BattleObjectModuleAccessor);
-    // claude code: the fighter's own params, on Divergence's slots (src/config.rs). a vl param is final; a
+    // claude code: the fighter's own params, on Divergence's slots (src/config). a vl param is final; a
     // fighter attribute (param_hash 0) still goes through everything below, universal rules included
     let ret = match config::slot_param(boma, param_type, param_hash) {
         Some(config::Param::Float(value)) if param_hash != 0 => return value,
         Some(config::Param::Float(value)) => value,
         _ => ret
     };
-    if param_hash == 0
-    && [
-        hash40("landing_attack_air_frame_n"),
-        hash40("landing_attack_air_frame_f"),
-        hash40("landing_attack_air_frame_b"),
-        hash40("landing_attack_air_frame_hi"),
-        hash40("landing_attack_air_frame_lw")
-    ].contains(&param_type) {
-        return ret * 0.5;
-    }
-    if param_hash == 0
-    && [
-        hash40("landing_frame"),
-        hash40("landing_frame_light")
-    ].contains(&param_type) {
-        return 3.0;
-    }
-    // claude code: bigger footstool boxes. the game copies the size once, as it builds the fighter (0x6079d0)
-    if param_hash == 0
-    && [
-        hash40("tread_range_w"),
-        hash40("tread_range_h")
-    ].contains(&param_type) {
-        return ret * 1.6;
-    }
-    // claude code: footstool jumps. `tread_jump_speed_y_mul` and `tread_mini_jump_speed_y_mul` are 0.5 for everyone. the
-    // game saves both speeds at load (0x6f23e8: full = jump speed x mul, short = full x mini mul), so they're worked
-    // out here the same way
-    if param_hash == 0
-    && boma.is_fighter() {
-        let base = [
-            (hash40("tread_jump_speed_y"), hash40("jump_speed_y")),
-            (hash40("tread_mini_jump_speed_y"), hash40("tread_jump_speed_y")),
-        ].iter().find(|(speed, _)| *speed == param_type).map(|(_, base)| *base);
-        if let Some(base) = base {
-            return WorkModule::get_param_float(boma, base, 0);
+    if param_hash == 0 {
+        match param_type {
+            LANDING_ATTACK_AIR_FRAME_N | LANDING_ATTACK_AIR_FRAME_F | LANDING_ATTACK_AIR_FRAME_B
+            | LANDING_ATTACK_AIR_FRAME_HI | LANDING_ATTACK_AIR_FRAME_LW => return ret * 0.5,
+            LANDING_FRAME | LANDING_FRAME_LIGHT => return 3.0,
+            // claude code: bigger footstool boxes. the game copies the size once, as it builds the fighter (0x6079d0)
+            TREAD_RANGE_W | TREAD_RANGE_H => return ret * 1.6,
+            _ => {}
         }
-    }
-    // claude code: the game turns each jump height into a launch speed once, at load (0x6f21d0:
-    // sqrt(2 x gravity x height) + gravity / 2), and jumps read that saved speed. slotted heights and
-    // gravity differ by slot, so for every fighter with slotted params the speeds are worked out live
-    // from the current values instead
-    // claude code: an active Monado Art changes jump heights and gravity (modes.rs), so the speeds are
-    // worked out live then too
-    if param_hash == 0
-    && boma.is_fighter()
-    && (config::has_params(boma.kind()) || modes::monado_rebuilds_jumps(boma)) {
-        let height = [
-            (hash40("jump_speed_y"), hash40("jump_y")),
-            (hash40("mini_jump_speed_y"), hash40("mini_jump_y")),
-            (hash40("jump_aerial_speed_y"), hash40("jump_aerial_y")),
-        ].iter().find(|(speed, _)| *speed == param_type).map(|(_, height)| *height);
-        if let Some(height) = height {
-            let gravity = WorkModule::get_param_float(boma, hash40("air_accel_y"), 0);
-            let height = WorkModule::get_param_float(boma, height, 0);
-            return (2.0 * gravity * height).sqrt() + gravity * 0.5;
+        if !boma.is_fighter() {
+            return ret;
         }
-    }
-    // claude code: universal movement rules (fighters only)
-    if param_hash == 0
-    && boma.is_fighter() {
+        if let Some(speed) = live_jump_speed(boma, param_type) {
+            return speed;
+        }
+        // claude code: rand_stats' roll, then the universal rules, then an active Monado Art (modes)
         let original = original!();
         let fighter = boma as *mut BattleObjectModuleAccessor;
-        let get = |hash| match config::slot_param(fighter, hash, 0) {
+        let get = |hash| modes::rand_stats::rand_stat(&mut *fighter, hash, match config::slot_param(fighter, hash, 0) {
             Some(config::Param::Float(value)) => value,
             _ => original(module_accessor, hash, 0)
-        };
-        let value = universal_param(param_type, ret, get).unwrap_or(ret);
-        // claude code: an active Monado Art's movement multipliers (modes.rs)
-        return modes::monado_param(boma, param_type, value);
+        });
+        let ret = modes::rand_stats::rand_stat(boma, param_type, ret);
+        let ret = universal_param(param_type, ret, get);
+        return modes::monado_arts::monado_param(boma, param_type, ret);
+    }
+    if param_type != COMMON {
+        return ret;
     }
     // claude code: an inescapable hit (autolink or set knockback) zeroes the foe's SDI, ASDI and DI
     // strength until its knockback ends (general_statuses/damage.rs)
-    if param_type == hash40("common")
-    && [
-        hash40("hit_stop_delay_flick_mul"),
-        hash40("hit_stop_delay_auto_mul"),
-        hash40("damage_fly_correction_max")
-    ].contains(&param_hash)
+    if matches!(param_hash, HIT_STOP_DELAY_FLICK_MUL | HIT_STOP_DELAY_AUTO_MUL | DAMAGE_FLY_CORRECTION_MAX)
     && crate::fighters::common::general_statuses::damage::is_inescapable(boma) {
         return 0.0;
     }
-    // claude code: Monado Arts' Shield art, on the common shield size and regen (modes.rs)
-    if param_type == hash40("common")
-    && boma.is_fighter() {
-        return modes::monado_common_param(boma, param_hash, ret);
+    // claude code: Monado Arts' Shield art, on the common shield size and regen (modes)
+    if boma.is_fighter() {
+        return modes::monado_arts::monado_common_param(boma, param_hash, ret);
     }
     ret
 }

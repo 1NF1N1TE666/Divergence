@@ -24,7 +24,7 @@ pub unsafe fn air_physics(boma: &mut BattleObjectModuleAccessor, speed_y: f32, f
     KineticModule::enable_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
 }
 
-// claude code: the FighterManager singleton, null before it exists (is_cpu, modes.rs)
+// claude code: the FighterManager singleton, null before it exists (is_cpu, modes)
 pub unsafe fn fighter_manager() -> *mut smash::app::FighterManager {
     static mut MANAGER: usize = 0;
     if MANAGER == 0 {

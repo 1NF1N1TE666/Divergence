@@ -15,7 +15,9 @@ pub mod footstool;
 pub mod landing;
 pub mod lasso;
 pub mod shield;
-pub mod shield_button;
+pub mod slide_off;
+pub mod special_lock;
+pub mod super_jump;
 pub mod walljump;
 
 // claude code: held SDI, shared by hitstun (damage.rs) and shield (shield.rs). no mashing: holding the
@@ -82,9 +84,8 @@ pub unsafe fn try_wall_jump(fighter: &mut L2CFighterCommon) -> bool {
         return false;
     }
 
-    let wall_jump_type = WorkModule::get_param_int(fighter.module_accessor, hash40("wall_jump_type"), 0);
-    if wall_jump_type == *FIGHTER_WALL_JUMP_TYPE_NORMAL
-    && fighter.boma().is_button_trigger(Buttons::Jump)
+    if fighter.boma().is_button_trigger(Buttons::Jump)
+    && WorkModule::get_param_int(fighter.module_accessor, hash40("wall_jump_type"), 0) == *FIGHTER_WALL_JUMP_TYPE_NORMAL
     && face_wall(fighter) {
         // the press is the wall jump's, so it can't also start a double jump this frame
         ControlModule::clear_command_one(fighter.module_accessor, *FIGHTER_PAD_COMMAND_CATEGORY1, *FIGHTER_PAD_CMD_CAT1_JUMP);
@@ -92,8 +93,7 @@ pub unsafe fn try_wall_jump(fighter: &mut L2CFighterCommon) -> bool {
         fighter.change_status(FIGHTER_STATUS_KIND_WALL_JUMP.into(), true.into());
         return true;
     }
-
-    return false;
+    false
 }
 
 // claude code: Divergence's wall jump input: a wall beside them, upright or
@@ -102,7 +102,7 @@ pub unsafe fn try_wall_jump(fighter: &mut L2CFighterCommon) -> bool {
 // the wall (wall_jump_stick_x within wall_jump_flick_x frames), a slow enough speed off it
 // (wall_jump_enable_x_speed), and only took what the engine calls a wall touch (GroundModule::is_touch
 // LEFT/RIGHT + is_attachable), which leaves slanted walls out. the wall is found the way the tether's
-// lasso::find_wall finds one: a ray, the angle read off the wall's normal, here 4 and 10 units up from
+// lasso::wall_hit finds one: a ray, the angle read off the wall's normal, here 4 and 10 units up from
 // their feet and 8 out to each side (all times their scale). the nearest wall wins
 const WALL_REACH: f32 = 8.0;
 const WALL_HEIGHTS: [f32; 2] = [4.0, 10.0];
@@ -117,11 +117,7 @@ unsafe fn face_wall(fighter: &mut L2CFighterCommon) -> bool {
         for height in WALL_HEIGHTS {
             let start = Vector2f::new(x, PostureModule::pos_y(boma) + height * scale);
             let ray = Vector2f::new(WALL_REACH * side * scale, 0.0);
-            let pos = &mut Vector2f::zero();
-            let normal = &mut Vector2f::zero();
-            if GroundModule::ray_check_hit_pos_normal(boma, &start, &ray, pos, normal, true) & 1 != 0
-            && normal.x * side < 0.0
-            && normal.y.atan2(normal.x.abs()).to_degrees().abs() < lasso::WALL_ANGLE_MAX {
+            if let Some(pos) = lasso::wall_hit(boma, &start, &ray) {
                 let distance = (pos.x - x).abs();
                 if nearest.map_or(true, |(best, _)| distance < best) {
                     nearest = Some((distance, side));
@@ -357,7 +353,7 @@ pub fn install() {
     landing::install();
     lasso::install();
     shield::install();
-    shield_button::install();
+    super_jump::install();
     walljump::install();
 
     skyline::nro::add_hook(nro_hook);

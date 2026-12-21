@@ -14,39 +14,27 @@ pub unsafe fn reflect_barrier(fighter: &mut L2CFighterCommon) {
 
 // true while this fighter (or the board's owner) is in Reflect Barrier
 pub unsafe fn in_barrier(boma: *mut BattleObjectModuleAccessor) -> bool {
-    let owner = match config::fighter_of(boma) {
-        Some(owner) => owner,
-        None => return false
-    };
+    let Some(owner) = config::fighter_of(boma) else { return false };
     StatusModule::status_kind(owner) == *FIGHTER_STATUS_KIND_SPECIAL_S && config::has_customs(owner)
 }
 
-// the board Reflect Barrier put out, per entry: its object id (0 = none) and whether one is being made
-// right now (the board reads its params while it's made, before its id is known)
-static mut BOARDS: [u32; 8] = [0; 8];
-static mut MAKING: [bool; 8] = [false; 8];
-
-// this fighter's entry, 0 to 7
-unsafe fn entry(fighter: *mut BattleObjectModuleAccessor) -> usize {
-    WorkModule::get_int(fighter, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID).clamp(0, 7) as usize
-}
-
-// Reflect Barrier's board, from its game script
+// Reflect Barrier's board, from its game script. it reads its params while it's made, before its id is known,
+// so REFLECT_BARRIER_MAKING covers that moment
 pub unsafe fn make_board(boma: *mut BattleObjectModuleAccessor) {
-    let e = entry(boma);
-    MAKING[e] = true;
+    let object = (*boma).object();
+    VarModule::on_flag(object, vars::palutena::instance::REFLECT_BARRIER_MAKING);
     ArticleModule::generate_article(boma, *FIGHTER_PALUTENA_GENERATE_ARTICLE_REFLECTIONBOARD, false, -1);
-    MAKING[e] = false;
-    BOARDS[e] = 0;
+    VarModule::off_flag(object, vars::palutena::instance::REFLECT_BARRIER_MAKING);
+    VarModule::set_int(object, vars::palutena::instance::REFLECT_BARRIER_BOARD, 0);
     if ArticleModule::is_exist(boma, *FIGHTER_PALUTENA_GENERATE_ARTICLE_REFLECTIONBOARD) {
         let article = ArticleModule::get_article(boma, *FIGHTER_PALUTENA_GENERATE_ARTICLE_REFLECTIONBOARD);
-        BOARDS[e] = lua_bind::Article::get_battle_object_id(article) as u32;
+        VarModule::set_int(object, vars::palutena::instance::REFLECT_BARRIER_BOARD, lua_bind::Article::get_battle_object_id(article) as i32);
     }
 }
 
 // Counter's reflect makes a board of its own: Reflect Barrier's is forgotten
 pub unsafe fn forget_board(boma: *mut BattleObjectModuleAccessor) {
-    BOARDS[entry(boma)] = 0;
+    VarModule::set_int((*boma).object(), vars::palutena::instance::REFLECT_BARRIER_BOARD, 0);
 }
 
 // true for the board Reflect Barrier put out (or is putting out)
@@ -54,40 +42,38 @@ pub unsafe fn is_barrier_board(board: *mut BattleObjectModuleAccessor) -> bool {
     if utility::get_kind(&mut *board) != *WEAPON_KIND_PALUTENA_REFLECTIONBOARD {
         return false;
     }
-    let owner = match config::fighter_of(board) {
-        Some(owner) => owner,
-        None => return false
-    };
-    let e = entry(owner);
-    if MAKING[e] {
+    let Some(owner) = config::fighter_of(board) else { return false };
+    let object = (*owner).object();
+    if VarModule::is_flag(object, vars::palutena::instance::REFLECT_BARRIER_MAKING) {
         return true;
     }
-    let id = BOARDS[e];
+    let id = VarModule::get_int(object, vars::palutena::instance::REFLECT_BARRIER_BOARD) as u32;
     id != 0 && sv_battle_object::is_active(id) && sv_battle_object::module_accessor(id) == board
 }
+
+const PARAM_REFLECTIONBOARD: u64 = hash40("param_reflectionboard");
+const PARAM_REFLECTOR: u64 = hash40("param_reflector");
+const LIFE: u64 = hash40("life");
+const MOVE_FRAME: u64 = hash40("move_frame");
+const MOVE_SPEED: u64 = hash40("move_speed");
+const ATTACK_MUL: u64 = hash40("attack_mul");
 
 // Sm4sh's board (vl group 22 and 23 on 1NF1N1TE's sheet; Ultimate's rows hold the same fields): it lives 60
 // frames (Ultimate's Counter board 45), slides forward at 0.4 for its first 36 frames (Ultimate's stays put),
 // and reflects at x1.17 (Ultimate 1.4). Durability 50 and the rest match
 unsafe fn barrier_params(boma: *mut BattleObjectModuleAccessor, _owner: *mut BattleObjectModuleAccessor, param_type: u64, param_hash: u64) -> Option<Param> {
-    if utility::get_category(&mut *boma) != *BATTLE_OBJECT_CATEGORY_WEAPON || !is_barrier_board(boma) {
-        return None;
+    let value = match (param_type, param_hash) {
+        (PARAM_REFLECTIONBOARD, LIFE) => Param::Float(60.0),
+        (PARAM_REFLECTIONBOARD, MOVE_FRAME) => Param::Int(36),
+        (PARAM_REFLECTIONBOARD, MOVE_SPEED) => Param::Float(0.4),
+        (PARAM_REFLECTOR, ATTACK_MUL) => Param::Float(1.17),
+        _ => return None
+    };
+    if utility::get_category(&mut *boma) == *BATTLE_OBJECT_CATEGORY_WEAPON && is_barrier_board(boma) {
+        Some(value)
+    } else {
+        None
     }
-    if param_type == hash40("param_reflectionboard") {
-        if param_hash == hash40("life") {
-            return Some(Param::Float(60.0));
-        }
-        if param_hash == hash40("move_frame") {
-            return Some(Param::Int(36));
-        }
-        if param_hash == hash40("move_speed") {
-            return Some(Param::Float(0.4));
-        }
-    }
-    if param_type == hash40("param_reflector") && param_hash == hash40("attack_mul") {
-        return Some(Param::Float(1.17));
-    }
-    None
 }
 
 // one override per fighter kind: the barrier board's params, then Lightweight's stats

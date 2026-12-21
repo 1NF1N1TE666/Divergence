@@ -80,13 +80,13 @@ pub mod vars {
             pub const SLIDE_OFF_AIR: i32 = 0x0015; // claude code: a ground move slid off and keeps going in the air
             pub const PARRY_SHIELD_HELD: i32 = 0x0016; // claude code: shield still held since a parry, so no startup parry yet
             pub const SLIDE_OFF_THROWN: i32 = 0x0017; // claude code: being thrown by a fighter who slid off an edge
-            pub const CUSTOMS_PENDING: i32 = 0x0018; // claude code: Sm4sh customs not applied yet this match (src/config.rs)
+            pub const CUSTOMS_PENDING: i32 = 0x0018; // claude code: Sm4sh customs not applied yet this match (src/config)
             pub const TETHER_WALL: i32 = 0x0019; // claude code: a tether is latched onto a wall (general_statuses/lasso.rs)
-            // claude code: aura mode (fighters/common/src/modes.rs)
+            // claude code: aura mode (fighters/common/src/modes)
             pub const AURA_WEAPON_SCALED: i32 = 0x0030; // a weapon's size has had its Aura applied
             pub const AURA_IN_MOVE: i32 = 0x0031; // the current status is an attack or special, or follows on from one
-            pub const AURA_ARTICLE_GROWN: i32 = 0x0032; // a pinned article has its fighter's Aura as its size (modes.rs, size_article)
-            pub const AURA_ARTICLE_MTX: i32 = 0x0033; // a pinned article's pin was switched to one that can be scaled (modes.rs, size_article)
+            pub const AURA_ARTICLE_GROWN: i32 = 0x0032; // a pinned article has its fighter's Aura as its size (modes/aura.rs, size_article)
+            pub const AURA_ARTICLE_MTX: i32 = 0x0033; // a pinned article's pin was switched to one that can be scaled (modes/aura.rs, size_article)
             // claude code: wall jump lock override (fighters/common/src/general_statuses/walljump.rs)
             pub const SPECIAL_N_AIR_USED: i32 = 0x0040; // started in the air since landing or the last wall jump
             pub const SPECIAL_S_AIR_USED: i32 = 0x0041;
@@ -101,16 +101,16 @@ pub mod vars {
             pub const SHIELD_BROKEN: i32 = 0x0050; // shield broke this stock, no shield until respawn
             pub const DOWN_STARTED: i32 = 0x0051; // claude code: this down's lying time is set (general_statuses/down.rs)
             pub const THROW_PENDING: i32 = 0x0052; // claude code: a throw hit them; its numbers are in THROW_* (general_statuses/down.rs)
-            // claude code: monado arts mode (fighters/common/src/modes.rs)
+            // claude code: monado arts mode (fighters/common/src/modes)
             pub const MONADO_MENU: i32 = 0x0060; // the mode's input started a pick and its buttons are all still held
             pub const MONADO_WHEEL: i32 = 0x0061; // the buttons held past circle_menu_frame, the stick picks
             pub const MONADO_ICON_SHOWN: i32 = 0x0062; // the HUD art icon is in (mode_all_in played)
             pub const MONADO_HUD_SET: i32 = 0x0063; // the HUD part is on and lifted for this fighter (first frame after a reset)
             // claude code: mode inputs (fighters/common/src/mode_inputs.rs)
             pub const INPUT_B_SPENT: i32 = 0x0064; // this B hold went to an up-B, it opens no mode until B is let go
-            // Witch Time mode (fighters/common/src/modes.rs)
+            // Witch Time mode (fighters/common/src/modes)
             pub const WITCH_SLOWED: i32 = 0x0068; // slowed by the mode now
-            // crit mode (fighters/common/src/modes.rs), kept on the foe
+            // crit mode (fighters/common/src/modes), kept on the foe
             pub const CRIT_ROLLED: i32 = 0x0069; // the last hit rolled a crit
             pub const CRIT_PENDING: i32 = 0x006A; // a crit hit them, its zoom and sound are still to come
             // claude code: Second Jump Recovery (fighters/common/src/general_statuses/landing.rs)
@@ -123,13 +123,17 @@ pub mod vars {
             pub const IS_BACKDASH: i32 = 0x0071; // claude code: this DASH is a backdash: letting go on its first frame is a late pivot
 
             pub const FOOTSTOOLED: i32 = 0x0072; // claude code: this FALL_SPECIAL or LANDING_FALL_SPECIAL came from a footstool: the fall stays, the landing has its own length (general_statuses/footstool.rs)
+            // claude code: float mode (fighters/common/src/modes)
+            pub const FLOAT_ON: i32 = 0x0073; // floating now: gravity is off
+            pub const FLOAT_USED: i32 = 0x0074; // this airtime's float is spent; landing gives it back
+            pub const RAND_STATS_KO: i32 = 0x0075; // claude code: rand_stats mode, this KO's stats are rolled already (fighters/common/src/modes)
 
             // ints
             pub const LEFT_STICK_FLICK_X: i32 = 0x0003;
             pub const LEFT_STICK_FLICK_Y: i32 = 0x0004;
             pub const RIGHT_STICK_FLICK_X: i32 = 0x0005;
             pub const RIGHT_STICK_FLICK_Y: i32 = 0x0006;
-            pub const SHIELD_PRESS_FRAME: i32 = 0x0016; // claude code: frames since the last unused shield press (general_statuses/shield_button.rs)
+            pub const DOWN_FLICK_FRAME: i32 = 0x0016; // claude code: frames since the last unused grounded down flick (general_statuses/super_jump.rs)
             pub const PARRY_WINDOW_FRAME: i32 = 0x0008; // claude code: frames left in the open parry window
             pub const LAST_SPECIAL_KIND: i32 = 0x0007; // claude code: generic SPECIAL_* status last started, 0 = none
             pub const STATUS_REQUESTS_THIS_FRAME: i32 = 0x000B; // claude code: status requests so far this frame (crash guard, lua_bind_hook.rs)
@@ -139,14 +143,14 @@ pub mod vars {
             pub const SHIELD_INNER_EFFECT: i32 = 0x0070; // claude code: the inner shield's effect handle, 0 = none (general_statuses/shield.rs)
             pub const AURA_EFFECT_L: i32 = 0x0010; // claude code: aura mode's left effect handle, 0 = none
             pub const AURA_EFFECT_R: i32 = 0x0011; // claude code: aura mode's right effect handle, 0 = none
-            pub const BODY_MODEL: i32 = 0x0012; // claude code: aura and monado arts modes, what the fighter's model says (its place in modes.rs's BODY_MODELS, + 1), 0 = not looked up yet
+            pub const BODY_MODEL: i32 = 0x0012; // claude code: aura and monado arts modes, what the fighter's model says (its place in modes/model.rs's BODY_MODELS, + 1), 0 = not looked up yet
             pub const HELD_JOINT: i32 = 0x0054; // claude code: aura mode, int64: the bones articles are pinned to (0x54..0x56)
             pub const HELD_FRAME: i32 = 0x0055; // claude code: frames each HELD_JOINT is still good for (0x55..0x57)
             pub const MONADO_RAISE_FRAME: i32 = 0x0058; // claude code: monado arts mode, frames in a row the HUD has covered a gauge (above 0), or had room nearer its own place (below 0)
             pub const DOWN_FRAME: i32 = 0x0013; // claude code: lying frames left before they can act (general_statuses/down.rs)
             pub const SPECIAL_TURN_FRAME: i32 = 0x0015; // claude code: frames left for a motion input special's B-reverse (general_statuses/air_specials.rs)
             pub const SPECIAL_SPLIT_KIND: i32 = 0x0014; // claude code: own status a generic special handed over to on its first frame (ground/air split), 0 = none
-            // claude code: monado arts mode (fighters/common/src/modes.rs). arts are stored as index + 1
+            // claude code: monado arts mode (fighters/common/src/modes). arts are stored as index + 1
             // (jump 1, speed 2, shield 3, buster 4, smash 5), 0 = none
             pub const MONADO_ART: i32 = 0x0020; // the art active now
             pub const MONADO_ACTIVE_FRAME: i32 = 0x0021; // frames left of the active art
@@ -167,7 +171,7 @@ pub mod vars {
             pub const MONADO_PENDING_FRAME: i32 = 0x003B; // frames left before the tapped art starts
             pub const MONADO_FINISH_EFFECT: i32 = 0x0041; // the art effect jumped to its ending last frame, back to time scale 1.0 this frame; 0 = none
             pub const MONADO_GAUGE_JUMP: i32 = 0x003C; // each art's cooldown gauge handle under its wheel symbol, jump to smash (0x3C..0x40), 0 = none
-            // Witch Time mode (fighters/common/src/modes.rs)
+            // Witch Time mode (fighters/common/src/modes)
             pub const WITCH_ATTACKER: i32 = 0x0048; // object id of the fighter whose hit is pending
             pub const WITCH_FOE_SLOW: i32 = 0x0049; // a slowed foe's effect handles, 0 = none
             pub const WITCH_FOE_CLOCK: i32 = 0x004A;
@@ -175,17 +179,20 @@ pub mod vars {
             pub const WITCH_SELF_SLOW: i32 = 0x004C; // the attacker's effect handles, 0 = none
             pub const WITCH_SELF_CLOCK: i32 = 0x004D;
             pub const WITCH_SELF_FRAME: i32 = 0x004E; // frames left of the attacker's clock
-            // crit mode (fighters/common/src/modes.rs), kept on the foe
+            // crit mode (fighters/common/src/modes), kept on the foe
             pub const CRIT_ATTACKER: i32 = 0x004F; // object id of what hit them last
             pub const CRIT_OWNER: i32 = 0x0050; // object id of the fighter whose crit is pending
             pub const STEP_DASH_FRAME: i32 = 0x0052; // claude code: frames left to re-step after a walk; -1 = this walk is a step dash (general_statuses/walk-dash-run-turn.rs)
             pub const INESCAPABLE_IDS: i32 = 0x0051; // claude code: on the attacker, bit N = hitbox id N is inescapable (general_statuses/damage.rs)
             // claude code: mode inputs (fighters/common/src/mode_inputs.rs)
-            pub const INPUT_OPEN: i32 = 0x0060; // the mode its input opened (InputMode), 0 = none
+            pub const INPUT_OPEN: i32 = 0x0060; // 1 while the Monado Arts menu its input opened is up
             pub const INPUT_HISTORY_NEXT: i32 = 0x0061; // the INPUT_HISTORY slot the next frame goes in
             pub const INPUT_LEFT: i32 = 0x0062; // the buttons that opened a mode and are still down since (src/mode_input.rs bits)
-            pub const INPUT_HELD: i32 = 0x0068; // frames each mode's buttons have all been down, by InputMode (0x69..0x7F)
+            pub const INPUT_HELD: i32 = 0x0068; // frames the input's buttons have all been down
             pub const INPUT_HISTORY: i32 = 0x0080; // the stick's last 96 frames (0x80..0xDF), see stick_entry in src/mode_input.rs
+            // claude code: float mode (fighters/common/src/modes)
+            pub const FLOAT_FRAME: i32 = 0x00E0; // frames of float left
+            pub const FLOAT_EFFECT: i32 = 0x00E1; // the float effect's handle, 0 = none
 
             // floats
             pub const ECB_BOTTOM_Y_OFFSET: i32 = 0x0006;
@@ -202,19 +209,20 @@ pub mod vars {
             pub const THROW_FKB: i32 = 0x0010;
             pub const THROW_BKB: i32 = 0x0011;
             pub const LAUNCH_SPEED_Y: i32 = 0x000D; // claude code: a launch's vertical speed (knockback + gravity) last airborne frame (general_statuses/damage.rs)
-            // claude code: aura mode (fighters/common/src/modes.rs)
+            // claude code: aura mode (fighters/common/src/modes)
             pub const AURA_POWER: i32 = 0x0030; // a fighter's Aura multiplier, or a weapon's (taken from its owner), 0 = not worked out yet
             pub const AURA_STOCK_MUL: i32 = 0x0031; // Stock Aura multiplier now (eases toward the target)
             pub const AURA_STOCK_TARGET: i32 = 0x0032; // Stock Aura multiplier the current stock standings call for
             pub const AURA_STOCK_STEP: i32 = 0x0033; // how far the Stock Aura multiplier moves per frame toward the target
             pub const AURA_SIZE_BASE: i32 = 0x003A; // Luma, Pikmin and Wario's bike: their size before Aura
             pub const AURA_SIZE_SET: i32 = 0x003B; // Luma, Pikmin and Wario's bike: the size Aura last gave them, 0 = none yet
-            // monado arts mode (fighters/common/src/modes.rs), in card units up from the HUD's own place
+            // monado arts mode (fighters/common/src/modes), in card units up from the HUD's own place
             pub const MONADO_RAISE: i32 = 0x003C; // how high the HUD is now
             pub const MONADO_RAISE_GOAL: i32 = 0x003D; // how high it's going
-            // Witch Time mode (fighters/common/src/modes.rs)
+            // Witch Time mode (fighters/common/src/modes)
             pub const WITCH_PENALTY: i32 = 0x0038; // frames off this attacker's next Witch Time, wears off
             pub const WITCH_PENDING: i32 = 0x0039; // a caught hit's base slow frames, 0 = none
+            pub const RAND_STATS_MUL: i32 = 0x0042; // claude code: rand_stats mode, each stat's multiplier in RAND_STATS order (0x42..0x59), 0 = none
 
         }
         pub mod status {
@@ -224,13 +232,13 @@ pub mod vars {
             pub const IS_AFTER_DASH_TO_RUN_FRAME: i32 = 0x1003;
             pub const EDGE_STOP_SLIPPED: i32 = 0x1013; // claude code: this status asked to stop at edges and got plain ground correction instead
             pub const SLID_OFF_OWN_STATUS: i32 = 0x1014; // claude code: it slid off and runs on in the air under slide-off physics (opff.rs)
-            pub const AURA_STATUS_ATTACKED: i32 = 0x1015; // claude code: this fighter-specific status has had a hitbox out, so it's a move (modes.rs)
+            pub const AURA_STATUS_ATTACKED: i32 = 0x1015; // claude code: this fighter-specific status has had a hitbox out, so it's a move (modes/aura.rs)
             pub const BOUNCE_RELEASED: i32 = 0x1016; // claude code: this bounce's DI and ASDI are done (general_statuses/damage.rs)
             pub const GROUND_METEOR_REBOUND: i32 = 0x1012; // claude code: this grounded spike's rebound is set (general_statuses/damage.rs)
             pub const BOUNCE_AIRBORNE: i32 = 0x1017; // claude code: this floor bounce has left the floor again (general_statuses/damage.rs)
 
             pub const SPECIAL_FREE_FALL: i32 = 0x1018; // claude code: FALL stands in for the kinetic type this special asked for (general_statuses/air_specials.rs)
-            pub const SUPER_JUMP: i32 = 0x101A; // claude code: this JUMP is a super jump (general_statuses/shield_button.rs)
+            pub const SUPER_JUMP: i32 = 0x101A; // claude code: this JUMP is a super jump (general_statuses/super_jump.rs)
             pub const SPECIAL_OWN_MOVEMENT: i32 = 0x1019; // claude code: this special moves the fighter itself, so no free fall
 
             // ints
@@ -239,6 +247,38 @@ pub mod vars {
             // floats
             pub const INITIAL_KNOCKBACK_VEL_X: i32 = 0x1001;
             pub const INITIAL_KNOCKBACK_VEL_Y: i32 = 0x1002;
+            pub const RAND_STATS_MUL: i32 = 0x1003; // claude code: rand_stats.refresh, each stat's multiplier this status (0x1003..0x101A), 0 = not read yet
+        }
+    }
+    // claude code: Palutena's Sm4sh customs (fighters/palutena/src/status)
+    pub mod palutena {
+        pub mod instance {
+            // flags
+            pub const HEAVENLY_LIGHT_COLUMN: i32 = 0x0100; // the looping light column is out
+            pub const JUMP_GLIDE_HELPLESS: i32 = 0x0101; // an aerial cancelled the glide: it ends in helpless fall
+            pub const REFLECT_BARRIER_MAKING: i32 = 0x0102; // the board is being made now, its id isn't known yet
+
+            // ints
+            pub const REFLECT_BARRIER_BOARD: i32 = 0x0100; // the board's object id, 0 = none
+            pub const SUPER_SPEED_COOLDOWN: i32 = 0x0101; // frames before the next run
+            pub const LIGHTWEIGHT_BUFF: i32 = 0x0102; // frames left of the buff
+            pub const LIGHTWEIGHT_SLOW: i32 = 0x0103; // frames left of the slowdown after it
+            pub const LIGHTWEIGHT_COOLDOWN: i32 = 0x0104; // frames left of the wait after that
+
+            // floats
+            pub const SUPER_SPEED_CARRY: i32 = 0x0100; // the run's speed, kept for the jump out of it
+        }
+        pub mod status {
+            // flags
+            pub const JUMP_GLIDE_FALLING: i32 = 0x1100; // done rising, glide gravity is on
+            pub const LIGHTWEIGHT_STARTED: i32 = 0x1101; // this pose has started its buff
+
+            // ints, shared: only one special runs at a time
+            pub const SPECIAL_PHASE: i32 = 0x1100; // the move's PHASE_* now
+            pub const SPECIAL_FRAME: i32 = 0x1101; // frames since the phase started
+
+            // floats
+            pub const SPECIAL_SPEED: i32 = 0x1100; // the move's own forward speed
         }
     }
     pub mod pikachu {

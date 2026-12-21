@@ -550,7 +550,8 @@ pub unsafe extern "C" fn non_tumble_di(fighter: &mut L2CFighterCommon) {
 // claude code: hitstun Z-drop (Ultimate before 1.2.0): the grab button in any hit state drops a held item straight down
 pub unsafe extern "C" fn hitstun_z_drop(fighter: &mut L2CFighterCommon) {
     let boma = fighter.boma();
-    if fighter.is_status_one_of(&[
+    if boma.is_button_trigger(Buttons::Catch)
+    && fighter.is_status_one_of(&[
         *FIGHTER_STATUS_KIND_DAMAGE,
         *FIGHTER_STATUS_KIND_DAMAGE_AIR,
         *FIGHTER_STATUS_KIND_DAMAGE_FLY,
@@ -560,7 +561,6 @@ pub unsafe extern "C" fn hitstun_z_drop(fighter: &mut L2CFighterCommon) {
         *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_U,
         *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_D
     ])
-    && boma.is_button_trigger(Buttons::Catch)
     && ItemModule::is_have_item(boma, 0) {
         ItemModule::drop_item(boma, 0.0, 0.0, 0);
     }
@@ -593,7 +593,7 @@ pub unsafe fn mark_inescapable(boma: &mut BattleObjectModuleAccessor, id: i32, o
 }
 
 // claude code: a hit landed on `foe` from hitbox `id` of `attacker_id` (DamageModule's damage event,
-// modes.rs crit_damage_hook). throws (absolute hits) are never inescapable
+// modes/crit.rs crit_damage_hook). throws (absolute hits) are never inescapable
 pub unsafe fn note_inescapable(foe: *mut BattleObjectModuleAccessor, attacker_id: u32, id: i32, is_abs: bool) {
     if foe.is_null() || !(*foe).is_fighter() || !VarModule::has_var_module((*foe).object()) {
         return;
@@ -680,8 +680,8 @@ pub unsafe extern "C" fn drift_di(fighter: &mut L2CFighterCommon) {
         if initial_speed_x == 0.0 && initial_speed_y == 0.0 {
             VarModule::set_float(fighter.battle_object, vars::common::status::INITIAL_KNOCKBACK_VEL_X, damage_speed_x);
             VarModule::set_float(fighter.battle_object, vars::common::status::INITIAL_KNOCKBACK_VEL_Y, damage_speed_y);
-            initial_speed_x = VarModule::get_float(fighter.battle_object, vars::common::status::INITIAL_KNOCKBACK_VEL_X);
-            initial_speed_y = VarModule::get_float(fighter.battle_object, vars::common::status::INITIAL_KNOCKBACK_VEL_Y);
+            initial_speed_x = damage_speed_x;
+            initial_speed_y = damage_speed_y;
         }
         let drift_value = fighter.left_stick_x() * (0.0075 *  (1.0 - (initial_speed_x.abs() / 3.0).clamp(0.0, 1.0)));
         let drift_value_y = fighter.left_stick_y() * (0.0075 * (1.0 - (initial_speed_y.abs() / 3.0).clamp(0.0, 1.0)));

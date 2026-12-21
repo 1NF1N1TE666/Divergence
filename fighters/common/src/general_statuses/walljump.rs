@@ -59,7 +59,7 @@ pub unsafe fn clear_air_specials(object: *mut BattleObject) {
     }
 }
 
-// clears the air-used flags of each special
+// marks every special used this airtime as given back
 unsafe fn refresh_air_specials(object: *mut BattleObject) {
     for (air_used, refreshed, _) in SPECIALS {
         if VarModule::is_flag(object, air_used) {
@@ -110,7 +110,7 @@ unsafe fn sub_transition_group_check_air_special(fighter: &mut L2CFighterCommon)
 // gives back every special used this airtime
 unsafe fn restore_specials(fighter: &mut L2CFighterCommon) {
     refresh_air_specials(fighter.battle_object);
-    for flag in function_hooks::lua_bind_hook::special_used_flags() {
+    for flag in general_statuses::special_lock::special_used_flags() {
         VarModule::off_flag(fighter.battle_object, flag);
     }
 }
@@ -168,7 +168,7 @@ fn wall_jump_anytime_status(status_kind: i32) -> bool {
     ].contains(&status_kind)
 }
 
-// every frame: wall jumps out of any air state with no hitbox out
+// every frame: the wall jump count starts over on the ground, on landing a hit, in hitstun and on a new stock
 pub unsafe extern "C" fn wall_jump_count_reset(fighter: &mut L2CFighterCommon) {
     if !fighter.is_situation(*SITUATION_KIND_AIR)
     || AttackModule::is_infliction(fighter.module_accessor, *COLLISION_KIND_MASK_HIT)

@@ -1,45 +1,26 @@
 use super::*;
 
-// hdr: the two stick flick counters are based on HDR's (fighters/common/src/opff/other.rs)
-pub extern "C" fn left_stick_flick_counter(fighter: &mut L2CFighterCommon) {
-    unsafe {
-        if fighter.left_stick_x() == 0.0 {
-            VarModule::set_int(fighter.battle_object, vars::common::instance::LEFT_STICK_FLICK_X, u8::MAX as i32 - 1);
-        } else if fighter.left_stick_x().signum() != fighter.prev_left_stick_x().signum() || fighter.prev_left_stick_x() == 0.0 {
-            VarModule::set_int(fighter.battle_object, vars::common::instance::LEFT_STICK_FLICK_X, 0);
-        } else {
-            VarModule::inc_int(fighter.battle_object, vars::common::instance::LEFT_STICK_FLICK_X);
-        }
-        
-        if fighter.left_stick_y() == 0.0 {
-            VarModule::set_int(fighter.battle_object, vars::common::instance::LEFT_STICK_FLICK_Y, u8::MAX as i32 - 1);
-        } else if fighter.left_stick_y().signum() != fighter.prev_left_stick_y().signum()
-        || fighter.prev_left_stick_y() == 0.0 {
-            VarModule::set_int(fighter.battle_object, vars::common::instance::LEFT_STICK_FLICK_Y, 0);
-        } else {
-            VarModule::inc_int(fighter.battle_object, vars::common::instance::LEFT_STICK_FLICK_Y);
-        }
+// hdr: the stick flick counters are based on HDR's (fighters/common/src/opff/other.rs)
+unsafe fn count_flick(fighter: &mut L2CFighterCommon, id: i32, stick: f32, prev_stick: f32) {
+    if stick == 0.0 {
+        VarModule::set_int(fighter.battle_object, id, u8::MAX as i32 - 1);
+    } else if prev_stick == 0.0 || stick.signum() != prev_stick.signum() {
+        VarModule::set_int(fighter.battle_object, id, 0);
+    } else {
+        VarModule::inc_int(fighter.battle_object, id);
     }
 }
 
-pub extern "C" fn right_stick_flick_counter(fighter: &mut L2CFighterCommon) {
-    unsafe {
-        if fighter.right_stick_x() == 0.0 {
-            VarModule::set_int(fighter.battle_object, vars::common::instance::RIGHT_STICK_FLICK_X, u8::MAX as i32 - 1);
-        } else if fighter.right_stick_x().signum() != fighter.prev_right_stick_x().signum() || fighter.prev_right_stick_x() == 0.0 {
-            VarModule::set_int(fighter.battle_object, vars::common::instance::RIGHT_STICK_FLICK_X, 0);
-        } else {
-            VarModule::inc_int(fighter.battle_object, vars::common::instance::RIGHT_STICK_FLICK_X);
-        }
-        
-        if fighter.right_stick_y() == 0.0 {
-            VarModule::set_int(fighter.battle_object, vars::common::instance::RIGHT_STICK_FLICK_Y, u8::MAX as i32 - 1);
-        } else if fighter.right_stick_y().signum() != fighter.prev_right_stick_y().signum() || fighter.prev_right_stick_y() == 0.0 {
-            VarModule::set_int(fighter.battle_object, vars::common::instance::RIGHT_STICK_FLICK_Y, 0);
-        } else {
-            VarModule::inc_int(fighter.battle_object, vars::common::instance::RIGHT_STICK_FLICK_Y);
-        }
-    }
+// frames since each stick last left the middle or crossed it, per axis
+pub unsafe extern "C" fn stick_flick_counters(fighter: &mut L2CFighterCommon) {
+    let (x, prev_x) = (fighter.left_stick_x(), fighter.prev_left_stick_x());
+    count_flick(fighter, vars::common::instance::LEFT_STICK_FLICK_X, x, prev_x);
+    let (y, prev_y) = (fighter.left_stick_y(), fighter.prev_left_stick_y());
+    count_flick(fighter, vars::common::instance::LEFT_STICK_FLICK_Y, y, prev_y);
+    let (x, prev_x) = (fighter.right_stick_x(), fighter.prev_right_stick_x());
+    count_flick(fighter, vars::common::instance::RIGHT_STICK_FLICK_X, x, prev_x);
+    let (y, prev_y) = (fighter.right_stick_y(), fighter.prev_right_stick_y());
+    count_flick(fighter, vars::common::instance::RIGHT_STICK_FLICK_Y, y, prev_y);
 }
 
 pub unsafe extern "C" fn pass_statuses(fighter: &mut L2CFighterCommon) {
@@ -83,12 +64,8 @@ pub unsafe extern "C" fn platform_cancel(fighter: &mut L2CFighterCommon) {
     let bottom_y = pos.y + VarModule::get_float(object, vars::common::instance::ECB_BOTTOM_Y_OFFSET);
     let top = Vector2f::new(pos.x, bottom_y + 0.01);
     let bottom = Vector2f::new(pos.x, bottom_y - speed_y - 0.01);
-    let platform_pos = &mut Vector2f::zero();
-    let stage_pos = &mut Vector2f::zero();
-    let hit_any = GroundModule::line_segment_check(boma, &top, &bottom, &Vector2f::zero(), platform_pos, true);
-    let hit_stage = GroundModule::line_segment_check(boma, &top, &bottom, &Vector2f::zero(), stage_pos, false);
-    if hit_any == 0 as *const *const u64
-    || hit_stage != 0 as *const *const u64 {
+    let Some(platform_pos) = line_hit(boma, &top, &bottom, true) else { return };
+    if line_hit(boma, &top, &bottom, false).is_some() {
         return;
     }
     GroundModule::clear_pass_floor(boma);
@@ -119,9 +96,8 @@ pub unsafe extern "C" fn attack_air_fastfall_hitfall(fighter: &mut L2CFighterCom
 pub unsafe fn sys_line_system_control_fighter_hook(fighter: &mut L2CFighterCommon) -> L2CValue {
     VarModule::set_int(fighter.battle_object, vars::common::instance::STATUS_REQUESTS_THIS_FRAME, 0);
     let ret = original!()(fighter);
-    left_stick_flick_counter(fighter);
-    right_stick_flick_counter(fighter);
-    general_statuses::shield_button::shield_press_counter(fighter);
+    stick_flick_counters(fighter);
+    general_statuses::super_jump::down_flick_counter(fighter);
     general_statuses::shield::parry_reward(fighter);
     general_statuses::damage::bounce_collision(fighter);
     general_statuses::damage::ground_meteor_rebound(fighter);
@@ -130,7 +106,7 @@ pub unsafe fn sys_line_system_control_fighter_hook(fighter: &mut L2CFighterCommo
     general_statuses::sdi_reset(fighter);
     general_statuses::shield::shield_respawn(fighter);
     general_statuses::shield::inner_shield(fighter);
-    function_hooks::lua_bind_hook::slide_off_ground_globals(fighter);
+    general_statuses::slide_off::slide_off_ground_globals(fighter);
     ret
 }
 
@@ -146,15 +122,15 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
 pub fn install() {
     skyline::nro::add_hook(nro_hook);
     smashline::Agent::new("fighter")
-        .on_line(Main, function_hooks::lua_bind_hook::slide_off_air)
-        .on_line(Main, function_hooks::lua_bind_hook::slide_off_own_status)
+        .on_line(Main, general_statuses::slide_off::slide_off_air)
+        .on_line(Main, general_statuses::slide_off::slide_off_own_status)
         .on_line(Main, pass_statuses)
         .on_line(Main, platform_cancel)
         .on_line(Main, general_statuses::walk_dash_run_turn::step_dash_window)
         .on_line(Main, general_statuses::shield::parry_window)
         .on_line(Main, general_statuses::walljump::wall_jump_count_reset)
         .on_line(Main, general_statuses::walljump::wall_jump_anytime)
-        .on_line(Main, function_hooks::lua_bind_hook::no_special_fall)
+        .on_line(Main, general_statuses::special_lock::no_special_fall)
         .on_line(Main, general_statuses::air_specials::command_b_reverse)
         .on_line(Main, general_statuses::air_specials::special_fastfall)
         .on_line(Main, general_statuses::damage::non_tumble_di)
@@ -163,11 +139,14 @@ pub fn install() {
         .on_line(Main, attack_air_fastfall_hitfall)
         .on_line(Main, general_statuses::damage::inescapable_reset)
         .on_line(Main, general_statuses::landing::sjr_jump_refund)
-        .on_line(Main, general_statuses::shield_button::super_jump_cost)
-        .on_line(Main, modes::aura_fighter_frame)
+        .on_line(Main, general_statuses::super_jump::super_jump_cost)
+        .on_line(Main, modes::aura::aura_fighter_frame)
         .on_line(Main, mode_inputs::mode_input_frame)
-        .on_line(Main, modes::monado_fighter_frame)
-        .on_line(Main, modes::witch_fighter_frame)
-        .on_line(Main, modes::crit_fighter_frame)
+        .on_line(Main, modes::monado_arts::monado_fighter_frame)
+        .on_line(Main, modes::float::float_fighter_frame)
+        .on_line(Main, modes::rand_stats::rand_stats_fighter_frame)
+        .on_line(Main, modes::witch_time::witch_fighter_frame)
+        .on_line(Main, modes::crit::crit_fighter_frame)
+        .on_line(Main, modes::turbo::turbo_fighter_frame)
         .install();
 }

@@ -1,50 +1,28 @@
-// claude code: the inputs that open modes, shared by every mode that has one. each frame it reads every such
-// mode's input (src/mode_input.rs, set in config.toml), opens the most specific one that matches, and keeps the
-// buttons' own moves from coming out while that mode is open. one mode is open at a time.
-// a new mode: an Option<ModeInput> in config.rs's Modes, a line in InputMode, MODES and input_of here, then in
-// its own frame function is_open to start, is_held while its buttons are all down, and close when it's done
+// claude code: the input that opens Monado Arts' menu (src/mode_input.rs, set in config.toml). each frame it reads the
+// buttons and stick, opens the menu when they match, and keeps the buttons' own moves from coming out while it's open
 use super::*;
 use crate::mode_input::{self, ModeInput};
+use modes::monado_arts::monado_input;
 use vars::common::instance::{INPUT_B_SPENT, INPUT_HELD, INPUT_HISTORY, INPUT_HISTORY_NEXT, INPUT_LEFT, INPUT_OPEN};
-
-// the modes with an input. the number is what INPUT_OPEN holds while that one is open
-#[derive(Clone, Copy, PartialEq)]
-pub enum InputMode {
-    MonadoArts = 1
-}
-
-const MODES: [InputMode; 1] = [InputMode::MonadoArts];
 
 // a motion's buttons may come this many frames before the stick gets there
 const EARLY_BUTTON_FRAME: i32 = 3;
-// a move one of the buttons started this recently is taken back when the input opens a mode
+// a move one of the buttons started this recently is taken back when the input opens the menu
 const UNDO_MOVE_FRAME: i32 = 3;
 
-// this mode's input for this fighter, None when they can't use it now
-unsafe fn input_of(boma: &mut BattleObjectModuleAccessor, mode: InputMode) -> Option<ModeInput> {
-    match mode {
-        InputMode::MonadoArts => modes::monado_input(boma)
-    }
+// true while the menu is open
+pub unsafe fn is_open(boma: &mut BattleObjectModuleAccessor) -> bool {
+    VarModule::get_int(boma.object(), INPUT_OPEN) != 0
 }
 
-// true when this fighter can open any mode now
-unsafe fn has_input(boma: &mut BattleObjectModuleAccessor) -> bool {
-    MODES.iter().any(|mode| input_of(boma, *mode).is_some())
+// true while every button of the input is down: letting go of any one ends it
+pub unsafe fn is_held(boma: &mut BattleObjectModuleAccessor) -> bool {
+    monado_input(boma).map_or(false, |input| is_all_down(boma, input))
 }
 
-// true while this mode is the open one
-pub unsafe fn is_open(boma: &mut BattleObjectModuleAccessor, mode: InputMode) -> bool {
-    VarModule::get_int(boma.object(), INPUT_OPEN) == mode as i32
-}
-
-// true while every button of this mode's input is down: letting go of any one ends it
-pub unsafe fn is_held(boma: &mut BattleObjectModuleAccessor, mode: InputMode) -> bool {
-    input_of(boma, mode).map_or(false, |input| is_all_down(boma, input))
-}
-
-// closes the open mode and gives the moves back
+// closes the menu and gives the moves back
 pub unsafe fn close(boma: &mut BattleObjectModuleAccessor) {
-    if VarModule::get_int(boma.object(), INPUT_OPEN) != 0 {
+    if is_open(boma) {
         VarModule::set_int(boma.object(), INPUT_OPEN, 0);
         lock_moves(boma, false);
         hold_back_left(boma);
@@ -69,7 +47,7 @@ unsafe fn is_all_down(boma: &mut BattleObjectModuleAccessor, input: ModeInput) -
     mode_input::BUTTONS.iter().all(|button| !input.has(*button) || is_down(boma, input, *button))
 }
 
-// after a mode closes, its buttons that are still down do nothing until they're let go: their own commands are
+// after the menu closes, its buttons that are still down do nothing until they're let go: their own commands are
 // dropped each frame. a held guard still shields, and can't air dodge
 unsafe fn hold_back_left(boma: &mut BattleObjectModuleAccessor) {
     let object: *mut BattleObject = boma.object();
@@ -155,20 +133,19 @@ unsafe fn forget_stick(boma: &mut BattleObjectModuleAccessor) {
     }
 }
 
-// true when this mode's input opens it this frame. without a motion, its buttons all down are enough, in any
+// true when the input opens the menu this frame. without a motion, its buttons all down are enough, in any
 // order. with one, the last of them has to go down as the motion ends or right after
-unsafe fn is_input_in(boma: &mut BattleObjectModuleAccessor, mode: InputMode, input: ModeInput) -> bool {
+unsafe fn is_input_in(boma: &mut BattleObjectModuleAccessor, input: ModeInput) -> bool {
     let object: *mut BattleObject = boma.object();
-    let held_id = INPUT_HELD + mode as i32;
     if !is_all_down(boma, input) {
-        VarModule::set_int(object, held_id, 0);
+        VarModule::set_int(object, INPUT_HELD, 0);
         return false;
     }
-    let held = VarModule::get_int(object, held_id);
+    let held = VarModule::get_int(object, INPUT_HELD);
     if held == 0 || !StopModule::is_stop(boma) {
-        VarModule::set_int(object, held_id, held + 1);
+        VarModule::set_int(object, INPUT_HELD, held + 1);
     }
-    // all of them left over from the last mode: one has to be let go and pressed again
+    // all of them left over from the last time: one has to be let go and pressed again
     if VarModule::get_int(object, INPUT_LEFT) as u8 & input.buttons == input.buttons {
         return false;
     }
@@ -223,7 +200,7 @@ unsafe fn lock_air_statuses() -> [i32; 4] {
     [*FIGHTER_STATUS_KIND_JUMP, *FIGHTER_STATUS_KIND_JUMP_AERIAL, *FIGHTER_STATUS_KIND_FALL, *FIGHTER_STATUS_KIND_FALL_AERIAL]
 }
 
-// while a mode is open in shield, they can't roll, dodge, jump or up-B out, so the stick only points its menu.
+// while the menu is open in shield, they can't roll, dodge, jump or up-B out, so the stick only points its menu.
 // only touched in shield: a status the fighter leaves shield for sets its own transitions
 // in the air (jump or fall) the same goes for air dodge, specials and the double jump
 unsafe fn lock_moves(boma: &mut BattleObjectModuleAccessor, lock: bool) {
@@ -243,7 +220,7 @@ unsafe fn lock_moves(boma: &mut BattleObjectModuleAccessor, lock: bool) {
     }
 }
 
-// keeps the moves in while a mode is open. the lock is enough for guard + special; any other input also drops
+// keeps the moves in while the menu is open. the lock is enough for guard + special; any other input also drops
 // every buffered command (attacks, jumps, grabs, dashes, Ryu's motions) each frame. walking is left alone
 unsafe fn block_moves(boma: &mut BattleObjectModuleAccessor, input: ModeInput) {
     lock_moves(boma, true);
@@ -253,24 +230,17 @@ unsafe fn block_moves(boma: &mut BattleObjectModuleAccessor, input: ModeInput) {
     }
 }
 
-// every frame, every fighter, before the modes themselves (opff.rs): reads the inputs and opens the winner
+// every frame, every fighter, before the modes themselves (opff.rs): reads the input and opens the menu
 pub unsafe extern "C" fn mode_input_frame(fighter: &mut L2CFighterCommon) {
     let boma = fighter.boma();
-    if !has_input(boma) {
-        return;
-    }
-    if boma.is_status_one_of(&[*FIGHTER_STATUS_KIND_DEAD, *FIGHTER_STATUS_KIND_STANDBY]) {
+    let Some(input) = monado_input(boma) else { return };
+    if modes::is_out(boma) {
         reset(boma);
         return;
     }
-    let object: *mut BattleObject = boma.object();
-    for mode in MODES.iter().copied() {
-        if is_open(boma, mode) {
-            if let Some(input) = input_of(boma, mode) {
-                block_moves(boma, input);
-            }
-            return;
-        }
+    if is_open(boma) {
+        block_moves(boma, input);
+        return;
     }
     if function_hooks::is_cpu(boma) {
         return;
@@ -278,19 +248,13 @@ pub unsafe extern "C" fn mode_input_frame(fighter: &mut L2CFighterCommon) {
     hold_back_left(boma);
     keep_stick(boma);
     if !boma.is_button_on(Buttons::Special | Buttons::SpecialRaw) {
-        VarModule::off_flag(object, INPUT_B_SPENT);
+        VarModule::off_flag(boma.object(), INPUT_B_SPENT);
     }
-    // every input is read every frame, so each one's held frames stay right
-    let mut winner: Option<(InputMode, ModeInput)> = None;
-    for mode in MODES.iter().copied() {
-        let Some(input) = input_of(boma, mode) else { continue };
-        if is_input_in(boma, mode, input) && winner.map_or(true, |(_, best)| input.rank() > best.rank()) {
-            winner = Some((mode, input));
-        }
+    if !is_input_in(boma, input) {
+        return;
     }
-    let Some((mode, input)) = winner else { return };
-    VarModule::set_int(object, INPUT_OPEN, mode as i32);
-    VarModule::set_int(object, INPUT_LEFT, input.buttons as i32);
+    VarModule::set_int(boma.object(), INPUT_OPEN, 1);
+    VarModule::set_int(boma.object(), INPUT_LEFT, input.buttons as i32);
     forget_stick(boma);
     // the buffered presses go, so no air dodge, special or attack comes after
     ControlModule::clear_command(boma, true);
@@ -300,20 +264,18 @@ pub unsafe extern "C" fn mode_input_frame(fighter: &mut L2CFighterCommon) {
     block_moves(boma, input);
 }
 
-// nothing open, nothing remembered but the buttons still down (INPUT_LEFT), so a KO can't reopen a mode by itself
+// nothing open, nothing remembered but the buttons still down (INPUT_LEFT), so a KO can't reopen the menu by itself
 unsafe fn reset(boma: &mut BattleObjectModuleAccessor) {
     close(boma);
     forget_stick(boma);
     VarModule::off_flag(boma.object(), INPUT_B_SPENT);
-    for mode in MODES.iter().copied() {
-        VarModule::set_int(boma.object(), INPUT_HELD + mode as i32, 0);
-    }
+    VarModule::set_int(boma.object(), INPUT_HELD, 0);
 }
 
 // a fighter starting a match, or a training-mode reset
 unsafe extern "C" fn mode_input_start(fighter: &mut L2CFighterCommon) {
     let boma = fighter.boma();
-    if has_input(boma) {
+    if monado_input(boma).is_some() {
         reset(boma);
         VarModule::set_int(boma.object(), INPUT_LEFT, 0);
     }

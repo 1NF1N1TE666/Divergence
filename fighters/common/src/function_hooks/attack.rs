@@ -21,22 +21,21 @@ unsafe fn attack_replace(lua_state: u64) {
     crate::fighters::common::general_statuses::damage::mark_inescapable(boma, hitbox_params[0].get_i32(), is_inescapable);
     let can_reverse = (lr_check == *ATTACK_LR_CHECK_F || lr_check == *ATTACK_LR_CHECK_B || lr_check == *ATTACK_LR_CHECK_POS)
         && reverse_hit_object(boma);
-    // claude code: aura mode, damage times Aura, and a projectile's size takes it (modes.rs)
-    let aura = modes::power_mul(boma);
-    modes::scale_projectile(boma);
+    // claude code: aura mode, damage times Aura, and a projectile's size takes it (modes)
+    let aura = modes::aura::power_mul(boma);
+    modes::aura::scale_projectile(boma);
     // claude code: and one on a weapon takes the weapon's size
-    modes::weapon_hitbox(boma, &mut hitbox_params);
-    for i in 0..36 {
-        if i == 3 {
-            l2c_agent.push_lua_stack(&mut L2CValue::new_num(hitbox_params[i].get_f32() * aura));
-        } else if i == 18 && !is_inescapable && can_reverse {
-            l2c_agent.push_lua_stack(&mut L2CValue::new_int(*ATTACK_LR_CHECK_POS as u64));
-        } else if i == 19 && is_inescapable {
-            // claude code: an inescapable hit ignores the foe's weight (and gravity: general_statuses/damage.rs)
-            l2c_agent.push_lua_stack(&mut L2CValue::Bool(true));
-        } else {
-            l2c_agent.push_lua_stack(&mut hitbox_params[i].clone());
-        }
+    modes::aura::weapon_hitbox(boma, &mut hitbox_params);
+    let damage = hitbox_params[3].get_f32();
+    hitbox_params[3] = L2CValue::new_num(damage * aura);
+    if is_inescapable {
+        // claude code: an inescapable hit ignores the foe's weight (and gravity: general_statuses/damage.rs)
+        hitbox_params[19] = L2CValue::Bool(true);
+    } else if can_reverse {
+        hitbox_params[18] = L2CValue::new_int(*ATTACK_LR_CHECK_POS as u64);
+    }
+    for param in hitbox_params.iter_mut() {
+        l2c_agent.push_lua_stack(param);
     }
     original!()(lua_state);
 }
@@ -76,34 +75,56 @@ unsafe fn reverse_hit_object(boma: &mut BattleObjectModuleAccessor) -> bool {
 #[skyline::hook(replace = smash::app::sv_animcmd::ATTACK_ABS)]
 unsafe fn attack_abs_replace(lua_state: u64) {
     let mut l2c_agent = L2CAgent::new(lua_state);
-    let params: Vec<L2CValue> = (0..16).map(|i| l2c_agent.pop_lua_stack(i + 1)).collect();
+    let mut params: Vec<L2CValue> = (0..16).map(|i| l2c_agent.pop_lua_stack(i + 1)).collect();
     l2c_agent.clear_lua_stack();
-    let is_throw = params[0].get_i32() == *FIGHTER_ATTACK_ABSOLUTE_KIND_THROW;
-    // claude code: aura mode, throws and other set hits times Aura too (modes.rs)
-    let attacker = sv_system::battle_object_module_accessor(lua_state);
-    let aura = modes::power_mul(&mut *attacker);
-    if is_throw {
-        note_throw(attacker, params[2].get_f32() * aura, params[4].get_i32() as f32, params[5].get_i32() as f32, params[6].get_i32() as f32);
+    let attacker = &mut *sv_system::battle_object_module_accessor(lua_state);
+    // claude code: aura mode, throws and other set hits times Aura too, and rand_angle and rand_eff roll them (modes)
+    let damage = params[2].get_f32() * modes::aura::power_mul(attacker);
+    let angle = params[3].get_i32();
+    params[2] = L2CValue::new_num(damage);
+    params[3] = L2CValue::new_int(modes::rand_angle::rand_angle(angle) as u64);
+    if let Some(attr) = modes::rand_eff::rand_eff(attacker, true) {
+        params[12] = L2CValue::new_hash(attr);
     }
-    for i in 0..16 {
-        if i == 2 {
-            l2c_agent.push_lua_stack(&mut L2CValue::new_num(params[i].get_f32() * aura));
-        } else {
-            l2c_agent.push_lua_stack(&mut params[i].clone());
-        }
+    if params[0].get_i32() == *FIGHTER_ATTACK_ABSOLUTE_KIND_THROW {
+        note_throw(attacker, damage, params[4].get_i32() as f32, params[5].get_i32() as f32, params[6].get_i32() as f32);
+    }
+    for param in params.iter_mut() {
+        l2c_agent.push_lua_stack(param);
     }
     original!()(lua_state);
 }
 
-// claude code: CATCH: aura mode, a tether's grab boxes take the tether's size (modes.rs). any other grab goes by untouched
+// claude code: AttackModule's set_attack, which every hitbox goes through, scripted or set by a status (offset and
+// signature from HDR's attack_module_set_attack). rand_angle rolls the angle and marks the hitbox inescapable again
+// by the new one; rand_eff rolls the collision attribute and sets what it needs to work (modes)
+#[skyline::hook(offset = 0x3dc180)]
+unsafe fn attack_module_set_attack(module: u64, id: i32, group: i32, data: &mut smash_rs::app::AttackData) {
+    let boma = &mut **(module as *mut *mut BattleObjectModuleAccessor).add(1);
+    let angle = modes::rand_angle::rand_angle(data.vector);
+    if angle != data.vector {
+        data.vector = angle;
+        crate::fighters::common::general_statuses::damage::mark_inescapable(boma, id, angle >= 362 || data.r_fix > 0);
+    }
+    let attr = modes::rand_eff::rand_eff(boma, false);
+    if let Some(attr) = attr {
+        data.attr = smash_rs::phx::Hash40(attr);
+    }
+    original!()(module, id, group, data);
+    if let Some(attr) = attr {
+        modes::rand_eff::rand_eff_values(boma, id, attr, data.power);
+    }
+}
+
+// claude code: CATCH: aura mode, a tether's grab boxes take the tether's size (modes). any other grab goes by untouched
 #[skyline::hook(replace = smash::app::sv_animcmd::CATCH)]
 unsafe fn catch_replace(lua_state: u64) {
     let boma = &mut *sv_system::battle_object_module_accessor(lua_state);
-    if modes::is_tether_grab(boma) {
+    if modes::aura::is_tether_grab(boma) {
         let mut l2c_agent = L2CAgent::new(lua_state);
         let mut params: Vec<L2CValue> = (0..11).map(|i| l2c_agent.pop_lua_stack(i + 1)).collect();
         l2c_agent.clear_lua_stack();
-        modes::tether_grab(boma, &mut params);
+        modes::aura::tether_grab(boma, &mut params);
         for param in params.iter_mut() {
             l2c_agent.push_lua_stack(param);
         }
@@ -147,6 +168,7 @@ pub fn install() {
     skyline::install_hooks!(
         attack_replace,
         attack_abs_replace,
+        attack_module_set_attack,
         catch_replace,
         get_hitstop_mul,
         attack_module_set_power_hook_pattern

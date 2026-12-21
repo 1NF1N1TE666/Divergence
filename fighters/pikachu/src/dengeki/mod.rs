@@ -40,10 +40,8 @@ unsafe extern "C" fn thunder_wave_bounce(weapon: &mut L2CWeaponCommon) {
     let back = 1.0 / length;
     let start = Vector2f::new(last_x - move_x * back, last_y - move_y * back);
     let ray = Vector2f::new(move_x * (1.0 + back), move_y * (1.0 + back));
-    let pos = &mut Vector2f::zero();
-    let normal = &mut Vector2f::zero();
-    if GroundModule::ray_check_hit_pos_normal(boma, &start, &ray, pos, normal, true) & 1 == 0
-    || normal.x * move_x + normal.y * move_y >= 0.0 {
+    let Some((pos, normal)) = ray_hit(boma, &start, &ray) else { return };
+    if normal.x * move_x + normal.y * move_y >= 0.0 {
         return;
     }
     EffectModule::remove_all(boma, 0, 0);

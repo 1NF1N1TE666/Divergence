@@ -12,120 +12,91 @@ unsafe fn fullhop_initial_y_speed_hook(ctx: &mut skyline::hooks::InlineCtx) {
     ctx.registers_f[0].set_s(initital_jump_vel)
 }
 
-// jump stick x, first read: read live
-#[skyline::hook(offset = 0x6ce6d8, inline)]
-unsafe fn jump1_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
+// the read's answer is the stick now, not the one the jump kept
+unsafe fn read_stick_live(ctx: &mut skyline::hooks::InlineCtx) {
     let control_module = ctx.registers[0].x();
     let boma = *(control_module as *mut *mut BattleObjectModuleAccessor).add(1);
     let left_stick_x = (*boma).left_stick_x();
     ctx.registers_f[0].set_s(left_stick_x)
+}
+
+// the read's answer is the fighter's run speed, not their jump speed cap
+unsafe fn cap_at_run_speed(ctx: &mut skyline::hooks::InlineCtx) {
+    let callable: extern "C" fn(u64, u64, u64) -> f32 = std::mem::transmute(ctx.registers[8].x());
+    let run_speed_max = callable(ctx.registers[0].x(), smash::hash40("run_speed_max"), 0);
+    ctx.registers_f[0].set_s(run_speed_max)
+}
+
+// jump stick x, first read: read live
+#[skyline::hook(offset = 0x6ce6d8, inline)]
+unsafe fn jump1_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
+    read_stick_live(ctx);
 }
 
 // jump speed cap, first read: run_speed_max
 #[skyline::hook(offset = 0x6ce70c, inline)]
 unsafe fn jump1_jump_speed_x_max_hook(ctx: &mut skyline::hooks::InlineCtx) {
-    let callable: extern "C" fn(u64, u64, u64) -> f32 = std::mem::transmute(ctx.registers[8].x());
-    let work_module = ctx.registers[0].x();
-    let boma = *(work_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let run_speed_max = callable(work_module, smash::hash40("run_speed_max"), 0);
-    let jump_speed_x_max = run_speed_max;
-    ctx.registers_f[0].set_s(jump_speed_x_max)
+    cap_at_run_speed(ctx);
 }
 
 // jump stick x, second read: read live
 #[skyline::hook(offset = 0x6d19c4, inline)]
 unsafe fn jump2_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
-    let control_module = ctx.registers[0].x();
-    let boma = *(control_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let left_stick_x = (*boma).left_stick_x();
-    ctx.registers_f[0].set_s(left_stick_x)
+    read_stick_live(ctx);
 }
 
 // jump speed cap, second read: run_speed_max
 #[skyline::hook(offset = 0x6d19f8, inline)]
 unsafe fn jump2_jump_speed_x_max_hook(ctx: &mut skyline::hooks::InlineCtx) {
-    let callable: extern "C" fn(u64, u64, u64) -> f32 = std::mem::transmute(ctx.registers[8].x());
-    let work_module = ctx.registers[0].x();
-    let boma = *(work_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let run_speed_max = callable(work_module, smash::hash40("run_speed_max"), 0);
-    let jump_speed_x_max = run_speed_max;
-    ctx.registers_f[0].set_s(jump_speed_x_max)
+    cap_at_run_speed(ctx);
 }
 
 // jump stick x, third read: read live
 #[skyline::hook(offset = 0x6d1b10, inline)]
 unsafe fn jump3_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
-    let control_module = ctx.registers[0].x();
-    let boma = *(control_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let left_stick_x = (*boma).left_stick_x();
-    ctx.registers_f[0].set_s(left_stick_x)
+    read_stick_live(ctx);
 }
 
 // jump speed cap, third read: run_speed_max
 #[skyline::hook(offset = 0x6d1b44, inline)]
 unsafe fn jump3_jump_speed_x_max_hook(ctx: &mut skyline::hooks::InlineCtx) {
-    let callable: extern "C" fn(u64, u64, u64) -> f32 = std::mem::transmute(ctx.registers[8].x());
-    let work_module = ctx.registers[0].x();
-    let boma = *(work_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let run_speed_max = callable(work_module, smash::hash40("run_speed_max"), 0);
-    let jump_speed_x_max = run_speed_max;
-    ctx.registers_f[0].set_s(jump_speed_x_max)
+    cap_at_run_speed(ctx);
 }
 
 // jump stick x, fourth read: read live
 #[skyline::hook(offset = 0x6d0454, inline)]
 unsafe fn jump4_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
-    let control_module = ctx.registers[0].x();
-    let boma = *(control_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let left_stick_x = (*boma).left_stick_x();
-    ctx.registers_f[0].set_s(left_stick_x)
+    read_stick_live(ctx);
 }
 
 // jump speed cap, fourth read: run_speed_max
 #[skyline::hook(offset = 0x6d04e4, inline)]
 unsafe fn jump4_jump_speed_x_max_hook(ctx: &mut skyline::hooks::InlineCtx) {
-    let callable: extern "C" fn(u64, u64, u64) -> f32 = std::mem::transmute(ctx.registers[8].x());
-    let work_module = ctx.registers[0].x();
-    let boma = *(work_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let run_speed_max = callable(work_module, smash::hash40("run_speed_max"), 0);
-    let jump_speed_x_max = run_speed_max;
-    ctx.registers_f[0].set_s(jump_speed_x_max)
+    cap_at_run_speed(ctx);
 }
 
 // aerial jump: stick x read live
 #[skyline::hook(offset = 0x6ce7d0, inline)]
 unsafe fn jump_aerial_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
-    let control_module = ctx.registers[0].x();
-    let boma = *(control_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let left_stick_x = (*boma).left_stick_x();
-    ctx.registers_f[0].set_s(left_stick_x)
+    read_stick_live(ctx);
 }
 
 // second aerial jump read: stick x read live
 #[skyline::hook(offset = 0x6d05cc, inline)]
 unsafe fn jump_aerial_2_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
-    let control_module = ctx.registers[0].x();
-    let boma = *(control_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let left_stick_x = (*boma).left_stick_x();
-    ctx.registers_f[0].set_s(left_stick_x)
+    read_stick_live(ctx);
 }
 
 // third aerial jump read: stick x read live
 #[skyline::hook(offset = 0x6d117c, inline)]
 unsafe fn jump_aerial_3_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
-    let control_module = ctx.registers[0].x();
-    let boma = *(control_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let left_stick_x = (*boma).left_stick_x();
-    ctx.registers_f[0].set_s(left_stick_x)
+    read_stick_live(ctx);
 }
 
 // fourth aerial jump read: stick x read live
 #[skyline::hook(offset = 0x6ce28c, inline)]
 unsafe fn jump_aerial_4_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
-    let control_module = ctx.registers[0].x();
-    let boma = *(control_module as *mut *mut BattleObjectModuleAccessor).add(1);
-    let left_stick_x = (*boma).left_stick_x();
-    ctx.registers_f[0].set_s(left_stick_x)
+    read_stick_live(ctx);
 }
 
 // installs this file's hooks

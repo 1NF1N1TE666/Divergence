@@ -6,7 +6,7 @@ use config::Special;
 // ported into romfs: special_hi3_start (11 frames), special_hi3 / special_air_hi3 (64 frames, the blast box on its
 // frame 1 in acmd/specials.rs). Speeds are Sm4sh's (sheet group 15, Custom2 column, rows 30-38)
 pub unsafe fn rocket_jump(fighter: &mut L2CFighterCommon) {
-    own_status(fighter, Special::Up, *FIGHTER_STATUS_KIND_SPECIAL_HI, up_special_pre as *const (), rocket_main as *const (), rocket_end as *const ());
+    config::own_status(fighter, Special::Up, *FIGHTER_STATUS_KIND_SPECIAL_HI, up_special_pre as *const (), rocket_main as *const (), rocket_end as *const ());
 }
 
 const START: i32 = 11;
@@ -24,30 +24,15 @@ const LANDING: f32 = 38.0;
 // Sm4sh helpless air speed x0.8, Ultimate raised Warp's to x1.0: same ratio here
 const FALL_X_MUL: f32 = 1.0;
 
-#[derive(Clone, Copy, PartialEq)]
-enum Phase { Start, Flight }
-
-#[derive(Clone, Copy)]
-struct Rocket { phase: Phase, timer: i32, speed: f32 }
-
-static mut ROCKETS: [Rocket; 8] = [Rocket { phase: Phase::Start, timer: 0, speed: 0.0 }; 8];
-
-// this fighter's rocket state
-unsafe fn rocket(boma: *mut BattleObjectModuleAccessor) -> &'static mut Rocket {
-    &mut ROCKETS[entry(boma)]
-}
+// the move's phases
+const PHASE_START: i32 = 0;
+const PHASE_FLIGHT: i32 = 1;
 
 // startup motion and speeds for the situation. inherit: keep the frame (walked off or landed mid-startup)
 unsafe fn start_motion(fighter: &mut L2CFighterCommon, inherit: bool) {
     let boma = fighter.module_accessor;
-    let ground = fighter.global_table[SITUATION_KIND] == SITUATION_KIND_GROUND;
-    let motion = if ground {"special_hi3_start"} else {"special_air_hi3_start"};
-    GroundModule::correct(boma, GroundCorrectKind(if ground {*GROUND_CORRECT_KIND_GROUND_CLIFF_STOP} else {*GROUND_CORRECT_KIND_AIR}));
-    if inherit {
-        MotionModule::change_motion_inherit_frame(boma, Hash40::new(motion), -1.0, 1.0, 0.0, false, false);
-    } else {
-        MotionModule::change_motion(boma, Hash40::new(motion), 0.0, 1.0, false, 0.0, false, false);
-    }
+    let ground = grounded(fighter);
+    start_pose(fighter, "special_hi3_start", "special_air_hi3_start", inherit);
     let (vx, vy) = speed(fighter);
     if ground {
         let brake = WorkModule::get_param_float(boma, hash40("ground_brake"), 0);
@@ -61,8 +46,7 @@ unsafe fn start_motion(fighter: &mut L2CFighterCommon, inherit: bool) {
 
 // status main: startup for the situation, then the loop
 unsafe extern "C" fn rocket_main(fighter: &mut L2CFighterCommon) -> L2CValue {
-    let boma = fighter.module_accessor;
-    *rocket(boma) = Rocket { phase: Phase::Start, timer: 0, speed: 0.0 };
+    set_phase(fighter, PHASE_START);
     start_motion(fighter, false);
     fighter.sub_shift_status_main(L2CValue::Ptr(rocket_main_loop as *const () as _))
 }
@@ -70,16 +54,15 @@ unsafe extern "C" fn rocket_main(fighter: &mut L2CFighterCommon) -> L2CValue {
 // status main loop: startup, blast launch, then helpless fall
 unsafe extern "C" fn rocket_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
-    let state = rocket(boma);
-    let ground = fighter.global_table[SITUATION_KIND] == SITUATION_KIND_GROUND;
-    if state.phase == Phase::Start {
-        if !StatusModule::is_changing(boma) && StatusModule::situation_kind(boma) != StatusModule::prev_situation_kind(boma) {
+    let ground = grounded(fighter);
+    if phase(fighter) == PHASE_START {
+        if is_situation_changed(boma) {
             start_motion(fighter, true);
         }
-        state.timer += 1;
-        if state.timer >= START {
+        if count_frame(fighter) >= START {
             let vx = speed(fighter).0;
-            *state = Rocket { phase: Phase::Flight, timer: 0, speed: vx };
+            set_phase(fighter, PHASE_FLIGHT);
+            VarModule::set_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED, vx);
             MotionModule::change_motion(boma, Hash40::new(if ground {"special_hi3"} else {"special_air_hi3"}), 0.0, 1.0, false, 0.0, false, false);
             launch(fighter, vx, if ground {FIRE_Y_GROUND} else {FIRE_Y_AIR});
         }
@@ -88,30 +71,31 @@ unsafe extern "C" fn rocket_main_loop(fighter: &mut L2CFighterCommon) -> L2CValu
     if fighter.sub_transition_group_check_air_cliff().get_bool() {
         return 0.into();
     }
-    state.timer += 1;
-    if ground && state.timer > 2 {
+    if count_frame(fighter) > 2 && ground {
         landing_special(fighter, LANDING);
         return 0.into();
     }
     let stick = ControlModule::get_stick_x(boma);
     let max = WorkModule::get_param_float(boma, hash40("air_speed_x_stable"), 0) * MAX_MUL;
+    let mut speed_x = VarModule::get_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED);
     if stick.abs() > 0.1 {
         let mul = WorkModule::get_param_float(boma, hash40("air_accel_x_mul"), 0);
         let add = WorkModule::get_param_float(boma, hash40("air_accel_x_add"), 0);
-        state.speed += (stick * mul + stick.signum() * add) * ACCEL_MUL;
+        speed_x += (stick * mul + stick.signum() * add) * ACCEL_MUL;
     } else {
         let brake = WorkModule::get_param_float(boma, hash40("air_brake_x"), 0);
-        state.speed -= state.speed.signum() * brake.min(state.speed.abs());
+        speed_x -= speed_x.signum() * brake.min(speed_x.abs());
     }
-    state.speed = state.speed.clamp(-max, max);
-    sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_STOP, state.speed, 0.0);
+    speed_x = speed_x.clamp(-max, max);
+    VarModule::set_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED, speed_x);
+    sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_STOP, speed_x, 0.0);
     if MotionModule::is_end(boma) {
         fall_special(fighter, LANDING, FALL_X_MUL);
     }
     0.into()
 }
 
-// status end: clears the rocket state
+// status end: rocket effects off
 unsafe extern "C" fn rocket_end(fighter: &mut L2CFighterCommon) -> L2CValue {
     for effect in ["palutena_gliderjump_blue", "sys_flyroll_smoke"] {
         macros::EFFECT_OFF_KIND(fighter, Hash40::new(effect), false, false);
