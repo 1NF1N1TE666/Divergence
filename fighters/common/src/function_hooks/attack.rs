@@ -70,6 +70,19 @@ unsafe fn reverse_hit_object(boma: &mut BattleObjectModuleAccessor) -> bool {
     }
 }
 
+// claude code: every sleep hit is Snooze's sleep, and every bury hit is a pitfall, which buries on the ground and spikes in the air
+fn forced_attr(attr: u64) -> u64 {
+    const SLEEP: u64 = hash40("collision_attr_sleep");
+    const BURY: u64 = hash40("collision_attr_bury");
+    const BURY_F: u64 = hash40("collision_attr_bury_f");
+    const BURY_R: u64 = hash40("collision_attr_bury_r");
+    match attr {
+        SLEEP => hash40("collision_attr_sleep_ex"),
+        BURY | BURY_F | BURY_R => hash40("collision_attr_pit_fall"),
+        _ => attr
+    }
+}
+
 // ATTACK_ABS: throws and other set hits get the Aura multiplier
 // and the throw is noted for later
 #[skyline::hook(replace = smash::app::sv_animcmd::ATTACK_ABS)]
@@ -86,6 +99,7 @@ unsafe fn attack_abs_replace(lua_state: u64) {
     if let Some(attr) = modes::rand_eff::rand_eff(attacker, true) {
         params[12] = L2CValue::new_hash(attr);
     }
+    params[12] = L2CValue::new_hash(forced_attr(params[12].get_hash().hash));
     if params[0].get_i32() == *FIGHTER_ATTACK_ABSOLUTE_KIND_THROW {
         note_throw(attacker, damage, params[4].get_i32() as f32, params[5].get_i32() as f32, params[6].get_i32() as f32);
     }
@@ -110,6 +124,7 @@ unsafe fn attack_module_set_attack(module: u64, id: i32, group: i32, data: &mut 
     if let Some(attr) = attr {
         data.attr = smash_rs::phx::Hash40(attr);
     }
+    data.attr = smash_rs::phx::Hash40(forced_attr(data.attr.0));
     original!()(module, id, group, data);
     if let Some(attr) = attr {
         modes::rand_eff::rand_eff_values(boma, id, attr, data.power);

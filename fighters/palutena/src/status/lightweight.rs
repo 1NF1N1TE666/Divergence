@@ -25,7 +25,7 @@ const DAMAGE_MUL: f32 = 1.1;
 
 // rows 23-41 on her own attributes. Row 31 (unlabelled, 1.3) is read as double jump height and rows 38-39
 // (unlabelled, 1.3) as air acceleration: GUESSED from their place next to the jump and air rows. Rows 40-41 (1.3)
-// are not known and not applied. Fast fall (row 34, 1.5) is left to Divergence's rule: fall speed x1.6
+// are not known and not applied. Fast fall (row 34, 1.5) is left to Divergence's rule: fall speed x2
 const BUFF_STATS: &[(u64, f32)] = &[
     (hash40("walk_speed_max"), 1.5),
     (hash40("dash_speed"), 1.5),

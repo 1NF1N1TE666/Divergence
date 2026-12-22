@@ -126,6 +126,8 @@ pub fn install() {
         .on_line(Main, general_statuses::slide_off::slide_off_own_status)
         .on_line(Main, pass_statuses)
         .on_line(Main, platform_cancel)
+        .on_line(Main, general_statuses::grab::grab_hold)
+        .on_line(Main, function_hooks::turbo::arm_rotor_turbo)
         .on_line(Main, general_statuses::walk_dash_run_turn::step_dash_window)
         .on_line(Main, general_statuses::shield::parry_window)
         .on_line(Main, general_statuses::walljump::wall_jump_count_reset)

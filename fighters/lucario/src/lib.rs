@@ -5,6 +5,9 @@
 pub mod acmd;
 pub mod opff;
 pub mod status;
+// articles
+mod auraball;
+mod qigong;
 
 use smash::{
     lib::{
@@ -35,11 +38,33 @@ use crate::{
     consts::*,
 };
 use smashline::*;
+use config::{Custom, Special};
+
+const CUSTOMS: &[Custom] = &[
+    Custom { name: "Snaring Aura Sphere", special: Special::Neutral, number: 2, statuses: None },
+    Custom { name: "Piercing Aura Sphere", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Advancing Force Palm", special: Special::Side, number: 2, statuses: None },
+    Custom { name: "Long-Distance Force Palm", special: Special::Side, number: 3, statuses: None },
+    Custom { name: "Ride the Wind", special: Special::Up, number: 2, statuses: None },
+    Custom { name: "Extreme Speed Attack", special: Special::Up, number: 3, statuses: None },
+    Custom { name: "Glancing Counter", special: Special::Down, number: 2, statuses: None },
+    Custom { name: "Stunning Double Team", special: Special::Down, number: 3, statuses: Some(status::special_lw::stunning_double_team) },
+];
+
+// lists the customs change besides their own param_special_*
+const CUSTOM_LISTS: &[(&str, Special)] = &[
+    ("param_auraball", Special::Neutral),
+    ("param_qigong", Special::Side),
+];
 
 pub fn install() {
+    config::register_customs(*FIGHTER_KIND_LUCARIO, "lucario", CUSTOMS);
+    config::custom_params(*FIGHTER_KIND_LUCARIO, "lucario", CUSTOM_LISTS, include_str!("../../../romfs/fighter/lucario/param/vl.prcxml"));
     let agent = &mut config::agent("lucario");
     acmd::install(agent);
     opff::install(agent);
     status::install(agent);
     agent.install();
+    auraball::install();
+    qigong::install();
 }

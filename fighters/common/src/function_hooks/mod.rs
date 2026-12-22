@@ -2,6 +2,7 @@
 use super::*;
 
 pub mod attack;
+pub mod clatter;
 pub mod collision;
 pub mod damage;
 pub mod energy;
@@ -10,6 +11,7 @@ pub mod jumps;
 pub mod lua_bind_hook;
 pub mod momentum_transfer;
 pub mod transition;
+pub mod turbo;
 
 // claude code: air correction, with gravity and a fall speed applied (like HDR's air-continuing dash
 // attacks). used by slid-off moves (lua_bind_hook.rs)
@@ -60,6 +62,7 @@ pub unsafe fn is_cpu(boma: &mut BattleObjectModuleAccessor) -> bool {
 // installs every function hook
 pub fn install() {
     attack::install();
+    clatter::install();
     collision::install();
     damage::install();
     energy::install();
@@ -68,6 +71,7 @@ pub fn install() {
     lua_bind_hook::install();
     momentum_transfer::install();
     transition::install();
+    turbo::install();
 
     unsafe {
         // hdr: HDR's binary patches (fighters/common/src/function_hooks/mod.rs)

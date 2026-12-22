@@ -12,6 +12,7 @@ pub mod down;
 mod items;
 mod downdamage;
 pub mod footstool;
+pub mod grab;
 pub mod landing;
 pub mod lasso;
 pub mod shield;

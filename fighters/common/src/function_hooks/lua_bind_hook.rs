@@ -37,6 +37,11 @@ pub unsafe fn filter_status_request(boma: &mut BattleObjectModuleAccessor, statu
     // claude code: a tether latched onto a wall doesn't grab a ledge (general_statuses/lasso.rs)
     let status_kind = general_statuses::lasso::ledge_request(boma, status_kind)?;
     let status_kind = standard_grab_request(boma, status_kind);
+    // claude code: a grab's end is a throw, not a release (general_statuses/grab.rs)
+    if general_statuses::grab::is_release_refused(boma, status_kind) {
+        return None;
+    }
+    let status_kind = general_statuses::grab::throw_request(boma, status_kind);
     // claude code: a platform cancel always lands in LANDING_LIGHT (platform_cancel, opff.rs)
     let status_kind = if status_kind == *FIGHTER_STATUS_KIND_LANDING
     && VarModule::is_flag(boma.object(), vars::common::instance::PLAT_CANCEL_LAND) {

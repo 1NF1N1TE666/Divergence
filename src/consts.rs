@@ -58,6 +58,10 @@ pub mod globals {
     pub const WAZA_CUSTOMIZE_CONTROL: i32 = 0x3D;
     pub const STATUS_CHANGE_CALLBACK: i32 = 0x3E;
     pub const DAMAGE_MOTION_KIND_CALLBACK: i32 = 0x42;
+    pub const THROW_F_STATUS_KIND: i32 = 0x45;
+    pub const THROW_B_STATUS_KIND: i32 = 0x46;
+    pub const THROW_HI_STATUS_KIND: i32 = 0x47;
+    pub const THROW_LW_STATUS_KIND: i32 = 0x48;
     pub const DASH_POST_TRANSITION_CALLBACK: i32 = 0x57;
 }
 
@@ -146,6 +150,8 @@ pub mod vars {
             pub const HELD_JOINT: i32 = 0x0054; // claude code: aura mode, int64: the bones articles are pinned to (0x54..0x56)
             pub const HELD_FRAME: i32 = 0x0055; // claude code: frames each HELD_JOINT is still good for (0x55..0x57)
             pub const MONADO_RAISE_FRAME: i32 = 0x0058; // claude code: monado arts mode, frames in a row the HUD has covered a gauge (above 0), or had room nearer its own place (below 0)
+            pub const GRAB_THROW_ATTACKER: i32 = 0x0059; // claude code: the throw the attacker last input in this grab (general_statuses/grab.rs)
+            pub const GRAB_THROW_OPPONENT: i32 = 0x005A; // claude code: the throw the opponent last input in it, from the attacker's side
             pub const DOWN_FRAME: i32 = 0x0013; // claude code: lying frames left before they can act (general_statuses/down.rs)
             pub const SPECIAL_TURN_FRAME: i32 = 0x0015; // claude code: frames left for a motion input special's B-reverse (general_statuses/air_specials.rs)
             pub const SPECIAL_SPLIT_KIND: i32 = 0x0014; // claude code: own status a generic special handed over to on its first frame (ground/air split), 0 = none
