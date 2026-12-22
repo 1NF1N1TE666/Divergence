@@ -1,34 +1,18 @@
-// claude code: turbo. every held button is a fresh press every few frames, for every fighter and moveset. the sticks are not
-// buttons: nothing repeats while the C-stick is used, since it presses buttons of its own, and tap jump never does
+// claude code: turbo. a held attack or special button is a fresh press every few frames, for every fighter and moveset. every
+// other button is vanilla, and nothing repeats while the C-stick is used, since it presses attack or special of its own
 use super::*;
 
-// a held button is pressed again every this many frames, one more than the input buffer (common `precede`), so that each
-// press is out of the buffer before the next
-const TURBO_FRAME: u8 = 4;
+// a held button is pressed again every this many frames. as long as the input buffer (common `precede`), so a held button is
+// always buffered
+const TURBO_FRAME: u8 = 3;
 
-// buttons that never repeat. FlickJump is the left stick's tap jump
-const NO_TURBO: Buttons = Buttons::FlickJump;
-
-// the button behind each of the game's press counters, in its own order (table at 0x4539fec)
-const COUNTED_BUTTONS: [Buttons; 18] = [
-    Buttons::Attack,
-    Buttons::Special,
-    Buttons::Jump,
-    Buttons::Guard,
-    Buttons::Smash,
-    Buttons::AppealHi,
-    Buttons::AppealLw,
-    Buttons::AppealSL,
-    Buttons::AppealSR,
-    Buttons::Catch,
-    Buttons::JumpMini,
-    Buttons::CStickOn,
-    Buttons::FlickJump,
-    Buttons::StockShare,
-    Buttons::AttackRaw,
-    Buttons::SpecialRaw,
-    Buttons::GuardHold,
-    Buttons::SpecialRaw2
+// the buttons that repeat, each with its place in the game's press counters (table at 0x4539fec)
+const TURBO_BUTTONS: [(usize, Buttons); 5] = [
+    (0, Buttons::Attack),
+    (1, Buttons::Special),
+    (14, Buttons::AttackRaw),
+    (15, Buttons::SpecialRaw),
+    (17, Buttons::SpecialRaw2)
 ];
 
 // frames since a button's last two presses, up to 0xFE
@@ -56,12 +40,12 @@ fn turbo_buttons(state: &InputState) -> i32 {
         return 0;
     }
     let mut turbo = 0;
-    for (button, count) in COUNTED_BUTTONS.iter().zip(state.press_count.iter()) {
-        if count.last >= TURBO_FRAME - 1 {
+    for (index, button) in TURBO_BUTTONS {
+        if state.press_count[index].last >= TURBO_FRAME - 1 {
             turbo |= button.bits();
         }
     }
-    turbo & state.button & !NO_TURBO.bits()
+    turbo & state.button
 }
 
 // reads this frame's inputs. a button the last frame didn't have is a press, so the ones due for another are taken out of the
