@@ -238,6 +238,46 @@ pub unsafe fn monado_input(boma: &mut BattleObjectModuleAccessor) -> Option<mode
     if is_monado_fighter(boma) { config::modes().monado_arts } else { None }
 }
 
+// claude code: Shulk's perma_<art> and perma_all edits (fighters/shulk): the arts always on for his slot. his own code holds
+// one art at a time, so these use the mode's multipliers instead, and an art he picks himself stacks on top
+const PERMA_EDITS: [&str; ART_COUNT] = ["perma_jump", "perma_speed", "perma_shield", "perma_buster", "perma_smash"];
+unsafe fn has_perma_art(boma: &mut BattleObjectModuleAccessor, art: usize) -> bool {
+    boma.kind() == *FIGHTER_KIND_SHULK && (config::has_edit(boma, PERMA_EDITS[art]) || config::has_edit(boma, "perma_all"))
+}
+
+// the multiplier slots of every perma art and the art Shulk picked, multiplied together, and every perma art's glow
+pub unsafe extern "C" fn perma_arts_frame(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.boma();
+    if boma.kind() != *FIGHTER_KIND_SHULK {
+        return;
+    }
+    if !(0..ART_COUNT).any(|art| has_perma_art(boma, art)) {
+        return;
+    }
+    let picked = if boma.is_flag(*FIGHTER_SHULK_INSTANCE_WORK_ID_FLAG_SPECIAL_N_ACTIVE) {
+        boma.get_int(*FIGHTER_SHULK_INSTANCE_WORK_ID_INT_SPECIAL_N_TYPE)
+    } else {
+        -1
+    };
+    let mut slots = (1.0, 1.0, 1.0, 1.0);
+    for (art, mul) in ART_SLOTS.iter().enumerate() {
+        for _ in 0..has_perma_art(boma, art) as i32 + (art as i32 == picked) as i32 {
+            slots = (slots.0 * mul.0, slots.1 * mul.1, slots.2 * mul.2, slots.3 * mul.3);
+        }
+    }
+    set_slots(boma, slots);
+    if has_perma_art(boma, JUMP) {
+        boma.set_float(SPECIAL_HI_HEIGHT_MUL, *FIGHTER_SHULK_INSTANCE_WORK_ID_FLOAT_SPECIAL_HI_HEIGHT_MUL);
+    }
+    for art in 0..ART_COUNT {
+        if config::has_live_edit(boma, PERMA_EDITS[art]) || config::has_live_edit(boma, "perma_all") {
+            keep_glow(boma, art);
+        } else {
+            glow_handles(art).iter().for_each(|id| kill_kept(boma, *id));
+        }
+    }
+}
+
 // the art active now, if any
 unsafe fn active_art(boma: &mut BattleObjectModuleAccessor) -> Option<usize> {
     let art = VarModule::get_int(boma.object(), vars::common::instance::MONADO_ART);
@@ -251,6 +291,10 @@ unsafe fn cooldown(boma: &mut BattleObjectModuleAccessor, art: usize) -> i32 {
 
 // the param hook's question (function_hooks/get_param.rs): the art's multiplier for this fighter param
 pub unsafe fn monado_param(boma: &mut BattleObjectModuleAccessor, param_type: u64, value: f32) -> f32 {
+    if boma.kind() == *FIGHTER_KIND_SHULK {
+        let art_mul = |art: usize| ART_PARAMS[art].iter().find(|(hash, _)| *hash == param_type).map_or(1.0, |(_, mul)| *mul);
+        return (0..ART_COUNT).filter(|art| has_perma_art(boma, *art)).fold(value, |value, art| value * art_mul(art));
+    }
     if !is_monado_fighter(boma) {
         return value;
     }
@@ -263,12 +307,13 @@ pub unsafe fn monado_param(boma: &mut BattleObjectModuleAccessor, param_type: u6
 
 // whether the active art changes jump heights or gravity, so the jump speeds need working out again
 pub unsafe fn monado_rebuilds_jumps(boma: &mut BattleObjectModuleAccessor) -> bool {
-    is_monado_fighter(boma) && matches!(active_art(boma), Some(JUMP | SPEED | SHIELD))
+    [JUMP, SPEED, SHIELD].iter().any(|art| has_perma_art(boma, *art))
+        || is_monado_fighter(boma) && matches!(active_art(boma), Some(JUMP | SPEED | SHIELD))
 }
 
 // the common shield params under Shield: shield_max (its size) and shield_recovery1 (its regen)
 pub unsafe fn monado_common_param(boma: &mut BattleObjectModuleAccessor, param_hash: u64, value: f32) -> f32 {
-    if !is_monado_fighter(boma) || active_art(boma) != Some(SHIELD) {
+    if !has_perma_art(boma, SHIELD) && (!is_monado_fighter(boma) || active_art(boma) != Some(SHIELD)) {
         return value;
     }
     const SHIELD_MAX: u64 = hash40("shield_max");
@@ -336,11 +381,15 @@ unsafe fn glow_aura(boma: &mut BattleObjectModuleAccessor) -> f32 {
 // the part each art's glow goes on, as on Shulk (main 0x116cf10 on): feet, torso, sword, hands
 const GLOW_PART: [i32; ART_COUNT] = [model::BODY_FEET, model::BODY_FEET, model::BODY_WAIST, model::BODY_SWORD, model::BODY_HANDS];
 
-const GLOW_HANDLES: [i32; 2] = [vars::common::instance::MONADO_EFFECT, vars::common::instance::MONADO_EFFECT_2];
+// the work ints of an art's glow handles, one per bone
+fn glow_handles(art: usize) -> [i32; 2] {
+    let first = vars::common::instance::MONADO_GLOW_JUMP + art as i32 * 2;
+    [first, first + 1]
+}
 
-// kills the art glow and clears its handles
+// kills every art's glow and clears the handles
 unsafe fn kill_glow(boma: &mut BattleObjectModuleAccessor) {
-    for id in GLOW_HANDLES {
+    for id in (0..ART_COUNT).flat_map(glow_handles) {
         kill_kept(boma, id);
     }
 }
@@ -379,7 +428,7 @@ unsafe fn keep_glow(boma: &mut BattleObjectModuleAccessor, art: usize) {
         }
     };
     let size = size * glow_aura(boma);
-    for (id, joint) in GLOW_HANDLES.iter().copied().zip(joints).filter(|(_, joint)| *joint != 0) {
+    for (id, joint) in glow_handles(art).iter().copied().zip(joints).filter(|(_, joint)| *joint != 0) {
         let handle = keep_effect(boma, id, effect, Hash40::new_raw(joint), &pos, &rot, size);
         // Aura changes while the art is on
         if handle != 0 && aura::is_aura_on() {

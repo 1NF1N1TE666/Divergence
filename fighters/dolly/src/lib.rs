@@ -3,6 +3,7 @@
 #![allow(non_snake_case)]
 
 pub mod acmd;
+pub mod hooks;
 pub mod opff;
 pub mod status;
 
@@ -35,8 +36,15 @@ use crate::{
     consts::*,
 };
 use smashline::*;
+use config::Edit;
+
+const EDITS: &[Edit] = &[
+    Edit { name: "perma_go", params: &[] },
+];
 
 pub fn install() {
+    config::register_edits("dolly", EDITS);
+    hooks::install();
     let agent = &mut config::agent("dolly");
     acmd::install(agent);
     opff::install(agent);

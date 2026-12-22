@@ -45,6 +45,7 @@ default = [
     "iceclimber",
     "ike",
     "inkling",
+    "cloud",
     "jack",
     "kamui",
     "ken",
@@ -134,6 +135,7 @@ gekkouga = []
 iceclimber = []
 ike = []
 inkling = []
+cloud = []
 jack = []
 kamui = []
 ken = []

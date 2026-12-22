@@ -35,7 +35,7 @@ use crate::{
     consts::*,
 };
 use smashline::*;
-use config::{Custom, Special};
+use config::{Custom, Edit, Special};
 
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Flaming Straight Lunge", special: Special::Neutral, number: 2, statuses: None },
@@ -48,7 +48,12 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Dash Counter", special: Special::Down, number: 3, statuses: None },
 ];
 
+const EDITS: &[Edit] = &[
+    Edit { name: "perma_ko", params: &[] },
+];
+
 pub fn install() {
+    config::register_edits("littlemac", EDITS);
     config::register_customs(*FIGHTER_KIND_LITTLEMAC, "littlemac", CUSTOMS);
     let agent = &mut config::agent("littlemac");
     acmd::install(agent);

@@ -3,6 +3,7 @@
 #![allow(non_snake_case)]
 
 pub mod acmd;
+pub mod hooks;
 pub mod opff;
 pub mod status;
 
@@ -35,8 +36,21 @@ use crate::{
     consts::*,
 };
 use smashline::*;
+use config::Edit;
+
+const EDITS: &[Edit] = &[
+    Edit { name: "perma_none", params: &[] },
+    Edit { name: "perma_wood", params: &[] },
+    Edit { name: "perma_stone", params: &[] },
+    Edit { name: "perma_iron", params: &[] },
+    Edit { name: "perma_gold", params: &[] },
+    Edit { name: "perma_diamond", params: &[] },
+    Edit { name: "max_materials", params: &[] },
+];
 
 pub fn install() {
+    config::register_edits("pickel", EDITS);
+    hooks::install();
     let agent = &mut config::agent("pickel");
     acmd::install(agent);
     opff::install(agent);

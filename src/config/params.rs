@@ -108,19 +108,23 @@ pub fn custom_params(kind: i32, fighter: &'static str, lists: &[(&str, Special)]
     }
 }
 
-// true when this fighter kind registered params
-pub fn has_params(kind: i32) -> bool {
-    unsafe { PARAMS.iter().any(|params| params.kind == kind) }
+// true when this fighter's kind registered params, or an edit on its slot has some
+pub unsafe fn has_params(fighter: *mut BattleObjectModuleAccessor) -> bool {
+    let kind = utility::get_kind(&mut *fighter);
+    PARAMS.iter().any(|params| params.kind == kind) || has_edit_params(fighter)
 }
 
 // Divergence's value for this param, if the fighter (or the weapon's owner) has one and isn't on a custom
-// moveset's slot
+// moveset's slot: its override's, then its slot's edits', then its customs'
 pub unsafe fn slot_param(boma: *mut BattleObjectModuleAccessor, param_type: u64, param_hash: u64) -> Option<Param> {
-    if PARAMS.is_empty() && OVERRIDES.is_empty() {
+    if PARAMS.is_empty() && OVERRIDES.is_empty() && config().edit_slots.is_empty() {
         return None;
     }
     let owner = fighter_of(boma)?;
     if let Some(value) = param_override(boma, owner, param_type, param_hash) {
+        return Some(value);
+    }
+    if let Some(value) = edit_param(owner, param_type, param_hash) {
         return Some(value);
     }
     let kind = utility::get_kind(&mut *owner);

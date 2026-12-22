@@ -73,7 +73,7 @@ unsafe fn live_jump_speed(boma: &mut BattleObjectModuleAccessor, param_type: u64
         JUMP_AERIAL_SPEED_Y => hash40("jump_aerial_y"),
         _ => return None
     };
-    if !config::has_params(boma.kind()) && !modes::monado_arts::monado_rebuilds_jumps(boma) && !modes::rand_stats::rand_stats_rebuilds_jumps(boma) {
+    if !config::has_params(boma) && !modes::monado_arts::monado_rebuilds_jumps(boma) && !modes::rand_stats::rand_stats_rebuilds_jumps(boma) {
         return None;
     }
     let gravity = WorkModule::get_param_float(boma, hash40("air_accel_y"), 0);

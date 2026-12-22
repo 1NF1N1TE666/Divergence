@@ -74,6 +74,9 @@ mod ike;
 #[cfg(feature = "inkling")]
 #[path = "../fighters/inkling/src/lib.rs"]
 mod inkling;
+#[cfg(feature = "cloud")]
+#[path = "../fighters/cloud/src/lib.rs"]
+mod cloud;
 #[cfg(feature = "jack")]
 #[path = "../fighters/jack/src/lib.rs"]
 mod jack;
@@ -308,6 +311,7 @@ pub fn install() {
         iceclimber = "iceclimber",
         ike = "ike",
         inkling = "inkling",
+        cloud = "cloud",
         jack = "jack",
         kamui = "kamui",
         ken = "ken",
@@ -375,4 +379,5 @@ pub fn install() {
     }
 
     crate::config::report_customs();
+    crate::config::report_edits();
 }

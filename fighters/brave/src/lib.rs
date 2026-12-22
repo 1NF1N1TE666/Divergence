@@ -35,8 +35,18 @@ use crate::{
     consts::*,
 };
 use smashline::*;
+use config::Edit;
+
+const EDITS: &[Edit] = &[
+    Edit { name: "perma_mana", params: &[] },
+    Edit { name: "perma_oomph", params: &[] },
+    Edit { name: "perma_psych_up", params: &[] },
+    Edit { name: "perma_acceleratle", params: &[] },
+    Edit { name: "perma_bounce", params: &[] },
+];
 
 pub fn install() {
+    config::register_edits("brave", EDITS);
     let agent = &mut config::agent("brave");
     acmd::install(agent);
     opff::install(agent);

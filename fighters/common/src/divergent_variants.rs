@@ -3,7 +3,8 @@
 // the base's files for anything a variant doesn't ship, so its romfs (romfs/fighter/<name>/) only holds
 // what it changes. without Dionysus installed, registration fails quietly and no variant exists. a player
 // can turn any variant off in config.toml ([variants], src/config): it's then never registered, so it
-// never reaches the select screen or takes up a fighter slot
+// never reaches the select screen or takes up a fighter slot. a variant takes slotted edits like a base
+// fighter does: config::register_edits under its own name (src/config/edits.rs)
 //
 // a variant is its own fighter folder (fighters/<base>_<donor>, behind a feature of the same name), laid
 // out like Dionysus' fighter template (ssbu_dionysus, custom_fighters/template_v2) with the names our
@@ -37,8 +38,8 @@ pub enum Command {
 
 pub type Rewrite = unsafe fn(*mut BattleObjectModuleAccessor, Command, &mut Vec<L2CValue>);
 
-// every registered variant that changes commands
-static mut VARIANTS: Vec<(&'static Fighter, Rewrite)> = Vec::new();
+// every registered variant, and its command changes if it has any
+static mut VARIANTS: Vec<(&'static Fighter, Option<Rewrite>)> = Vec::new();
 
 // registers a variant with Dionysus unless config.toml has it off
 pub fn register(variant: &'static Fighter, manifest: Manifest, rewrite: Option<Rewrite>) {
@@ -53,15 +54,20 @@ pub fn register(variant: &'static Fighter, manifest: Manifest, rewrite: Option<R
             return;
         }
     }
-    if let Some(rewrite) = rewrite {
-        unsafe {
-            // the command hooks only go in once a variant needs them
-            if VARIANTS.is_empty() {
-                install_command_hooks();
-            }
-            VARIANTS.push((variant, rewrite));
+    unsafe {
+        // the command hooks only go in once a variant needs them
+        if rewrite.is_some() && VARIANTS.iter().all(|(_, other)| other.is_none()) {
+            install_command_hooks();
         }
+        VARIANTS.push((variant, rewrite));
     }
+}
+
+// the variant this fighter is, by name. None for anything else
+pub unsafe fn name_of(boma: *mut BattleObjectModuleAccessor) -> Option<&'static str> {
+    VARIANTS.iter()
+        .find(|(variant, _)| variant.is(boma as usize))
+        .map(|(variant, _)| variant.identity())
 }
 
 // None for anything but a registered variant, whose commands are left alone, arguments untouched on the
@@ -69,7 +75,7 @@ pub fn register(variant: &'static Fighter, manifest: Manifest, rewrite: Option<R
 unsafe fn rewrite_of(boma: *mut BattleObjectModuleAccessor) -> Option<Rewrite> {
     VARIANTS.iter()
         .find(|(variant, _)| variant.is(boma as usize))
-        .map(|(_, rewrite)| *rewrite)
+        .and_then(|(_, rewrite)| *rewrite)
 }
 
 // for the ATTACK hook (function_hooks/attack.rs), which has the arguments off the stack already. it runs

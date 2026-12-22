@@ -163,8 +163,7 @@ pub mod vars {
             pub const MONADO_MENU_FRAME: i32 = 0x0027; // frames the buttons have been held since the pick started
             pub const MONADO_SELECT: i32 = 0x0028; // the art the wheel points at
             pub const MONADO_LAST: i32 = 0x0029; // the last art picked (taps go on from it, the HUD's old icon)
-            pub const MONADO_EFFECT: i32 = 0x002A; // the art glow's effect handle, 0 = none
-            pub const MONADO_EFFECT_2: i32 = 0x0053; // the second one, on arts that glow on both hands or feet
+            pub const MONADO_GLOW_JUMP: i32 = 0x00E2; // each art's glow handles, two bones an art, jump to smash (0xE2..0xEB), 0 = none
             pub const MONADO_FLASH_TIER: i32 = 0x002B; // mode_flashing_0K playing on the HUD, K + 1, 0 = none
             pub const MONADO_WHEEL_FRAME: i32 = 0x002C; // frames the wheel has been open (its zoom-in)
             pub const MONADO_CENTER_EFFECT: i32 = 0x002D; // the wheel's centre effect handle, 0 = none

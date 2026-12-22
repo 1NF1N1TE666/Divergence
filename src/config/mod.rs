@@ -7,12 +7,13 @@
 //   before or after it. no input = guard + special. see src/mode_input.rs
 //   float takes whose float effect it plays: `float.daisy`, `float.peach.rand` (no name = peach)
 //   rand_stats takes when its rolls happen: `rand_stats.match`, `.ko`, or `.refresh` (the same as none)
-//   vampirism takes the percent of damage it heals, with a comma for decimals: `vampirism.50`, `vampirism.12,5`
-//   (no number = 100)
 // - [variants] adds divergent variants, by name (marth_reflet). these only count at boot, since
-//   Dionysus has to know its clones by then
-// - [customs] gives costume slots Sm4sh custom specials: `mario.c05.1333`, or `mario.c05.rand` for
-//   random ones each match (customs.rs; a slot not listed has none)
+//   Dionysus has to know its clones by then. a variant's slots can take its edits, as in [bases]:
+//   `marth_reflet.c02=edit_name`
+// - [bases] changes costume slots of the base fighters, any number of them on a line: `mario.c05=1333.c06=rand`.
+//   what a slot takes, more than one by listing it again (`mario.c05=1333.c05=edit_name`):
+//   - Sm4sh custom specials (customs.rs): four numbers, or `rand` for random ones each match
+//   - a character edit, by name (edits.rs)
 // the file is read at boot, then again as each match loads (reload()), which also rolls everything random
 // again. a line that doesn't read right is logged and skipped. if the file goes missing, the last
 // settings stay
@@ -30,17 +31,20 @@ use std::sync::OnceLock;
 mod movesets;
 mod params;
 mod customs;
+mod edits;
 
 pub use movesets::*;
 pub use params::*;
 pub use customs::*;
+pub use edits::*;
 pub(crate) use customs::custom_acmd;
+pub(crate) use edits::edit_acmd;
 
 const FOLDER: &str = "sd:/ultimate/divergence";
 const PATH: &str = "sd:/ultimate/divergence/config.toml";
 
 // what a missing file is made with
-const EMPTY_FILE: &str = "[modes]\n\n[variants]\n\n[customs]\n";
+const EMPTY_FILE: &str = "[modes]\n\n[variants]\n\n[bases]\n";
 
 // the modes in play this match, worked out from [modes] by resolve_modes
 #[derive(Clone, Default, Debug)]
@@ -59,8 +63,8 @@ pub struct Modes {
     pub rand_angle: bool,
     // claude code: every fighter-owned hitbox gets a random collision attribute (function_hooks/attack.rs, modes)
     pub rand_eff: bool,
-    // claude code: damage a fighter's hitboxes deal heals that fighter by this share of it, 1.0 = all (fighters/common/src/modes)
-    pub vampirism: Option<f32>,
+    // claude code: damage a fighter's hitboxes deal heals that fighter by as much (fighters/common/src/modes)
+    pub vampirism: bool,
     // claude code: every fighter's movement stats and weight times a random 0.5 to 2.0, rolled when the word says (fighters/common/src/modes)
     pub rand_stats: Option<StatsRoll>,
     // HDR's turbo mode: an attack that hit can cancel into anything (fighters/common/src/modes)
@@ -96,6 +100,7 @@ impl Modes {
             ("rand_angle", None) => self.rand_angle = true,
             ("rand_eff", None) => self.rand_eff = true,
             ("turbo", None) => self.turbo = true,
+            ("vampirism", None) => self.vampirism = true,
             ("float", None | Some("peach")) => self.float = Some(FloatEffect::Peach),
             ("float", Some("daisy")) => self.float = Some(FloatEffect::Daisy),
             ("rand_stats", None | Some("refresh")) => self.rand_stats = Some(StatsRoll::Refresh),
@@ -105,11 +110,6 @@ impl Modes {
             ("monado_arts", Some(text)) => {
                 self.monado_arts = ModeInput::parse(text);
                 return self.monado_arts.is_some();
-            }
-            ("vampirism", None) => self.vampirism = Some(1.0),
-            ("vampirism", Some(text)) => {
-                self.vampirism = parse_percent(text);
-                return self.vampirism.is_some();
             }
             _ => return false
         }
@@ -135,22 +135,32 @@ enum CustomRule {
 
 #[derive(Clone, Default)]
 pub struct Config {
-    // the file's lines. a mode or slot listed twice goes by its last line
+    // the file's lines. a mode, or a slot's customs, listed twice goes by the last one
     mode_rules: BTreeMap<String, (ModeRule, Option<String>)>,
     variants: Vec<String>,
     customs: BTreeMap<(String, usize), CustomRule>,
+    // every edit on every slot, [bases] and [variants] alike
+    pub edit_slots: Vec<EditSlot>,
     // this match's rolls
     pub modes: Modes,
     pub custom_slots: Vec<CustomSlot>,
 }
 
-// one slot of [customs]
+// the Sm4sh customs of one slot in [bases]
 #[derive(Clone)]
 pub struct CustomSlot {
     pub fighter: String,
     pub slot: usize,
     // neutral, side, up, down, each 1 to 3
     pub numbers: [u8; 4]
+}
+
+// one edit on one slot of a base fighter or a variant
+#[derive(Clone, PartialEq)]
+pub struct EditSlot {
+    pub fighter: String,
+    pub slot: usize,
+    pub edit: String
 }
 
 // costume slots run from c00 to c255
@@ -168,12 +178,15 @@ fn parse_numbers(text: &str) -> Option<[u8; 4]> {
     if valid { numbers.try_into().ok() } else { None }
 }
 
-// "50" -> 0.5, "12,5" -> 0.125. digits and at most one comma, above 0
-fn parse_percent(text: &str) -> Option<f32> {
-    if !text.bytes().all(|byte| byte.is_ascii_digit() || byte == b',') {
-        return None;
-    }
-    text.replace(',', ".").parse::<f32>().ok().filter(|percent| *percent > 0.0).map(|percent| percent / 100.0)
+// an edit's name: lower-case letters, digits and _, a letter first, so it never looks like customs numbers
+fn is_edit_name(text: &str) -> bool {
+    text.starts_with(|c: char| c.is_ascii_lowercase())
+        && text.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
+}
+
+// logs a part of the file that was skipped
+fn log_skipped(table: &str, text: &str) {
+    crate::log(&format!("[Divergence] config: [{}] {} skipped, it doesn't read right", table, text));
 }
 
 // a random number below `count`, from the console's random number generator
@@ -209,18 +222,48 @@ impl Config {
                 }
                 self.mode_rules.insert(name.to_string(), (rule.unwrap_or(ModeRule::Fixed), option.map(str::to_string)));
             }
-            ("variants", [name]) => self.variants.push(name.to_string()),
-            ("customs", [fighter, slot, numbers]) => {
-                let rule = match *numbers {
-                    "rand" => Some(CustomRule::Rand),
-                    numbers => parse_numbers(numbers).map(CustomRule::Numbers)
-                };
-                match (parse_slot(slot), rule) {
-                    (Some(slot), Some(rule)) => { self.customs.insert((fighter.to_string(), slot), rule); }
-                    _ => return false
-                }
+            ("variants", [name, settings @ ..]) => {
+                self.variants.push(name.to_string());
+                self.add_slots(table, name, settings);
             }
+            ("bases", [fighter, settings @ ..]) if !settings.is_empty() => self.add_slots(table, fighter, settings),
             _ => return false
+        }
+        true
+    }
+
+    // reads a line's `cxx=...` settings. one that doesn't read right is skipped alone, the rest of the line counts
+    fn add_slots(&mut self, table: &str, fighter: &str, settings: &[&str]) {
+        for setting in settings {
+            if !self.add_slot(table, fighter, setting) {
+                log_skipped(table, &format!("{}.{}", fighter, setting));
+            }
+        }
+    }
+
+    // reads one `cxx=...`: customs numbers or rand ([bases] only), or an edit's name. false if it doesn't read right
+    fn add_slot(&mut self, table: &str, fighter: &str, setting: &str) -> bool {
+        let Some((slot, value)) = setting.split_once('=') else { return false };
+        let Some(slot) = parse_slot(slot.trim()) else { return false };
+        let value = value.trim();
+        let customs = match value {
+            "rand" => Some(CustomRule::Rand),
+            numbers => parse_numbers(numbers).map(CustomRule::Numbers)
+        };
+        if let Some(customs) = customs {
+            // a variant has no Sm4sh customs
+            if table != "bases" {
+                return false;
+            }
+            self.customs.insert((fighter.to_string(), slot), customs);
+            return true;
+        }
+        if !is_edit_name(value) {
+            return false;
+        }
+        let edit = EditSlot { fighter: fighter.to_string(), slot, edit: value.to_string() };
+        if !self.edit_slots.contains(&edit) {
+            self.edit_slots.push(edit);
         }
         true
     }
@@ -278,7 +321,7 @@ impl Config {
             if line.starts_with('[') {
                 table = line.trim_matches(|c| c == '[' || c == ']').trim();
             } else if !line.is_empty() && !config.add_line(table, line) {
-                crate::log(&format!("[Divergence] config: [{}] {} skipped, it doesn't read right", table, line));
+                log_skipped(table, line);
             }
         }
         Some(config)

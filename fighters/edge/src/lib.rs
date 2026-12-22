@@ -35,8 +35,14 @@ use crate::{
     consts::*,
 };
 use smashline::*;
+use config::Edit;
+
+const EDITS: &[Edit] = &[
+    Edit { name: "perma_wing", params: &[] },
+];
 
 pub fn install() {
+    config::register_edits("edge", EDITS);
     let agent = &mut config::agent("edge");
     acmd::install(agent);
     opff::install(agent);

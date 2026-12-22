@@ -35,8 +35,14 @@ use crate::{
     consts::*,
 };
 use smashline::*;
+use config::Edit;
+
+const EDITS: &[Edit] = &[
+    Edit { name: "mon_lock", params: &[] },
+];
 
 pub fn install() {
+    config::register_edits("pfushigisou", EDITS);
     let agent = &mut config::agent("pfushigisou");
     acmd::install(agent);
     opff::install(agent);

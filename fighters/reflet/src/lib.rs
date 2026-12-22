@@ -40,7 +40,7 @@ use crate::{
     consts::*,
 };
 use smashline::*;
-use config::{Custom, Special};
+use config::{Custom, Edit, Special};
 
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Thunder+", special: Special::Neutral, number: 2, statuses: None },
@@ -59,8 +59,19 @@ const CUSTOM_LISTS: &[(&str, Special)] = &[
     ("param_elwind", Special::Up),
 ];
 
+const EDITS: &[Edit] = &[
+    Edit { name: "perma_levin", params: &[] },
+    Edit { name: "perma_thunder", params: &[] },
+    Edit { name: "perma_arcfire", params: &[] },
+    Edit { name: "perma_elwind", params: &[] },
+    Edit { name: "perma_nosferatu", params: &[] },
+    Edit { name: "perma_tomes", params: &[] },
+    Edit { name: "perma_all", params: &[] },
+];
+
 // installs this file's hooks
 pub fn install() {
+    config::register_edits("reflet", EDITS);
     config::register_customs(*FIGHTER_KIND_REFLET, "reflet", CUSTOMS);
     config::custom_params(*FIGHTER_KIND_REFLET, "reflet", CUSTOM_LISTS, include_str!("../../../romfs/fighter/reflet/param/vl.prcxml"));
     let agent = &mut config::agent("reflet");

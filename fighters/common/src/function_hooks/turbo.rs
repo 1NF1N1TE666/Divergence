@@ -7,10 +7,8 @@ use super::*;
 const TURBO_FRAME: u8 = 3;
 
 // the buttons that repeat, each with its place in the game's press counters (table at 0x4539fec)
-const TURBO_BUTTONS: [(usize, Buttons); 5] = [
-    (0, Buttons::Attack),
+const TURBO_BUTTONS: [(usize, Buttons); 3] = [
     (1, Buttons::Special),
-    (14, Buttons::AttackRaw),
     (15, Buttons::SpecialRaw),
     (17, Buttons::SpecialRaw2)
 ];

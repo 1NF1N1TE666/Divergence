@@ -145,6 +145,7 @@ pub fn install() {
         .on_line(Main, modes::aura::aura_fighter_frame)
         .on_line(Main, mode_inputs::mode_input_frame)
         .on_line(Main, modes::monado_arts::monado_fighter_frame)
+        .on_line(Main, modes::monado_arts::perma_arts_frame)
         .on_line(Main, modes::float::float_fighter_frame)
         .on_line(Main, modes::rand_stats::rand_stats_fighter_frame)
         .on_line(Main, modes::witch_time::witch_fighter_frame)

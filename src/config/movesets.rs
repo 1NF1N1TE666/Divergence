@@ -97,7 +97,7 @@ pub unsafe fn fighter_of(boma: *mut BattleObjectModuleAccessor) -> Option<*mut B
 type CloneKind = extern "C" fn(*mut BattleObjectModuleAccessor) -> i32;
 
 // true when the fighter is a Dionysus clone
-unsafe fn is_clone(fighter: *mut BattleObjectModuleAccessor) -> bool {
+pub unsafe fn is_clone(fighter: *mut BattleObjectModuleAccessor) -> bool {
     static mut CLONE_KIND: Option<Option<CloneKind>> = None;
     if CLONE_KIND.is_none() {
         let mut address: usize = 0;

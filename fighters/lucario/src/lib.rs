@@ -3,6 +3,7 @@
 #![allow(non_snake_case)]
 
 pub mod acmd;
+pub mod hooks;
 pub mod opff;
 pub mod status;
 // articles
@@ -38,7 +39,7 @@ use crate::{
     consts::*,
 };
 use smashline::*;
-use config::{Custom, Special};
+use config::{Custom, Edit, Special};
 
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Snaring Aura Sphere", special: Special::Neutral, number: 2, statuses: None },
@@ -57,7 +58,13 @@ const CUSTOM_LISTS: &[(&str, Special)] = &[
     ("param_qigong", Special::Side),
 ];
 
+const EDITS: &[Edit] = &[
+    Edit { name: "max_aura", params: &[] },
+];
+
 pub fn install() {
+    config::register_edits("lucario", EDITS);
+    hooks::install();
     config::register_customs(*FIGHTER_KIND_LUCARIO, "lucario", CUSTOMS);
     config::custom_params(*FIGHTER_KIND_LUCARIO, "lucario", CUSTOM_LISTS, include_str!("../../../romfs/fighter/lucario/param/vl.prcxml"));
     let agent = &mut config::agent("lucario");

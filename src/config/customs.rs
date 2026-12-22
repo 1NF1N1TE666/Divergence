@@ -1,7 +1,7 @@
 // Sm4sh custom specials: which ones a slot plays, and the status, ACMD and param switches behind them
 use super::*;
 
-// claude code: Sm4sh custom specials, chosen per costume slot in config.toml ([customs],
+// claude code: Sm4sh custom specials, chosen per costume slot in config.toml ([bases],
 // mod.rs). a slot's four numbers are neutral, side, up and down: 1 is the Divergence special, 2
 // and 3 the fighter's two Sm4sh customs. a number nobody has ported yet stays 1, so a slot is free to
 // ask for anything. an SSM's marked slot and a Dionysus clone (movesets.rs) ignore their customs: the
@@ -82,7 +82,7 @@ unsafe fn registered(fighter: *mut BattleObjectModuleAccessor) -> Option<&'stati
     REGISTERED.iter().find(|registered| registered.kind == kind)
 }
 
-// this fighter's line in [customs], unless a custom moveset owns its slot
+// this fighter's customs in [bases], unless a custom moveset owns its slot
 unsafe fn request_of(fighter: *mut BattleObjectModuleAccessor) -> Option<&'static CustomSlot> {
     let registered = registered(fighter)?;
     if is_custom(fighter, registered.fighter) {
@@ -92,8 +92,8 @@ unsafe fn request_of(fighter: *mut BattleObjectModuleAccessor) -> Option<&'stati
     config().custom_slots.iter().find(|request| request.fighter == registered.fighter && request.slot as i32 == slot)
 }
 
-// claude code: true when this fighter, or the fighter that owns this weapon, has its costume slot in
-// [customs] and its customs are on (a ported fighter, not a custom moveset's slot). custom_number
+// claude code: true when this fighter, or the fighter that owns this weapon, has customs for its costume
+// slot in [bases] and they are on (a ported fighter, not a custom moveset's slot). custom_number
 // answers 1 both for "no config" and "custom 1 picked"; a fighter whose custom 1 differs from its
 // Divergence special (Palutena: Sm4sh's side B, Reflect Barrier, in place of Explosive Flame) asks this
 pub unsafe fn has_customs(boma: *mut BattleObjectModuleAccessor) -> bool {

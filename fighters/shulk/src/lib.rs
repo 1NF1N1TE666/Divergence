@@ -35,9 +35,9 @@ use crate::{
     consts::*,
 };
 use smashline::*;
-use config::{Custom, Special};
+use config::{Custom, Edit, Special};
 
-// claude code: with a [customs] slot, Monado Arts runs Sm4sh's stats (status::sm4sh_arts) and its two Sm4sh
+// claude code: with customs on its slot ([bases]), Monado Arts runs Sm4sh's stats (status::sm4sh_arts) and its two Sm4sh
 // customs: Decisive (longer, stronger arts that can't be switched or cancelled) and Hyper (short, extreme arts)
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Decisive Monado Arts", special: Special::Neutral, number: 2, statuses: None },
@@ -50,8 +50,18 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Power Vision", special: Special::Down, number: 3, statuses: None },
 ];
 
+const EDITS: &[Edit] = &[
+    Edit { name: "perma_jump", params: &[] },
+    Edit { name: "perma_speed", params: &[] },
+    Edit { name: "perma_shield", params: &[] },
+    Edit { name: "perma_buster", params: &[] },
+    Edit { name: "perma_smash", params: &[] },
+    Edit { name: "perma_all", params: &[] },
+];
+
 // installs this fighter's customs, params and scripts
 pub fn install() {
+    config::register_edits("shulk", EDITS);
     config::register_customs(*FIGHTER_KIND_SHULK, "shulk", CUSTOMS);
     status::install_params();
     decisive::install();
