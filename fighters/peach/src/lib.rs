@@ -35,8 +35,15 @@ use crate::{
     consts::*,
 };
 use smashline::*;
+use config::Edit;
+
+const EDITS: &[Edit] = &[
+    Edit { name: "perma_float", params: &[] },
+];
 
 pub fn install() {
+    config::register_edits("peach", EDITS);
+    config::register_param_override(*FIGHTER_KIND_PEACH, crate::fighters::common::modes::float::float_params);
     let agent = &mut config::agent("peach");
     acmd::install(agent);
     opff::install(agent);

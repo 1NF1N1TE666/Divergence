@@ -45,7 +45,8 @@ const EDITS: &[Edit] = &[
     Edit { name: "perma_iron", params: &[] },
     Edit { name: "perma_gold", params: &[] },
     Edit { name: "perma_diamond", params: &[] },
-    Edit { name: "max_materials", params: &[] },
+    Edit { name: "perma_materials", params: &[] },
+    Edit { name: "no_materials", params: &[] },
 ];
 
 pub fn install() {

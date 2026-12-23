@@ -60,6 +60,7 @@ const CUSTOM_LISTS: &[(&str, Special)] = &[
 
 const EDITS: &[Edit] = &[
     Edit { name: "max_aura", params: &[] },
+    Edit { name: "min_aura", params: &[] },
 ];
 
 pub fn install() {

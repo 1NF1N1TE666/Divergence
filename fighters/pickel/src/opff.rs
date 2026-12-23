@@ -38,8 +38,8 @@ unsafe fn perma_tools(fighter: &mut L2CFighterCommon) {
     }
 }
 
-unsafe fn max_materials(boma: &mut BattleObjectModuleAccessor) {
-    if !config::has_live_edit(boma, "max_materials") {
+unsafe fn perma_materials(boma: &mut BattleObjectModuleAccessor) {
+    if !config::has_live_edit(boma, "perma_materials") {
         return;
     }
     let max = |boma: &mut BattleObjectModuleAccessor, param: u64| WorkModule::get_param_int(boma, hash40("param_private"), param);
@@ -59,9 +59,21 @@ unsafe fn max_materials(boma: &mut BattleObjectModuleAccessor) {
     }
 }
 
+unsafe fn no_materials(boma: &mut BattleObjectModuleAccessor) {
+    if !hooks::has_no_materials(boma) || !config::is_in_play(boma) {
+        return;
+    }
+    for material in 0..*FIGHTER_PICKEL_MATERIAL_KIND_NUM {
+        if boma.get_int(*FIGHTER_PICKEL_INSTANCE_WORK_ID_INT_MATERIAL_NUM_GRADE_1 + material) > 0 {
+            set_material_num(boma, material, 0);
+        }
+    }
+}
+
 unsafe extern "C" fn pickel_frame(fighter: &mut L2CFighterCommon) {
     perma_tools(fighter);
-    max_materials(fighter.boma());
+    perma_materials(fighter.boma());
+    no_materials(fighter.boma());
 }
 
 pub fn install(agent: &mut Agent) {

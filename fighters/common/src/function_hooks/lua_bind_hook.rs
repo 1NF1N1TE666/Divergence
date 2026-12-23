@@ -34,6 +34,8 @@ pub unsafe fn filter_status_request(boma: &mut BattleObjectModuleAccessor, statu
     if too_many_requests(boma) {
         return None;
     }
+    // specials an edit or a mode took away (general_statuses/refused_specials.rs)
+    let status_kind = general_statuses::refused_specials::special_request(boma, status_kind)?;
     // claude code: a tether latched onto a wall doesn't grab a ledge (general_statuses/lasso.rs)
     let status_kind = general_statuses::lasso::ledge_request(boma, status_kind)?;
     let status_kind = standard_grab_request(boma, status_kind);
@@ -191,6 +193,10 @@ unsafe fn change_status_request_from_script_hook(boma: &mut BattleObjectModuleAc
         if status_kind == *FIGHTER_STATUS_KIND_CATCH_ATTACK && !is_cpu(boma) {
             return 0;
         }
+        // claude code: a held button's repeat can't change the status (turbo.rs)
+        if turbo::is_repeat_request(boma, status_kind) {
+            return 0;
+        }
         if let Some(kind) = removed_dodge_request(boma, status_kind) {
             status_kind = kind;
         }
@@ -210,6 +216,18 @@ unsafe fn change_status_request_hook(boma: &mut BattleObjectModuleAccessor, stat
         Some(kind) => original!()(boma, kind, clear_buffer),
         None => 0
     }
+}
+
+// the status a pre status hands over to, which no request goes through: Steve's neutral special picks mining this way
+// (general_statuses/refused_specials.rs)
+#[skyline::hook(replace = StatusModule::set_status_kind_interrupt)]
+unsafe fn set_status_kind_interrupt_hook(boma: &mut BattleObjectModuleAccessor, status_kind: i32) {
+    let status_kind = if boma.is_fighter() {
+        general_statuses::refused_specials::mining_request(boma, status_kind)
+    } else {
+        status_kind
+    };
+    original!()(boma, status_kind)
 }
 
 // cliff entry: only a latched tether may grab
@@ -245,6 +263,7 @@ pub fn install() {
         init_settings_hook,
         change_status_request_from_script_hook,
         change_status_request_hook,
+        set_status_kind_interrupt_hook,
         can_entry_cliff_hook,
         change_kinetic_hook,
         situation_kind_replace

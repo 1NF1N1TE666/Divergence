@@ -41,6 +41,9 @@ mod duckhunt;
 #[cfg(feature = "edge")]
 #[path = "../fighters/edge/src/lib.rs"]
 mod edge;
+#[cfg(feature = "element")]
+#[path = "../fighters/element/src/lib.rs"]
+mod element;
 #[cfg(feature = "eflame")]
 #[path = "../fighters/eflame/src/lib.rs"]
 mod eflame;
@@ -188,6 +191,9 @@ mod plizardon;
 #[cfg(feature = "purin")]
 #[path = "../fighters/purin/src/lib.rs"]
 mod purin;
+#[cfg(feature = "ptrainer")]
+#[path = "../fighters/ptrainer/src/lib.rs"]
+mod ptrainer;
 #[cfg(feature = "pzenigame")]
 #[path = "../fighters/pzenigame/src/lib.rs"]
 mod pzenigame;
@@ -301,6 +307,7 @@ pub fn install() {
         duckhunt = "duckhunt",
         edge = "edge",
         eflame = "eflame",
+        element = "element",
         elight = "elight",
         falco = "falco",
         fox = "fox",
@@ -349,6 +356,7 @@ pub fn install() {
         pitb = "pitb",
         plizardon = "plizardon",
         purin = "purin",
+        ptrainer = "ptrainer",
         pzenigame = "pzenigame",
         reflet = "reflet",
         richter = "richter",

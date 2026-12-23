@@ -40,7 +40,7 @@ use crate::{
 };
 use smashline::*;
 
-use config::{Custom, Edit, Special};
+use config::{Custom, Special};
 
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Fire Fang", special: Special::Neutral, number: 2, statuses: None },
@@ -57,12 +57,7 @@ const CUSTOM_LISTS: &[(&str, Special)] = &[
     ("param_explosion", Special::Side),
 ];
 
-const EDITS: &[Edit] = &[
-    Edit { name: "mon_lock", params: &[] },
-];
-
 pub fn install() {
-    config::register_edits("plizardon", EDITS);
     config::register_customs(*FIGHTER_KIND_PLIZARDON, "plizardon", CUSTOMS);
     config::custom_params(*FIGHTER_KIND_PLIZARDON, "plizardon", CUSTOM_LISTS, include_str!("../../../romfs/fighter/plizardon/param/vl.prcxml"));
     breath::install();

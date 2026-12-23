@@ -4,6 +4,7 @@
 
 pub mod acmd;
 pub mod opff;
+pub mod params;
 pub mod status;
 
 use smash::{
@@ -38,14 +39,13 @@ use smashline::*;
 use config::{Edit, Param};
 
 const EDITS: &[Edit] = &[
-    Edit { name: "max_witch_time", params: &[
-        (smash::hash40("param_special_lw"), smash::hash40("base_slow_frame_used_cost"), Param::Float(0.0)),
-        (smash::hash40("param_special_lw"), smash::hash40("base_slow_frame_success_cost"), Param::Float(0.0)),
-    ] },
+    Edit { name: "max_witch_time", params: &[] },
+    Edit { name: "min_witch_time", params: &[] },
 ];
 
 pub fn install() {
     config::register_edits("bayonetta", EDITS);
+    config::register_param_override(*FIGHTER_KIND_BAYONETTA, params::witch_time_params);
     let agent = &mut config::agent("bayonetta");
     acmd::install(agent);
     opff::install(agent);

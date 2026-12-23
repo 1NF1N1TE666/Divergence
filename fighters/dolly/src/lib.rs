@@ -40,6 +40,7 @@ use config::Edit;
 
 const EDITS: &[Edit] = &[
     Edit { name: "perma_go", params: &[] },
+    Edit { name: "no_go", params: &[] },
 ];
 
 pub fn install() {

@@ -1,5 +1,6 @@
 use super::*;
 use globals::*;
+use crate::fighters::common::modes::hero_installs::*;
 
 unsafe fn perma_mana(fighter: &mut L2CFighterCommon) {
     if !config::has_edit(fighter.boma(), "perma_mana") {
@@ -11,10 +12,14 @@ unsafe fn perma_mana(fighter: &mut L2CFighterCommon) {
     }
 }
 
-const FIGHTER_BRAVE_INSTANCE_WORK_ID_INT_REFLECT_FRAME: i32 = 0x100000CC;
-const FIGHTER_BRAVE_INSTANCE_WORK_ID_INT_ATTACK_UP_FRAME: i32 = 0x100000CE;
-const FIGHTER_BRAVE_INSTANCE_WORK_ID_INT_SPEED_UP_FRAME: i32 = 0x100000CF;
-const FIGHTER_BRAVE_INSTANCE_WORK_ID_FLAG_CHARGE: i32 = 0x200000EA;
+unsafe fn no_mana(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.boma();
+    if config::has_lone_edit(boma, "no_mana", "perma_mana")
+    && config::is_in_play(boma)
+    && fighter.get_float(*FIGHTER_BRAVE_INSTANCE_WORK_ID_FLOAT_SP) > 0.0 {
+        FighterSpecializer_Brave::set_sp(&mut *(fighter.battle_object as *mut Fighter), 0.0, false);
+    }
+}
 
 unsafe fn cast(fighter: &mut L2CFighterCommon, command: i32) {
     let current = fighter.get_int(*FIGHTER_BRAVE_STATUS_SPECIAL_LW_START_INT_ACTIVE_COMMAND);
@@ -25,12 +30,15 @@ unsafe fn cast(fighter: &mut L2CFighterCommon, command: i32) {
 
 unsafe fn perma_spells(fighter: &mut L2CFighterCommon) {
     let boma = fighter.boma();
-    for (edit, command, frame, param) in [
-        ("perma_oomph", *FIGHTER_BRAVE_SPECIAL_LW_COMMAND12_ATTACK_UP, FIGHTER_BRAVE_INSTANCE_WORK_ID_INT_ATTACK_UP_FRAME, hash40("attack_up_frame")),
-        ("perma_acceleratle", *FIGHTER_BRAVE_SPECIAL_LW_COMMAND11_SPEED_UP, FIGHTER_BRAVE_INSTANCE_WORK_ID_INT_SPEED_UP_FRAME, hash40("speed_up_frame")),
-        ("perma_bounce", *FIGHTER_BRAVE_SPECIAL_LW_COMMAND13_REFLECT, FIGHTER_BRAVE_INSTANCE_WORK_ID_INT_REFLECT_FRAME, hash40("reflect_frame")),
+    if !has_perma_install(boma) || !config::is_in_play(boma) {
+        return;
+    }
+    for (install, command, frame, param) in [
+        (OOMPH, *FIGHTER_BRAVE_SPECIAL_LW_COMMAND12_ATTACK_UP, *FIGHTER_BRAVE_INSTANCE_WORK_ID_INT_SPECIAL_LW_ATTACK_UP_FRAME, hash40("attack_up_frame")),
+        (ACCELERATLE, *FIGHTER_BRAVE_SPECIAL_LW_COMMAND11_SPEED_UP, *FIGHTER_BRAVE_INSTANCE_WORK_ID_INT_SPECIAL_LW_SPEED_UP_FRAME, hash40("speed_up_frame")),
+        (BOUNCE, *FIGHTER_BRAVE_SPECIAL_LW_COMMAND13_REFLECT, *FIGHTER_BRAVE_INSTANCE_WORK_ID_INT_SPECIAL_LW_REFLECT_FRAME, hash40("reflect_frame")),
     ] {
-        if !config::has_live_edit(boma, edit) {
+        if !is_perma_install(boma, install) {
             continue;
         }
         if fighter.get_int(frame) <= 0 {
@@ -38,13 +46,14 @@ unsafe fn perma_spells(fighter: &mut L2CFighterCommon) {
         }
         fighter.set_int(WorkModule::get_param_int(boma, hash40("param_special_lw"), param), frame);
     }
-    if config::has_live_edit(boma, "perma_psych_up") && !fighter.is_flag(FIGHTER_BRAVE_INSTANCE_WORK_ID_FLAG_CHARGE) {
+    if is_perma_install(boma, PSYCH_UP) && !fighter.is_flag(*FIGHTER_BRAVE_INSTANCE_WORK_ID_FLAG_SPECIAL_LW_CHARGE) {
         cast(fighter, *FIGHTER_BRAVE_SPECIAL_LW_COMMAND21_CHARGE);
     }
 }
 
 unsafe extern "C" fn brave_frame(fighter: &mut L2CFighterCommon) {
     perma_mana(fighter);
+    no_mana(fighter);
     perma_spells(fighter);
 }
 

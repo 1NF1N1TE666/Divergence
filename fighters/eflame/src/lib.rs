@@ -35,14 +35,8 @@ use crate::{
     consts::*,
 };
 use smashline::*;
-use config::Edit;
-
-const EDITS: &[Edit] = &[
-    Edit { name: "aegis_lock", params: &[] },
-];
 
 pub fn install() {
-    config::register_edits("eflame", EDITS);
     let agent = &mut config::agent("eflame");
     acmd::install(agent);
     opff::install(agent);

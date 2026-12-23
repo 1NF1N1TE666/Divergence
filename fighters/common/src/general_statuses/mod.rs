@@ -15,6 +15,7 @@ pub mod footstool;
 pub mod grab;
 pub mod landing;
 pub mod lasso;
+pub mod refused_specials;
 pub mod shield;
 pub mod slide_off;
 pub mod special_lock;

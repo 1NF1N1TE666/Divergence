@@ -35,7 +35,7 @@ use crate::{
     consts::*,
 };
 use smashline::*;
-use config::{Custom, Edit, Special};
+use config::{Custom, Edit, Param, Special};
 
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Flaming Straight Lunge", special: Special::Neutral, number: 2, statuses: None },
@@ -50,6 +50,11 @@ const CUSTOMS: &[Custom] = &[
 
 const EDITS: &[Edit] = &[
     Edit { name: "perma_ko", params: &[] },
+    // the meter only fills by these shares of the damage dealt and taken
+    Edit { name: "no_ko", params: &[
+        (hash40("param_special_n"), hash40("special_n_atk_damage_mul_"), Param::Float(0.0)),
+        (hash40("param_special_n"), hash40("special_n_hit_damage_mul_"), Param::Float(0.0)),
+    ] },
 ];
 
 pub fn install() {

@@ -10,8 +10,9 @@ use super::*;
 // - the hitboxes and grab boxes on those (weapon_hitbox, tether_grab)
 // - items: size and damage, by their owner's Aura (item_auras)
 // - how far attacks and specials carry (move_farther)
+// `aura.max` holds it at the highest percent's and `aura.min` at 0%'s, without Stock Aura, Lucario's own too (fixed_aurapower)
 pub unsafe fn is_aura_on() -> bool {
-    config::modes().aura && !is_results_screen()
+    config::modes().aura.is_some() && !is_results_screen()
 }
 
 // param_aurapower: 0.66x at 0%, 1x at 65%, 1.67x at 190%, straight lines between, flat past the ends
@@ -50,6 +51,22 @@ const FOLLOWERS: [i32; 3] = [0xE6, 0x9D, 0x8A]; // ROSETTA_TICO, PIKMIN_PIKMIN, 
 
 // Arsene isn't shot at anyone, so he doesn't take his size at a hitbox
 const NOT_PROJECTILES: [i32; 1] = [0x1EC]; // JACK_DOYLE
+
+// the one value a fighter's Aura is held at, None when it goes by percent and stocks: Lucario's edits, then the mode's option
+pub unsafe fn fixed_aurapower(boma: *mut BattleObjectModuleAccessor) -> Option<f32> {
+    let level = if config::has_edit(boma, "max_aura") {
+        Some(config::Level::Max)
+    } else if config::has_edit(boma, "min_aura") {
+        Some(config::Level::Min)
+    } else {
+        config::modes().aura
+    };
+    match level {
+        Some(config::Level::Max) => Some(MAX_AURAPOWER),
+        Some(config::Level::Min) => Some(MIN_AURAPOWER),
+        _ => None
+    }
+}
 
 // the percent half of the multiplier
 fn percent_aura(percent: f32) -> f32 {
@@ -137,7 +154,7 @@ pub unsafe fn fighter_aura(boma: &mut BattleObjectModuleAccessor) -> f32 {
         return 1.0;
     }
     let aura = VarModule::get_float(boma.object(), vars::common::instance::AURA_POWER);
-    if aura > 0.0 { aura } else { percent_aura(DamageModule::damage(boma, 0)) }
+    if aura > 0.0 { aura } else { fixed_aurapower(boma).unwrap_or_else(|| percent_aura(DamageModule::damage(boma, 0))) }
 }
 
 // the fighter a weapon belongs to (the founder, past any weapons that made it), if it's an aura fighter
@@ -687,8 +704,10 @@ pub unsafe extern "C" fn aura_fighter_frame(fighter: &mut L2CFighterCommon) {
     if !is_aura_fighter(boma) {
         return;
     }
-    let stock = update_stock_aura(boma);
-    let aura = (percent_aura(DamageModule::damage(boma, 0)) * stock).clamp(BOTTOM, CAP);
+    let aura = match fixed_aurapower(boma) {
+        Some(aura) => aura,
+        None => (percent_aura(DamageModule::damage(boma, 0)) * update_stock_aura(boma)).clamp(BOTTOM, CAP)
+    };
     VarModule::set_float(boma.object(), vars::common::instance::AURA_POWER, aura);
 
     if boma.status() >= *FIGHTER_STATUS_KIND_SPECIAL_N

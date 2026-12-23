@@ -3,6 +3,7 @@
 #![allow(non_snake_case)]
 
 pub mod acmd;
+pub mod hooks;
 pub mod opff;
 pub mod status;
 
@@ -39,10 +40,12 @@ use config::Edit;
 
 const EDITS: &[Edit] = &[
     Edit { name: "perma_limit", params: &[] },
+    Edit { name: "no_limit", params: &[] },
 ];
 
 pub fn install() {
     config::register_edits("cloud", EDITS);
+    hooks::install();
     let agent = &mut config::agent("cloud");
     acmd::install(agent);
     opff::install(agent);

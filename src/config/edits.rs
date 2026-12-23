@@ -40,26 +40,37 @@ pub fn register_edits(fighter: &'static str, edits: &'static [Edit]) {
     }
 }
 
-// the edits registered for this fighter: a clone's by its variant's name, anyone else's by their own
-unsafe fn registered_edits(owner: *mut BattleObjectModuleAccessor) -> Option<&'static RegisteredEdits> {
-    if is_clone(owner) {
-        let variant = crate::fighters::common::divergent_variants::name_of(owner)?;
-        return EDITS.iter().find(|registered| registered.fighter == variant);
+// the names a fighter's edits can be under: its own, and its CSS entry's for the Pokemon and the Aegis
+unsafe fn edit_agents(owner: *mut BattleObjectModuleAccessor) -> [u64; 2] {
+    let own = (*owner).object().agent_kind_hash.hash;
+    let kind = utility::get_kind(&mut *owner);
+    if kind == *FIGHTER_KIND_NANA {
+        // Nana goes by Popo's name and slots, as in agent() (movesets.rs)
+        [smash::hash40("fighter_kind_popo"); 2]
+    } else if [*FIGHTER_KIND_PZENIGAME, *FIGHTER_KIND_PFUSHIGISOU, *FIGHTER_KIND_PLIZARDON].contains(&kind) {
+        [own, smash::hash40("fighter_kind_ptrainer")]
+    } else if [*FIGHTER_KIND_EFLAME, *FIGHTER_KIND_ELIGHT].contains(&kind) {
+        [own, smash::hash40("fighter_kind_element")]
+    } else {
+        [own; 2]
     }
-    // Nana goes by Popo's name and slots, as in agent() (movesets.rs)
-    let agent = match utility::get_kind(&mut *owner) {
-        kind if kind == *FIGHTER_KIND_NANA => smash::hash40("fighter_kind_popo"),
-        _ => (*owner).object().agent_kind_hash.hash
-    };
-    EDITS.iter().find(|registered| registered.agent == agent)
+}
+
+// the edits registered for this fighter: a clone's by its variant's name, anyone else's by edit_agents
+unsafe fn registered_edits(owner: *mut BattleObjectModuleAccessor) -> impl Iterator<Item = &'static RegisteredEdits> {
+    let is_clone = is_clone(owner);
+    let variant = if is_clone { crate::fighters::common::divergent_variants::name_of(owner) } else { None };
+    let agents = edit_agents(owner);
+    EDITS.iter().filter(move |registered| {
+        if is_clone { variant.map_or(false, |variant| registered.fighter == variant) } else { agents.contains(&registered.agent) }
+    })
 }
 
 // the registered edits on this fighter's slot
 unsafe fn slot_edits(owner: *mut BattleObjectModuleAccessor) -> impl Iterator<Item = &'static Edit> {
     let slot = (*owner).get_int(*FIGHTER_INSTANCE_WORK_ID_INT_COLOR) as usize;
     registered_edits(owner)
-        .filter(|registered| !is_marked(registered.fighter, slot))
-        .into_iter()
+        .filter(move |registered| !is_marked(registered.fighter, slot))
         .flat_map(move |registered| {
             config().edit_slots.iter()
                 .filter(move |request| request.slot == slot && request.fighter == registered.fighter)
@@ -75,14 +86,24 @@ pub unsafe fn has_edit(boma: *mut BattleObjectModuleAccessor, name: &str) -> boo
     fighter_of(boma).map_or(false, |owner| slot_edits(owner).any(|edit| edit.name == name))
 }
 
-// has_edit for an edit that turns a state on: false while the fighter isn't in play yet or is out of it
-pub unsafe fn has_live_edit(boma: *mut BattleObjectModuleAccessor, name: &str) -> bool {
-    has_edit(boma, name) && !(*boma).is_status_one_of(&[
+// has_edit for an edit with an opposite (no_limit and perma_limit): when a slot has both, the opposite wins
+pub unsafe fn has_lone_edit(boma: *mut BattleObjectModuleAccessor, name: &str, opposite: &str) -> bool {
+    has_edit(boma, name) && !has_edit(boma, opposite)
+}
+
+// false before GO!, where the HUD isn't up to hear about a change, and while the fighter is out of play
+pub unsafe fn is_in_play(boma: *mut BattleObjectModuleAccessor) -> bool {
+    sv_information::is_ready_go() && !(*boma).is_status_one_of(&[
         *FIGHTER_STATUS_KIND_ENTRY,
         *FIGHTER_STATUS_KIND_DEAD,
         *FIGHTER_STATUS_KIND_REBIRTH,
         *FIGHTER_STATUS_KIND_STANDBY
     ])
+}
+
+// has_edit for an edit that turns a state on: only while the fighter is in play
+pub unsafe fn has_live_edit(boma: *mut BattleObjectModuleAccessor, name: &str) -> bool {
+    has_edit(boma, name) && is_in_play(boma)
 }
 
 // the value this fighter's edits give a param, if any (slot_param, params.rs)

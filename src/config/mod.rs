@@ -5,8 +5,15 @@
 //   modes win theirs, one of them is picked evenly). see resolve_modes
 //   a mode a player opens (monado_arts) can also take its input: `monado_arts.236_attack_special`, with rand
 //   before or after it. no input = guard + special. see src/mode_input.rs
+//   aura and witch_time can be held at their strongest, `aura.max` and `witch_time.max`, or at their weakest,
+//   `aura.min` and `witch_time.min`
+//   perma_jump, perma_speed, perma_shield, perma_buster, perma_smash and perma_all keep those Monado Arts on
+//   perma_oomph, perma_psych_up, perma_acceleratle and perma_bounce keep those spells of Hero's on, and
+//   perma_deep_breathing Wii Fit Trainer's Deep Breathing
+//   crit and float take perma: `crit.perma` (every hit crits), `float.perma` (no time limit)
 //   float takes whose float effect it plays: `float.daisy`, `float.peach.rand` (no name = peach)
 //   rand_stats takes when its rolls happen: `rand_stats.match`, `.ko`, or `.refresh` (the same as none)
+//   a mode's options and rand go in any order, one of each kind. see ModeOptions
 // - [variants] adds divergent variants, by name (marth_reflet). these only count at boot, since
 //   Dionysus has to know its clones by then. a variant's slots can take its edits, as in [bases]:
 //   `marth_reflet.c02=edit_name`
@@ -49,16 +56,27 @@ const EMPTY_FILE: &str = "[modes]\n\n[variants]\n\n[bases]\n";
 // the modes in play this match, worked out from [modes] by resolve_modes
 #[derive(Clone, Default, Debug)]
 pub struct Modes {
-    pub aura: bool,
+    // Lucario's Aura for everyone (fighters/common/src/modes)
+    pub aura: Option<Level>,
     // config name monado_arts: Shulk's Monado Arts for everyone but Shulk (fighters/common/src/modes), with
     // the input that opens them
     pub monado_arts: Option<ModeInput>,
+    // the Monado Arts always on for everyone, in PERMA_ARTS' order (fighters/common/src/modes/monado_arts.rs)
+    pub perma_arts: [bool; PERMA_ARTS.len()],
+    // Hero's spells always on for everyone, in PERMA_INSTALLS' order (fighters/common/src/modes/hero_installs.rs)
+    pub perma_installs: [bool; PERMA_INSTALLS.len()],
+    // Wii Fit Trainer's Deep Breathing always on for everyone (fighters/common/src/modes/deep_breathing.rs)
+    pub perma_deep_breathing: bool,
     // every fighter's hits slow the foe like Bayonetta's Witch Time (fighters/common/src/modes)
-    pub witch_time: bool,
+    pub witch_time: Option<Level>,
     // every fighter's hits can crit like Hero's smash attacks (fighters/common/src/modes)
     pub crit: bool,
+    // crit's hits don't roll, they all crit
+    pub crit_perma: bool,
     // Peach's float for everyone but Peach and Daisy (fighters/common/src/modes), with its effect
     pub float: Option<FloatEffect>,
+    // floats don't run out of time, Peach's and Daisy's own too
+    pub float_perma: bool,
     // claude code: every non-autolink knockback angle rolled to another (function_hooks/attack.rs, modes)
     pub rand_angle: bool,
     // claude code: every fighter-owned hitbox gets a random collision attribute (function_hooks/attack.rs, modes)
@@ -69,6 +87,20 @@ pub struct Modes {
     pub rand_stats: Option<StatsRoll>,
     // HDR's turbo mode: an attack that hit can cancel into anything (fighters/common/src/modes)
     pub turbo: bool,
+}
+
+// the modes that keep one Monado Art on, in the arts' own order. Shulk's edits have the same names
+pub const PERMA_ARTS: [&str; 5] = ["perma_jump", "perma_speed", "perma_shield", "perma_buster", "perma_smash"];
+
+// the modes that keep one of Hero's spells on. his edits have the same names
+pub const PERMA_INSTALLS: [&str; 4] = ["perma_oomph", "perma_psych_up", "perma_acceleratle", "perma_bounce"];
+
+// how strong a mode is: by its usual rules, or held at one end
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Level {
+    Usual,
+    Max,
+    Min
 }
 
 // whose float effect the float mode plays
@@ -89,31 +121,73 @@ pub enum StatsRoll {
     Refresh
 }
 
+// the options a mode's line gives, in any order. the mode takes the ones it knows, one of each kind, so what's left over is
+// unknown, listed twice, or contradicts one it took
+struct ModeOptions<'a>(Vec<&'a str>);
+
+impl<'a> ModeOptions<'a> {
+    // takes the first option `read` can read
+    fn take<T>(&mut self, read: impl Fn(&str) -> Option<T>) -> Option<T> {
+        let (index, value) = self.0.iter().enumerate().find_map(|(index, text)| read(*text).map(|value| (index, value)))?;
+        self.0.remove(index);
+        Some(value)
+    }
+
+    // takes the first option that's one of these words, for what the word means
+    fn take_word<T: Copy>(&mut self, words: &[(&str, T)]) -> Option<T> {
+        self.take(|text| words.iter().find(|(word, _)| *word == text).map(|(_, value)| *value))
+    }
+
+    // takes the word for a mode's strength
+    fn take_level(&mut self) -> Level {
+        self.take_word(&[("max", Level::Max), ("min", Level::Min)]).unwrap_or(Level::Usual)
+    }
+
+    // takes the word that makes a mode's effect permanent, true if it's there
+    fn take_perma(&mut self) -> bool {
+        self.take_word(&[("perma", true)]).unwrap_or(false)
+    }
+}
+
 impl Modes {
-    // turns a mode on by its config name, with the option its line gives. false for a name that isn't a mode, or an
-    // option the mode doesn't take
-    fn add(&mut self, name: &str, option: Option<&str>) -> bool {
-        match (name, option) {
-            ("aura", None) => self.aura = true,
-            ("witch_time", None) => self.witch_time = true,
-            ("crit", None) => self.crit = true,
-            ("rand_angle", None) => self.rand_angle = true,
-            ("rand_eff", None) => self.rand_eff = true,
-            ("turbo", None) => self.turbo = true,
-            ("vampirism", None) => self.vampirism = true,
-            ("float", None | Some("peach")) => self.float = Some(FloatEffect::Peach),
-            ("float", Some("daisy")) => self.float = Some(FloatEffect::Daisy),
-            ("rand_stats", None | Some("refresh")) => self.rand_stats = Some(StatsRoll::Refresh),
-            ("rand_stats", Some("match")) => self.rand_stats = Some(StatsRoll::Match),
-            ("rand_stats", Some("ko")) => self.rand_stats = Some(StatsRoll::Ko),
-            ("monado_arts", None) => self.monado_arts = Some(ModeInput::DEFAULT),
-            ("monado_arts", Some(text)) => {
-                self.monado_arts = ModeInput::parse(text);
-                return self.monado_arts.is_some();
+    // turns a mode on by its config name, with the options its line gives. false for a name that isn't a mode, or options
+    // the mode doesn't take
+    fn add(&mut self, name: &str, options: &[String]) -> bool {
+        let mut options = ModeOptions(options.iter().map(String::as_str).collect());
+        match name {
+            "aura" => self.aura = Some(options.take_level()),
+            "witch_time" => self.witch_time = Some(options.take_level()),
+            "crit" => {
+                self.crit = true;
+                self.crit_perma = options.take_perma();
             }
-            _ => return false
+            "rand_angle" => self.rand_angle = true,
+            "rand_eff" => self.rand_eff = true,
+            "turbo" => self.turbo = true,
+            "vampirism" => self.vampirism = true,
+            "float" => {
+                let effect = options.take_word(&[("peach", FloatEffect::Peach), ("daisy", FloatEffect::Daisy)]);
+                self.float = Some(effect.unwrap_or(FloatEffect::Peach));
+                self.float_perma = options.take_perma();
+            }
+            "rand_stats" => {
+                let roll = options.take_word(&[("refresh", StatsRoll::Refresh), ("match", StatsRoll::Match), ("ko", StatsRoll::Ko)]);
+                self.rand_stats = Some(roll.unwrap_or(StatsRoll::Refresh));
+            }
+            "monado_arts" => self.monado_arts = Some(options.take(ModeInput::parse).unwrap_or(ModeInput::DEFAULT)),
+            "perma_all" => self.perma_arts = [true; PERMA_ARTS.len()],
+            "perma_deep_breathing" => self.perma_deep_breathing = true,
+            _ => {
+                if let Some(art) = PERMA_ARTS.iter().position(|art| *art == name) {
+                    self.perma_arts[art] = true;
+                } else if let Some(install) = PERMA_INSTALLS.iter().position(|install| *install == name) {
+                    self.perma_installs[install] = true;
+                } else {
+                    return false;
+                }
+            }
         }
-        true
+        options.0.is_empty()
     }
 }
 
@@ -136,7 +210,7 @@ enum CustomRule {
 #[derive(Clone, Default)]
 pub struct Config {
     // the file's lines. a mode, or a slot's customs, listed twice goes by the last one
-    mode_rules: BTreeMap<String, (ModeRule, Option<String>)>,
+    mode_rules: BTreeMap<String, (ModeRule, Vec<String>)>,
     variants: Vec<String>,
     customs: BTreeMap<(String, usize), CustomRule>,
     // every edit on every slot, [bases] and [variants] alike
@@ -208,19 +282,18 @@ impl Config {
         match (table, parts.as_slice()) {
             ("modes", [name, settings @ ..]) => {
                 let mut rule = None;
-                let mut option = None;
+                let mut options = vec![];
                 for setting in settings {
                     match *setting {
                         "rand" if rule.is_none() => rule = Some(ModeRule::Rand),
                         "rand_solo" if rule.is_none() => rule = Some(ModeRule::RandSolo),
-                        text if option.is_none() => option = Some(text),
-                        _ => return false
+                        text => options.push(text.to_string())
                     }
                 }
-                if !Modes::default().add(name, option) {
+                if !Modes::default().add(name, &options) {
                     return false;
                 }
-                self.mode_rules.insert(name.to_string(), (rule.unwrap_or(ModeRule::Fixed), option.map(str::to_string)));
+                self.mode_rules.insert(name.to_string(), (rule.unwrap_or(ModeRule::Fixed), options));
             }
             ("variants", [name, settings @ ..]) => {
                 self.variants.push(name.to_string());
@@ -274,20 +347,20 @@ impl Config {
         self.modes = Modes::default();
         let mut any = false;
         let mut solo = vec![];
-        for (name, (rule, option)) in &self.mode_rules {
+        for (name, (rule, options)) in &self.mode_rules {
             match rule {
                 ModeRule::RandSolo => {
                     if coin_flip() {
-                        solo.push((name, option));
+                        solo.push((name, options));
                     }
                 }
                 ModeRule::Rand if !coin_flip() => {}
-                _ => any |= self.modes.add(name, option.as_deref())
+                _ => any |= self.modes.add(name, options)
             }
         }
         if !any && !solo.is_empty() {
-            let (name, option) = solo[random_below(solo.len())];
-            self.modes.add(name, option.as_deref());
+            let (name, options) = solo[random_below(solo.len())];
+            self.modes.add(name, options);
         }
     }
 

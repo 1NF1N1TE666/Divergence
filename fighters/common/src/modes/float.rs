@@ -2,10 +2,11 @@ use super::*;
 
 // claude code: float mode. Peach's float for everyone but Peach and Daisy, after Dionysus's float template
 // (dionysus_api::float takes only Dionysus clones, so its rules run here on vanilla statuses): hold jump past the
-// top of a jump, or hold it and press down at any height (auto-float), to hang in the air up to 150 frames. down held
-// into a jump floats right off the ground. letting go of jump with the stick not up, the time running out, landing,
-// or any status but a jump, fall or aerial ends it; aerials keep it going. one float per airtime: landing gives it
-// back, a hit doesn't. gravity is off while it lasts, like her float's own energies.
+// top of a jump, or hold it and press down at any height (auto-float), to hang in the air up to 150 frames, or as long
+// as it's held with float.perma. down held into a jump floats right off the ground. letting go of jump with the
+// stick not up, the time running out, landing, or any status but a jump, fall or aerial ends it; aerials keep it
+// going. one float per airtime: landing gives it back, a hit doesn't. gravity is off while it lasts, like her float's
+// own energies.
 // a super jump's down flick (general_statuses/super_jump.rs) doesn't float: down has to be pressed again
 const FLOAT_FRAMES: i32 = 150;
 // a float this close to the ground starts this high above it, both her own
@@ -14,6 +15,23 @@ const FLOAT_GROUND_Y: f32 = 1.5;
 // her levitation effects (effect_fuwafuwa: peach_levitation / daisy_levitation), by FloatEffect, as merged into
 // ef_common.eff
 const FLOAT_EFFECTS: [&str; 2] = ["sys_peach_levitation", "sys_daisy_levitation"];
+
+// Peach's and Daisy's own time limit, read as their float starts (param_private's uniq_float_float_frame)
+const PARAM_PRIVATE: u64 = hash40("param_private");
+const FLOAT_FRAME: u64 = hash40("uniq_float_float_frame");
+
+// true when this fighter's float never runs out of time: by float.perma, or by Peach's and Daisy's perma_float edit
+pub unsafe fn is_perma_float(boma: *mut BattleObjectModuleAccessor) -> bool {
+    config::modes().float_perma || config::has_edit(boma, "perma_float")
+}
+
+// Peach's and Daisy's param override (their lib.rs): a permanent float gets more frames than a match has
+pub unsafe fn float_params(_boma: *mut BattleObjectModuleAccessor, owner: *mut BattleObjectModuleAccessor, param_type: u64, param_hash: u64) -> Option<config::Param> {
+    if param_type == PARAM_PRIVATE && param_hash == FLOAT_FRAME && is_perma_float(owner) {
+        return Some(config::Param::Int(i32::MAX));
+    }
+    None
+}
 
 // true when this fighter floats by the mode
 unsafe fn is_float_fighter(boma: &mut BattleObjectModuleAccessor) -> bool {
@@ -129,7 +147,9 @@ pub unsafe extern "C" fn float_fighter_frame(fighter: &mut L2CFighterCommon) {
         float_end(fighter, in_float);
         return;
     }
-    VarModule::dec_int(object, vars::common::instance::FLOAT_FRAME);
+    if !is_perma_float(boma) {
+        VarModule::dec_int(object, vars::common::instance::FLOAT_FRAME);
+    }
     sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_GRAVITY, 0.0);
     KineticModule::unable_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
     if let Some(effect) = config::modes().float {

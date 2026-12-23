@@ -7,6 +7,22 @@ pub unsafe fn is_crit_on() -> bool {
     config::modes().crit
 }
 
+// true when this fighter's hits that can crit always do: by crit.perma, or for Hero by his perma_crit edit, which only his
+// smash attacks ask about (lot_critical_hook)
+pub unsafe fn is_perma_crit(boma: *mut BattleObjectModuleAccessor) -> bool {
+    config::modes().crit_perma || ((*boma).kind() == *FIGHTER_KIND_BRAVE && config::has_edit(boma, "perma_crit"))
+}
+
+// Hero's own roll as a smash attack comes out (FighterSpecializer_Brave::lot_critical): a permanent crit wins it
+#[skyline::hook(offset = 0x855c70)]
+unsafe extern "C" fn lot_critical_hook(hero: *mut smash::app::Fighter) {
+    original!()(hero);
+    let boma = (*(hero as *mut BattleObject)).module_accessor;
+    if is_perma_crit(boma) {
+        WorkModule::on_flag(boma, *FIGHTER_BRAVE_INSTANCE_WORK_ID_FLAG_CRITICAL_HIT);
+    }
+}
+
 // one hit in 8 (rate), at twice the damage
 const CRIT_RATE: i32 = 8;
 const CRIT_POWER_MUL: f32 = 2.0;
@@ -56,7 +72,8 @@ unsafe fn crit_cut_in(owner: &mut BattleObjectModuleAccessor, foe: &mut BattleOb
     *zoom = kept;
 }
 
-// the fighter whose hit on this foe crits, if it does. every hit rolls, each one of a multihit too. Hero's smash attacks roll on their own
+// the fighter whose hit on this foe crits, if it does. every hit rolls (none with crit.perma), each one of a multihit too.
+// Hero's smash attacks roll on their own
 unsafe fn crit_hit(foe: *mut BattleObjectModuleAccessor, attacker_id: u32, id: i32, is_abs: bool) -> Option<u32> {
     if foe.is_null() || !(*foe).is_fighter() || !VarModule::has_var_module((*foe).object()) {
         return None;
@@ -76,7 +93,7 @@ unsafe fn crit_hit(foe: *mut BattleObjectModuleAccessor, attacker_id: u32, id: i
     if data.is_null() || *data.add(8) <= 0.0 {
         return None;
     }
-    if smash::app::sv_math::rand(hash40("fighter"), CRIT_RATE) == 0 { Some(owner_id) } else { None }
+    if config::modes().crit_perma || smash::app::sv_math::rand(hash40("fighter"), CRIT_RATE) == 0 { Some(owner_id) } else { None }
 }
 
 // a hit as DamageModule's two listeners get it: who hit, with which hitbox, absolute (throws) or not
@@ -180,6 +197,7 @@ pub fn install() {
         .install();
     skyline::install_hooks!(
         crit_damage_hook,
-        crit_knockback_hook
+        crit_knockback_hook,
+        lot_critical_hook
     );
 }

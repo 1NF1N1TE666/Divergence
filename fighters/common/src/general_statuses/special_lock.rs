@@ -74,19 +74,24 @@ pub unsafe extern "C" fn no_special_fall(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// the generic special status a transition term starts, if it is a special's
+pub unsafe fn special_of_term(term: i32) -> Option<i32> {
+    if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N_COMMAND, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N2_COMMAND].contains(&term) {
+        Some(*FIGHTER_STATUS_KIND_SPECIAL_N)
+    } else if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_S, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_S_COMMAND].contains(&term) {
+        Some(*FIGHTER_STATUS_KIND_SPECIAL_S)
+    } else if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_HI, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_HI_COMMAND].contains(&term) {
+        Some(*FIGHTER_STATUS_KIND_SPECIAL_HI)
+    } else if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_LW, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_LW_COMMAND].contains(&term) {
+        Some(*FIGHTER_STATUS_KIND_SPECIAL_LW)
+    } else {
+        None
+    }
+}
+
 // claude code: true when `term` would start a special that is locked this airtime. the per-frame
 // `no_special_fall` gives specials back on landing, getting hit or dying
 pub unsafe fn is_special_term_locked(boma: &mut BattleObjectModuleAccessor, term: i32) -> bool {
-    let flag = if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N_COMMAND, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N2_COMMAND].contains(&term) {
-        vars::common::instance::SPECIAL_N_USED
-    } else if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_S, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_S_COMMAND].contains(&term) {
-        vars::common::instance::SPECIAL_S_USED
-    } else if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_HI, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_HI_COMMAND].contains(&term) {
-        vars::common::instance::SPECIAL_HI_USED
-    } else if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_LW, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_LW_COMMAND].contains(&term) {
-        vars::common::instance::SPECIAL_LW_USED
-    } else {
-        return false;
-    };
-    VarModule::is_flag(boma.object(), flag)
+    let Some(special) = special_of_term(term) else { return false };
+    special_used_flag(special).map_or(false, |flag| VarModule::is_flag(boma.object(), flag))
 }

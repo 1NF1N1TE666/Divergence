@@ -4,6 +4,7 @@
 
 pub mod acmd;
 pub mod decisive;
+pub mod hooks;
 pub mod status;
 
 use smash::{
@@ -65,6 +66,7 @@ pub fn install() {
     config::register_customs(*FIGHTER_KIND_SHULK, "shulk", CUSTOMS);
     status::install_params();
     decisive::install();
+    hooks::install();
     let agent = &mut config::agent("shulk");
     acmd::install(agent);
     status::install(agent);

@@ -3,6 +3,7 @@
 #![allow(non_snake_case)]
 
 pub mod acmd;
+pub mod hooks;
 pub mod opff;
 pub mod status;
 
@@ -67,11 +68,19 @@ const EDITS: &[Edit] = &[
     Edit { name: "perma_nosferatu", params: &[] },
     Edit { name: "perma_tomes", params: &[] },
     Edit { name: "perma_all", params: &[] },
+    Edit { name: "no_levin", params: &[] },
+    Edit { name: "no_thunder", params: &[] },
+    Edit { name: "no_arcfire", params: &[] },
+    Edit { name: "no_elwind", params: &[] },
+    Edit { name: "no_nosferatu", params: &[] },
+    Edit { name: "no_tomes", params: &[] },
+    Edit { name: "no_all", params: &[] },
 ];
 
 // installs this file's hooks
 pub fn install() {
     config::register_edits("reflet", EDITS);
+    hooks::install();
     config::register_customs(*FIGHTER_KIND_REFLET, "reflet", CUSTOMS);
     config::custom_params(*FIGHTER_KIND_REFLET, "reflet", CUSTOM_LISTS, include_str!("../../../romfs/fighter/reflet/param/vl.prcxml"));
     let agent = &mut config::agent("reflet");

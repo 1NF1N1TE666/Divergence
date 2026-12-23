@@ -5,7 +5,9 @@ use super::*;
 
 pub mod aura;
 pub mod crit;
+pub mod deep_breathing;
 pub mod float;
+pub mod hero_installs;
 pub mod model;
 pub mod monado_arts;
 pub mod rand_angle;
@@ -93,6 +95,79 @@ unsafe fn kill_kept(boma: &mut BattleObjectModuleAccessor, id: i32) {
     }
 }
 
+// keeps the effect that shows a permanent state on the fighter, at the size and spot Hero's own buffs show at. gone while the
+// fighter is out of play
+unsafe fn keep_buff_effect(boma: &mut BattleObjectModuleAccessor, id: i32, effect: &str) {
+    if !config::is_in_play(boma) {
+        kill_kept(boma, id);
+        return;
+    }
+    let size = WorkModule::get_param_float(boma, hash40("effect_scale"), 0);
+    keep_effect(boma, id, effect, Hash40::new("virtualcenter"), &Vector3f::zero(), &Vector3f::zero(), size);
+}
+
+// a fighter's multipliers in the four numbered slots that Shulk's, Hero's and Wii Fit Trainer's own states use
+#[derive(Clone, Copy)]
+pub struct Slots {
+    // damage dealt (AttackModule power 5th)
+    pub power: f32,
+    // knockback dealt (AttackModule reaction 3rd)
+    pub reaction: f32,
+    // damage taken (DamageModule damage 2nd)
+    pub damage: f32,
+    // knockback taken (DamageModule reaction 4th)
+    pub blown: f32
+}
+
+impl Slots {
+    pub const NONE: Slots = Slots { power: 1.0, reaction: 1.0, damage: 1.0, blown: 1.0 };
+
+    // both at once
+    pub fn stack(self, other: Slots) -> Slots {
+        Slots {
+            power: self.power * other.power,
+            reaction: self.reaction * other.reaction,
+            damage: self.damage * other.damage,
+            blown: self.blown * other.blown
+        }
+    }
+
+    pub unsafe fn set(self, boma: &mut BattleObjectModuleAccessor) {
+        AttackModule::set_power_mul_5th(boma, self.power);
+        AttackModule::set_reaction_mul_3rd(boma, self.reaction);
+        DamageModule::set_damage_mul_2nd(boma, self.damage);
+        DamageModule::set_reaction_mul_4th(boma, self.blown);
+    }
+}
+
+// the slots of everything on this fighter: Monado Arts, Hero's spells, Deep Breathing
+pub unsafe fn fighter_slots(boma: &mut BattleObjectModuleAccessor) -> Slots {
+    monado_arts::art_slots(boma)
+        .stack(hero_installs::install_slots(boma))
+        .stack(deep_breathing::breathing_slots(boma))
+}
+
+// every frame, every fighter (opff.rs), after the arts' frames: with anything permanent on, sets the slots. without, the arts
+// and the fighters' own states set them as they start and end
+pub unsafe extern "C" fn slots_frame(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.boma();
+    if monado_arts::has_perma_art(boma) || hero_installs::has_perma_install(boma) || deep_breathing::is_perma_breathing(boma) {
+        fighter_slots(boma).set(boma);
+    }
+}
+
+// the param hook's question (function_hooks/get_param.rs): this fighter param times everything of the modes that's on
+pub unsafe fn mode_param(boma: &mut BattleObjectModuleAccessor, param_type: u64, value: f32) -> f32 {
+    let value = monado_arts::monado_param(boma, param_type, value);
+    let value = hero_installs::install_param(boma, param_type, value);
+    deep_breathing::breathing_param(boma, param_type, value)
+}
+
+// whether a mode changes jump heights, or gravity with them, so the jump speeds need working out again
+pub unsafe fn rebuilds_jumps(boma: &mut BattleObjectModuleAccessor) -> bool {
+    monado_arts::monado_rebuilds_jumps(boma) || hero_installs::install_rebuilds_jumps(boma) || rand_stats::rand_stats_rebuilds_jumps(boma)
+}
+
 // a hit landed: Witch Time notes it, vampirism heals, and a crit shows
 #[skyline::hook(offset = 0x67a7b0)]
 unsafe extern "C" fn collision_hit_hook(manager: u64, attacker_id: u32, foe_id: u32, damage: f32, kind: i32, meteor: bool) -> u64 {
@@ -132,6 +207,7 @@ pub fn install() {
     crit::install();
     float::install();
     rand_stats::install();
+    hero_installs::install();
     skyline::install_hooks!(
         match_setup_hook_divergence,
         collision_hit_hook

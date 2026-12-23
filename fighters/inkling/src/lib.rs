@@ -3,6 +3,7 @@
 #![allow(non_snake_case)]
 
 pub mod acmd;
+pub mod hooks;
 pub mod opff;
 pub mod status;
 
@@ -39,10 +40,12 @@ use config::Edit;
 
 const EDITS: &[Edit] = &[
     Edit { name: "perma_ink", params: &[] },
+    Edit { name: "no_ink", params: &[] },
 ];
 
 pub fn install() {
     config::register_edits("inkling", EDITS);
+    hooks::install();
     let agent = &mut config::agent("inkling");
     acmd::install(agent);
     opff::install(agent);

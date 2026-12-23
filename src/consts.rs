@@ -123,6 +123,9 @@ pub mod vars {
             pub const INESCAPABLE_HIT: i32 = 0x006D; // on the foe: the last hit was autolink or set knockback, no SDI/ASDI/DI/drift DI
             // claude code: platform cancel (fighters/common/src/opff.rs)
             pub const PLAT_CANCEL_BUFFERED: i32 = 0x006F; // down flick saved this rise: lands on the next soft platform the ECB's bottom reaches
+            // claude code: held attack and special (fighters/common/src/function_hooks/turbo.rs)
+            pub const HOLD_REPEAT: i32 = 0x0078; // a held button counts as pressed again this frame
+            pub const HOLD_REPEAT_READ: i32 = 0x0079; // a script was told so this frame
             pub const PLAT_CANCEL_LAND: i32 = 0x0070; // platform cancel landing this frame: any landing request becomes LANDING_LIGHT
             pub const IS_BACKDASH: i32 = 0x0071; // claude code: this DASH is a backdash: letting go on its first frame is a late pivot
 
@@ -163,6 +166,10 @@ pub mod vars {
             pub const MONADO_MENU_FRAME: i32 = 0x0027; // frames the buttons have been held since the pick started
             pub const MONADO_SELECT: i32 = 0x0028; // the art the wheel points at
             pub const MONADO_LAST: i32 = 0x0029; // the last art picked (taps go on from it, the HUD's old icon)
+            pub const HOLD_FRAME: i32 = 0x00EC; // claude code: frames attack or special has been held (function_hooks/turbo.rs)
+            // the effects that show a permanent spell of Hero's or Deep Breathing (fighters/common/src/modes), 0 = none
+            pub const INSTALL_EFFECT_OOMPH: i32 = 0x00ED; // oomph, psych up, acceleratle, bounce (0xED..0xF0)
+            pub const BREATHING_EFFECT: i32 = 0x00F1;
             pub const MONADO_GLOW_JUMP: i32 = 0x00E2; // each art's glow handles, two bones an art, jump to smash (0xE2..0xEB), 0 = none
             pub const MONADO_FLASH_TIER: i32 = 0x002B; // mode_flashing_0K playing on the HUD, K + 1, 0 = none
             pub const MONADO_WHEEL_FRAME: i32 = 0x002C; // frames the wheel has been open (its zoom-in)
@@ -242,6 +249,7 @@ pub mod vars {
             pub const BOUNCE_AIRBORNE: i32 = 0x1017; // claude code: this floor bounce has left the floor again (general_statuses/damage.rs)
 
             pub const SPECIAL_FREE_FALL: i32 = 0x1018; // claude code: FALL stands in for the kinetic type this special asked for (general_statuses/air_specials.rs)
+            pub const HOLD_REPEAT_OFF: i32 = 0x101B; // claude code: a held button's repeat asked this status to change, so it has no more (function_hooks/turbo.rs)
             pub const SUPER_JUMP: i32 = 0x101A; // claude code: this JUMP is a super jump (general_statuses/super_jump.rs)
             pub const SPECIAL_OWN_MOVEMENT: i32 = 0x1019; // claude code: this special moves the fighter itself, so no free fall
 

@@ -35,6 +35,7 @@ default = [
     "duckhunt",
     "edge",
     "eflame",
+    "element",
     "elight",
     "falco",
     "fox",
@@ -83,6 +84,7 @@ default = [
     "pitb",
     "plizardon",
     "purin",
+    "ptrainer",
     "pzenigame",
     "reflet",
     "richter",
@@ -125,6 +127,7 @@ donkey = []
 duckhunt = []
 edge = []
 eflame = []
+element = []
 elight = []
 falco = []
 fox = []
@@ -173,6 +176,7 @@ pit = []
 pitb = []
 plizardon = []
 purin = []
+ptrainer = []
 pzenigame = []
 reflet = []
 richter = []

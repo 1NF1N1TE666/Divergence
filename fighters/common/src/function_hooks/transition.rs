@@ -43,6 +43,10 @@ unsafe fn is_enable_transition_term_hook(boma: &mut BattleObjectModuleAccessor, 
     if general_statuses::down::is_getup_locked(boma, flag) {
         return false;
     }
+    // specials an edit or a mode took away (general_statuses/refused_specials.rs)
+    if general_statuses::refused_specials::is_term_refused(boma, flag) {
+        return false;
+    }
     // claude code: specials locked this airtime (universal no special fall)
     if general_statuses::special_lock::is_special_term_locked(boma, flag) {
         return false;

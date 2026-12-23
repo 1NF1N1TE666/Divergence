@@ -39,6 +39,7 @@ use config::Edit;
 
 const EDITS: &[Edit] = &[
     Edit { name: "perma_wonder", params: &[] },
+    Edit { name: "no_wonder", params: &[] },
 ];
 
 pub fn install() {
