@@ -167,9 +167,12 @@ pub mod vars {
             pub const MONADO_SELECT: i32 = 0x0028; // the art the wheel points at
             pub const MONADO_LAST: i32 = 0x0029; // the last art picked (taps go on from it, the HUD's old icon)
             pub const HOLD_FRAME: i32 = 0x00EC; // claude code: frames attack or special has been held (function_hooks/turbo.rs)
-            // the effects that show a permanent spell of Hero's or Deep Breathing (fighters/common/src/modes), 0 = none
+            // the effects that show a permanent spell of Hero's (fighters/common/src/modes), 0 = none
             pub const INSTALL_EFFECT_OOMPH: i32 = 0x00ED; // oomph, psych up, acceleratle, bounce (0xED..0xF0)
-            pub const BREATHING_EFFECT: i32 = 0x00F1;
+            pub const BREATHING_FRAME: i32 = 0x00F1; // counts the frames between its effects
+            pub const BOUNCE_PAUSE: i32 = 0x00F4; // the badge reflector's pause (BADGE_STOP_FRAME) last frame
+            pub const MONADO_BLADE: i32 = 0x00F2; // the weapon Buster's fire is on (a Blade of modes/model.rs, by address), 0 = none, on the hands
+            pub const MONADO_BLADE_PAIR: i32 = 0x00F3; // the one in the other hand
             pub const MONADO_GLOW_JUMP: i32 = 0x00E2; // each art's glow handles, two bones an art, jump to smash (0xE2..0xEB), 0 = none
             pub const MONADO_FLASH_TIER: i32 = 0x002B; // mode_flashing_0K playing on the HUD, K + 1, 0 = none
             pub const MONADO_WHEEL_FRAME: i32 = 0x002C; // frames the wheel has been open (its zoom-in)

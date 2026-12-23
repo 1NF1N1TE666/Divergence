@@ -46,9 +46,10 @@ const REFLECT_LIFE_MUL: f32 = 1.1;
 // Psych Up: charge_shield_damage_mul
 const CHARGE_SHIELD_DAMAGE_MUL: f32 = 1.65;
 
-// what shows each spell. Oomph's and Acceleratle's are his own, which are common effects. his other two only load with him, so
-// these are the nearest common ones
-const INSTALL_EFFECT: [&str; INSTALL_COUNT] = ["sys_special_attack_up", "sys_final_aura_charge", "sys_special_speed_up", "sys_special_defense_up"];
+// what shows each spell, all his own (main 0x85a9d0). Oomph's and Acceleratle's are common effects. Psych Up's and Bounce's are
+// brave_charge_hold, brave_reflect and brave_reflect_flash, merged into romfs's ef_common.eff
+const INSTALL_EFFECT: [&str; INSTALL_COUNT] = ["sys_special_attack_up", "sys_psych_up", "sys_special_speed_up", "sys_bounce"];
+const REFLECT_FLASH: &str = "sys_bounce_flash";
 
 // true when this spell of Hero's is permanent on the fighter: by its mode, or for Hero by his edit of the same name
 pub unsafe fn is_perma_install(boma: &mut BattleObjectModuleAccessor, install: usize) -> bool {
@@ -119,6 +120,17 @@ unsafe fn keep_reflector(boma: &mut BattleObjectModuleAccessor) {
     boma.on_flag(*FIGHTER_INSTANCE_WORK_ID_FLAG_HIT_REFLECTOR);
 }
 
+// Bounce's flash as it reflects something: the frame the badge's pause starts
+unsafe fn reflect_flash(boma: &mut BattleObjectModuleAccessor) {
+    let pause = boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_BADGE_STOP_FRAME);
+    let last = VarModule::get_int(boma.object(), vars::common::instance::BOUNCE_PAUSE);
+    VarModule::set_int(boma.object(), vars::common::instance::BOUNCE_PAUSE, pause);
+    if pause > last {
+        let size = WorkModule::get_param_float(boma, hash40("effect_scale"), 0);
+        follow_effect(boma, REFLECT_FLASH, Hash40::new("virtualcenter"), &Vector3f::zero(), &Vector3f::zero(), size);
+    }
+}
+
 // a hit on a shield, with the damage it does there in s1 (x19 = the hit): more from a fighter with a permanent Psych Up. as with
 // Hero's own, only from their body, not their projectiles
 #[skyline::hook(offset = 0x63fcc0, inline)]
@@ -150,6 +162,7 @@ pub unsafe extern "C" fn perma_installs_frame(fighter: &mut L2CFighterCommon) {
         }
     }
     if is_perma_install(boma, BOUNCE) && config::is_in_play(boma) {
+        reflect_flash(boma);
         keep_reflector(boma);
     }
 }

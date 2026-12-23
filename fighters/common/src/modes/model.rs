@@ -3,13 +3,12 @@ use std::convert::TryInto;
 
 // the body parts a fighter has, for effects that go on them (the aura, the art glows), worked out once from the model
 // (body_model). every skeleton has a hip
-pub const BODY_SWORD: i32 = 1;
 pub const BODY_HANDS: i32 = 2;
 pub const BODY_FEET: i32 = 4;
 pub const BODY_WAIST: i32 = 8;
 const BODY_HIP: i32 = 16;
 // an effect whose part is missing goes on the next one the fighter has
-const BODY_CHAIN: [i32; 5] = [BODY_SWORD, BODY_HANDS, BODY_FEET, BODY_WAIST, BODY_HIP];
+const BODY_CHAIN: [i32; 4] = [BODY_HANDS, BODY_FEET, BODY_WAIST, BODY_HIP];
 
 // how many costumes the game has for each fighter. the ones past them only exist in mods
 const GAME_COSTUMES: i32 = 8;
@@ -226,11 +225,25 @@ impl Skeleton {
         };
         (0..self.names.len()).filter(|index| is_under(*index)).map(|index| self.names[index].clone()).collect()
     }
+
+    // the lowest bone that all of these are on or under
+    fn shared_bone(&self, bones: &[String]) -> Option<String> {
+        let mut at = self.index(bones.first()?)?;
+        for _ in 0..self.names.len() {
+            let tree = self.tree(&self.names[at]);
+            if bones.iter().all(|bone| tree.contains(bone)) {
+                return Some(self.names[at].clone());
+            }
+            at = self.parents.get(at).copied().filter(|parent| *parent >= 0)? as usize;
+        }
+        None
+    }
 }
 
-// one piece of a model: where its vertices are, the bone it's on as a whole (empty if none), and the bones its
+// one piece of a model: the name animations show and hide it by (empty if they can't), where its vertices are, the bone it's on as a whole (empty if none), and the bones its
 // vertices follow (name, where the weights are, how many)
 struct Mesh {
+    shown_by: String,
     parent: String,
     positions: u64,
     stride: u64,
@@ -265,7 +278,10 @@ fn read_meshes(file: &mut SsbhFile) -> Option<Vec<Mesh>> {
     for i in 0..object_count.min(0x1000) {
         let object = objects + i * 0xD0;
         let key = (file.name(object)?, file.u64(object + 8)?);
+        // GreatSword_VIS_O_OBJShape is GreatSword to an animation
+        let shown_by = key.0.find("_vis").map_or("", |end| &key.0[..end]).to_string();
         meshes.push(Mesh {
+            shown_by,
             parent: file.name(object + 0x10)?,
             positions: positions + file.u32(object + 0x24)? as u64,
             stride: file.u32(object + 0x34)? as u64,
@@ -285,12 +301,27 @@ fn through(point: [f32; 3], matrix: &[f32; 16]) -> [f32; 3] {
     out
 }
 
-// claude code: the middle of a weapon, from its bone: halfway to the farthest the vertices on that bone (or one under it) reach,
-// along the way they reach the most. None if nothing in the model follows it
-fn weapon_middle(file: &mut SsbhFile, meshes: &[Mesh], skeleton: &Skeleton, bone: &str) -> Option<[f32; 3]> {
-    let inverse = skeleton.inverses[skeleton.index(bone)?];
-    let tree = skeleton.tree(bone);
-    let mut reach = [0.0f32; 3];
+// the bones of a tree that some of a mesh's vertices mostly follow, or that the mesh is on as a whole
+fn followed_bones(file: &mut SsbhFile, mesh: &Mesh, tree: &[String]) -> Option<Vec<String>> {
+    if tree.contains(&mesh.parent) {
+        return Some(vec![mesh.parent.clone()]);
+    }
+    let mut bones = Vec::new();
+    for (bone, weights, count) in mesh.bones.iter().filter(|followed| tree.contains(&followed.0)) {
+        for i in 0..*count {
+            if file.f32(*weights + i * 6 + 2)? >= 0.5 {
+                bones.push(bone.clone());
+                break;
+            }
+        }
+    }
+    Some(bones)
+}
+
+// every vertex of these meshes that mostly follows a bone of the tree, from the bone `from`
+fn weapon_points(file: &mut SsbhFile, meshes: &[&Mesh], skeleton: &Skeleton, tree: &[String], from: &str) -> Option<Vec<[f32; 3]>> {
+    let inverse = skeleton.inverses[skeleton.index(from)?];
+    let mut points = Vec::new();
     for mesh in meshes {
         let mut vertices: Vec<u64> = Vec::new();
         // a mesh on one bone as a whole is in that bone's space, any other in the model's
@@ -298,7 +329,6 @@ fn weapon_middle(file: &mut SsbhFile, meshes: &[Mesh], skeleton: &Skeleton, bone
         if parent.is_some() {
             vertices.extend(0..mesh.vertex_count);
         }
-        // the vertices that mostly follow the bone
         for (_, weights, count) in mesh.bones.iter().filter(|followed| tree.contains(&followed.0)) {
             for i in 0..*count {
                 let at = *weights + i * 6;
@@ -313,30 +343,73 @@ fn weapon_middle(file: &mut SsbhFile, meshes: &[Mesh], skeleton: &Skeleton, bone
             if let Some(parent) = parent {
                 pos = through(pos, &skeleton.matrices[parent]);
             }
-            for (axis, value) in through(pos, &inverse).iter().copied().enumerate() {
-                if value.abs() > reach[axis].abs() {
-                    reach[axis] = value;
-                }
+            points.push(through(pos, &inverse));
+        }
+    }
+    Some(points)
+}
+
+// the end of a held weapon, from its bone at the grip: the farthest its vertices reach, along the way they reach the most
+fn held_end(points: &[[f32; 3]]) -> [f32; 3] {
+    let mut reach = [0.0f32; 3];
+    for point in points {
+        for axis in 0..3 {
+            if point[axis].abs() > reach[axis].abs() {
+                reach[axis] = point[axis];
             }
         }
     }
     let longest = (0..3).fold(0, |best, axis| if reach[axis].abs() > reach[best].abs() { axis } else { best });
-    if reach[longest] == 0.0 {
-        return None;
-    }
-    let mut middle = [0.0; 3];
-    middle[longest] = reach[longest] / 2.0;
-    Some(middle)
+    let mut end = [0.0; 3];
+    end[longest] = reach[longest];
+    end
 }
 
+fn distance(a: [f32; 3], b: [f32; 3]) -> f32 {
+    ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
+}
+
+// both ends of a weapon that isn't in a hand, where its bone can be anywhere: the point farthest from its first one, and the
+// farthest from that
+fn loose_ends(points: &[[f32; 3]]) -> Option<([f32; 3], [f32; 3])> {
+    let farthest = |from: [f32; 3]| points.iter().copied().fold(from, |best, point| if distance(from, point) > distance(from, best) { point } else { best });
+    let start = farthest(*points.first()?);
+    Some((start, farthest(start)))
+}
+
+// claude code: one weapon as a model shows it. a moveset can have many (in the hand, on the back, one per move), and its
+// animations show one and hide the rest, so which one effects go on is asked every frame (shown_blades)
+pub struct Blade {
+    // the name animations show and hide it by, 0 if it's always there
+    mesh: u64,
+    rank: i32,
+    // the hand or weapon bone it belongs to. two with the same one are parts of one weapon
+    root: u64,
+    // its bone, and the line it runs along from there
+    pub bone: u64,
+    pub start: [f32; 3],
+    pub end: [f32; 3]
+}
+
+impl Blade {
+    pub fn length(&self) -> f32 {
+        distance(self.start, self.end)
+    }
+}
+
+// which weapon effects go on when several show: one in a hand, then one carried elsewhere, then anything else held
+const RANK_HELD: i32 = 3;
+const RANK_CARRIED: i32 = 2;
+const RANK_OTHER: i32 = 1;
+
 // what a model says about its fighter: its body parts (BODY_*), the bones its weapons are on, those and every bone under
-// them, and the blade effects go on (its bone, and its middle from there)
+// them, and each weapon it can show, the best one for effects first
 #[derive(Default)]
 pub struct BodyModel {
     bones: i32,
     pub weapons: Vec<u64>,
     pub weapon_tree: Vec<u64>,
-    blade: Option<(u64, [f32; 3])>
+    blades: Vec<Blade>
 }
 
 // claude code: a weapon is whatever the model has on a bone named like one, or on the bones that hold things (haver, havel).
@@ -345,9 +418,73 @@ pub struct BodyModel {
 const WEAPON_WORDS: [&str; 11] = ["sword", "katana", "saber", "knife", "blade", "hammer", "stick", "spear", "axe", "staff", "wand"];
 const NOT_WEAPON_WORDS: [&str; 5] = ["back", "strap", "holder", "sheath", "case"];
 
+// words that also mean a weapon when it's in a hand, and ones in the name of a mesh that isn't one. a sword on the back is one
+const HELD_WEAPON_WORDS: [&str; 3] = ["bow", "lance", "weapon"];
+const NOT_WEAPON_MESH_WORDS: [&str; 5] = ["strap", "holder", "sheath", "case", "shield"];
+
+// true for a mesh named like a weapon
+fn is_weapon_mesh(name: &str, is_held: bool) -> bool {
+    (WEAPON_WORDS.iter().any(|word| name.contains(word)) || (is_held && HELD_WEAPON_WORDS.iter().any(|word| name.contains(word))))
+        && !NOT_WEAPON_MESH_WORDS.iter().any(|word| name.contains(word))
+}
+
 // true for a bone named like a weapon
 fn is_weapon_name(name: &str) -> bool {
     WEAPON_WORDS.iter().any(|word| name.contains(word)) && !NOT_WEAPON_WORDS.iter().any(|word| name.contains(word))
+}
+
+// every weapon a model can show, from the bones its weapons are on, best first
+fn read_blades(file: &mut SsbhFile, meshes: &[Mesh], skeleton: &Skeleton, weapons: &[&str]) -> Option<Vec<Blade>> {
+    // the bones to look on: each weapon's, then what else is in the hands
+    let mut roots: Vec<(&str, Vec<String>)> = Vec::new();
+    for bone in weapons.iter().copied().chain(["haver", "havel"].iter().copied()) {
+        let tree = skeleton.tree(bone);
+        let rest: Vec<String> = tree.into_iter().filter(|name| !roots.iter().any(|(_, known)| known.contains(name))).collect();
+        roots.push((bone, rest));
+    }
+    let mut names: Vec<&str> = meshes.iter().map(|mesh| mesh.shown_by.as_str()).collect();
+    names.sort();
+    names.dedup();
+
+    let mut blades = Vec::new();
+    for name in names {
+        let shown: Vec<&Mesh> = meshes.iter().filter(|mesh| mesh.shown_by == name).collect();
+        let mesh = if name.is_empty() { 0 } else { hash40(name) };
+        let mut is_in_hand = false;
+        for (root, tree) in roots.iter() {
+            let mut bones = Vec::new();
+            for piece in shown.iter() {
+                bones.extend(followed_bones(file, piece, tree)?);
+            }
+            let Some(bone) = skeleton.shared_bone(&bones) else { continue };
+            is_in_hand = true;
+            let end = held_end(&weapon_points(file, &shown, skeleton, tree, &bone)?);
+            let rank = if is_weapon_name(root) || is_weapon_name(&bone) || is_weapon_mesh(name, true) { RANK_HELD } else { RANK_OTHER };
+            blades.push(Blade { mesh, rank, root: hash40(root), bone: hash40(&bone), start: [0.0; 3], end });
+        }
+        // one the model carries somewhere else, on its back or its arm
+        if is_in_hand || !is_weapon_mesh(name, false) {
+            continue;
+        }
+        let mut bones = Vec::new();
+        for piece in shown.iter() {
+            bones.extend(followed_bones(file, piece, &skeleton.names)?);
+        }
+        let Some(bone) = skeleton.shared_bone(&bones) else { continue };
+        if let Some((start, end)) = loose_ends(&weapon_points(file, &shown, skeleton, &skeleton.names, &bone)?) {
+            blades.push(Blade { mesh, rank: RANK_CARRIED, root: hash40(&bone), bone: hash40(&bone), start, end });
+        }
+    }
+    // a part that's always there, the size of one that animations show and hide on the same bone, is only its far-away version.
+    // and something shorter than a knife is no weapon
+    const MIN_LENGTH: f32 = 3.0;
+    let toggled: Vec<(u64, f32)> = blades.iter().filter(|blade| blade.mesh != 0).map(|blade| (blade.bone, blade.length())).collect();
+    blades.retain(|blade| {
+        let length = blade.length();
+        length >= MIN_LENGTH && (blade.mesh != 0 || !toggled.iter().any(|(bone, other)| *bone == blade.bone && (other - length).abs() < 0.5))
+    });
+    blades.sort_by(|a, b| b.rank.cmp(&a.rank).then(b.length().total_cmp(&a.length())));
+    Some(blades)
 }
 
 // reads a model and its skeleton. an empty skeleton still gives the hands and feet, and the waist everyone but R.O.B. has
@@ -381,37 +518,28 @@ fn read_body(file: &mut SsbhFile, skeleton: Vec<u8>) -> Option<BodyModel> {
     }
 
     let named = skeleton.names.iter().map(|name| name.as_str()).filter(|name| is_weapon_name(name));
-    let mut found: Vec<(&str, [f32; 3])> = Vec::new();
+    let mut found: Vec<&str> = Vec::new();
     let mut weapon_tree: Vec<String> = Vec::new();
+    let every_mesh: Vec<&Mesh> = meshes.iter().collect();
     for bone in named.chain(["haver", "havel"].iter().copied()) {
         // a weapon inside another is the same one, and would grow twice
         let tree = skeleton.tree(bone);
-        if weapon_tree.iter().any(|known| known == bone) || found.iter().any(|(weapon, _)| tree.iter().any(|name| name == weapon)) {
+        if weapon_tree.iter().any(|known| known == bone) || found.iter().any(|weapon| tree.iter().any(|name| name == weapon)) {
             continue;
         }
-        if let Some(middle) = weapon_middle(file, &meshes, &skeleton, bone) {
-            found.push((bone, middle));
+        // nothing in the model follows some of them
+        let Some(points) = weapon_points(file, &every_mesh, &skeleton, &tree, bone) else { continue };
+        if held_end(&points) != [0.0; 3] {
+            found.push(bone);
             weapon_tree.extend(tree);
         }
     }
-    // effects go on the longest, the first one if they're alike
-    let mut blade = None;
-    let mut longest = 0.0;
-    for (bone, middle) in found.iter() {
-        let length = middle.iter().fold(0.0f32, |most, value| most.max(value.abs()));
-        if length > longest + 0.1 {
-            longest = length;
-            blade = Some((hash40(bone), *middle));
-        }
-    }
-    if blade.is_some() {
-        bones |= BODY_SWORD;
-    }
+    let blades = read_blades(file, &meshes, &skeleton, &found).unwrap_or_default();
     Some(BodyModel {
         bones,
-        weapons: found.iter().map(|(bone, _)| hash40(bone)).collect(),
+        weapons: found.iter().map(|bone| hash40(bone)).collect(),
         weapon_tree: weapon_tree.iter().map(|bone| hash40(bone)).collect(),
-        blade
+        blades
     })
 }
 
@@ -439,6 +567,11 @@ pub unsafe fn body_model(boma: &mut BattleObjectModuleAccessor) -> &'static Body
     BODY_MODELS[place].1
 }
 
+// a weapon always in the hand, its grip on this bone
+fn hand_blade(bone: &str, end: [f32; 3]) -> Blade {
+    Blade { mesh: 0, rank: RANK_HELD, root: hash40(bone), bone: hash40(bone), start: [0.0; 3], end }
+}
+
 // reads a fighter's model, then adds the few things the game's own models don't say about their fighters
 unsafe fn find_body(boma: &mut BattleObjectModuleAccessor, is_custom: bool) -> BodyModel {
     let kind = boma.kind();
@@ -455,22 +588,43 @@ unsafe fn find_body(boma: &mut BattleObjectModuleAccessor, is_custom: bool) -> B
         model.bones |= BODY_HANDS | BODY_FEET;
     } else if kind == *FIGHTER_KIND_EFLAME || kind == *FIGHTER_KIND_ELIGHT {
         // their sword is an article, always in hand
-        model.bones |= BODY_SWORD;
-        model.blade = Some((hash40("sword1"), [if kind == *FIGHTER_KIND_EFLAME { 5.7 } else { 5.4 }, 0.0, 0.0]));
+        model.blades = vec![hand_blade("sword1", [if kind == *FIGHTER_KIND_EFLAME { 11.4 } else { 10.8 }, 0.0, 0.0])];
     } else if kind == *FIGHTER_KIND_MIISWORDSMAN && model.weapons.is_empty() {
         // a Mii's model may not be in the usual place
-        model.bones |= BODY_SWORD;
         model.weapons.push(hash40("haver"));
         model.weapon_tree.push(hash40("haver"));
-        model.blade = Some((hash40("haver"), [0.0, 4.9, 0.0]));
+        model.blades = vec![hand_blade("haver", [0.0, 9.8, 0.0])];
     } else if [
         *FIGHTER_KIND_NESS, *FIGHTER_KIND_LUCAS, *FIGHTER_KIND_PEACH, *FIGHTER_KIND_DAISY, *FIGHTER_KIND_DIDDY, *FIGHTER_KIND_MURABITO,
         *FIGHTER_KIND_SHIZUE, *FIGHTER_KIND_GAMEWATCH, *FIGHTER_KIND_SZEROSUIT, *FIGHTER_KIND_BAYONETTA
     ].contains(&kind) {
         // theirs only show in some moves, so effects go on the hands
-        model.bones &= !BODY_SWORD;
+        model.blades.clear();
     }
     model
+}
+
+// claude code: whether the model shows this mesh now. animations and scripts both set it, in the model itself, and lua_bind only
+// has the setter (ModelModule::set_mesh_visibility, main 0x490740). this asks the way the setter does: the model is at
+// ModelModule + 0x10, its functions 0x240 (load state, 5 = no model) and 0x178 (the getter, next to the setter at 0x180)
+unsafe fn is_mesh_shown(boma: &mut BattleObjectModuleAccessor, mesh: u64) -> bool {
+    let module = *((boma as *mut BattleObjectModuleAccessor as usize + 0x78) as *const usize);
+    let model = *((module + 0x10) as *const usize);
+    if model == 0 {
+        return false;
+    }
+    let functions = *(model as *const usize);
+    let load_state: extern "C" fn(usize) -> i32 = std::mem::transmute(*((functions + 0x240) as *const usize));
+    let is_shown: extern "C" fn(usize, u64) -> bool = std::mem::transmute(*((functions + 0x178) as *const usize));
+    load_state(model) != 5 && is_shown(model, mesh)
+}
+
+// the weapon effects go on this frame, and the other one of a pair (one in each hand). None while the model shows none
+pub unsafe fn shown_blades(boma: &mut BattleObjectModuleAccessor) -> [Option<&'static Blade>; 2] {
+    let mut shown = body_model(boma).blades.iter().filter(|blade| blade.mesh == 0 || is_mesh_shown(boma, blade.mesh));
+    let first = shown.next();
+    let second = first.and_then(|first| shown.find(|blade| blade.rank == first.rank && blade.rank != RANK_OTHER && blade.root != first.root));
+    [first, second]
 }
 
 // where an effect meant for a body part goes: the bones (0 = no second one) and the spot from there. a part the
@@ -478,9 +632,6 @@ unsafe fn find_body(boma: &mut BattleObjectModuleAccessor, is_custom: bool) -> B
 pub unsafe fn body_spot(boma: &mut BattleObjectModuleAccessor, part: i32) -> ([u64; 2], Vector3f) {
     let model = body_model(boma);
     let found = BODY_CHAIN.iter().copied().skip_while(|link| *link != part).find(|link| model.bones & *link != 0).unwrap_or(BODY_HIP);
-    if let (BODY_SWORD, Some((joint, [x, y, z]))) = (found, model.blade) {
-        return ([joint, 0], Vector3f::new(x, y, z));
-    }
     let joints = match found {
         // R.O.B.'s, the only skeleton with no waist
         BODY_HANDS if model.bones & BODY_WAIST == 0 => [hash40("havel"), hash40("haver")],

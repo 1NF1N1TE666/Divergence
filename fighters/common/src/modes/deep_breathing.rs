@@ -18,8 +18,15 @@ const BREATHING_PARAMS: [(u64, f32); 10] = [
     (hash40("air_speed_y_stable"), 1.2), (hash40("air_accel_y"), 1.2), // 0x2100a6dd23
 ];
 
-// her own effects only load with her: this is the game's common one for every stat up
-const BREATHING_EFFECT: &str = "sys_special_all_up";
+// her own effects (wiifit_fukushiki_ef to ef3, merged into romfs's ef_common.eff), as her native tick asks for them (main
+// 0x12ab528 on): short ones, again and again. the bone, how high over it on her, and the frames between two
+const BREATHING_EFFECTS: [(&str, &str, f32, i32); 3] = [
+    ("sys_breathing", "waist", 0.0, 3),
+    ("sys_breathing2", "top", 8.5, 3),
+    ("sys_breathing3", "top", 0.0, 20),
+];
+// her effect_scale (fighter_param)
+const WIIFIT_EFFECT_SCALE: f32 = 0.95;
 
 // true when Deep Breathing is permanent on this fighter: by the mode, or for Wii Fit Trainer by her edit of the same name
 pub unsafe fn is_perma_breathing(boma: &mut BattleObjectModuleAccessor) -> bool {
@@ -53,7 +60,16 @@ pub unsafe fn breathing_param(boma: &mut BattleObjectModuleAccessor, param_type:
 // every frame, every fighter but Wii Fit Trainer (opff.rs): what shows the buff
 pub unsafe extern "C" fn perma_breathing_frame(fighter: &mut L2CFighterCommon) {
     let boma = fighter.boma();
-    if is_breathing_fighter(boma) {
-        keep_buff_effect(boma, vars::common::instance::BREATHING_EFFECT, BREATHING_EFFECT);
+    if !is_breathing_fighter(boma) || !config::is_in_play(boma) {
+        return;
+    }
+    let frame = VarModule::get_int(boma.object(), vars::common::instance::BREATHING_FRAME);
+    // starts over when both waits have passed
+    VarModule::set_int(boma.object(), vars::common::instance::BREATHING_FRAME, (frame + 1) % 60);
+    let size = WorkModule::get_param_float(boma, hash40("effect_scale"), 0) / WIIFIT_EFFECT_SCALE;
+    for (effect, joint, height, wait) in BREATHING_EFFECTS {
+        if frame % wait == 0 {
+            follow_effect(boma, effect, Hash40::new(joint), &Vector3f::new(0.0, height * size, 0.0), &Vector3f::zero(), size);
+        }
     }
 }

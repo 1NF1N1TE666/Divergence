@@ -433,8 +433,8 @@ unsafe fn glow_aura(boma: &mut BattleObjectModuleAccessor) -> f32 {
     if aura::is_aura_on() && aura::is_aura_fighter(boma) { aura::aura_effect_size(aura::fighter_aura(boma)) } else { 1.0 }
 }
 
-// the part each art's glow goes on, as on Shulk (main 0x116cf10 on): feet, torso, sword, hands
-const GLOW_PART: [i32; ART_COUNT] = [model::BODY_FEET, model::BODY_FEET, model::BODY_WAIST, model::BODY_SWORD, model::BODY_HANDS];
+// the part each art's glow goes on, as on Shulk (main 0x116cf10 on): feet, torso, sword (hands without one, buster_blades), hands
+const GLOW_PART: [i32; ART_COUNT] = [model::BODY_FEET, model::BODY_FEET, model::BODY_WAIST, model::BODY_HANDS, model::BODY_HANDS];
 
 // the work ints of an art's glow handles, one per bone
 fn glow_handles(art: usize) -> [i32; 2] {
@@ -451,41 +451,48 @@ unsafe fn kill_glow(boma: &mut BattleObjectModuleAccessor) {
     }
 }
 
-// claude code: where Buster's fire goes on a sword. it's made for the Monado: its emitters sit 5 to 8 units up +X from the bone,
-// in a line along it. so it starts at the grip, turned (degrees) the way the blade points and sized to it.
-// None without a blade
-unsafe fn buster_blade(boma: &mut BattleObjectModuleAccessor) -> Option<([u64; 2], Vector3f, f32)> {
+// an effect on a bone: its name, the bone, and where from there
+type Glow = (&'static str, u64, Vector3f, Vector3f, f32);
+
+// claude code: Buster's fire on a sword. it's made for the Monado: its emitters sit 5 to 8 units up +X from the bone, in a line
+// along it. so it starts at the grip, turned (degrees, Z after Y) the way the blade points and sized to it
+unsafe fn blade_glow(blade: &model::Blade) -> Glow {
     const FIRE_MIDDLE: f32 = 7.0;
-    let (joints, middle) = model::body_spot(boma, model::BODY_SWORD);
-    let reach = middle.x.abs().max(middle.y.abs()).max(middle.z.abs());
-    if reach == 0.0 {
-        return None;
+    let length = blade.length();
+    let [x, y, z] = [0, 1, 2].map(|axis| (blade.end[axis] - blade.start[axis]) / length);
+    let rot = Vector3f::new(0.0, -z.clamp(-1.0, 1.0).asin().to_degrees(), y.atan2(x).to_degrees());
+    let [start_x, start_y, start_z] = blade.start;
+    (GLOW_EFFECT[BUSTER], blade.bone, Vector3f::new(start_x, start_y, start_z), rot, length / 2.0 / FIRE_MIDDLE)
+}
+
+// claude code: Buster's fire on the weapons the model shows now, one or a pair. none = the hands get it. when they change (a sword
+// put on the back, another weapon out), the fire on the old ones goes first
+unsafe fn buster_blades(boma: &mut BattleObjectModuleAccessor) -> [Option<Glow>; 2] {
+    let blades = model::shown_blades(boma);
+    let object = boma.object();
+    // a blade is read once and never moves, so its address tells it from the rest
+    let places = blades.map(|blade| blade.map_or(0, |blade| blade as *const model::Blade as usize as i32));
+    let ids = [vars::common::instance::MONADO_BLADE, vars::common::instance::MONADO_BLADE_PAIR];
+    if ids.map(|id| VarModule::get_int(object, id)) != places {
+        ids.iter().zip(places).for_each(|(id, place)| VarModule::set_int(object, *id, place));
+        glow_handles(BUSTER).iter().for_each(|id| kill_kept(boma, *id));
     }
-    let (turn_y, turn_z) = if middle.y != 0.0 {
-        (0.0, 90.0 * middle.y.signum())
-    } else if middle.z != 0.0 {
-        (-90.0 * middle.z.signum(), 0.0)
-    } else if middle.x < 0.0 {
-        (0.0, 180.0)
-    } else {
-        (0.0, 0.0)
-    };
-    Some((joints, Vector3f::new(0.0, turn_y, turn_z), reach / FIRE_MIDDLE))
+    blades.map(|blade| blade.map(|blade| blade_glow(blade)))
 }
 
 // the art's glow on each of its bones
 unsafe fn keep_glow(boma: &mut BattleObjectModuleAccessor, art: usize) {
-    let blade = if art == BUSTER { buster_blade(boma) } else { None };
-    let (effect, joints, pos, rot, size) = match blade {
-        Some((joints, rot, size)) => (GLOW_EFFECT[art], joints, Vector3f::zero(), rot, size),
-        None => {
-            let effect = if art == BUSTER { BUSTER_BODY_EFFECT } else { GLOW_EFFECT[art] };
-            let (joints, pos) = model::body_spot(boma, GLOW_PART[art]);
-            (effect, joints, pos, Vector3f::zero(), glow_size(boma))
-        }
-    };
-    let size = size * glow_aura(boma);
-    for (id, joint) in glow_handles(art).iter().copied().zip(joints).filter(|(_, joint)| *joint != 0) {
+    let mut glows = if art == BUSTER { buster_blades(boma) } else { [None, None] };
+    if glows[0].is_none() {
+        let effect = if art == BUSTER { BUSTER_BODY_EFFECT } else { GLOW_EFFECT[art] };
+        let (joints, pos) = model::body_spot(boma, GLOW_PART[art]);
+        let size = glow_size(boma);
+        glows = joints.map(|joint| if joint != 0 { Some((effect, joint, pos, Vector3f::zero(), size)) } else { None });
+    }
+    let aura = glow_aura(boma);
+    for (id, glow) in glow_handles(art).iter().copied().zip(glows) {
+        let Some((effect, joint, pos, rot, size)) = glow else { continue };
+        let size = size * aura;
         let handle = keep_effect(boma, id, effect, Hash40::new_raw(joint), &pos, &rot, size);
         // Aura changes while the art is on
         if handle != 0 && aura::is_aura_on() {
