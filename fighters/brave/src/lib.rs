@@ -41,10 +41,6 @@ use config::Edit;
 const EDITS: &[Edit] = &[
     Edit { name: "perma_mana", params: &[] },
     Edit { name: "no_mana", params: &[] },
-    Edit { name: "perma_oomph", params: &[] },
-    Edit { name: "perma_psych_up", params: &[] },
-    Edit { name: "perma_acceleratle", params: &[] },
-    Edit { name: "perma_bounce", params: &[] },
     Edit { name: "perma_crit", params: &[] },
 ];
 

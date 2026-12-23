@@ -39,6 +39,7 @@ unsafe extern "C" fn effect_burst_c2(agent: &mut L2CAgentBase) {
         LAST_EFFECT_SET_COLOR(agent, r, g, b);
         if super::lead_burst(boma) {
             EFFECT(agent, Hash40::new("sys_hit_normal_l"), Hash40::new("top"), 0, 15, 0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
+            EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 15, 0, 0, 0, 0, 0.6, 0, 0, 0, 0, 0, 0, true);
         }
     }
     frame(lua_state, 2.0);

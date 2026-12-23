@@ -296,7 +296,7 @@ unsafe extern "C" fn effect_specialnstart_c3(agent: &mut L2CAgentBase) {
     config::vanilla_acmd(agent, "effect_specialnstart");
     frame(lua_state, 5.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 5.5, 8, 0, 0, 0, 2.0, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 5.5, 8, 0, 0, 0, 2.0, 0, 0, 0, 0, 0, 0, true);
     }
 }
 

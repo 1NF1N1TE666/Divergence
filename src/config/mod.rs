@@ -5,11 +5,7 @@
 //   modes win theirs, one of them is picked evenly). see resolve_modes
 //   a mode a player opens (monado_arts) can also take its input: `monado_arts.236_attack_special`, with rand
 //   before or after it. no input = guard + special. see src/mode_input.rs
-//   aura and witch_time can be held at their strongest, `aura.max` and `witch_time.max`, or at their weakest,
-//   `aura.min` and `witch_time.min`
-//   perma_jump, perma_speed, perma_shield, perma_buster, perma_smash and perma_all keep those Monado Arts on
-//   perma_oomph, perma_psych_up, perma_acceleratle and perma_bounce keep those spells of Hero's on, and
-//   perma_deep_breathing Wii Fit Trainer's Deep Breathing
+//   aura and witch_time can be held at their weakest, `aura.min` and `witch_time.min`
 //   crit and float take perma: `crit.perma` (every hit crits), `float.perma` (no time limit)
 //   float takes whose float effect it plays: `float.daisy`, `float.peach.rand` (no name = peach)
 //   rand_stats takes when its rolls happen: `rand_stats.match`, `.ko`, or `.refresh` (the same as none)
@@ -61,12 +57,6 @@ pub struct Modes {
     // config name monado_arts: Shulk's Monado Arts for everyone but Shulk (fighters/common/src/modes), with
     // the input that opens them
     pub monado_arts: Option<ModeInput>,
-    // the Monado Arts always on for everyone, in PERMA_ARTS' order (fighters/common/src/modes/monado_arts.rs)
-    pub perma_arts: [bool; PERMA_ARTS.len()],
-    // Hero's spells always on for everyone, in PERMA_INSTALLS' order (fighters/common/src/modes/hero_installs.rs)
-    pub perma_installs: [bool; PERMA_INSTALLS.len()],
-    // Wii Fit Trainer's Deep Breathing always on for everyone (fighters/common/src/modes/deep_breathing.rs)
-    pub perma_deep_breathing: bool,
     // every fighter's hits slow the foe like Bayonetta's Witch Time (fighters/common/src/modes)
     pub witch_time: Option<Level>,
     // every fighter's hits can crit like Hero's smash attacks (fighters/common/src/modes)
@@ -89,17 +79,10 @@ pub struct Modes {
     pub turbo: bool,
 }
 
-// the modes that keep one Monado Art on, in the arts' own order. Shulk's edits have the same names
-pub const PERMA_ARTS: [&str; 5] = ["perma_jump", "perma_speed", "perma_shield", "perma_buster", "perma_smash"];
-
-// the modes that keep one of Hero's spells on. his edits have the same names
-pub const PERMA_INSTALLS: [&str; 4] = ["perma_oomph", "perma_psych_up", "perma_acceleratle", "perma_bounce"];
-
-// how strong a mode is: by its usual rules, or held at one end
+// how strong a mode is: by its usual rules, or held at its weakest
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Level {
     Usual,
-    Max,
     Min
 }
 
@@ -140,7 +123,7 @@ impl<'a> ModeOptions<'a> {
 
     // takes the word for a mode's strength
     fn take_level(&mut self) -> Level {
-        self.take_word(&[("max", Level::Max), ("min", Level::Min)]).unwrap_or(Level::Usual)
+        self.take_word(&[("min", Level::Min)]).unwrap_or(Level::Usual)
     }
 
     // takes the word that makes a mode's effect permanent, true if it's there
@@ -175,17 +158,7 @@ impl Modes {
                 self.rand_stats = Some(roll.unwrap_or(StatsRoll::Refresh));
             }
             "monado_arts" => self.monado_arts = Some(options.take(ModeInput::parse).unwrap_or(ModeInput::DEFAULT)),
-            "perma_all" => self.perma_arts = [true; PERMA_ARTS.len()],
-            "perma_deep_breathing" => self.perma_deep_breathing = true,
-            _ => {
-                if let Some(art) = PERMA_ARTS.iter().position(|art| *art == name) {
-                    self.perma_arts[art] = true;
-                } else if let Some(install) = PERMA_INSTALLS.iter().position(|install| *install == name) {
-                    self.perma_installs[install] = true;
-                } else {
-                    return false;
-                }
-            }
+            _ => return false
         }
         options.0.is_empty()
     }

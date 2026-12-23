@@ -1009,13 +1009,8 @@ unsafe extern "C" fn effect_specialairsstart_windup(agent: &mut L2CAgentBase) {
         EffectModule::enable_sync_init_pos_last(boma);
         LAST_EFFECT_SET_RATE(agent, 0.5);
     }
-    frame(lua_state, 11.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 0.8, true);
-    }
     frame(lua_state, 19.0);
     if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("sys_spin_wind"), false, true);
         EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
     for _ in 0..6 {

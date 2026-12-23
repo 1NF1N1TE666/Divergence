@@ -10,7 +10,7 @@ use super::*;
 // - the hitboxes and grab boxes on those (weapon_hitbox, tether_grab)
 // - items: size and damage, by their owner's Aura (item_auras)
 // - how far attacks and specials carry (move_farther)
-// `aura.max` holds it at the highest percent's and `aura.min` at 0%'s, without Stock Aura, Lucario's own too (fixed_aurapower)
+// `aura.min` holds it at 0%'s, without Stock Aura, Lucario's own too (fixed_aurapower)
 pub unsafe fn is_aura_on() -> bool {
     config::modes().aura.is_some() && !is_results_screen()
 }
@@ -52,20 +52,10 @@ const FOLLOWERS: [i32; 3] = [0xE6, 0x9D, 0x8A]; // ROSETTA_TICO, PIKMIN_PIKMIN, 
 // Arsene isn't shot at anyone, so he doesn't take his size at a hitbox
 const NOT_PROJECTILES: [i32; 1] = [0x1EC]; // JACK_DOYLE
 
-// the one value a fighter's Aura is held at, None when it goes by percent and stocks: Lucario's edits, then the mode's option
+// the one value a fighter's Aura is held at, None when it goes by percent and stocks: by Lucario's edit, or the mode's option
 pub unsafe fn fixed_aurapower(boma: *mut BattleObjectModuleAccessor) -> Option<f32> {
-    let level = if config::has_edit(boma, "max_aura") {
-        Some(config::Level::Max)
-    } else if config::has_edit(boma, "min_aura") {
-        Some(config::Level::Min)
-    } else {
-        config::modes().aura
-    };
-    match level {
-        Some(config::Level::Max) => Some(MAX_AURAPOWER),
-        Some(config::Level::Min) => Some(MIN_AURAPOWER),
-        _ => None
-    }
+    let is_min = config::has_edit(boma, "min_aura") || config::modes().aura == Some(config::Level::Min);
+    if is_min { Some(MIN_AURAPOWER) } else { None }
 }
 
 // the percent half of the multiplier

@@ -476,6 +476,11 @@ unsafe extern "C" fn effect_speciallwhit_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 14.0);
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("pika_kaminari_hit_blue"), false, true);
+        EFFECT(agent, Hash40::new("sys_damage_elec"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 1, 10, 12, 10, 0, 0, 0, false);
+    }
+    frame(lua_state, 22.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_damage_elec"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 1, 10, 12, 10, 0, 0, 0, false);
     }
     frame(lua_state, 30.0);
     if is_excute(agent) {

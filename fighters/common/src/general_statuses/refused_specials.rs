@@ -1,10 +1,8 @@
-// specials a fighter loses while an edit or a mode keeps on for good what the special is for, or takes it away for good. the
-// input is refused before the move starts: its transition term reads as off (function_hooks/transition.rs), so the status that
+// specials a fighter loses while an edit keeps on for good what the special is for, or takes it away for good. the input
+// is refused before the move starts: its transition term reads as off (function_hooks/transition.rs), so the status that
 // would take it carries on, and a request that comes another way is dropped (filter_status_request,
 // function_hooks/lua_bind_hook.rs)
 use super::*;
-use modes::deep_breathing::is_perma_breathing;
-use modes::monado_arts::has_every_perma_art;
 
 extern "C" {
     #[link_name = "_ZN3app25FighterSpecializer_Pickel13is_find_tableERNS_26BattleObjectModuleAccessorE"]
@@ -15,11 +13,9 @@ extern "C" {
 unsafe fn is_special_refused(boma: &mut BattleObjectModuleAccessor, special: i32) -> bool {
     let kind = boma.kind();
     if special == *FIGHTER_STATUS_KIND_SPECIAL_N {
-        if kind == *FIGHTER_KIND_SHULK { return has_every_perma_art(boma); }
         if kind == *FIGHTER_KIND_INKLING { return is_ink_refill(boma) && is_ink_fixed(boma); }
         if kind == *FIGHTER_KIND_PICKEL { return is_mining(boma) && config::has_edit(boma, "perma_materials"); }
     } else if special == *FIGHTER_STATUS_KIND_SPECIAL_LW {
-        if kind == *FIGHTER_KIND_WIIFIT { return is_perma_breathing(boma); }
         if kind == *FIGHTER_KIND_CLOUD { return config::has_lone_edit(boma, "no_limit", "perma_limit"); }
         if kind == *FIGHTER_KIND_JACK { return config::has_lone_edit(boma, "no_arsene", "perma_arsene"); }
         if [*FIGHTER_KIND_PZENIGAME, *FIGHTER_KIND_PFUSHIGISOU, *FIGHTER_KIND_PLIZARDON].contains(&kind) { return config::has_edit(boma, "mon_lock"); }

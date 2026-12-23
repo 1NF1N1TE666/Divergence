@@ -576,7 +576,8 @@ unsafe extern "C" fn effect_specialairn_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 27.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 0, true);
     }
 }
 
@@ -716,7 +717,8 @@ unsafe extern "C" fn effect_specialn_c3(agent: &mut L2CAgentBase) {
     frame(lua_state, 26.0);
     frame(lua_state, 27.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 8, 0, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 0, true);
     }
 }
 

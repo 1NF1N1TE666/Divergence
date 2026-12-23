@@ -2,21 +2,15 @@ use super::*;
 
 // Witch Time mode: every fighter's hits slow the foe, by Bayonetta's own Witch Time formula (her vl.prc
 // param_special_lw, main 0x8248a0 / 0x825080; studies/witch-time-mode.md). a hit counts if its hitbox traces
-// back to a fighter: their body, articles or items. `witch_time.max` takes the penalty for using it away, from
-// Bayonetta's own too (fighters/bayonetta/src/params.rs). `witch_time.min` keeps it at its highest
+// back to a fighter: their body, articles or items. `witch_time.min` keeps the penalty for using it at its highest,
+// for Bayonetta's own too (fighters/bayonetta/src/params.rs)
 pub unsafe fn is_witch_on() -> bool {
     config::modes().witch_time.is_some()
 }
 
-// how strong this fighter's Witch Time is: Bayonetta's edits, then the mode's option. None with neither
-pub unsafe fn witch_level(boma: *mut BattleObjectModuleAccessor) -> Option<config::Level> {
-    if config::has_edit(boma, "max_witch_time") {
-        Some(config::Level::Max)
-    } else if config::has_edit(boma, "min_witch_time") {
-        Some(config::Level::Min)
-    } else {
-        config::modes().witch_time
-    }
+// true when this fighter's Witch Time is held at its shortest: by Bayonetta's edit, or the mode's option
+pub unsafe fn is_min_witch(boma: *mut BattleObjectModuleAccessor) -> bool {
+    config::has_edit(boma, "min_witch_time") || config::modes().witch_time == Some(config::Level::Min)
 }
 
 // slow_rate, base_slow_frame_max, base_slow_frame_min, damage_slow_rate_frame, slow_frame_max, recover_slow_frame
@@ -75,7 +69,7 @@ pub unsafe fn witch_hit(attacker_id: u32, foe_id: u32, damage: f32) {
     if !VarModule::has_var_module(owner.object()) || !VarModule::has_var_module(foe.object()) {
         return;
     }
-    let mut base = if witch_level(owner) == Some(config::Level::Min) {
+    let mut base = if is_min_witch(owner) {
         WITCH_BASE_MIN
     } else {
         WITCH_BASE_MAX - VarModule::get_float(owner.object(), vars::common::instance::WITCH_PENALTY)
@@ -253,10 +247,8 @@ unsafe fn witch_apply(boma: &mut BattleObjectModuleAccessor) {
     }
     if sv_battle_object::is_active(attacker_id) {
         let attacker = &mut *sv_battle_object::module_accessor(attacker_id);
-        if witch_level(attacker) != Some(config::Level::Max) {
-            let penalty = VarModule::get_float(attacker.object(), vars::common::instance::WITCH_PENALTY) + WITCH_COST;
-            VarModule::set_float(attacker.object(), vars::common::instance::WITCH_PENALTY, penalty.min(WITCH_BASE_MAX - WITCH_BASE_MIN));
-        }
+        let penalty = VarModule::get_float(attacker.object(), vars::common::instance::WITCH_PENALTY) + WITCH_COST;
+        VarModule::set_float(attacker.object(), vars::common::instance::WITCH_PENALTY, penalty.min(WITCH_BASE_MAX - WITCH_BASE_MIN));
         if is_longer {
             witch_attacker_start(attacker);
         }

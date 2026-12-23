@@ -12,9 +12,32 @@ use super::*;
 // - the fighter's own movement params, through the param hook (function_hooks/get_param.rs, monado_param),
 //   with jump speeds worked out again from the new heights and gravity
 // Shulk's up-B height (Jump art) only his up-B reads, so here it's an upward push in SPECIAL_HI
-// an art can be permanent too, Shulk's included, with or without this mode on (is_perma_art)
 unsafe fn is_monado_on() -> bool {
     config::modes().monado_arts.is_some() && !is_results_screen()
+}
+
+// the four numbered multiplier slots Shulk's arts use
+#[derive(Clone, Copy)]
+struct Slots {
+    // damage dealt (AttackModule power 5th)
+    power: f32,
+    // knockback dealt (AttackModule reaction 3rd)
+    reaction: f32,
+    // damage taken (DamageModule damage 2nd)
+    damage: f32,
+    // knockback taken (DamageModule reaction 4th)
+    blown: f32
+}
+
+impl Slots {
+    const NONE: Slots = Slots { power: 1.0, reaction: 1.0, damage: 1.0, blown: 1.0 };
+
+    unsafe fn set(self, boma: &mut BattleObjectModuleAccessor) {
+        AttackModule::set_power_mul_5th(boma, self.power);
+        AttackModule::set_reaction_mul_3rd(boma, self.reaction);
+        DamageModule::set_damage_mul_2nd(boma, self.damage);
+        DamageModule::set_reaction_mul_4th(boma, self.blown);
+    }
 }
 
 const ART_COUNT: usize = 5;
@@ -234,111 +257,9 @@ unsafe fn is_monado_fighter(boma: &mut BattleObjectModuleAccessor) -> bool {
     is_monado_on() && boma.is_fighter() && boma.kind() != *FIGHTER_KIND_SHULK
 }
 
-// the input that starts a pick for this fighter, None when they don't have the mode or have no art left to pick (mode_inputs.rs)
+// the input that starts a pick for this fighter, None when they don't have the mode (mode_inputs.rs)
 pub unsafe fn monado_input(boma: &mut BattleObjectModuleAccessor) -> Option<mode_input::ModeInput> {
-    if is_monado_fighter(boma) && !has_every_perma_art(boma) { config::modes().monado_arts } else { None }
-}
-
-// claude code: permanent arts, by the perma_<art> and perma_all modes for everyone, or Shulk's edits of the same names. they use
-// the mode's multipliers for Shulk too, since his own code holds one art at a time, and work with monado_arts off. an art
-// picked as well stacks on top. a permanent one can't be picked, from Shulk's own menu either (fighters/shulk/src/hooks.rs)
-pub unsafe fn is_perma_art(boma: &mut BattleObjectModuleAccessor, art: usize) -> bool {
-    boma.is_fighter() && (
-        (config::modes().perma_arts[art] && !is_results_screen())
-        || (boma.kind() == *FIGHTER_KIND_SHULK && (config::has_edit(boma, config::PERMA_ARTS[art]) || config::has_edit(boma, "perma_all")))
-    )
-}
-
-// a quick no for a fighter no art of this file can be on for
-unsafe fn can_have_arts(boma: &mut BattleObjectModuleAccessor) -> bool {
-    let modes = config::modes();
-    boma.is_fighter() && (
-        modes.perma_arts.contains(&true)
-        || if boma.kind() == *FIGHTER_KIND_SHULK { !config::config().edit_slots.is_empty() } else { modes.monado_arts.is_some() }
-    )
-}
-
-// the art picked from the mode's menu, while it's on. never Shulk's
-unsafe fn menu_art(boma: &mut BattleObjectModuleAccessor) -> Option<usize> {
-    if is_monado_fighter(boma) { active_art(boma) } else { None }
-}
-
-// the art Shulk picked himself, while it's on
-unsafe fn shulk_art(boma: &mut BattleObjectModuleAccessor) -> Option<usize> {
-    if boma.kind() != *FIGHTER_KIND_SHULK || !boma.is_flag(*FIGHTER_SHULK_INSTANCE_WORK_ID_FLAG_SPECIAL_N_ACTIVE) {
-        return None;
-    }
-    Some(boma.get_int(*FIGHTER_SHULK_INSTANCE_WORK_ID_INT_SPECIAL_N_TYPE) as usize)
-}
-
-// how many times this file applies an art: once if it's permanent or picked from the menu. what Shulk picks himself, his own
-// code applies
-unsafe fn art_stacks(boma: &mut BattleObjectModuleAccessor, art: usize) -> i32 {
-    is_perma_art(boma, art) as i32 + (menu_art(boma) == Some(art)) as i32
-}
-
-// true when any art is permanent on this fighter
-pub unsafe fn has_perma_art(boma: &mut BattleObjectModuleAccessor) -> bool {
-    can_have_arts(boma) && (0..ART_COUNT).any(|art| is_perma_art(boma, art))
-}
-
-// true when all five arts are permanent on this fighter, so there's nothing left to pick
-pub unsafe fn has_every_perma_art(boma: &mut BattleObjectModuleAccessor) -> bool {
-    can_have_arts(boma) && (0..ART_COUNT).all(|art| is_perma_art(boma, art))
-}
-
-// the first art after this one, going round, that isn't permanent
-pub unsafe fn next_free_art(boma: &mut BattleObjectModuleAccessor, art: usize) -> Option<usize> {
-    (1..=ART_COUNT)
-        .map(|step| (art + step) % ART_COUNT)
-        .find(|art| !is_perma_art(boma, *art))
-}
-
-// the multiplier slots of every art on, multiplied together, the one Shulk picked himself too (fighter_slots, mod.rs)
-pub unsafe fn art_slots(boma: &mut BattleObjectModuleAccessor) -> Slots {
-    let mut slots = Slots::NONE;
-    if !can_have_arts(boma) {
-        return slots;
-    }
-    let shulk_art = shulk_art(boma);
-    for (art, mul) in ART_SLOTS.iter().enumerate() {
-        for _ in 0..art_stacks(boma, art) + (shulk_art == Some(art)) as i32 {
-            slots = slots.stack(*mul);
-        }
-    }
-    slots
-}
-
-// every frame, every fighter (opff.rs), after monado_fighter_frame: Jump's up-B, and the permanent arts' glows. slots_frame
-// (mod.rs) sets their multipliers
-pub unsafe extern "C" fn perma_arts_frame(fighter: &mut L2CFighterCommon) {
-    let boma = fighter.boma();
-    if !can_have_arts(boma) {
-        return;
-    }
-    let is_shulk = boma.kind() == *FIGHTER_KIND_SHULK;
-    if !is_shulk {
-        special_hi_height(boma);
-    }
-    if !has_perma_art(boma) {
-        return;
-    }
-    // reads the model now, as the match starts, not when the glows do
-    model::body_model(boma);
-    if is_shulk && is_perma_art(boma, JUMP) {
-        boma.set_float(SPECIAL_HI_HEIGHT_MUL, *FIGHTER_SHULK_INSTANCE_WORK_ID_FLOAT_SPECIAL_HI_HEIGHT_MUL);
-    }
-    let is_in_play = config::is_in_play(boma);
-    for art in 0..ART_COUNT {
-        if !is_perma_art(boma, art) {
-            continue;
-        }
-        if is_in_play {
-            keep_glow(boma, art);
-        } else if menu_art(boma) != Some(art) {
-            glow_handles(art).iter().for_each(|id| kill_kept(boma, *id));
-        }
-    }
+    if is_monado_fighter(boma) { config::modes().monado_arts } else { None }
 }
 
 // the art active now, if any
@@ -352,28 +273,23 @@ unsafe fn cooldown(boma: &mut BattleObjectModuleAccessor, art: usize) -> i32 {
     VarModule::get_int(boma.object(), vars::common::instance::MONADO_COOLDOWN_JUMP + art as i32)
 }
 
-// true when the menu can pick the art: not on cooldown, not permanent
+// true when the menu can pick the art: not on cooldown
 unsafe fn can_pick(boma: &mut BattleObjectModuleAccessor, art: usize) -> bool {
-    cooldown(boma, art) == 0 && !is_perma_art(boma, art)
+    cooldown(boma, art) == 0
 }
 
-// the param hook's question (function_hooks/get_param.rs): this fighter param times every art that's on
+// the param hook's question (function_hooks/get_param.rs): this fighter param times the active art's multiplier
 pub unsafe fn monado_param(boma: &mut BattleObjectModuleAccessor, param_type: u64, value: f32) -> f32 {
-    if !can_have_arts(boma) {
+    if !is_monado_fighter(boma) {
         return value;
     }
-    let mut value = value;
-    for (art, params) in ART_PARAMS.iter().enumerate() {
-        if let Some((_, mul)) = params.iter().find(|(hash, _)| *hash == param_type) {
-            value *= mul.powi(art_stacks(boma, art));
-        }
-    }
-    value
+    let Some(art) = active_art(boma) else { return value };
+    ART_PARAMS[art].iter().find(|(hash, _)| *hash == param_type).map_or(value, |(_, mul)| value * mul)
 }
 
-// whether an art that's on changes jump heights or gravity, so the jump speeds need working out again
+// whether the active art changes jump heights or gravity, so the jump speeds need working out again
 pub unsafe fn monado_rebuilds_jumps(boma: &mut BattleObjectModuleAccessor) -> bool {
-    can_have_arts(boma) && [JUMP, SPEED, SHIELD].iter().any(|art| art_stacks(boma, *art) > 0)
+    is_monado_fighter(boma) && matches!(active_art(boma), Some(JUMP | SPEED | SHIELD))
 }
 
 // the common shield params under Shield: shield_max (its size) and shield_recovery1 (its regen)
@@ -385,7 +301,7 @@ pub unsafe fn monado_common_param(boma: &mut BattleObjectModuleAccessor, param_h
         SHIELD_REGEN => SHIELD_ENDURE_REGEN_MUL,
         _ => return value
     };
-    if can_have_arts(boma) { value * mul.powi(art_stacks(boma, SHIELD)) } else { value }
+    if is_monado_fighter(boma) && active_art(boma) == Some(SHIELD) { value * mul } else { value }
 }
 
 // the player's HUD card (studies/monado-hud.md). a missing Dionysus or layout only logs
@@ -436,19 +352,12 @@ unsafe fn glow_aura(boma: &mut BattleObjectModuleAccessor) -> f32 {
 // the part each art's glow goes on, as on Shulk (main 0x116cf10 on): feet, torso, sword (hands without one, buster_blades), hands
 const GLOW_PART: [i32; ART_COUNT] = [model::BODY_FEET, model::BODY_FEET, model::BODY_WAIST, model::BODY_HANDS, model::BODY_HANDS];
 
-// the work ints of an art's glow handles, one per bone
-fn glow_handles(art: usize) -> [i32; 2] {
-    let first = vars::common::instance::MONADO_GLOW_JUMP + art as i32 * 2;
-    [first, first + 1]
-}
+// the work ints of the art glow's handles, one per bone
+const GLOW_HANDLES: [i32; 2] = [vars::common::instance::MONADO_GLOW, vars::common::instance::MONADO_GLOW_PAIR];
 
-// kills every picked art's glow and clears the handles. a permanent art's stays (perma_arts_frame)
+// kills the art glow and clears its handles
 unsafe fn kill_glow(boma: &mut BattleObjectModuleAccessor) {
-    for art in 0..ART_COUNT {
-        if !is_perma_art(boma, art) {
-            glow_handles(art).iter().for_each(|id| kill_kept(boma, *id));
-        }
-    }
+    GLOW_HANDLES.iter().for_each(|id| kill_kept(boma, *id));
 }
 
 // an effect on a bone: its name, the bone, and where from there
@@ -475,7 +384,7 @@ unsafe fn buster_blades(boma: &mut BattleObjectModuleAccessor) -> [Option<Glow>;
     let ids = [vars::common::instance::MONADO_BLADE, vars::common::instance::MONADO_BLADE_PAIR];
     if ids.map(|id| VarModule::get_int(object, id)) != places {
         ids.iter().zip(places).for_each(|(id, place)| VarModule::set_int(object, *id, place));
-        glow_handles(BUSTER).iter().for_each(|id| kill_kept(boma, *id));
+        kill_glow(boma);
     }
     blades.map(|blade| blade.map(|blade| blade_glow(blade)))
 }
@@ -490,7 +399,7 @@ unsafe fn keep_glow(boma: &mut BattleObjectModuleAccessor, art: usize) {
         glows = joints.map(|joint| if joint != 0 { Some((effect, joint, pos, Vector3f::zero(), size)) } else { None });
     }
     let aura = glow_aura(boma);
-    for (id, glow) in glow_handles(art).iter().copied().zip(glows) {
+    for (id, glow) in GLOW_HANDLES.iter().copied().zip(glows) {
         let Some((effect, joint, pos, rot, size)) = glow else { continue };
         let size = size * aura;
         let handle = keep_effect(boma, id, effect, Hash40::new_raw(joint), &pos, &rot, size);
@@ -906,11 +815,7 @@ unsafe fn monado_menu(boma: &mut BattleObjectModuleAccessor) {
 
 // Jump's up-B height: upward speed in SPECIAL_HI gets the extra half on top
 unsafe fn special_hi_height(boma: &mut BattleObjectModuleAccessor) {
-    if !boma.is_status(*FIGHTER_STATUS_KIND_SPECIAL_HI) || StopModule::is_stop(boma) {
-        return;
-    }
-    let stacks = art_stacks(boma, JUMP);
-    if stacks == 0 {
+    if active_art(boma) != Some(JUMP) || !boma.is_status(*FIGHTER_STATUS_KIND_SPECIAL_HI) || StopModule::is_stop(boma) {
         return;
     }
     let (_, motion_y) = energy_speed(boma, *FIGHTER_KINETIC_ENERGY_ID_MOTION);
@@ -918,7 +823,7 @@ unsafe fn special_hi_height(boma: &mut BattleObjectModuleAccessor) {
     let (_, gravity_y) = energy_speed(boma, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
     let y = motion_y + stop_y + gravity_y;
     if y > 0.0 {
-        let push = Vector3f::new(0.0, y * (SPECIAL_HI_HEIGHT_MUL.powi(stacks) - 1.0), 0.0);
+        let push = Vector3f::new(0.0, y * (SPECIAL_HI_HEIGHT_MUL - 1.0), 0.0);
         KineticModule::add_speed_outside(boma, *KINETIC_OUTSIDE_ENERGY_TYPE_WIND_NO_ADDITION, &push);
     }
 }
@@ -1019,6 +924,7 @@ pub unsafe extern "C" fn monado_fighter_frame(fighter: &mut L2CFighterCommon) {
     }
     VarModule::set_int(object, vars::common::instance::MONADO_ACTIVE_FRAME, left);
     keep_glow(boma, art);
+    special_hi_height(boma);
     hud_tick(boma, art, left);
 }
 

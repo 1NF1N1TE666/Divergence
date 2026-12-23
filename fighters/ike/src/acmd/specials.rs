@@ -1541,13 +1541,13 @@ unsafe extern "C" fn effect_specialhi4_c3(agent: &mut L2CAgentBase) {
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 6, 0, 0, 0, 180, 0, 1, 0, 0, 0, 0, 0, 0, false);
         EFFECT(agent, Hash40::new("sys_score_aura"), Hash40::new("top"), 0, 0, 8, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
         LAST_EFFECT_SET_COLOR(agent, 0.55, 0.85, 1.0);
-        LAST_EFFECT_SET_RATE(agent, 1.4);
+        LAST_EFFECT_SET_RATE(agent, 2.8);
     }
     frame(lua_state, 4.0);
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_score_aura"), Hash40::new("top"), 0, 0, 25, 0, 0, 0, 0.65, 0, 0, 0, 0, 0, 0, true);
         LAST_EFFECT_SET_COLOR(agent, 0.55, 0.85, 1.0);
-        LAST_EFFECT_SET_RATE(agent, 1.4);
+        LAST_EFFECT_SET_RATE(agent, 2.8);
     }
     frame(lua_state, 5.0);
     if is_excute(agent) {
@@ -1557,7 +1557,7 @@ unsafe extern "C" fn effect_specialhi4_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_score_aura"), Hash40::new("top"), 0, 0, 35, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, true);
         LAST_EFFECT_SET_COLOR(agent, 0.55, 0.85, 1.0);
-        LAST_EFFECT_SET_RATE(agent, 1.2);
+        LAST_EFFECT_SET_RATE(agent, 2.4);
     }
     frame(lua_state, 7.0);
     if is_excute(agent) {
@@ -1567,7 +1567,7 @@ unsafe extern "C" fn effect_specialhi4_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_score_aura"), Hash40::new("top"), 0, 0, 45, 0, 0, 0, 0.4, 0, 0, 0, 0, 0, 0, true);
         LAST_EFFECT_SET_COLOR(agent, 0.55, 0.85, 1.0);
-        LAST_EFFECT_SET_RATE(agent, 1.2);
+        LAST_EFFECT_SET_RATE(agent, 2.4);
     }
 }
 

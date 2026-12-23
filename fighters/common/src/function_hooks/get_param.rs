@@ -57,8 +57,8 @@ unsafe fn universal_param(param_type: u64, ret: f32, get: impl Fn(u64) -> f32) -
 // claude code: the speeds the game works out once, at load, worked out live from the current values. None for any other param
 // - footstool jumps (0x6f23e8): full = the fighter's jump speed, short = the speed that reaches its mul (universal_param) of the
 //   full one's height. height grows with speed squared, so it's the jump formula below, solved for the scaled height
-// - jumps (0x6f21d0): sqrt(2 x gravity x height) + gravity / 2, for a fighter whose height or gravity a slot, Monado Art,
-//   Acceleratle or rand_stats can change
+// - jumps (0x6f21d0): sqrt(2 x gravity x height) + gravity / 2, for a fighter whose height or gravity a slot, Monado Art
+//   or rand_stats can change
 unsafe fn live_jump_speed(boma: &mut BattleObjectModuleAccessor, param_type: u64) -> Option<f32> {
     let height = match param_type {
         TREAD_JUMP_SPEED_Y => return Some(WorkModule::get_param_float(boma, JUMP_SPEED_Y, 0)),
@@ -146,7 +146,7 @@ pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: 
         if let Some(speed) = live_jump_speed(boma, param_type) {
             return speed;
         }
-        // claude code: rand_stats' roll, then the universal rules, then the Monado Arts, spells and Deep Breathing that are on (modes)
+        // claude code: rand_stats' roll, then the universal rules, then the Monado Art that's on (modes)
         let original = original!();
         let fighter = boma as *mut BattleObjectModuleAccessor;
         let get = |hash| modes::rand_stats::rand_stat(&mut *fighter, hash, match config::slot_param(fighter, hash, 0) {
@@ -155,7 +155,7 @@ pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: 
         });
         let ret = modes::rand_stats::rand_stat(boma, param_type, ret);
         let ret = universal_param(param_type, ret, get);
-        return modes::mode_param(boma, param_type, ret);
+        return modes::monado_arts::monado_param(boma, param_type, ret);
     }
     if param_type != COMMON {
         return ret;

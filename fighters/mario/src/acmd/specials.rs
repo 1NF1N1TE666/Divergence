@@ -87,6 +87,11 @@ unsafe extern "C" fn effect_specialn_orb(agent: &mut L2CAgentBase) {
             EFFECT_FOLLOW(agent, Hash40::new("mario_fb_shoot"), Hash40::new("havel"), 0, 0, 0, 0, -45, 0, 1.5, true);
         }
     }
+    frame(lua_state, 14.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_jump_aerial"), Hash40::new("top"), 0, 6.5, 6, 90, 0, 0, 1.8, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.15, 0.25);
+    }
     frame(lua_state, 15.0);
     if is_excute(agent) {
         FLASH(agent, 1, 0, 0, 0.353);
@@ -153,6 +158,11 @@ unsafe extern "C" fn effect_specialairn_orb(agent: &mut L2CAgentBase) {
         if is_excute(agent) {
             EFFECT_FOLLOW(agent, Hash40::new("mario_fb_shoot"), Hash40::new("havel"), 0, 0, 0, 0, -45, 0, 1.5, true);
         }
+    }
+    frame(lua_state, 14.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_jump_aerial"), Hash40::new("top"), 0, 6.5, 6, 90, 0, 0, 1.8, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 1.0, 0.15, 0.25);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {

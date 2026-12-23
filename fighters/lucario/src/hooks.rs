@@ -1,4 +1,4 @@
-// hooks for Lucario's own Aura: his max_aura and min_aura edits, and the aura mode's options
+// hooks for Lucario's own Aura: his min_aura edit, and the aura mode's min option
 use super::*;
 use crate::fighters::common::modes::aura::fixed_aurapower;
 

@@ -1,9 +1,9 @@
 use super::*;
 use globals::*;
-use crate::fighters::common::modes::witch_time::witch_level;
+use crate::fighters::common::modes::witch_time::is_min_witch;
 
 unsafe fn min_witch_time(boma: &mut BattleObjectModuleAccessor) {
-    if witch_level(boma) != Some(config::Level::Min) {
+    if !is_min_witch(boma) {
         return;
     }
     let min = WorkModule::get_param_float(boma, hash40("param_special_lw"), hash40("base_slow_frame_min"));

@@ -39,7 +39,6 @@ use smashline::*;
 use config::{Edit, Param};
 
 const EDITS: &[Edit] = &[
-    Edit { name: "max_witch_time", params: &[] },
     Edit { name: "min_witch_time", params: &[] },
 ];
 
