@@ -29,22 +29,15 @@ pub unsafe fn close(boma: &mut BattleObjectModuleAccessor) {
     }
 }
 
-// one of the input's buttons, down or not. the raw bits are the buttons themselves: the C-stick never sets them,
-// and the attack + special smash shortcut, which clears the plain ones, leaves them. jump is never the stick.
-// the default input reads the plain special bit
-unsafe fn is_down(boma: &mut BattleObjectModuleAccessor, input: ModeInput, button: u8) -> bool {
-    boma.is_button_on(match button {
+// true when every button of the input is down
+unsafe fn is_all_down(boma: &mut BattleObjectModuleAccessor, input: ModeInput) -> bool {
+    mode_input::BUTTONS.iter().all(|button| !input.has(*button) || (boma.is_button_on(match *button {
         mode_input::GUARD => Buttons::Guard,
         mode_input::JUMP => Buttons::Jump,
         mode_input::ATTACK => Buttons::AttackRaw,
         _ if input == ModeInput::DEFAULT => Buttons::Special,
         _ => Buttons::SpecialRaw
-    })
-}
-
-// true when every button of the input is down
-unsafe fn is_all_down(boma: &mut BattleObjectModuleAccessor, input: ModeInput) -> bool {
-    mode_input::BUTTONS.iter().all(|button| !input.has(*button) || is_down(boma, input, *button))
+    })))
 }
 
 // after the menu closes, its buttons that are still down do nothing until they're let go: their own commands are
@@ -108,93 +101,6 @@ unsafe fn past_stick(object: *mut BattleObject, age: usize) -> i32 {
     VarModule::get_int(object, INPUT_HISTORY + ((next + mode_input::HISTORY - 1 - age) % mode_input::HISTORY) as i32)
 }
 
-// adds this frame's stick. in hitstop only a new direction counts, so the motion waits it out
-unsafe fn keep_stick(boma: &mut BattleObjectModuleAccessor) {
-    let object: *mut BattleObject = boma.object();
-    let last = past_stick(object, 0);
-    // the C-stick takes over the left stick's values while it's used
-    let direction = if boma.is_button_on(Buttons::CStickOn) && last != 0 {
-        last.abs()
-    } else {
-        mode_input::stick_direction(boma.stick_x(), boma.stick_y())
-    };
-    if StopModule::is_stop(boma) && direction == last.abs() {
-        return;
-    }
-    let next = VarModule::get_int(object, INPUT_HISTORY_NEXT);
-    VarModule::set_int(object, INPUT_HISTORY + next, mode_input::stick_entry(direction, PostureModule::lr(boma) > 0.0, last));
-    VarModule::set_int(object, INPUT_HISTORY_NEXT, (next + 1) % mode_input::HISTORY as i32);
-}
-
-// forgets the stick's history, so a motion opens one thing only
-unsafe fn forget_stick(boma: &mut BattleObjectModuleAccessor) {
-    for index in 0..mode_input::HISTORY as i32 {
-        VarModule::set_int(boma.object(), INPUT_HISTORY + index, 0);
-    }
-}
-
-// true when the input opens the menu this frame. without a motion, its buttons all down are enough, in any
-// order. with one, the last of them has to go down as the motion ends or right after
-unsafe fn is_input_in(boma: &mut BattleObjectModuleAccessor, input: ModeInput) -> bool {
-    let object: *mut BattleObject = boma.object();
-    if !is_all_down(boma, input) {
-        VarModule::set_int(object, INPUT_HELD, 0);
-        return false;
-    }
-    let held = VarModule::get_int(object, INPUT_HELD);
-    if held == 0 || !StopModule::is_stop(boma) {
-        VarModule::set_int(object, INPUT_HELD, held + 1);
-    }
-    // all of them left over from the last time: one has to be let go and pressed again
-    if VarModule::get_int(object, INPUT_LEFT) as u8 & input.buttons == input.buttons {
-        return false;
-    }
-    if input.has_motion() {
-        return held <= EARLY_BUTTON_FRAME && input.motion_done(&|age| past_stick(object, age));
-    }
-    if !input.has(mode_input::SPECIAL) {
-        return true;
-    }
-    // a B press that went to an up-B is spent: holding B on through the up-B and adding the rest opens nothing
-    if boma.is_cat_flag(Cat1::SpecialHi) {
-        VarModule::on_flag(object, INPUT_B_SPENT);
-    }
-    !VarModule::is_flag(object, INPUT_B_SPENT)
-}
-
-// takes back a move one of the buttons started just before the others came. air specials, air dodges and
-// double jumps go on: those are used up once they start
-unsafe fn undo_move(boma: &mut BattleObjectModuleAccessor, input: ModeInput) {
-    if boma.status_frame() > UNDO_MOVE_FRAME || StopModule::is_stop(boma) {
-        return;
-    }
-    let is_ground = boma.is_situation(*SITUATION_KIND_GROUND);
-    let is_attack = input.has(mode_input::ATTACK) && boma.is_status_one_of(&[
-        *FIGHTER_STATUS_KIND_ATTACK,
-        *FIGHTER_STATUS_KIND_ATTACK_DASH,
-        *FIGHTER_STATUS_KIND_ATTACK_S3,
-        *FIGHTER_STATUS_KIND_ATTACK_HI3,
-        *FIGHTER_STATUS_KIND_ATTACK_LW3,
-        *FIGHTER_STATUS_KIND_ATTACK_S4_START,
-        *FIGHTER_STATUS_KIND_ATTACK_HI4_START,
-        *FIGHTER_STATUS_KIND_ATTACK_LW4_START,
-        *FIGHTER_STATUS_KIND_ATTACK_AIR,
-        *FIGHTER_STATUS_KIND_CATCH,
-        *FIGHTER_STATUS_KIND_CATCH_DASH,
-        *FIGHTER_STATUS_KIND_CATCH_TURN
-    ]);
-    let is_jump = input.has(mode_input::JUMP) && boma.is_status(*FIGHTER_STATUS_KIND_JUMP_SQUAT);
-    let is_special = input.has(mode_input::SPECIAL) && is_ground && boma.is_status_one_of(&[
-        *FIGHTER_STATUS_KIND_SPECIAL_N,
-        *FIGHTER_STATUS_KIND_SPECIAL_S,
-        *FIGHTER_STATUS_KIND_SPECIAL_HI,
-        *FIGHTER_STATUS_KIND_SPECIAL_LW
-    ]);
-    if is_attack || is_jump || is_special {
-        boma.change_status_req(if is_ground { *FIGHTER_STATUS_KIND_WAIT } else { *FIGHTER_STATUS_KIND_FALL }, false);
-    }
-}
-
 // the air statuses lock_moves covers
 unsafe fn lock_air_statuses() -> [i32; 4] {
     [*FIGHTER_STATUS_KIND_JUMP, *FIGHTER_STATUS_KIND_JUMP_AERIAL, *FIGHTER_STATUS_KIND_FALL, *FIGHTER_STATUS_KIND_FALL_AERIAL]
@@ -246,20 +152,94 @@ pub unsafe extern "C" fn mode_input_frame(fighter: &mut L2CFighterCommon) {
         return;
     }
     hold_back_left(boma);
-    keep_stick(boma);
+    // adds this frame's stick. in hitstop only a new direction counts, so the motion waits it out
+    let object: *mut BattleObject = boma.object();
+    let last = past_stick(object, 0);
+    // the C-stick takes over the left stick's values while it's used
+    let direction = if boma.is_button_on(Buttons::CStickOn) && last != 0 {
+        last.abs()
+    } else {
+        mode_input::stick_direction(boma.stick_x(), boma.stick_y())
+    };
+    if !StopModule::is_stop(boma) || direction != last.abs() {
+        let next = VarModule::get_int(object, INPUT_HISTORY_NEXT);
+        VarModule::set_int(object, INPUT_HISTORY + next, mode_input::stick_entry(direction, PostureModule::lr(boma) > 0.0, last));
+        VarModule::set_int(object, INPUT_HISTORY_NEXT, (next + 1) % mode_input::HISTORY as i32);
+    }
     if !boma.is_button_on(Buttons::Special | Buttons::SpecialRaw) {
         VarModule::off_flag(boma.object(), INPUT_B_SPENT);
     }
-    if !is_input_in(boma, input) {
+    // true when the input opens the menu this frame. without a motion, its buttons all down are enough, in any
+    // order. with one, the last of them has to go down as the motion ends or right after
+    let object: *mut BattleObject = boma.object();
+    let is_input_in = if !is_all_down(boma, input) {
+        VarModule::set_int(object, INPUT_HELD, 0);
+        false
+    } else {
+        let held = VarModule::get_int(object, INPUT_HELD);
+        if held == 0 || !StopModule::is_stop(boma) {
+            VarModule::set_int(object, INPUT_HELD, held + 1);
+        }
+        // all of them left over from the last time: one has to be let go and pressed again
+        if VarModule::get_int(object, INPUT_LEFT) as u8 & input.buttons == input.buttons {
+            false
+        } else {
+            if input.has_motion() {
+                held <= EARLY_BUTTON_FRAME && input.motion_done(&|age| past_stick(object, age))
+            } else {
+                if !input.has(mode_input::SPECIAL) {
+                    true
+                } else {
+                    // a B press that went to an up-B is spent: holding B on through the up-B and adding the rest opens nothing
+                    if boma.is_cat_flag(Cat1::SpecialHi) {
+                        VarModule::on_flag(object, INPUT_B_SPENT);
+                    }
+                    !VarModule::is_flag(object, INPUT_B_SPENT)
+                }
+            }
+        }
+    };
+    if !is_input_in {
         return;
     }
     VarModule::set_int(boma.object(), INPUT_OPEN, 1);
     VarModule::set_int(boma.object(), INPUT_LEFT, input.buttons as i32);
-    forget_stick(boma);
+    // forgets the stick's history, so a motion opens one thing only
+    for index in 0..mode_input::HISTORY as i32 {
+        VarModule::set_int(boma.object(), INPUT_HISTORY + index, 0);
+    }
     // the buffered presses go, so no air dodge, special or attack comes after
     ControlModule::clear_command(boma, true);
     if input != ModeInput::DEFAULT {
-        undo_move(boma, input);
+        // takes back a move one of the buttons started just before the others came. air specials, air dodges and
+        // double jumps go on: those are used up once they start
+        if boma.status_frame() <= UNDO_MOVE_FRAME && !StopModule::is_stop(boma) {
+            let is_ground = boma.is_situation(*SITUATION_KIND_GROUND);
+            let is_attack = input.has(mode_input::ATTACK) && boma.is_status_one_of(&[
+                *FIGHTER_STATUS_KIND_ATTACK,
+                *FIGHTER_STATUS_KIND_ATTACK_DASH,
+                *FIGHTER_STATUS_KIND_ATTACK_S3,
+                *FIGHTER_STATUS_KIND_ATTACK_HI3,
+                *FIGHTER_STATUS_KIND_ATTACK_LW3,
+                *FIGHTER_STATUS_KIND_ATTACK_S4_START,
+                *FIGHTER_STATUS_KIND_ATTACK_HI4_START,
+                *FIGHTER_STATUS_KIND_ATTACK_LW4_START,
+                *FIGHTER_STATUS_KIND_ATTACK_AIR,
+                *FIGHTER_STATUS_KIND_CATCH,
+                *FIGHTER_STATUS_KIND_CATCH_DASH,
+                *FIGHTER_STATUS_KIND_CATCH_TURN
+            ]);
+            let is_jump = input.has(mode_input::JUMP) && boma.is_status(*FIGHTER_STATUS_KIND_JUMP_SQUAT);
+            let is_special = input.has(mode_input::SPECIAL) && is_ground && boma.is_status_one_of(&[
+                *FIGHTER_STATUS_KIND_SPECIAL_N,
+                *FIGHTER_STATUS_KIND_SPECIAL_S,
+                *FIGHTER_STATUS_KIND_SPECIAL_HI,
+                *FIGHTER_STATUS_KIND_SPECIAL_LW
+            ]);
+            if is_attack || is_jump || is_special {
+                boma.change_status_req(if is_ground { *FIGHTER_STATUS_KIND_WAIT } else { *FIGHTER_STATUS_KIND_FALL }, false);
+            }
+        }
     }
     block_moves(boma, input);
 }
@@ -267,7 +247,10 @@ pub unsafe extern "C" fn mode_input_frame(fighter: &mut L2CFighterCommon) {
 // nothing open, nothing remembered but the buttons still down (INPUT_LEFT), so a KO can't reopen the menu by itself
 unsafe fn reset(boma: &mut BattleObjectModuleAccessor) {
     close(boma);
-    forget_stick(boma);
+    // forgets the stick's history, so a motion opens one thing only
+    for index in 0..mode_input::HISTORY as i32 {
+        VarModule::set_int(boma.object(), INPUT_HISTORY + index, 0);
+    }
     VarModule::off_flag(boma.object(), INPUT_B_SPENT);
     VarModule::set_int(boma.object(), INPUT_HELD, 0);
 }

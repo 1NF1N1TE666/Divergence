@@ -45,16 +45,12 @@ unsafe fn energy_speed(boma: *mut BattleObjectModuleAccessor, id: i32) -> (f32, 
     (lua_bind::KineticEnergy::get_speed_x(energy), lua_bind::KineticEnergy::get_speed_y(energy))
 }
 
-// true for the ground or air rolling status
-unsafe fn is_roll(status: i32) -> bool {
-    status == *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL || status == *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL_AIR
-}
-
 // saves the roll and sends the bounce straight back into it
 unsafe extern "C" fn relentless_hit_end_pre(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     let prev = StatusModule::prev_status_kind(boma, 0);
-    if !is_roll(prev) {
+    // true for the ground or air rolling status
+    if !(prev == *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL || prev == *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL_AIR) {
         return smashline::original_status(Pre, fighter, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_HIT_END)(fighter);
     }
     ROLLS[entry(boma)] = Roll {

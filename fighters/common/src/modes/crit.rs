@@ -7,18 +7,12 @@ pub unsafe fn is_crit_on() -> bool {
     config::modes().crit
 }
 
-// true when this fighter's hits that can crit always do: by crit.perma, or for Hero by his perma_crit edit, which only his
-// smash attacks ask about (lot_critical_hook)
-pub unsafe fn is_perma_crit(boma: *mut BattleObjectModuleAccessor) -> bool {
-    config::modes().crit_perma || ((*boma).kind() == *FIGHTER_KIND_BRAVE && config::has_edit(boma, "perma_crit"))
-}
-
 // Hero's own roll as a smash attack comes out (FighterSpecializer_Brave::lot_critical): a permanent crit wins it
 #[skyline::hook(offset = 0x855c70)]
 unsafe extern "C" fn lot_critical_hook(hero: *mut smash::app::Fighter) {
     original!()(hero);
     let boma = (*(hero as *mut BattleObject)).module_accessor;
-    if is_perma_crit(boma) {
+    if config::modes().crit_perma || ((*boma).kind() == *FIGHTER_KIND_BRAVE && config::has_edit(boma, "perma_crit")) {
         WorkModule::on_flag(boma, *FIGHTER_BRAVE_INSTANCE_WORK_ID_FLAG_CRITICAL_HIT);
     }
 }
@@ -50,27 +44,6 @@ const CRIT_ZOOM: CritZoom = CritZoom {
 // starts a critical hit cut-in (zoom, slowdown, lightning backdrop). with kind -1 it reads the common params
 #[skyline::from_offset(0x695f20)]
 unsafe extern "C" fn critical_cut_in(owner: *mut BattleObjectModuleAccessor, foe_id: u32, pos: *const [f32; 4], kind: i32, param: u64, flags: u64, arg6: u64, arg7: u32) -> u64;
-
-// his cut-in on a foe: the common params hold his numbers just for the call, since his own file isn't loaded without him
-unsafe fn crit_cut_in(owner: &mut BattleObjectModuleAccessor, foe: &mut BattleObjectModuleAccessor) {
-    let text = skyline::hooks::getRegionAddress(skyline::hooks::Region::Text) as usize;
-    let accessor = *((text + 0x52bc3b0) as *const usize);
-    if accessor == 0 {
-        return;
-    }
-    let common = *((accessor + 0x50) as *const usize);
-    if common == 0 {
-        return;
-    }
-    let mut bust = Vector3f::zero();
-    ModelModule::joint_global_position(foe, Hash40::new("bust"), &mut bust, false);
-    let pos = [bust.x, bust.y, 0.0, 0.0];
-    let zoom = (common + 0xe30) as *mut CritZoom;
-    let kept = *zoom;
-    *zoom = CRIT_ZOOM;
-    critical_cut_in(owner, foe.battle_object_id, &pos, -1, 0, 1, 0x10000, 0);
-    *zoom = kept;
-}
 
 // the fighter whose hit on this foe crits, if it does. every hit rolls (none with crit.perma), each one of a multihit too.
 // Hero's smash attacks roll on their own
@@ -169,7 +142,24 @@ pub unsafe fn crit_show(foe: &mut BattleObjectModuleAccessor) {
     }
     let owner = &mut *sv_battle_object::module_accessor(owner_id);
     play_sound(owner, CRIT_SOUND);
-    crit_cut_in(owner, foe);
+    // his cut-in on a foe: the common params hold his numbers just for the call, since his own file isn't loaded without him
+    let text = skyline::hooks::getRegionAddress(skyline::hooks::Region::Text) as usize;
+    let accessor = *((text + 0x52bc3b0) as *const usize);
+    if accessor == 0 {
+        return;
+    }
+    let common = *((accessor + 0x50) as *const usize);
+    if common == 0 {
+        return;
+    }
+    let mut bust = Vector3f::zero();
+    ModelModule::joint_global_position(foe, Hash40::new("bust"), &mut bust, false);
+    let pos = [bust.x, bust.y, 0.0, 0.0];
+    let zoom = (common + 0xe30) as *mut CritZoom;
+    let kept = *zoom;
+    *zoom = CRIT_ZOOM;
+    critical_cut_in(owner, foe.battle_object_id, &pos, -1, 0, 1, 0x10000, 0);
+    *zoom = kept;
 }
 
 // every frame, every fighter (opff.rs): a crit the collision hook missed shows

@@ -57,7 +57,13 @@ pub fn register(variant: &'static Fighter, manifest: Manifest, rewrite: Option<R
     unsafe {
         // the command hooks only go in once a variant needs them
         if rewrite.is_some() && VARIANTS.iter().all(|(_, other)| other.is_none()) {
-            install_command_hooks();
+            // hooks the commands above, for the first variant that rewrites any
+            skyline::install_hooks!(
+                divergence_after_image4_on,
+                divergence_effect_follow,
+                divergence_effect_off_kind,
+                divergence_play_se
+            );
         }
         VARIANTS.push((variant, rewrite));
     }
@@ -70,26 +76,22 @@ pub unsafe fn name_of(boma: *mut BattleObjectModuleAccessor) -> Option<&'static 
         .map(|(variant, _)| variant.identity())
 }
 
-// None for anything but a registered variant, whose commands are left alone, arguments untouched on the
-// lua stack: they run from slotted movesets' own status code too (Armstrong's aerial charge flash)
-unsafe fn rewrite_of(boma: *mut BattleObjectModuleAccessor) -> Option<Rewrite> {
-    VARIANTS.iter()
-        .find(|(variant, _)| variant.is(boma as usize))
-        .and_then(|(_, rewrite)| *rewrite)
-}
-
 // for the ATTACK hook (function_hooks/attack.rs), which has the arguments off the stack already. it runs
 // before Divergence's universal changes, so a variant's hitboxes still get them
 pub unsafe fn rewrite_attack(boma: *mut BattleObjectModuleAccessor, params: &mut Vec<L2CValue>) {
-    if let Some(rewrite) = rewrite_of(boma) {
+    if let Some(rewrite) = VARIANTS.iter()
+        .find(|(variant, _)| variant.is(boma as usize))
+        .and_then(|(_, rewrite)| *rewrite) {
         rewrite(boma, Command::Attack, params);
     }
 }
 
 // takes a command's `count` arguments off the lua stack, lets the variant change them, and puts them back
 unsafe fn rewrite_command(lua_state: u64, command: Command, count: i32) {
-    let boma = sv_system::battle_object_module_accessor(lua_state);
-    let rewrite = match rewrite_of(boma) {
+    let boma: *mut BattleObjectModuleAccessor = sv_system::battle_object_module_accessor(lua_state);
+    let rewrite = match (VARIANTS.iter()
+        .find(|(variant, _)| variant.is(boma as usize))
+        .and_then(|(_, rewrite)| *rewrite)) {
         Some(rewrite) => rewrite,
         None => return
     };
@@ -130,12 +132,3 @@ unsafe fn divergence_play_se(lua_state: u64) {
     original!()(lua_state);
 }
 
-// hooks the commands above, for the first variant that rewrites any
-fn install_command_hooks() {
-    skyline::install_hooks!(
-        divergence_after_image4_on,
-        divergence_effect_follow,
-        divergence_effect_off_kind,
-        divergence_play_se
-    );
-}

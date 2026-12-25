@@ -55,6 +55,7 @@
   <float hash="wall_jump_x_speed_dec">1</float>
   <int hash="wall_jump_disable_frame">1</int>
   <int hash="wall_jump_interval_frame">1</int>
+  <float hash="damage_speed_composition_rate_max">1.5</float>
   <float hash="damage_fly_correction_max">21</float>
   <float hash="damage_fly_length_mul_max">1</float>
   <float hash="damage_fly_length_mul_min">1</float>

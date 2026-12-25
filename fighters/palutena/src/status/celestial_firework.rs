@@ -14,17 +14,13 @@ const START_MUL_X: f32 = 0.7;
 const START_MUL_Y: f32 = 0.6;
 const START_ADD_Y: f32 = 0.6;
 
-// pose motion and speeds for the situation (Lightweight's pose). inherit: keep the frame and speeds (walked off or landed mid-pose)
-unsafe fn pose(fighter: &mut L2CFighterCommon, inherit: bool) {
-    start_pose(fighter, "special_lw3", "special_air_lw3", inherit);
-    let (vx, vy) = speed(fighter);
-    let (vx, vy) = if inherit {(vx, vy)} else {(vx * START_MUL_X, vy * START_MUL_Y + START_ADD_Y)};
-    own_physics(fighter, vx, vy);
-}
-
 // status main: pose for the situation, then the loop
 unsafe extern "C" fn firework_main(fighter: &mut L2CFighterCommon) -> L2CValue {
-    pose(fighter, false);
+    // pose motion and speeds for the situation (Lightweight's pose). inherit: keep the frame and speeds (walked off or landed mid-pose)
+    start_pose(fighter, "special_lw3", "special_air_lw3", false);
+    let (vx, vy) = speed(fighter);
+    let (vx, vy) = (vx * START_MUL_X, vy * START_MUL_Y + START_ADD_Y);
+    own_physics(fighter, vx, vy);
     fighter.sub_shift_status_main(L2CValue::Ptr(firework_main_loop as *const () as _))
 }
 
@@ -32,7 +28,10 @@ unsafe extern "C" fn firework_main(fighter: &mut L2CFighterCommon) -> L2CValue {
 unsafe extern "C" fn firework_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     if is_situation_changed(boma) {
-        pose(fighter, true);
+        // pose motion and speeds for the situation (Lightweight's pose). inherit: keep the frame and speeds (walked off or landed mid-pose)
+        start_pose(fighter, "special_lw3", "special_air_lw3", true);
+        let (vx, vy) = speed(fighter);
+        own_physics(fighter, vx, vy);
     }
     if MotionModule::is_end(boma) {
         wait_or_fall(fighter);

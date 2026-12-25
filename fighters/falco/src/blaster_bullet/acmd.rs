@@ -36,13 +36,6 @@ unsafe fn effect_here(agent: &mut L2CAgentBase, effect: &str, scale: f32) -> u32
     EffectModule::req(boma, Hash40::new(effect), &pos, &Vector3f::zero(), scale, 0, -1, false, 0) as u32
 }
 
-unsafe fn effect_here_rgb(agent: &mut L2CAgentBase, effect: &str, scale: f32, r: f32, g: f32, b: f32) {
-    let handle = effect_here(agent, effect, scale);
-    if handle != 0 {
-        EffectModule::set_rgb(agent.module_accessor, handle, r, g, b);
-    }
-}
-
 unsafe extern "C" fn effect_fly_explosive(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FLW_POS(agent, Hash40::new("falco_blast_ball"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.6, true);
@@ -70,7 +63,10 @@ unsafe extern "C" fn effect_fly_explosive(agent: &mut L2CAgentBase) {
         EFFECT_OFF_KIND(agent, Hash40::new("falco_blast_ball"), false, true);
         effect_here(agent, "falco_blast_bomb", 1.0);
         effect_here(agent, "falco_blast_burst", 1.3);
-        effect_here_rgb(agent, "sys_attack_impact", 2.0, 0.3, 1.0, 0.85);
+        let handle = effect_here(agent, "sys_attack_impact", 2.0);
+        if handle != 0 {
+            EffectModule::set_rgb(agent.module_accessor, handle, 0.3, 1.0, 0.85);
+        }
         effect_here(agent, "sys_attack_impact", 1.3);
     }
     frame(agent.lua_state_agent, 48.0);

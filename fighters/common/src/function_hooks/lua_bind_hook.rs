@@ -31,14 +31,26 @@ pub unsafe fn filter_status_request(boma: &mut BattleObjectModuleAccessor, statu
     if !boma.is_fighter() {
         return Some(status_kind);
     }
-    if too_many_requests(boma) {
+    // counts this frame's status requests, and refuses any past MAX_REQUESTS_PER_FRAME
+    let count = VarModule::get_int(boma.object(), vars::common::instance::STATUS_REQUESTS_THIS_FRAME) + 1;
+    VarModule::set_int(boma.object(), vars::common::instance::STATUS_REQUESTS_THIS_FRAME, count);
+    if count > MAX_REQUESTS_PER_FRAME {
         return None;
     }
     // specials an edit or a mode took away (general_statuses/refused_specials.rs)
     let status_kind = general_statuses::refused_specials::special_request(boma, status_kind)?;
     // claude code: a tether latched onto a wall doesn't grab a ledge (general_statuses/lasso.rs)
     let status_kind = general_statuses::lasso::ledge_request(boma, status_kind)?;
-    let status_kind = standard_grab_request(boma, status_kind);
+    // dash grabs and pivot grabs are the standing grab. a pivot grab turns the fighter around
+    // first, so the standing grab comes out facing back
+    let status_kind = if [
+        *FIGHTER_STATUS_KIND_CATCH_DASH,
+        *FIGHTER_STATUS_KIND_CATCH_TURN
+    ].contains(&status_kind) {
+        *FIGHTER_STATUS_KIND_CATCH
+    } else {
+        status_kind
+    };
     // claude code: a grab's end is a throw, not a release (general_statuses/grab.rs)
     if general_statuses::grab::is_release_refused(boma, status_kind) {
         return None;
@@ -59,7 +71,7 @@ pub unsafe fn filter_status_request(boma: &mut BattleObjectModuleAccessor, statu
         VarModule::off_flag(boma.object(), vars::common::instance::IN_SPECIAL);
     }
     // claude code: a generic special handing over to its own status on its first frame is a ground/air
-    // split (Bowser's SPECIAL_HI -> SPECIAL_HI_G), still the opening (restarts_in_air)
+    // split (Bowser's SPECIAL_HI -> SPECIAL_HI_G), still the opening
     else if general_statuses::special_lock::special_used_flag(status_kind).is_none()
     && general_statuses::special_lock::special_used_flag(boma.status()).is_some()
     && boma.status_frame() <= 1 {
@@ -85,30 +97,11 @@ pub unsafe fn filter_status_request(boma: &mut BattleObjectModuleAccessor, statu
     Some(status_kind)
 }
 
-// claude code: dash grabs and pivot grabs are the standing grab. a pivot grab turns the fighter around
-// first, so the standing grab comes out facing back
-unsafe fn standard_grab_request(boma: &mut BattleObjectModuleAccessor, status_kind: i32) -> i32 {
-    if [
-        *FIGHTER_STATUS_KIND_CATCH_DASH,
-        *FIGHTER_STATUS_KIND_CATCH_TURN
-    ].contains(&status_kind) {
-        return *FIGHTER_STATUS_KIND_CATCH;
-    }
-    status_kind
-}
-
 // claude code: crash guard. Ultimate runs a status change within the same frame, so two statuses that
 // each ask for the other on their first frame loop forever and overflow the stack. no real chain asks
 // for anywhere near 32 changes in one frame, so past that every request that frame is refused: a loop
 // stalls a frame instead of crashing. the count is reset every frame from sys_line (opff.rs)
 const MAX_REQUESTS_PER_FRAME: i32 = 32;
-
-// counts this frame's status requests; true past MAX_REQUESTS_PER_FRAME
-unsafe fn too_many_requests(boma: &mut BattleObjectModuleAccessor) -> bool {
-    let count = VarModule::get_int(boma.object(), vars::common::instance::STATUS_REQUESTS_THIS_FRAME) + 1;
-    VarModule::set_int(boma.object(), vars::common::instance::STATUS_REQUESTS_THIS_FRAME, count);
-    count > MAX_REQUESTS_PER_FRAME
-}
 
 // ground correction kind: edge slips stay grounded, everything else gets slippery correction
 #[skyline::hook(replace=GroundModule::correct)]

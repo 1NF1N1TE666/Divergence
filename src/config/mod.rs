@@ -225,27 +225,11 @@ fn parse_numbers(text: &str) -> Option<[u8; 4]> {
     if valid { numbers.try_into().ok() } else { None }
 }
 
-// an edit's name: lower-case letters, digits and _, a letter first, so it never looks like customs numbers
-fn is_edit_name(text: &str) -> bool {
-    text.starts_with(|c: char| c.is_ascii_lowercase())
-        && text.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
-}
-
-// logs a part of the file that was skipped
-fn log_skipped(table: &str, text: &str) {
-    crate::log(&format!("[Divergence] config: [{}] {} skipped, it doesn't read right", table, text));
-}
-
 // a random number below `count`, from the console's random number generator
 pub fn random_below(count: usize) -> usize {
     let mut bytes = [0u8; 8];
     unsafe { skyline::nn::os::GenerateRandomBytes(bytes.as_mut_ptr(), bytes.len() as u64); }
     (u64::from_le_bytes(bytes) % count as u64) as usize
-}
-
-// true half the time
-fn coin_flip() -> bool {
-    random_below(2) == 0
 }
 
 impl Config {
@@ -282,7 +266,8 @@ impl Config {
     fn add_slots(&mut self, table: &str, fighter: &str, settings: &[&str]) {
         for setting in settings {
             if !self.add_slot(table, fighter, setting) {
-                log_skipped(table, &format!("{}.{}", fighter, setting));
+                // logs a part of the file that was skipped
+                crate::log(&format!("[Divergence] config: [{}] {} skipped, it doesn't read right", table, &format!("{}.{}", fighter, setting)));
             }
         }
     }
@@ -304,7 +289,9 @@ impl Config {
             self.customs.insert((fighter.to_string(), slot), customs);
             return true;
         }
-        if !is_edit_name(value) {
+        // an edit's name: lower-case letters, digits and _, a letter first, so it never looks like customs numbers
+        if !(value.starts_with(|c: char| c.is_ascii_lowercase())
+            && value.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')) {
             return false;
         }
         let edit = EditSlot { fighter: fighter.to_string(), slot, edit: value.to_string() };
@@ -323,11 +310,12 @@ impl Config {
         for (name, (rule, options)) in &self.mode_rules {
             match rule {
                 ModeRule::RandSolo => {
-                    if coin_flip() {
+                    // true half the time
+                    if random_below(2) == 0 {
                         solo.push((name, options));
                     }
                 }
-                ModeRule::Rand if !coin_flip() => {}
+                ModeRule::Rand if random_below(2) != 0 => {}
                 _ => any |= self.modes.add(name, options)
             }
         }
@@ -367,7 +355,8 @@ impl Config {
             if line.starts_with('[') {
                 table = line.trim_matches(|c| c == '[' || c == ']').trim();
             } else if !line.is_empty() && !config.add_line(table, line) {
-                log_skipped(table, line);
+                // logs a part of the file that was skipped
+                crate::log(&format!("[Divergence] config: [{}] {} skipped, it doesn't read right", table, line));
             }
         }
         Some(config)

@@ -1,19 +1,15 @@
 use super::*;
 use config::Special;
 
-unsafe fn water_box(agent: &mut L2CAgentBase, angle: u64, kbg: i32, fkb: i32, size: f32) {
-    ATTACK(agent, 0, 0, Hash40::new("top"), 0.0, angle, kbg, fkb, 0, size, 0.0, 0.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, true, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_water"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_OBJECT);
-}
-
 unsafe extern "C" fn game_flow_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
-        water_box(agent, 55, 80, 25, 2.9);
+        ATTACK(agent, 0, 0, Hash40::new("top"), 0.0, 55, 80, 25, 0, 2.9, 0.0, 0.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, true, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_water"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_OBJECT);
     }
 }
 
 unsafe extern "C" fn game_flow_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
-        water_box(agent, 50, 100, 21, 3.8);
+        ATTACK(agent, 0, 0, Hash40::new("top"), 0.0, 50, 100, 21, 0, 3.8, 0.0, 0.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, true, false, true, true, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_water"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_OBJECT);
     }
 }
 

@@ -2,7 +2,8 @@ use super::*;
 use globals::*;
 use crate::fighters::common::modes::witch_time::is_min_witch;
 
-unsafe fn min_witch_time(boma: &mut BattleObjectModuleAccessor) {
+unsafe extern "C" fn bayonetta_frame(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.boma();
     if !is_min_witch(boma) {
         return;
     }
@@ -10,10 +11,6 @@ unsafe fn min_witch_time(boma: &mut BattleObjectModuleAccessor) {
     if boma.get_float(*FIGHTER_BAYONETTA_INSTANCE_WORK_ID_FLOAT_SPECIAL_LW_SLOW_TIME) > min {
         boma.set_float(min, *FIGHTER_BAYONETTA_INSTANCE_WORK_ID_FLOAT_SPECIAL_LW_SLOW_TIME);
     }
-}
-
-unsafe extern "C" fn bayonetta_frame(fighter: &mut L2CFighterCommon) {
-    min_witch_time(fighter.boma());
 }
 
 pub fn install(agent: &mut Agent) {

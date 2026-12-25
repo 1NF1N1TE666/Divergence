@@ -1,19 +1,13 @@
 // shield statuses: parry window, held shield SDI and shield breaks that last until respawn
 use super::*;
 
-// claude code: the parry window length, common `shield_just_frame`, shared by both ends of shielding
-// so the two windows always match
-pub unsafe fn parry_window_frames(boma: &mut BattleObjectModuleAccessor) -> i32 {
-    boma.get_param_int("common", "shield_just_frame")
-}
-
 // claude code: turns the shield into a parry for `shield_just_frame` frames. it reflects any projectile
 // with no multipliers (1x damage, speed, lifetime, no hitlag) through the shield's own just-shield reflector
 // group, like HDR's parry. the game only counts a shield hit as a parry while JUST_FRAME is above 0.
 // `parry_window` below counts it down
 pub unsafe fn open_parry_window(boma: &mut BattleObjectModuleAccessor) {
     let group = *FIGHTER_REFLECTOR_GROUP_JUST_SHIELD;
-    let frames = parry_window_frames(boma);
+    let frames = boma.get_param_int("common", "shield_just_frame");
     boma.set_int(frames, *FIGHTER_STATUS_GUARD_ON_WORK_INT_JUST_FRAME);
     ShieldModule::set_shield_type(boma, ShieldType(*SHIELD_TYPE_JUST_SHIELD), *FIGHTER_SHIELD_KIND_GUARD, 0);
     ReflectorModule::set_status(boma, 0, ShieldStatus(*SHIELD_STATUS_NORMAL), group);
@@ -164,32 +158,29 @@ unsafe fn shield_breaker(fighter: &mut L2CFighterCommon) -> Option<u32> {
     nearest.map(|(id, _)| id)
 }
 
-// claude code: makes every hitbox the attacker has out over fresh: the same data under the same id and
-// group, with an empty hit log, so it can hit everything again, the defender included. a hitbox's data is
-// copied out before AttackModule::clear, since the game's AttackData is bigger than the part skyline-smash
-// knows (0x100 bytes covers it)
-unsafe fn rehit_breaking_hitboxes(fighter: &mut L2CFighterCommon) {
-    let Some(attacker_id) = shield_breaker(fighter) else { return };
-    let attacker = sv_battle_object::module_accessor(attacker_id);
-    for id in 0..8 {
-        if !AttackModule::is_attack(attacker, id, false) {
-            continue;
-        }
-        let data = AttackModule::attack_data(attacker, id, false) as *const u64;
-        let mut copy = [0u64; 0x20];
-        std::ptr::copy_nonoverlapping(data, copy.as_mut_ptr(), copy.len());
-        let group = AttackModule::group(attacker, id) as i32;
-        AttackModule::clear(attacker, id, false);
-        AttackModule::set_attack(attacker, id, group, copy.as_ptr() as *const smash::app::AttackData);
-    }
-}
-
 // claude code: SHIELD_BREAK_FLY is written over in place: a grounded standstill (no launch, no stun),
 // whose first frame lands the stored hit or hands control back
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_pre_ShieldBreakFly)]
 unsafe fn status_pre_ShieldBreakFly(fighter: &mut L2CFighterCommon) -> L2CValue {
     VarModule::on_flag(fighter.battle_object, vars::common::instance::SHIELD_BROKEN);
-    rehit_breaking_hitboxes(fighter);
+    // makes every hitbox the attacker has out over fresh: the same data under the same id and
+    // group, with an empty hit log, so it can hit everything again, the defender included. a hitbox's data is
+    // copied out before AttackModule::clear, since the game's AttackData is bigger than the part skyline-smash
+    // knows (0x100 bytes covers it)
+    if let Some(attacker_id) = shield_breaker(fighter) {
+        let attacker = sv_battle_object::module_accessor(attacker_id);
+        for id in 0..8 {
+            if !AttackModule::is_attack(attacker, id, false) {
+                continue;
+            }
+            let data = AttackModule::attack_data(attacker, id, false) as *const u64;
+            let mut copy = [0u64; 0x20];
+            std::ptr::copy_nonoverlapping(data, copy.as_mut_ptr(), copy.len());
+            let group = AttackModule::group(attacker, id) as i32;
+            AttackModule::clear(attacker, id, false);
+            AttackModule::set_attack(attacker, id, group, copy.as_ptr() as *const smash::app::AttackData);
+        }
+    }
     StatusModule::init_settings(
         fighter.module_accessor,
         SituationKind(*SITUATION_KIND_GROUND),

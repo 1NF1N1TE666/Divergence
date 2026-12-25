@@ -9,15 +9,11 @@ unsafe fn decisive_locked(boma: *mut BattleObjectModuleAccessor) -> bool {
     && config::custom_number(boma, Special::Neutral) == 2
 }
 
-// boma of the tick's fighter object (x21 holds it at both sites; boma at +0x20)
-unsafe fn tick_boma(ctx: &skyline::hooks::InlineCtx) -> *mut BattleObjectModuleAccessor {
-    *((ctx.registers[21].x() + 0x20) as *const *mut BattleObjectModuleAccessor)
-}
-
 // hold-B wheel open: the "status can take the wheel" check (0x116a3d0) answers false
 #[skyline::hook(offset = 0x1166178, inline)]
 unsafe fn shulk_decisive_wheel_open(ctx: &mut skyline::hooks::InlineCtx) {
-    if decisive_locked(tick_boma(ctx)) {
+    // boma of the tick's fighter object (x21 holds it at both sites; boma at +0x20)
+    if decisive_locked(*((ctx.registers[21].x() + 0x20) as *const *mut BattleObjectModuleAccessor)) {
         ctx.registers[0].set_x(0);
     }
 }
@@ -25,7 +21,8 @@ unsafe fn shulk_decisive_wheel_open(ctx: &mut skyline::hooks::InlineCtx) {
 // triple-press cancel: same check answers false, so only the art's own timer ends it
 #[skyline::hook(offset = 0x1167130, inline)]
 unsafe fn shulk_decisive_cancel(ctx: &mut skyline::hooks::InlineCtx) {
-    if decisive_locked(tick_boma(ctx)) {
+    // boma of the tick's fighter object (x21 holds it at both sites; boma at +0x20)
+    if decisive_locked(*((ctx.registers[21].x() + 0x20) as *const *mut BattleObjectModuleAccessor)) {
         ctx.registers[0].set_x(0);
     }
 }

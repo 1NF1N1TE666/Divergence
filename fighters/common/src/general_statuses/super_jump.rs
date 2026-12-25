@@ -21,24 +21,6 @@ pub unsafe fn down_flick_counter(fighter: &mut L2CFighterCommon) {
     }
 }
 
-// claude code: uses the flick up, so it can't give a second super jump or a platform cancel (opff.rs) as the jump rises
-unsafe fn spend_down_flick(fighter: &mut L2CFighterCommon) {
-    VarModule::set_int(fighter.battle_object, vars::common::instance::DOWN_FLICK_FRAME, SPENT);
-    VarModule::set_int(fighter.battle_object, vars::common::instance::LEFT_STICK_FLICK_Y, u8::MAX as i32 - 1);
-}
-
-// claude code: super jump input: down flick during JUMP_SQUAT, or up to the input buffer (common `precede`) before it
-unsafe fn is_super_jump_input(fighter: &mut L2CFighterCommon) -> bool {
-    let boma = fighter.module_accessor;
-    if !fighter.is_status(*FIGHTER_STATUS_KIND_JUMP)
-    || StatusModule::prev_status_kind(boma, 0) != *FIGHTER_STATUS_KIND_JUMP_SQUAT {
-        return false;
-    }
-    let window = WorkModule::get_param_int(boma, hash40("jump_squat_frame"), 0) + 1
-        + fighter.get_param_int("common", "precede");
-    VarModule::get_int(fighter.battle_object, vars::common::instance::DOWN_FLICK_FRAME) < window
-}
-
 // claude code: super jumps, set on the launch speeds as JUMP starts. full hop: the height times SUPER_JUMP_MUL, the
 // distance divided by it. short hop: the reverse. the double jump stays. height goes by the launch
 // speed squared (less the half frame of gravity the game adds on), and airtime by its square root, so the sideways
@@ -46,10 +28,22 @@ unsafe fn is_super_jump_input(fighter: &mut L2CFighterCommon) -> bool {
 #[skyline::hook(replace = L2CFighterCommon_status_Jump_sub)]
 unsafe fn status_Jump_sub_hook(fighter: &mut L2CFighterCommon, arg1: L2CValue, arg2: L2CValue) -> L2CValue {
     let ret = call_original!(fighter, arg1, arg2);
-    if !is_super_jump_input(fighter) {
+    // super jump input: down flick during JUMP_SQUAT, or up to the input buffer (common `precede`) before it
+    let boma = fighter.module_accessor;
+    let is_super_jump_input = if !fighter.is_status(*FIGHTER_STATUS_KIND_JUMP)
+    || StatusModule::prev_status_kind(boma, 0) != *FIGHTER_STATUS_KIND_JUMP_SQUAT {
+        false
+    } else {
+        let window = WorkModule::get_param_int(boma, hash40("jump_squat_frame"), 0) + 1
+            + fighter.get_param_int("common", "precede");
+        VarModule::get_int(fighter.battle_object, vars::common::instance::DOWN_FLICK_FRAME) < window
+    };
+    if !is_super_jump_input {
         return ret;
     }
-    spend_down_flick(fighter);
+    // uses the flick up, so it can't give a second super jump or a platform cancel (opff.rs) as the jump rises
+    VarModule::set_int(fighter.battle_object, vars::common::instance::DOWN_FLICK_FRAME, SPENT);
+    VarModule::set_int(fighter.battle_object, vars::common::instance::LEFT_STICK_FLICK_Y, u8::MAX as i32 - 1);
     VarModule::on_flag(fighter.battle_object, vars::common::status::SUPER_JUMP);
     let (height, distance): (f32, f32) = if fighter.is_flag(*FIGHTER_STATUS_WORK_ID_FLAG_RESERVE_JUMP_MINI) {
         (1.0 / SUPER_JUMP_MUL, SUPER_JUMP_MUL)

@@ -40,7 +40,7 @@ const HOLD_MIN: i32 = 18;
 const HOLD_MAX: i32 = 180;
 // Sm4sh's light is a wall of tall white beams around her. Ours is Pit's entry light recoloured white with pale
 // blue and a few warm beams, looped, as PALUTENA_HEAVEN_LIGHT in her transplant bank (spread and height are set
-// in the bank). Off in light_off, or by column_off when the status ends any other way.
+// in the bank). Off as its status ends, or by column_off when the status ends any other way.
 // The hold's halo is Sm4sh's BackLight3, slowed to 0.25 so the 38-frame halo stays up through most of the hold.
 // backlight2 (a flash spreading from her centre) and the start sound se_palutena_special_n03 (= Sm4sh N3_01, which
 // Ult plays as Autoreticle's lock-on) are out
@@ -71,14 +71,6 @@ unsafe fn set_motion(fighter: &mut L2CFighterCommon, inherit: bool) {
         KineticModule::change_kinetic(boma, if ground {*FIGHTER_KINETIC_TYPE_GROUND_STOP} else {*FIGHTER_KINETIC_TYPE_AIR_STOP});
     }
     play_motion(boma, motion, 1.0, inherit);
-}
-
-// light off: column and wand effects gone
-unsafe fn light_off(fighter: &mut L2CFighterCommon) {
-    VarModule::off_flag(fighter.battle_object, vars::palutena::instance::HEAVENLY_LIGHT_COLUMN);
-    for effect in [COLUMN, "palutena_wand_light1", "palutena_backlight", "palutena_backlight2"] {
-        macros::EFFECT_OFF_KIND(fighter, Hash40::new(effect), false, false);
-    }
 }
 
 // status main: start phase, then the loop
@@ -129,7 +121,11 @@ unsafe extern "C" fn heavenly_main_loop(fighter: &mut L2CFighterCommon) -> L2CVa
             if t >= HOLD_MAX || (t >= HOLD_MIN && !held) {
                 set_phase(fighter, PHASE_END);
                 set_motion(fighter, false);
-                light_off(fighter);
+                // light off: column and wand effects gone
+                VarModule::off_flag(fighter.battle_object, vars::palutena::instance::HEAVENLY_LIGHT_COLUMN);
+                for effect in [COLUMN, "palutena_wand_light1", "palutena_backlight", "palutena_backlight2"] {
+                    macros::EFFECT_OFF_KIND(fighter, Hash40::new(effect), false, false);
+                }
                 macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_appeal_twinkle"), Hash40::new("top"), 0, 12, 0, 0, 0, 0, 1, true);
                 SoundModule::stop_status_se(boma);
             }

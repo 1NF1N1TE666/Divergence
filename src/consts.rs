@@ -132,7 +132,7 @@ pub mod vars {
             // claude code: float mode (fighters/common/src/modes)
             pub const FLOAT_ON: i32 = 0x0073; // floating now: gravity is off
             pub const FLOAT_USED: i32 = 0x0074; // this airtime's float is spent; landing gives it back
-            pub const GRAB_IMMUNE: i32 = 0x0076; // claude code: guessed the throw they're in, no grab connects until their hitstun ends (general_statuses/grab.rs)
+            pub const GRAB_GUESSED: i32 = 0x0076; // claude code: guessed the throw they're in, its hitstun starts their grab immunity (general_statuses/grab.rs)
             pub const RAND_STATS_KO: i32 = 0x0075; // claude code: rand_stats mode, this KO's stats are rolled already (fighters/common/src/modes)
 
             // ints
@@ -155,7 +155,6 @@ pub mod vars {
             pub const HELD_FRAME: i32 = 0x0055; // claude code: frames each HELD_JOINT is still good for (0x55..0x57)
             pub const MONADO_RAISE_FRAME: i32 = 0x0058; // claude code: monado arts mode, frames in a row the HUD has covered a gauge (above 0), or had room nearer its own place (below 0)
             pub const GRAB_THROW_ATTACKER: i32 = 0x0059; // claude code: the throw the attacker last input in this grab (general_statuses/grab.rs)
-            pub const GRAB_THROW_OPPONENT: i32 = 0x005A; // claude code: the throw the opponent last input in it, from the attacker's side
             pub const DOWN_FRAME: i32 = 0x0013; // claude code: lying frames left before they can act (general_statuses/down.rs)
             pub const SPECIAL_TURN_FRAME: i32 = 0x0015; // claude code: frames left for a motion input special's B-reverse (general_statuses/air_specials.rs)
             pub const SPECIAL_SPLIT_KIND: i32 = 0x0014; // claude code: own status a generic special handed over to on its first frame (ground/air split), 0 = none

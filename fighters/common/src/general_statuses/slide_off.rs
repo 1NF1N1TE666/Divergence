@@ -38,16 +38,12 @@ pub unsafe fn is_edge_slip_status(boma: &mut BattleObjectModuleAccessor) -> bool
 // correction, so every grounded move can slide off edges. a command grab holding someone keeps its
 // edge stop (is_command_grab_holding)
 pub unsafe fn slide_off_correct_kind(boma: &mut BattleObjectModuleAccessor, kind: i32) -> i32 {
-    if is_edge_stop_kind(kind) && !is_command_grab_holding(boma) {
+    // true for the ground correction kinds that stop at edges
+    if (kind == *GROUND_CORRECT_KIND_GROUND_CLIFF_STOP || kind == *GROUND_CORRECT_KIND_GROUND_CLIFF_STOP_ATTACK) && !is_command_grab_holding(boma) {
         *GROUND_CORRECT_KIND_GROUND
     } else {
         kind
     }
-}
-
-// true for the ground correction kinds that stop at edges
-unsafe fn is_edge_stop_kind(kind: i32) -> bool {
-    kind == *GROUND_CORRECT_KIND_GROUND_CLIFF_STOP || kind == *GROUND_CORRECT_KIND_GROUND_CLIFF_STOP_ATTACK
 }
 
 // claude code: remembers, per status, that it asked to stop at edges (so it can slide off), and forgets
@@ -57,7 +53,8 @@ pub unsafe fn note_edge_stop(boma: &mut BattleObjectModuleAccessor, kind: i32) {
     if !boma.is_fighter() || !VarModule::has_var_module(boma.object()) {
         return;
     }
-    if is_edge_stop_kind(kind) {
+    // true for the ground correction kinds that stop at edges
+    if kind == *GROUND_CORRECT_KIND_GROUND_CLIFF_STOP || kind == *GROUND_CORRECT_KIND_GROUND_CLIFF_STOP_ATTACK {
         VarModule::on_flag(boma.object(), vars::common::status::EDGE_STOP_SLIPPED);
     } else if kind == *GROUND_CORRECT_KIND_AIR
     && !VarModule::is_flag(boma.object(), vars::common::status::SLID_OFF_OWN_STATUS) {
@@ -153,14 +150,6 @@ unsafe fn slide_off_air_physics(boma: &mut BattleObjectModuleAccessor, speed_y: 
     function_hooks::air_physics(boma, speed_y, air_speed_y_stable);
 }
 
-// claude code: a move that just slid off starts falling from a standstill
-unsafe fn start_slide_off_air(boma: &mut BattleObjectModuleAccessor) {
-    VarModule::on_flag(boma.object(), vars::common::instance::SLIDE_OFF_AIR);
-    VarModule::set_float(boma.object(), vars::common::instance::SLIDE_OFF_SPEED_Y, 0.0);
-    slide_off_air_physics(boma, 0.0);
-    hold_thrown_opponent(boma);
-}
-
 // claude code: keeps a slid-off move falling when it moves on to its next status (like a jab
 // restarting), which resets ground correction and gravity, caps the fall at the fighter's fall
 // speed, and remembers it for the next status
@@ -252,7 +241,12 @@ pub unsafe extern "C" fn slide_off_own_status(fighter: &mut L2CFighterCommon) {
         if is_hold_kind(status_kind)
         && fighter.is_situation(*SITUATION_KIND_AIR)
         && GroundModule::get_correct(fighter.module_accessor) != *GROUND_CORRECT_KIND_AIR {
-            start_slide_off_air(fighter.boma());
+            // a move that just slid off starts falling from a standstill
+            let boma = fighter.boma();
+            VarModule::on_flag(boma.object(), vars::common::instance::SLIDE_OFF_AIR);
+            VarModule::set_float(boma.object(), vars::common::instance::SLIDE_OFF_SPEED_Y, 0.0);
+            slide_off_air_physics(boma, 0.0);
+            hold_thrown_opponent(boma);
             return;
         }
         // one frame's grace: a status that handles leaving the ground itself (vanilla specials switch
@@ -278,7 +272,7 @@ pub unsafe extern "C" fn slide_off_own_status(fighter: &mut L2CFighterCommon) {
 }
 
 // claude code: status requests around sliding off. a move that just slid off asks for FALL: ground
-// moves keep going (start_slide_off_air), specials restart as their aerial version
+// moves keep going, specials restart as their aerial version
 // (special_restart), anything else falls. while one runs, its own next statuses go through,
 // standing/moving/landing ones become FALL, and anything else (getting hit, a special) just ends it.
 // Err = no say
@@ -346,7 +340,11 @@ pub unsafe fn slide_off_request(boma: &mut BattleObjectModuleAccessor, status_ki
         return Err(());
     }
     if is_hold || (is_slide_off_kind(boma.status()) && !MotionModule::is_end(boma)) {
-        start_slide_off_air(boma);
+        // a move that just slid off starts falling from a standstill
+        VarModule::on_flag(boma.object(), vars::common::instance::SLIDE_OFF_AIR);
+        VarModule::set_float(boma.object(), vars::common::instance::SLIDE_OFF_SPEED_Y, 0.0);
+        slide_off_air_physics(boma, 0.0);
+        hold_thrown_opponent(boma);
         return Ok(None);
     }
     Err(())
@@ -360,20 +358,18 @@ unsafe fn special_restart(boma: &mut BattleObjectModuleAccessor) -> Option<i32> 
         return None;
     }
     let last = VarModule::get_int(boma.object(), vars::common::instance::LAST_SPECIAL_KIND);
-    if !restarts_in_air(boma, last) {
+    // whether a special that slid off may restart as its aerial version. it has to still be in
+    // its opening status: the generic one, or the own status it split into on its first frame (Bowser's
+    // SPECIAL_HI_G). an ending status (Falcon's SPECIAL_S_END, SPECIAL_LW_END) would start the whole move
+    // over, so it falls. one that's finished or cancellable is ending too
+    let split = VarModule::get_int(boma.object(), vars::common::instance::SPECIAL_SPLIT_KIND);
+    let restarts_in_air = special_lock::special_used_flag(last).is_some()
+    && (boma.is_status(last) || (split != 0 && boma.is_status(split)))
+    && !MotionModule::is_end(boma)
+    && !CancelModule::is_enable_cancel(boma);
+    if !restarts_in_air {
         return None;
     }
     Some(last)
 }
 
-// claude code: whether a special that slid off may restart as its aerial version. it has to still be in
-// its opening status: the generic one, or the own status it split into on its first frame (Bowser's
-// SPECIAL_HI_G). an ending status (Falcon's SPECIAL_S_END, SPECIAL_LW_END) would start the whole move
-// over, so it falls. one that's finished or cancellable is ending too
-unsafe fn restarts_in_air(boma: &mut BattleObjectModuleAccessor, special: i32) -> bool {
-    let split = VarModule::get_int(boma.object(), vars::common::instance::SPECIAL_SPLIT_KIND);
-    special_lock::special_used_flag(special).is_some()
-    && (boma.is_status(special) || (split != 0 && boma.is_status(split)))
-    && !MotionModule::is_end(boma)
-    && !CancelModule::is_enable_cancel(boma)
-}

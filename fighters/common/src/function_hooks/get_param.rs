@@ -85,11 +85,6 @@ unsafe fn live_jump_speed(boma: &mut BattleObjectModuleAccessor, param_type: u64
     Some((2.0 * gravity * height).sqrt() + gravity * 0.5)
 }
 
-// byte search: index of needle in haystack
-fn find_subsequence(haystack: &[u8], needle: &[u8]) -> Option<usize> {
-    haystack.windows(needle.len()).position(|window| window == needle)
-}
-
 static INT_SEARCH_CODE: &[u8] = &[
     0x00, 0x1c, 0x40, 0xf9, 0x08, 0x00, 0x40, 0xf9, 0x03, 0x11, 0x40, 0xf9,
 ];
@@ -198,10 +193,12 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
         let text_ptr = getRegionAddress(Region::Text) as *const u8;
         let text_size = (getRegionAddress(Region::Rodata) as usize) - (text_ptr as usize);
         let text = std::slice::from_raw_parts(text_ptr, text_size);
-        if let Some(offset) = find_subsequence(text, INT_SEARCH_CODE) {
+        // byte search: index of needle in haystack
+        if let Some(offset) = text.windows(INT_SEARCH_CODE.len()).position(|window| window == INT_SEARCH_CODE) {
             INT_OFFSET = offset;
         }
-        if let Some(offset) = find_subsequence(text, FLOAT_SEARCH_CODE) {
+        // byte search: index of needle in haystack
+        if let Some(offset) = text.windows(FLOAT_SEARCH_CODE.len()).position(|window| window == FLOAT_SEARCH_CODE) {
             FLOAT_OFFSET = offset;
         }
     }

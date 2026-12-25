@@ -8,40 +8,6 @@ use super::*;
 // a held button is pressed again every this many frames
 const REPEAT_FRAME: i32 = 3;
 
-// true for the buttons that repeat
-fn is_repeat_button(button: i32) -> bool {
-    [
-        *CONTROL_PAD_BUTTON_ATTACK,
-        *CONTROL_PAD_BUTTON_ATTACK_RAW,
-        *CONTROL_PAD_BUTTON_SPECIAL,
-        *CONTROL_PAD_BUTTON_SPECIAL_RAW,
-        *CONTROL_PAD_BUTTON_SPECIAL_RAW2
-    ].contains(&button)
-}
-
-// true for the fighters whose moves store a press and change status by it later (Dancing Blade, Cross Slash, Flip Jump...),
-// which is_repeat_request can't see coming. none of them has a move to mash
-unsafe fn stores_presses(boma: &mut BattleObjectModuleAccessor) -> bool {
-    [
-        *FIGHTER_KIND_MARTH,
-        *FIGHTER_KIND_LUCINA,
-        *FIGHTER_KIND_ROY,
-        *FIGHTER_KIND_CHROM,
-        *FIGHTER_KIND_CLOUD,
-        *FIGHTER_KIND_SHULK,
-        *FIGHTER_KIND_DEMON,
-        *FIGHTER_KIND_KOOPAJR,
-        *FIGHTER_KIND_LITTLEMAC,
-        *FIGHTER_KIND_MIIFIGHTER,
-        *FIGHTER_KIND_PALUTENA,
-        *FIGHTER_KIND_SZEROSUIT,
-        *FIGHTER_KIND_ZELDA,
-        *FIGHTER_KIND_PIKMIN,
-        *FIGHTER_KIND_BUDDY,
-        *FIGHTER_KIND_INKLING
-    ].contains(&boma.kind())
-}
-
 // a fighter's inputs for this frame (main 0x6b92c0, FighterControlModuleImpl's update), before any of its scripts run: counts
 // how long attack or special has been held, and whether that's a repeat
 #[skyline::hook(offset = 0x6b92c0)]
@@ -66,7 +32,14 @@ unsafe fn check_button_trigger_hook(boma: &mut BattleObjectModuleAccessor, butto
     if original!()(boma, button) {
         return true;
     }
-    if !is_repeat_button(button) || !boma.is_fighter() {
+    // true for the buttons that repeat
+    if ![
+        *CONTROL_PAD_BUTTON_ATTACK,
+        *CONTROL_PAD_BUTTON_ATTACK_RAW,
+        *CONTROL_PAD_BUTTON_SPECIAL,
+        *CONTROL_PAD_BUTTON_SPECIAL_RAW,
+        *CONTROL_PAD_BUTTON_SPECIAL_RAW2
+    ].contains(&button) || !boma.is_fighter() {
         return false;
     }
     let object = boma.object();
@@ -74,7 +47,24 @@ unsafe fn check_button_trigger_hook(boma: &mut BattleObjectModuleAccessor, butto
     || VarModule::is_flag(object, vars::common::status::HOLD_REPEAT_OFF)
     || !ControlModule::check_button_on(boma, button)
     || boma.is_status(*FIGHTER_STATUS_KIND_JUMP_SQUAT)
-    || stores_presses(boma) {
+    || [
+        *FIGHTER_KIND_MARTH,
+        *FIGHTER_KIND_LUCINA,
+        *FIGHTER_KIND_ROY,
+        *FIGHTER_KIND_CHROM,
+        *FIGHTER_KIND_CLOUD,
+        *FIGHTER_KIND_SHULK,
+        *FIGHTER_KIND_DEMON,
+        *FIGHTER_KIND_KOOPAJR,
+        *FIGHTER_KIND_LITTLEMAC,
+        *FIGHTER_KIND_MIIFIGHTER,
+        *FIGHTER_KIND_PALUTENA,
+        *FIGHTER_KIND_SZEROSUIT,
+        *FIGHTER_KIND_ZELDA,
+        *FIGHTER_KIND_PIKMIN,
+        *FIGHTER_KIND_BUDDY,
+        *FIGHTER_KIND_INKLING
+    ].contains(&boma.kind()) {
         return false;
     }
     VarModule::on_flag(object, vars::common::instance::HOLD_REPEAT_READ);

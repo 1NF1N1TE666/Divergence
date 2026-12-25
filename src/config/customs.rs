@@ -115,14 +115,6 @@ pub unsafe fn custom_number(boma: *mut BattleObjectModuleAccessor, special: Spec
 #[skyline::from_offset(0x6dd2a0)]
 fn waza_customize(lua_module: u64, status: i32, customize_to: i32);
 
-// switches a special to one of its customs, or back to 1
-pub unsafe fn set_custom(fighter: &mut L2CFighterCommon, special: Special, number: u8) {
-    let boma = fighter.module_accessor;
-    let lua_module = *(boma as *mut u64).add(0x190 / 8);
-    let customize_to = special as i32 * 4 + number as i32 - 1;
-    waza_customize(lua_module, *FIGHTER_STATUS_KIND_SPECIAL_N + special as i32, customize_to);
-}
-
 // what a status script was before a custom swapped it, to put back when the special changes again
 struct Swapped {
     object: u32,
@@ -279,7 +271,11 @@ unsafe extern "C" fn customs_frame(fighter: &mut L2CFighterCommon) {
     for special in Special::ALL {
         let wanted = request.numbers[special as usize];
         if registered.custom(special, wanted).is_some() {
-            set_custom(fighter, special, wanted);
+            // switches a special to one of its customs, or back to 1
+            let boma = fighter.module_accessor;
+            let lua_module = *(boma as *mut u64).add(0x190 / 8);
+            let customize_to = special as i32 * 4 + wanted as i32 - 1;
+            waza_customize(lua_module, *FIGHTER_STATUS_KIND_SPECIAL_N + special as i32, customize_to);
         }
     }
 }

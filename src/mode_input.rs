@@ -121,28 +121,17 @@ pub fn stick_entry(direction: i32, faces_right: bool, last: i32) -> i32 {
     }
 }
 
-// a screen direction as the fighter sees it: left and right swapped when they face left
-fn seen(entry: i32, lr: i32) -> i32 {
-    match entry.abs() {
-        0 => 0,
-        direction if lr > 0 => direction,
-        direction => direction + [2, 0, -2][(direction as usize - 1) % 3]
-    }
-}
-
-// a diagonal between its own two sides can be skipped (2 to 6 without the 3)
-fn can_skip(steps: &[u8], step: usize) -> bool {
-    step > 0 && step + 1 < steps.len()
-    && matches!(steps[step], 1 | 3)
-    && matches!((steps[step - 1], steps[step + 1]), (2, 4) | (4, 2) | (2, 6) | (6, 2))
-}
-
 // reads the first `count` steps backwards from `from` frames ago, for a fighter who faced `lr` at the first
 fn read_steps(steps: &[u8], count: usize, lr: i32, from: usize, at: &dyn Fn(usize) -> i32) -> bool {
     let Some(step) = count.checked_sub(1) else { return true };
     let is_taps = steps.contains(&5);
     let is_last = count == steps.len();
-    let is_step = |age: usize| seen(at(age), lr) == steps[step] as i32;
+    // a screen direction as the fighter sees it: left and right swapped when they face left
+    let is_step = |age: usize| (match at(age).abs() {
+        0 => 0,
+        direction if lr > 0 => direction,
+        direction => direction + [2, 0, -2][(direction as usize - 1) % 3]
+    }) == steps[step] as i32;
     let life = if is_last { MOTION_LIFE } else { STEP_LIFE };
     let found = (from..=from + life).find(|age| is_step(*age)).map_or(false, |age| {
         // the stick went back to the middle for too long on the way
@@ -155,5 +144,7 @@ fn read_steps(steps: &[u8], count: usize, lr: i32, from: usize, at: &dyn Fn(usiz
         }
         read_steps(steps, step, lr, age + 1, at)
     });
-    found || (can_skip(steps, step) && read_steps(steps, step, lr, from, at))
+    found || ((step > 0 && step + 1 < steps.len()
+    && matches!(steps[step], 1 | 3)
+    && matches!((steps[step - 1], steps[step + 1]), (2, 4) | (4, 2) | (2, 6) | (6, 2))) && read_steps(steps, step, lr, from, at))
 }

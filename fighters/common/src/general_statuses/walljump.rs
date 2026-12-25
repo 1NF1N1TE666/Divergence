@@ -19,31 +19,12 @@ const SPECIALS: [(i32, i32, i32); 4] = [
     (vars::common::instance::SPECIAL_LW_AIR_USED, vars::common::instance::SPECIAL_LW_REFRESHED, USE_SPECIAL_LW_CALLBACK),
 ];
 
-// index of a special status in SPECIALS
-unsafe fn special_index(status_kind: i32) -> Option<usize> {
-    [*FIGHTER_STATUS_KIND_SPECIAL_N, *FIGHTER_STATUS_KIND_SPECIAL_S, *FIGHTER_STATUS_KIND_SPECIAL_HI, *FIGHTER_STATUS_KIND_SPECIAL_LW]
-        .iter()
-        .position(|kind| *kind == status_kind)
-}
-
-// index of a special's transition term in SPECIALS
-unsafe fn term_index(term: i32) -> Option<usize> {
-    if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N_COMMAND, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N2_COMMAND].contains(&term) {
-        Some(0)
-    } else if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_S, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_S_COMMAND].contains(&term) {
-        Some(1)
-    } else if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_HI, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_HI_COMMAND].contains(&term) {
-        Some(2)
-    } else if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_LW, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_LW_COMMAND].contains(&term) {
-        Some(3)
-    } else {
-        None
-    }
-}
-
 // a special status was asked for (lua_bind_hook.rs, the status request filter)
 pub unsafe fn note_special_start(boma: &mut BattleObjectModuleAccessor, status_kind: i32) {
-    let Some(index) = special_index(status_kind) else { return };
+    // index of a special status in SPECIALS
+    let Some(index) = ([*FIGHTER_STATUS_KIND_SPECIAL_N, *FIGHTER_STATUS_KIND_SPECIAL_S, *FIGHTER_STATUS_KIND_SPECIAL_HI, *FIGHTER_STATUS_KIND_SPECIAL_LW]
+        .iter()
+        .position(|kind| *kind == status_kind)) else { return };
     let (air_used, refreshed, _) = SPECIALS[index];
     VarModule::off_flag(boma.object(), refreshed);
     if !boma.is_situation(*SITUATION_KIND_GROUND) {
@@ -59,22 +40,23 @@ pub unsafe fn clear_air_specials(object: *mut BattleObject) {
     }
 }
 
-// marks every special used this airtime as given back
-unsafe fn refresh_air_specials(object: *mut BattleObject) {
-    for (air_used, refreshed, _) in SPECIALS {
-        if VarModule::is_flag(object, air_used) {
-            VarModule::on_flag(object, refreshed);
-        }
-        VarModule::off_flag(object, air_used);
-    }
-}
-
 // the transition term side (function_hooks/transition.rs)
 pub unsafe fn is_term_forced(boma: &mut BattleObjectModuleAccessor, term: i32) -> bool {
     if !boma.is_fighter() || !VarModule::is_flag(boma.object(), vars::common::instance::SPECIALS_FORCED) {
         return false;
     }
-    term_index(term).map_or(false, |index| VarModule::is_flag(boma.object(), SPECIALS[index].1))
+    // index of a special's transition term in SPECIALS
+    (if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N_COMMAND, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_N2_COMMAND].contains(&term) {
+        Some(0)
+    } else if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_S, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_S_COMMAND].contains(&term) {
+        Some(1)
+    } else if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_HI, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_HI_COMMAND].contains(&term) {
+        Some(2)
+    } else if [*FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_LW, *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_SPECIAL_LW_COMMAND].contains(&term) {
+        Some(3)
+    } else {
+        None
+    }).map_or(false, |index| VarModule::is_flag(boma.object(), SPECIALS[index].1))
 }
 
 // the callback side: a refreshed special's USE_SPECIAL callback is taken out for the check, then put back
@@ -107,14 +89,6 @@ unsafe fn sub_transition_group_check_air_special(fighter: &mut L2CFighterCommon)
     ret
 }
 
-// gives back every special used this airtime
-unsafe fn restore_specials(fighter: &mut L2CFighterCommon) {
-    refresh_air_specials(fighter.battle_object);
-    for flag in general_statuses::special_lock::special_used_flags() {
-        VarModule::off_flag(fighter.battle_object, flag);
-    }
-}
-
 // claude code: a wall jump off a tether: no limit, weaker (get_param.rs), and it gives nothing back. runs the status' own main and
 // puts the standard wall jump count back after it
 pub unsafe fn tether_wall_jump(fighter: &mut L2CFighterCommon, main: impl FnOnce(&mut L2CFighterCommon) -> L2CValue) -> L2CValue {
@@ -140,7 +114,16 @@ unsafe fn status_wall_jump(fighter: &mut L2CFighterCommon) -> L2CValue {
         let original = original!();
         return tether_wall_jump(fighter, |fighter| original(fighter));
     }
-    restore_specials(fighter);
+    // marks every special used this airtime as given back
+    for (air_used, refreshed, _) in SPECIALS {
+        if VarModule::is_flag(fighter.battle_object, air_used) {
+            VarModule::on_flag(fighter.battle_object, refreshed);
+        }
+        VarModule::off_flag(fighter.battle_object, air_used);
+    }
+    for flag in general_statuses::special_lock::special_used_flags() {
+        VarModule::off_flag(fighter.battle_object, flag);
+    }
     // every air jump back (count 1 = only the ground jump used), so multi-jumpers get all of theirs
     if fighter.get_num_used_jumps() > 1 {
         fighter.set_int(1, *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);

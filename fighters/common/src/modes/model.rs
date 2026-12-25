@@ -75,19 +75,17 @@ unsafe fn game_file(path: &str) -> Option<Vec<u8>> {
 const FIGHTER_NAMES: usize = 0x4f81e20;
 const FIGHTER_NAME_COUNT: i32 = 118;
 
-// a fighter's name in the game's files
-unsafe fn fighter_name(kind: i32) -> Option<&'static str> {
-    if !(0..FIGHTER_NAME_COUNT).contains(&kind) {
-        return None;
-    }
-    let names = skyline::hooks::getRegionAddress(skyline::hooks::Region::Text) as usize + FIGHTER_NAMES;
-    std::ffi::CStr::from_ptr(*(names as *const *const u8).add(kind as usize) as _).to_str().ok()
-}
-
 // the model and skeleton this fighter's costume uses: a mod's, or else the game's own. added skins often leave the
 // skeleton out
 unsafe fn open_model(boma: &mut BattleObjectModuleAccessor) -> Option<(SsbhFile, Vec<u8>)> {
-    let name = fighter_name(boma.kind());
+    // a fighter's name in the game's files
+    let kind = boma.kind();
+    let name = if !(0..FIGHTER_NAME_COUNT).contains(&kind) {
+        None
+    } else {
+        let names = skyline::hooks::getRegionAddress(skyline::hooks::Region::Text) as usize + FIGHTER_NAMES;
+        std::ffi::CStr::from_ptr(*(names as *const *const u8).add(kind as usize) as _).to_str().ok()
+    };
     let color = boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_COLOR);
     let from_game = |file: &str| game_file(&format!("fighter/{}/model/body/c{:02}/{}", name?, color, file));
     if let Some(model) = modded_model(boma) {
@@ -422,12 +420,6 @@ const NOT_WEAPON_WORDS: [&str; 5] = ["back", "strap", "holder", "sheath", "case"
 const HELD_WEAPON_WORDS: [&str; 3] = ["bow", "lance", "weapon"];
 const NOT_WEAPON_MESH_WORDS: [&str; 5] = ["strap", "holder", "sheath", "case", "shield"];
 
-// true for a mesh named like a weapon
-fn is_weapon_mesh(name: &str, is_held: bool) -> bool {
-    (WEAPON_WORDS.iter().any(|word| name.contains(word)) || (is_held && HELD_WEAPON_WORDS.iter().any(|word| name.contains(word))))
-        && !NOT_WEAPON_MESH_WORDS.iter().any(|word| name.contains(word))
-}
-
 // true for a bone named like a weapon
 fn is_weapon_name(name: &str) -> bool {
     WEAPON_WORDS.iter().any(|word| name.contains(word)) && !NOT_WEAPON_WORDS.iter().any(|word| name.contains(word))
@@ -459,11 +451,14 @@ fn read_blades(file: &mut SsbhFile, meshes: &[Mesh], skeleton: &Skeleton, weapon
             let Some(bone) = skeleton.shared_bone(&bones) else { continue };
             is_in_hand = true;
             let end = held_end(&weapon_points(file, &shown, skeleton, tree, &bone)?);
-            let rank = if is_weapon_name(root) || is_weapon_name(&bone) || is_weapon_mesh(name, true) { RANK_HELD } else { RANK_OTHER };
+            // true for a mesh named like a weapon
+            let rank = if is_weapon_name(root) || is_weapon_name(&bone) || ((WEAPON_WORDS.iter().any(|word| name.contains(word)) || HELD_WEAPON_WORDS.iter().any(|word| name.contains(word)))
+                && !NOT_WEAPON_MESH_WORDS.iter().any(|word| name.contains(word))) { RANK_HELD } else { RANK_OTHER };
             blades.push(Blade { mesh, rank, root: hash40(root), bone: hash40(&bone), start: [0.0; 3], end });
         }
         // one the model carries somewhere else, on its back or its arm
-        if is_in_hand || !is_weapon_mesh(name, false) {
+        if is_in_hand || !(WEAPON_WORDS.iter().any(|word| name.contains(word))
+            && !NOT_WEAPON_MESH_WORDS.iter().any(|word| name.contains(word))) {
             continue;
         }
         let mut bones = Vec::new();
@@ -558,7 +553,36 @@ pub unsafe fn body_model(boma: &mut BattleObjectModuleAccessor) -> &'static Body
     let place = match BODY_MODELS.iter().position(|(seen, _)| *seen == key) {
         Some(place) => place,
         None => {
-            let model = find_body(boma, is_custom);
+            // reads a fighter's model, then adds the few things the game's own models don't say about their fighters
+            let kind = boma.kind();
+            let read = open_model(boma).and_then(|(mut file, skeleton)| read_body(&mut file, skeleton));
+            if read.is_none() {
+                crate::log(&format!("[Divergence] aura: couldn't read the model of fighter kind {:#x}, costume {}", kind, boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_COLOR)));
+            }
+            let mut model = read.unwrap_or(BodyModel { bones: BODY_HANDS | BODY_FEET | BODY_WAIST | BODY_HIP, ..Default::default() });
+            let model = if is_custom {
+                model
+            } else {
+                if kind == *FIGHTER_KIND_PICKEL {
+                    // his blocky model names no hand or foot, but his skeleton has them
+                    model.bones |= BODY_HANDS | BODY_FEET;
+                } else if kind == *FIGHTER_KIND_EFLAME || kind == *FIGHTER_KIND_ELIGHT {
+                    // their sword is an article, always in hand
+                    model.blades = vec![hand_blade("sword1", [if kind == *FIGHTER_KIND_EFLAME { 11.4 } else { 10.8 }, 0.0, 0.0])];
+                } else if kind == *FIGHTER_KIND_MIISWORDSMAN && model.weapons.is_empty() {
+                    // a Mii's model may not be in the usual place
+                    model.weapons.push(hash40("haver"));
+                    model.weapon_tree.push(hash40("haver"));
+                    model.blades = vec![hand_blade("haver", [0.0, 9.8, 0.0])];
+                } else if [
+                    *FIGHTER_KIND_NESS, *FIGHTER_KIND_LUCAS, *FIGHTER_KIND_PEACH, *FIGHTER_KIND_DAISY, *FIGHTER_KIND_DIDDY, *FIGHTER_KIND_MURABITO,
+                    *FIGHTER_KIND_SHIZUE, *FIGHTER_KIND_GAMEWATCH, *FIGHTER_KIND_SZEROSUIT, *FIGHTER_KIND_BAYONETTA
+                ].contains(&kind) {
+                    // theirs only show in some moves, so effects go on the hands
+                    model.blades.clear();
+                }
+                model
+            };
             BODY_MODELS.push((key, Box::leak(Box::new(model))));
             BODY_MODELS.len() - 1
         }
@@ -570,38 +594,6 @@ pub unsafe fn body_model(boma: &mut BattleObjectModuleAccessor) -> &'static Body
 // a weapon always in the hand, its grip on this bone
 fn hand_blade(bone: &str, end: [f32; 3]) -> Blade {
     Blade { mesh: 0, rank: RANK_HELD, root: hash40(bone), bone: hash40(bone), start: [0.0; 3], end }
-}
-
-// reads a fighter's model, then adds the few things the game's own models don't say about their fighters
-unsafe fn find_body(boma: &mut BattleObjectModuleAccessor, is_custom: bool) -> BodyModel {
-    let kind = boma.kind();
-    let read = open_model(boma).and_then(|(mut file, skeleton)| read_body(&mut file, skeleton));
-    if read.is_none() {
-        crate::log(&format!("[Divergence] aura: couldn't read the model of fighter kind {:#x}, costume {}", kind, boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_COLOR)));
-    }
-    let mut model = read.unwrap_or(BodyModel { bones: BODY_HANDS | BODY_FEET | BODY_WAIST | BODY_HIP, ..Default::default() });
-    if is_custom {
-        return model;
-    }
-    if kind == *FIGHTER_KIND_PICKEL {
-        // his blocky model names no hand or foot, but his skeleton has them
-        model.bones |= BODY_HANDS | BODY_FEET;
-    } else if kind == *FIGHTER_KIND_EFLAME || kind == *FIGHTER_KIND_ELIGHT {
-        // their sword is an article, always in hand
-        model.blades = vec![hand_blade("sword1", [if kind == *FIGHTER_KIND_EFLAME { 11.4 } else { 10.8 }, 0.0, 0.0])];
-    } else if kind == *FIGHTER_KIND_MIISWORDSMAN && model.weapons.is_empty() {
-        // a Mii's model may not be in the usual place
-        model.weapons.push(hash40("haver"));
-        model.weapon_tree.push(hash40("haver"));
-        model.blades = vec![hand_blade("haver", [0.0, 9.8, 0.0])];
-    } else if [
-        *FIGHTER_KIND_NESS, *FIGHTER_KIND_LUCAS, *FIGHTER_KIND_PEACH, *FIGHTER_KIND_DAISY, *FIGHTER_KIND_DIDDY, *FIGHTER_KIND_MURABITO,
-        *FIGHTER_KIND_SHIZUE, *FIGHTER_KIND_GAMEWATCH, *FIGHTER_KIND_SZEROSUIT, *FIGHTER_KIND_BAYONETTA
-    ].contains(&kind) {
-        // theirs only show in some moves, so effects go on the hands
-        model.blades.clear();
-    }
-    model
 }
 
 // claude code: whether the model shows this mesh now. animations and scripts both set it, in the model itself, and lua_bind only

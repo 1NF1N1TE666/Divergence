@@ -62,14 +62,6 @@ unsafe fn set_motion(fighter: &mut L2CFighterCommon, inherit: bool, vx: f32, vy:
     }
 }
 
-// flight over: hitboxes and flight effects off
-unsafe fn flight_off(fighter: &mut L2CFighterCommon) {
-    AttackModule::clear_all(fighter.module_accessor);
-    for effect in ["palutena_gliderjump_red", "sys_damage_fire_fly", "sys_flyroll_smoke", "sys_attack_speedline"] {
-        macros::EFFECT_OFF_KIND(fighter, Hash40::new(effect), false, false);
-    }
-}
-
 // status main: first phase, then the loop
 unsafe extern "C" fn missile_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     set_phase(fighter, PHASE_START);
@@ -134,7 +126,11 @@ unsafe extern "C" fn missile_main_loop(fighter: &mut L2CFighterCommon) -> L2CVal
             }
             let wall = GroundModule::is_touch(boma, (if lr > 0.0 {*GROUND_TOUCH_FLAG_RIGHT} else {*GROUND_TOUCH_FLAG_LEFT}) as u32);
             if t >= FLIGHT || wall {
-                flight_off(fighter);
+                // flight over: hitboxes and flight effects off
+                AttackModule::clear_all(fighter.module_accessor);
+                for effect in ["palutena_gliderjump_red", "sys_damage_fire_fly", "sys_flyroll_smoke", "sys_attack_speedline"] {
+                    macros::EFFECT_OFF_KIND(fighter, Hash40::new(effect), false, false);
+                }
                 macros::EFFECT(fighter, Hash40::new("sys_bound_smoke"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
                 let (vx, vy) = speed(fighter);
                 set_phase(fighter, PHASE_END);
@@ -155,7 +151,11 @@ unsafe extern "C" fn missile_main_loop(fighter: &mut L2CFighterCommon) -> L2CVal
 
 // status end: flight effects and hitboxes off
 unsafe extern "C" fn missile_end(fighter: &mut L2CFighterCommon) -> L2CValue {
-    flight_off(fighter);
+    // flight over: hitboxes and flight effects off
+    AttackModule::clear_all(fighter.module_accessor);
+    for effect in ["palutena_gliderjump_red", "sys_damage_fire_fly", "sys_flyroll_smoke", "sys_attack_speedline"] {
+        macros::EFFECT_OFF_KIND(fighter, Hash40::new(effect), false, false);
+    }
     macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_backlight"), false, false);
     0.into()
 }

@@ -62,21 +62,17 @@ unsafe fn frames_left(object: *mut BattleObject) -> (i32, i32, i32) {
     )
 }
 
-// pose motion and speeds for the situation. inherit: keep the frame and speeds (walked off or landed mid-pose)
-unsafe fn pose(fighter: &mut L2CFighterCommon, inherit: bool) {
-    start_pose(fighter, "special_lw2", "special_air_lw2", inherit);
-    let (vx, vy) = speed(fighter);
-    let (vx, vy) = if inherit {(vx, vy)} else {(vx * START_MUL_X, vy * START_MUL_Y)};
-    own_physics(fighter, vx, vy);
-}
-
 // status main: pose for the situation, then the loop
 unsafe extern "C" fn light_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     if frames_left(fighter.battle_object) != (0, 0, 0) {
         wait_or_fall(fighter);
         return 0.into();
     }
-    pose(fighter, false);
+    // pose motion and speeds for the situation. inherit: keep the frame and speeds (walked off or landed mid-pose)
+    start_pose(fighter, "special_lw2", "special_air_lw2", false);
+    let (vx, vy) = speed(fighter);
+    let (vx, vy) = (vx * START_MUL_X, vy * START_MUL_Y);
+    own_physics(fighter, vx, vy);
     fighter.sub_shift_status_main(L2CValue::Ptr(light_main_loop as *const () as _))
 }
 
@@ -84,7 +80,10 @@ unsafe extern "C" fn light_main(fighter: &mut L2CFighterCommon) -> L2CValue {
 unsafe extern "C" fn light_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
     if is_situation_changed(boma) {
-        pose(fighter, true);
+        // pose motion and speeds for the situation. inherit: keep the frame and speeds (walked off or landed mid-pose)
+        start_pose(fighter, "special_lw2", "special_air_lw2", true);
+        let (vx, vy) = speed(fighter);
+        own_physics(fighter, vx, vy);
     }
     if !VarModule::is_flag(fighter.battle_object, vars::palutena::status::LIGHTWEIGHT_STARTED) && MotionModule::frame(boma) >= START_FRAME {
         VarModule::on_flag(fighter.battle_object, vars::palutena::status::LIGHTWEIGHT_STARTED);
@@ -109,15 +108,6 @@ const STAR_MOVING: i32 = 4;
 const STAR_STILL: i32 = 16;
 const STAR_SPEED: f32 = 0.3;
 
-// claude code: one star near her body, two gold to one blue, put in the world so she leaves it behind
-unsafe fn star(boma: *mut BattleObjectModuleAccessor, count: i32) {
-    let (effect, scale) = if count % 3 == 0 {("palutena_escape_twinkle", 0.8)} else {("palutena_star_gold", 0.9)};
-    let pos = *PostureModule::pos(boma);
-    let x = app::sv_math::rand(hash40("fighter"), 13) as f32 - 6.0;
-    let y = app::sv_math::rand(hash40("fighter"), 17) as f32 + 2.0;
-    EffectModule::req(boma, Hash40::new(effect), &Vector3f{x: pos.x + x, y: pos.y + y, z: pos.z}, &Vector3f{x: 0.0, y: 0.0, z: 0.0}, scale, 0, -1, false, 0);
-}
-
 // every frame: counts down the buff, slowdown and cooldown
 pub unsafe extern "C" fn timers(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
@@ -134,7 +124,12 @@ pub unsafe extern "C" fn timers(fighter: &mut L2CFighterCommon) {
         let (vx, vy) = speed(fighter);
         let every = if vx.abs() + vy.abs() > STAR_SPEED {STAR_MOVING} else {STAR_STILL};
         if buff % every == 0 {
-            star(boma, buff / every);
+            // one star near her body, two gold to one blue, put in the world so she leaves it behind
+            let (effect, scale) = if (buff / every) % 3 == 0 {("palutena_escape_twinkle", 0.8)} else {("palutena_star_gold", 0.9)};
+            let pos = *PostureModule::pos(boma);
+            let x = app::sv_math::rand(hash40("fighter"), 13) as f32 - 6.0;
+            let y = app::sv_math::rand(hash40("fighter"), 17) as f32 + 2.0;
+            EffectModule::req(boma, Hash40::new(effect), &Vector3f{x: pos.x + x, y: pos.y + y, z: pos.z}, &Vector3f{x: 0.0, y: 0.0, z: 0.0}, scale, 0, -1, false, 0);
         }
         VarModule::dec_int(fighter.battle_object, vars::palutena::instance::LIGHTWEIGHT_BUFF);
         DamageModule::set_damage_mul(boma, if buff > 1 {DAMAGE_MUL} else {1.0});

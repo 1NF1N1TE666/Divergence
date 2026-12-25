@@ -40,13 +40,6 @@ unsafe fn hit_statuses() -> [i32; 10] {
     ]
 }
 
-// claude code: free = the fighter's own statuses (moving, attacking, shielding, specials...). every
-// status done TO a fighter (grabs, hits, lying, burying, sleep...) sits from CAPTURE_PULLED up to the
-// specials
-unsafe fn is_free_status(status: i32) -> bool {
-    status < *FIGHTER_STATUS_KIND_CAPTURE_PULLED || status >= *FIGHTER_STATUS_KIND_SPECIAL_N
-}
-
 // claude code: getup inputs are always off (transition.rs)
 pub unsafe fn is_getup_locked(boma: &mut BattleObjectModuleAccessor, flag: i32) -> bool {
     boma.is_fighter()
@@ -111,8 +104,10 @@ pub unsafe fn forced_down(fighter: &mut L2CFighterCommon) {
     let status = fighter.status();
     let object = fighter.battle_object;
     if (hit_statuses().contains(&status) && status != *FIGHTER_STATUS_KIND_DAMAGE_FALL)
-    || is_free_status(status) {
+    || (status < *FIGHTER_STATUS_KIND_CAPTURE_PULLED || status >= *FIGHTER_STATUS_KIND_SPECIAL_N) {
         VarModule::off_flag(object, vars::common::instance::THROW_PENDING);
+        // a guessed throw that never hit (grab.rs)
+        VarModule::off_flag(object, vars::common::instance::GRAB_GUESSED);
     }
     if !down_statuses().contains(&status) {
         VarModule::off_flag(object, vars::common::instance::DOWN_STARTED);
@@ -128,6 +123,8 @@ pub unsafe fn forced_down(fighter: &mut L2CFighterCommon) {
         };
         VarModule::off_flag(object, vars::common::instance::THROW_PENDING);
         VarModule::set_int(object, vars::common::instance::DOWN_FRAME, lie);
+        // a slam skips the hit statuses that start the grab immunity (damage.rs)
+        grab::start_grab_immunity(fighter.boma(), lie);
     }
     if VarModule::get_int(object, vars::common::instance::DOWN_FRAME) > 0 {
         VarModule::dec_int(object, vars::common::instance::DOWN_FRAME);

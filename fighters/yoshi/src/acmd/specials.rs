@@ -1,14 +1,6 @@
 use super::*;
 use config::Special;
 
-unsafe fn cap_speed_x(agent: &mut L2CAgentBase, cap: f32) {
-    let boma = agent.boma();
-    let vx = KineticModule::get_sum_speed_x(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN).abs();
-    if vx > cap {
-        ADD_SPEED_NO_LIMIT(agent, cap - vx, 0.0);
-    }
-}
-
 unsafe fn to_air(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if StatusModule::situation_kind(boma) == *SITUATION_KIND_GROUND {
@@ -242,13 +234,6 @@ unsafe fn heavy_roll_boxes(agent: &mut L2CAgentBase, bkb: i32) {
     }
 }
 
-unsafe fn light_roll_box(agent: &mut L2CAgentBase, bkb: i32) {
-    if is_excute(agent) {
-        ATTACK(agent, 0, 0, Hash40::new("top"), 10.0, 80, 50, 0, bkb, 4.0, 0.0, 5.6, 0.0, None, None, None, 2.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 32, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_BODY);
-        JostleModule::set_status(agent.boma(), false);
-    }
-}
-
 unsafe extern "C" fn game_specialsloop_c2(agent: &mut L2CAgentBase) {
     heavy_roll_boxes(agent, 84);
 }
@@ -258,11 +243,17 @@ unsafe extern "C" fn game_specialairsloop_c2(agent: &mut L2CAgentBase) {
 }
 
 unsafe extern "C" fn game_specialsloop_c3(agent: &mut L2CAgentBase) {
-    light_roll_box(agent, 91);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 10.0, 80, 50, 0, 91, 4.0, 0.0, 5.6, 0.0, None, None, None, 2.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 32, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_BODY);
+        JostleModule::set_status(agent.boma(), false);
+    }
 }
 
 unsafe extern "C" fn game_specialairsloop_c3(agent: &mut L2CAgentBase) {
-    light_roll_box(agent, 65);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 10.0, 80, 50, 0, 65, 4.0, 0.0, 5.6, 0.0, None, None, None, 2.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 32, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_BODY);
+        JostleModule::set_status(agent.boma(), false);
+    }
 }
 
 unsafe extern "C" fn sound_specialsloop_c2(agent: &mut L2CAgentBase) {
@@ -322,7 +313,13 @@ unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 1.0);
     FT_MOTION_RATE(agent, 1.133);
     if is_excute(agent) {
-        cap_speed_x(agent, 0.7);
+        {
+            let boma = agent.boma();
+            let vx = KineticModule::get_sum_speed_x(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN).abs();
+            if vx > 0.7 {
+                ADD_SPEED_NO_LIMIT(agent, 0.7 - vx, 0.0);
+            }
+        }
         if StatusModule::situation_kind(boma) == *SITUATION_KIND_AIR {
             ADD_SPEED_NO_LIMIT(agent, 0.4, 0.0);
         }

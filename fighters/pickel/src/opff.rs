@@ -20,24 +20,6 @@ pub unsafe fn perma_tool(boma: *mut BattleObjectModuleAccessor) -> Option<(&'sta
     ].iter().copied().find(|(edit, _)| config::has_edit(boma, edit))
 }
 
-unsafe fn perma_tools(fighter: &mut L2CFighterCommon) {
-    let boma = fighter.boma();
-    let Some((edit, material)) = perma_tool(boma) else { return };
-    boma.set_int(2, *FIGHTER_PICKEL_INSTANCE_WORK_ID_INT_TABLE_RECREATE_FRAME);
-    if ArticleModule::is_exist(boma, *FIGHTER_PICKEL_GENERATE_ARTICLE_TABLE) {
-        ArticleModule::remove_exist(boma, *FIGHTER_PICKEL_GENERATE_ARTICLE_TABLE, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL));
-    }
-    if !config::has_live_edit(boma, edit) {
-        return;
-    }
-    let material = FighterPickelMaterialKind(material);
-    for tool in 0..*FIGHTER_PICKEL_CRAFT_WEAPON_KIND_NUM {
-        let tool = FighterPickelCraftWeaponKind(tool);
-        let durability = if edit == "perma_none" { 0.0 } else { get_init_weapon_durability_param(tool, material) };
-        FighterSpecializer_Pickel::set_craft_weapon_param(fighter.battle_object as *mut Fighter, tool, material, durability);
-    }
-}
-
 unsafe fn perma_materials(boma: &mut BattleObjectModuleAccessor) {
     if !config::has_live_edit(boma, "perma_materials") {
         return;
@@ -59,7 +41,24 @@ unsafe fn perma_materials(boma: &mut BattleObjectModuleAccessor) {
     }
 }
 
-unsafe fn no_materials(boma: &mut BattleObjectModuleAccessor) {
+unsafe extern "C" fn pickel_frame(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.boma();
+    if let Some((edit, material)) = perma_tool(boma) {
+        boma.set_int(2, *FIGHTER_PICKEL_INSTANCE_WORK_ID_INT_TABLE_RECREATE_FRAME);
+        if ArticleModule::is_exist(boma, *FIGHTER_PICKEL_GENERATE_ARTICLE_TABLE) {
+            ArticleModule::remove_exist(boma, *FIGHTER_PICKEL_GENERATE_ARTICLE_TABLE, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL));
+        }
+        if config::has_live_edit(boma, edit) {
+            let material = FighterPickelMaterialKind(material);
+            for tool in 0..*FIGHTER_PICKEL_CRAFT_WEAPON_KIND_NUM {
+                let tool = FighterPickelCraftWeaponKind(tool);
+                let durability = if edit == "perma_none" { 0.0 } else { get_init_weapon_durability_param(tool, material) };
+                FighterSpecializer_Pickel::set_craft_weapon_param(fighter.battle_object as *mut Fighter, tool, material, durability);
+            }
+        }
+    }
+    perma_materials(fighter.boma());
+    let boma = fighter.boma();
     if !hooks::has_no_materials(boma) || !config::is_in_play(boma) {
         return;
     }
@@ -68,12 +67,6 @@ unsafe fn no_materials(boma: &mut BattleObjectModuleAccessor) {
             set_material_num(boma, material, 0);
         }
     }
-}
-
-unsafe extern "C" fn pickel_frame(fighter: &mut L2CFighterCommon) {
-    perma_tools(fighter);
-    perma_materials(fighter.boma());
-    no_materials(fighter.boma());
 }
 
 pub fn install(agent: &mut Agent) {

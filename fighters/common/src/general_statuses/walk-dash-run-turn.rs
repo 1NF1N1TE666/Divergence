@@ -477,7 +477,7 @@ unsafe extern "C" fn status_dash_main_common(fighter: &mut L2CFighterCommon, arg
     if fighter.global_table[CURRENT_FRAME].get_i32() == 1
     && VarModule::is_flag(fighter.battle_object, vars::common::instance::IS_BACKDASH)
     && fighter.boma().is_prev_status(*FIGHTER_STATUS_KIND_TURN)
-    && is_dash_or_run(StatusModule::prev_status_kind(fighter.module_accessor, 1))
+    && [*FIGHTER_STATUS_KIND_DASH, *FIGHTER_STATUS_KIND_RUN, *FIGHTER_STATUS_KIND_RUN_BRAKE].contains(&StatusModule::prev_status_kind(fighter.module_accessor, 1))
     && stick_x.abs() < dash_stick_x {
         VarModule::on_flag(fighter.battle_object, vars::common::instance::IS_LATE_PIVOT);
         PostureModule::reverse_lr(fighter.module_accessor);
@@ -641,11 +641,6 @@ unsafe fn status_pre_turndash(fighter: &mut L2CFighterCommon) -> L2CValue {
 // ============================================================
 // RUN
 // ============================================================
-
-// claude code: the statuses a backdash and perfect pivot come out of
-unsafe fn is_dash_or_run(status: i32) -> bool {
-    [*FIGHTER_STATUS_KIND_DASH, *FIGHTER_STATUS_KIND_RUN, *FIGHTER_STATUS_KIND_RUN_BRAKE].contains(&status)
-}
 
 // claude code: RUN turns around like DASH: stick back is a smash turn with the perfect pivot armed, never the
 // TURN_RUN skid. RUN_BRAKE has it too, since a stick on its way back passes neutral and starts the brake first.
@@ -851,7 +846,8 @@ unsafe extern "C" fn status_turn_main(fighter: &mut L2CFighterCommon) -> L2CValu
         let dash_stick_x: f32 = fighter.get_param_float("common", "dash_stick_x");
         let stick_x = fighter.global_table[STICK_X].get_f32();
         let turn_work_lr: f32 = fighter.get_float(*FIGHTER_STATUS_TURN_WORK_FLOAT_LR);
-        let is_from_dash = is_dash_or_run(StatusModule::prev_status_kind(fighter.module_accessor, 0));
+        // the statuses a backdash and perfect pivot come out of
+        let is_from_dash = [*FIGHTER_STATUS_KIND_DASH, *FIGHTER_STATUS_KIND_RUN, *FIGHTER_STATUS_KIND_RUN_BRAKE].contains(&StatusModule::prev_status_kind(fighter.module_accessor, 0));
         let is_smash_turn = VarModule::is_flag(fighter.battle_object, vars::common::instance::IS_SMASH_TURN);
         let is_fresh_flick = fighter.global_table[FLICK_X].get_i32() <= fighter.get_param_int("common", "dash_flick_x");
         // the stick still held the way it was flicked: a backdash

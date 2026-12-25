@@ -2,37 +2,45 @@ use super::*;
 use globals::*;
 use config::Special;
 
-unsafe fn heavy_roll_armor(boma: *mut BattleObjectModuleAccessor) {
-    if config::custom_number(boma, Special::Side) != 2 {
-        return;
+unsafe extern "C" fn yoshi_frame(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.module_accessor;
+    if config::custom_number(boma, Special::Side) == 2 {
+        let status = StatusModule::status_kind(boma);
+        if status == *FIGHTER_YOSHI_STATUS_KIND_SPECIAL_S_LOOP {
+            DamageModule::set_no_reaction_mode_status(boma, DamageNoReactionMode { _address: *DAMAGE_NO_REACTION_MODE_ALWAYS as u8 }, -1.0, -1.0, -1);
+        } else if StatusModule::prev_status_kind(boma, 0) == *FIGHTER_YOSHI_STATUS_KIND_SPECIAL_S_LOOP && (*boma).status_frame() == 0 {
+            DamageModule::reset_no_reaction_mode_status(boma);
+        }
     }
-    let status = StatusModule::status_kind(boma);
-    if status == *FIGHTER_YOSHI_STATUS_KIND_SPECIAL_S_LOOP {
-        DamageModule::set_no_reaction_mode_status(boma, DamageNoReactionMode { _address: *DAMAGE_NO_REACTION_MODE_ALWAYS as u8 }, -1.0, -1.0, -1);
-    } else if StatusModule::prev_status_kind(boma, 0) == *FIGHTER_YOSHI_STATUS_KIND_SPECIAL_S_LOOP && (*boma).status_frame() == 0 {
-        DamageModule::reset_no_reaction_mode_status(boma);
-    }
-}
-
-unsafe fn roll_looks(boma: *mut BattleObjectModuleAccessor) {
     let custom = config::custom_number(boma, Special::Side);
-    if custom == 1
-    || StatusModule::status_kind(boma) != *FIGHTER_YOSHI_STATUS_KIND_SPECIAL_S_LOOP {
-        return;
+    if custom != 1 && StatusModule::status_kind(boma) == *FIGHTER_YOSHI_STATUS_KIND_SPECIAL_S_LOOP {
+        let frame = (*boma).status_frame();
+        if frame % 8 == 0 {
+            let eff = if custom == 2 {"yoshi_roll_heavy"} else {"yoshi_roll_light"};
+            EffectModule::req_follow(boma, Hash40::new(eff), Hash40::new("egg"), &Vector3f::zero(), &Vector3f::zero(), 1.0, false, 0, 0, 0, 0, 0, false, false);
+        }
+        if custom == 3 && frame % 5 == 0 {
+            let mut pos = Vector3f::zero();
+            ModelModule::joint_global_position(boma, Hash40::new("egg"), &mut pos, false);
+            EffectModule::req(boma, Hash40::new("yoshi_roll_ring"), &pos, &Vector3f::zero(), 1.0, 0, -1, false, 0);
+        }
     }
-    let frame = (*boma).status_frame();
-    if frame % 8 == 0 {
-        let eff = if custom == 2 {"yoshi_roll_heavy"} else {"yoshi_roll_light"};
-        EffectModule::req_follow(boma, Hash40::new(eff), Hash40::new("egg"), &Vector3f::zero(), &Vector3f::zero(), 1.0, false, 0, 0, 0, 0, 0, false, false);
+    {
+        let boma = fighter.module_accessor;
+        if config::custom_number(boma, Special::Side) == 3 && StatusModule::status_kind(boma) == *FIGHTER_YOSHI_STATUS_KIND_SPECIAL_S_LOOP && (*boma).status_frame() == 0 {
+            let lr = PostureModule::lr(boma);
+            let vx = KineticModule::get_sum_speed_x(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN).abs();
+            let (energy, cap) = if StatusModule::situation_kind(boma) == *SITUATION_KIND_GROUND {
+                (*FIGHTER_KINETIC_ENERGY_ID_STOP, 1.47)
+            } else {
+                (*FIGHTER_KINETIC_ENERGY_ID_CONTROL, 3.3)
+            };
+            let x = (vx + 3.0).min(cap) * lr;
+            fighter.clear_lua_stack();
+            lua_args!(fighter, energy, x, 0.0);
+            app::sv_kinetic_energy::set_speed(fighter.lua_state_agent);
+        }
     }
-    if custom == 3 && frame % 5 == 0 {
-        let mut pos = Vector3f::zero();
-        ModelModule::joint_global_position(boma, Hash40::new("egg"), &mut pos, false);
-        EffectModule::req(boma, Hash40::new("yoshi_roll_ring"), &pos, &Vector3f::zero(), 1.0, 0, -1, false, 0);
-    }
-}
-
-unsafe fn light_roll_landing(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
     if config::custom_number(boma, Special::Side) != 3
     || StatusModule::status_kind(boma) != *FIGHTER_YOSHI_STATUS_KIND_SPECIAL_S_LOOP
@@ -41,34 +49,6 @@ unsafe fn light_roll_landing(fighter: &mut L2CFighterCommon) {
         return;
     }
     fighter.change_status(FIGHTER_YOSHI_STATUS_KIND_SPECIAL_S_END.into(), false.into());
-}
-
-unsafe fn light_roll_launch(fighter: &mut L2CFighterCommon) {
-    let boma = fighter.module_accessor;
-    if config::custom_number(boma, Special::Side) != 3
-    || StatusModule::status_kind(boma) != *FIGHTER_YOSHI_STATUS_KIND_SPECIAL_S_LOOP
-    || (*boma).status_frame() != 0 {
-        return;
-    }
-    let lr = PostureModule::lr(boma);
-    let vx = KineticModule::get_sum_speed_x(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN).abs();
-    let (energy, cap) = if StatusModule::situation_kind(boma) == *SITUATION_KIND_GROUND {
-        (*FIGHTER_KINETIC_ENERGY_ID_STOP, 1.47)
-    } else {
-        (*FIGHTER_KINETIC_ENERGY_ID_CONTROL, 3.3)
-    };
-    let x = (vx + 3.0).min(cap) * lr;
-    fighter.clear_lua_stack();
-    lua_args!(fighter, energy, x, 0.0);
-    app::sv_kinetic_energy::set_speed(fighter.lua_state_agent);
-}
-
-unsafe extern "C" fn yoshi_frame(fighter: &mut L2CFighterCommon) {
-    let boma = fighter.module_accessor;
-    heavy_roll_armor(boma);
-    roll_looks(boma);
-    light_roll_launch(fighter);
-    light_roll_landing(fighter);
 }
 
 pub fn install(agent: &mut Agent) {

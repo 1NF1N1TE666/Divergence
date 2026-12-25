@@ -1,10 +1,6 @@
 use super::*;
 use config::Special;
 
-unsafe fn fly_box(agent: &mut L2CAgentBase, damage: f32, angle: u64, kbg: i32, fkb: i32, bkb: i32, size: f32, sdi: f32, rehit: i32) {
-    ATTACK(agent, 0, 0, Hash40::new("top"), damage, angle, kbg, fkb, bkb, size, 0.0, 0.0, 0.0, None, None, None, 0.8, sdi, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, fkb > 0, -3.5, 0.0, rehit, true, false, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_OBJECT);
-}
-
 unsafe fn burst_box(agent: &mut L2CAgentBase, damage: f32, angle: u64, kbg: i32, bkb: i32, size: f32, y: f32, hitlag: f32, wind: f32) {
     let boma = agent.boma();
     VisibilityModule::set_whole(boma, false);
@@ -17,7 +13,7 @@ unsafe extern "C" fn game_fly_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 6.0);
     if is_excute(agent) {
-        fly_box(agent, 5.0, 65, 53, 0, 130, 3.3, 1.0, 0);
+        ATTACK(agent, 0, 0, Hash40::new("top"), 5.0, 65, 53, 0, 130, 3.3, 0.0, 0.0, 0.0, None, None, None, 0.8, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, 0 > 0, -3.5, 0.0, 0, true, false, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_OBJECT);
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
@@ -38,7 +34,7 @@ unsafe extern "C" fn game_fly_c3(agent: &mut L2CAgentBase) {
     set_scale(agent, 1.3);
     frame(lua_state, 6.0);
     if is_excute(agent) {
-        fly_box(agent, 1.5, 32, 100, 55, 0, 3.0, 1.2, 15);
+        ATTACK(agent, 0, 0, Hash40::new("top"), 1.5, 32, 100, 55, 0, 3.0, 0.0, 0.0, 0.0, None, None, None, 0.8, 1.2, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, 55 > 0, -3.5, 0.0, 15, true, false, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_OBJECT);
     }
 }
 

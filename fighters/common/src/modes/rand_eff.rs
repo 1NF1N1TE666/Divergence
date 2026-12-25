@@ -1,13 +1,5 @@
 use super::*;
 
-// claude code: rand_eff mode. every hitbox a fighter owns (their own, their articles', items they hold or threw) and every throw
-// gets a collision attribute rolled evenly from LilyLavender's list (ssbu-mod-workshop episode03 CollisionAttributeList.md),
-// death and deathball included, minus copies of others and ones only made for one move. the sound stays the move's own.
-// ones that need more than the attribute get it in rand_eff_values
-unsafe fn is_rand_eff_on() -> bool {
-    config::modes().rand_eff
-}
-
 const RAND_EFFS: [u64; 57] = [
     hash40("collision_attr_aura"),
     hash40("collision_attr_bind"),
@@ -77,14 +69,10 @@ const INK_PER_DAMAGE: f32 = 15.0;
 const INK_MIN: f32 = 10.0;
 const INK_MAX: f32 = 120.0;
 
-// true for a hitbox a fighter owns: theirs, or one whose object traces back to them
-unsafe fn is_fighter_owned(boma: &mut BattleObjectModuleAccessor) -> bool {
-    hit_owner(boma.battle_object_id).is_some()
-}
-
 // the collision attribute a hitbox or throw gets, None with the mode off or for one no fighter owns
 pub unsafe fn rand_eff(boma: &mut BattleObjectModuleAccessor, is_throw: bool) -> Option<u64> {
-    if !is_rand_eff_on() || !is_fighter_owned(boma) {
+    // true for a hitbox a fighter owns: theirs, or one whose object traces back to them
+    if !config::modes().rand_eff || hit_owner(boma.battle_object_id).is_none() {
         return None;
     }
     loop {

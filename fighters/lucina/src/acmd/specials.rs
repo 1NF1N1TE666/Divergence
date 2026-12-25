@@ -8,14 +8,6 @@ unsafe fn swing_push(agent: &mut L2CAgentBase, speed: f32) {
     sv_kinetic_energy!(set_speed, agent, FIGHTER_KINETIC_ENERGY_ID_STOP, speed, 0.0);
 }
 
-unsafe fn rise_push(agent: &mut L2CAgentBase, x: f32, y: f32) {
-    if !KineticModule::is_enable_energy(agent.module_accessor, *FIGHTER_KINETIC_ENERGY_ID_STOP) {
-        sv_kinetic_energy!(reset_energy, agent, FIGHTER_KINETIC_ENERGY_ID_STOP, *ENERGY_STOP_RESET_TYPE_AIR, 0.0, 0.0, 0.0, 0.0, 0.0);
-        KineticModule::enable_energy(agent.module_accessor, *FIGHTER_KINETIC_ENERGY_ID_STOP);
-    }
-    ADD_SPEED_NO_LIMIT(agent, x, y);
-}
-
 unsafe extern "C" fn game_specialairhi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -24,7 +16,11 @@ unsafe extern "C" fn game_specialairhi_c2(agent: &mut L2CAgentBase) {
     frame(lua_state, 3.0);
     FT_MOTION_RATE(agent, 1.0);
     if is_excute(agent) {
-        rise_push(agent, 3.0, 0.0);
+        if !KineticModule::is_enable_energy(agent.module_accessor, *FIGHTER_KINETIC_ENERGY_ID_STOP) {
+            sv_kinetic_energy!(reset_energy, agent, FIGHTER_KINETIC_ENERGY_ID_STOP, *ENERGY_STOP_RESET_TYPE_AIR, 0.0, 0.0, 0.0, 0.0, 0.0);
+            KineticModule::enable_energy(agent.module_accessor, *FIGHTER_KINETIC_ENERGY_ID_STOP);
+        }
+        ADD_SPEED_NO_LIMIT(agent, 3.0, 0.0);
         SA_SET(agent, *SITUATION_KIND_AIR);
     }
     frame(lua_state, 4.0);

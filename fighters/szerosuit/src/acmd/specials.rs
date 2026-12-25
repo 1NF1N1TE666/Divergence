@@ -94,19 +94,18 @@ unsafe extern "C" fn game_specialnlanding_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe fn effect_nshoot(agent: &mut L2CAgentBase, z: f32) {
+unsafe extern "C" fn effect_specialnshoot_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("szerosuit_blaster_shot"), Hash40::new("top"), 0, 9, z, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("szerosuit_blaster_shot"), Hash40::new("top"), 0, 9, 13.0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
         LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -5, 0, 0, 0, 0, 0, 0.75, 0, 0, 0, 0, 0, 0, false);
     }
 }
 
-unsafe extern "C" fn effect_specialnshoot_c2(agent: &mut L2CAgentBase) {
-    effect_nshoot(agent, 13.0);
-}
-
 unsafe extern "C" fn effect_specialnshoot_c3(agent: &mut L2CAgentBase) {
-    effect_nshoot(agent, 7.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("szerosuit_blaster_shot"), Hash40::new("top"), 0, 9, 7.0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -5, 0, 0, 0, 0, 0, 0.75, 0, 0, 0, 0, 0, 0, false);
+    }
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("szerosuit_net_spark"), Hash40::new("haver"), 0, 1.3, 3, 0, 0, 0, 1.0, true);
     }

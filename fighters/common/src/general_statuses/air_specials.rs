@@ -34,13 +34,6 @@ unsafe fn is_command_special(boma: &mut BattleObjectModuleAccessor, status_kind:
     false
 }
 
-// claude code: the opening of a special: the generic statuses and the own status one hands over to on its first frame
-unsafe fn is_special_opening(boma: &mut BattleObjectModuleAccessor, status_kind: i32) -> bool {
-    general_statuses::special_lock::special_used_flag(status_kind).is_some()
-        || (status_kind >= *FIGHTER_STATUS_KIND_SPECIAL_N
-            && status_kind == VarModule::get_int(boma.object(), vars::common::instance::SPECIAL_SPLIT_KIND))
-}
-
 // claude code: turnaround and B-reverse on every air special, done by the game itself. a status with the START_TURN
 // attribute turns to the stick as it starts (0x62e490), then for common `status_start_turn_frame` frames
 // (STATUS_START_TURN_FRAME) the stick held back past `status_start_turn_stick_x` turns the fighter and their speed
@@ -53,7 +46,10 @@ unsafe fn special_start_turn(boma: &mut BattleObjectModuleAccessor, arg2: bool, 
     && boma.is_situation(*SITUATION_KIND_AIR)
     && VarModule::has_var_module(boma.object()) {
         let status_kind = StatusModule::status_kind(boma);
-        if is_special_opening(boma, status_kind) {
+        // the opening of a special: the generic statuses and the own status one hands over to on its first frame
+        if general_statuses::special_lock::special_used_flag(status_kind).is_some()
+            || (status_kind >= *FIGHTER_STATUS_KIND_SPECIAL_N
+                && status_kind == VarModule::get_int(boma.object(), vars::common::instance::SPECIAL_SPLIT_KIND)) {
             status_attr |= *FIGHTER_STATUS_ATTR_START_TURN as u32;
         }
     }

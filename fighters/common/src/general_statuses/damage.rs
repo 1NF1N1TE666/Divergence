@@ -14,7 +14,20 @@ pub unsafe fn FighterStatusUniqProcessDamage_leave_stop_hook(fighter: &mut L2CFi
     control_module__update(control_module, false);
     ShakeModule::stop(fighter.module_accessor);
     let hashmap = fighter.local_func__fighter_status_damage_2();
-    check_asdi(fighter, hashmap["stop_delay_"].get_f32());
+    // hdr: HDR's ASDI (check_asdi, fighters/common/src/general_statuses/damage.rs): as hitlag ends, the
+    // held stick moves the fighter by `hit_stop_delay_auto_mul` times the hit's SDI multiplier, on every hit.
+    // none after a throw, as in HDR. bounces get theirs from bounce_release
+    if !fighter.is_status_one_of(&[
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_LR,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_U,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_D
+    ]) && fighter.global_table[PREV_STATUS_KIND] != FIGHTER_STATUS_KIND_THROWN {
+        // claude code: not on electric or paralyze hits
+        let attr = damage_attr(fighter);
+        if attr != hash40("collision_attr_elec") && attr != hash40("collision_attr_paralyze") {
+            asdi(fighter, hashmap["stop_delay_"].get_f32());
+        }
+    }
     FighterUtil::cheer_damage(fighter.module_accessor);
     fighter.check_ryu_final_damage_03(L2CValue::Bool(true));
     let release_action = fighter.get_int(*FIGHTER_STATUS_DAMAGE_WORK_INT_STOP_RELEASE_ACTION);
@@ -111,26 +124,6 @@ pub unsafe fn FighterStatusUniqProcessDamage_leave_stop_hook(fighter: &mut L2CFi
     0.into()
 }
 
-// hdr: HDR's ASDI (check_asdi, fighters/common/src/general_statuses/damage.rs): as hitlag ends, the
-// held stick moves the fighter by `hit_stop_delay_auto_mul` times the hit's SDI multiplier, on every hit.
-// none after a throw, as in HDR. bounces get theirs from bounce_release
-unsafe fn check_asdi(fighter: &mut L2CFighterCommon, sdi_mul: f32) {
-    if fighter.is_status_one_of(&[
-        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_LR,
-        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_U,
-        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_D
-    ])
-    || fighter.global_table[PREV_STATUS_KIND] == FIGHTER_STATUS_KIND_THROWN {
-        return;
-    }
-    // claude code: not on electric or paralyze hits
-    let attr = damage_attr(fighter);
-    if attr == hash40("collision_attr_elec") || attr == hash40("collision_attr_paralyze") {
-        return;
-    }
-    asdi(fighter, sdi_mul);
-}
-
 // claude code: the last hit's collision attribute (damage log)
 unsafe fn damage_attr(fighter: &mut L2CFighterCommon) -> u64 {
     fighter.clear_lua_stack();
@@ -149,7 +142,7 @@ unsafe fn off_floor(fighter: &mut L2CFighterCommon, y: f32) -> f32 {
     }
 }
 
-// claude code: the ASDI nudge itself, shared by hits (check_asdi) and bounces (bounce_release)
+// claude code: the ASDI nudge itself, shared by hits and bounces (bounce_release)
 unsafe fn asdi(fighter: &mut L2CFighterCommon, sdi_mul: f32) {
     let stick_x = fighter.left_stick_x();
     let stick_y = fighter.left_stick_y();
@@ -182,28 +175,6 @@ pub fn is_bounce_status(status_kind: i32) -> bool {
     ].contains(&status_kind)
 }
 
-// claude code: DI on a bounce, the same as on a hit: the stick turns the rebound by up to common
-// `damage_fly_correction_max` degrees, toward the stick by how far it's held across the rebound's path
-unsafe fn bounce_di(fighter: &mut L2CFighterCommon) {
-    let speed_x = fighter.get_speed_x(*FIGHTER_KINETIC_ENERGY_ID_DAMAGE);
-    let speed_y = fighter.get_speed_y(*FIGHTER_KINETIC_ENERGY_ID_DAMAGE);
-    let speed = (speed_x * speed_x + speed_y * speed_y).sqrt();
-    let mut stick_x = fighter.left_stick_x();
-    let mut stick_y = fighter.left_stick_y();
-    let stick = (stick_x * stick_x + stick_y * stick_y).sqrt();
-    if speed <= 0.0 || stick <= 0.0 {
-        return;
-    }
-    if stick > 1.0 {
-        stick_x /= stick;
-        stick_y /= stick;
-    }
-    let across = (speed_x * stick_y - speed_y * stick_x) / speed;
-    let angle = (fighter.get_param_float("common", "damage_fly_correction_max") * across).to_radians();
-    let (sin, cos) = angle.sin_cos();
-    fighter.set_speed(Vector2f::new(speed_x * cos - speed_y * sin, speed_x * sin + speed_y * cos), *FIGHTER_KINETIC_ENERGY_ID_DAMAGE);
-}
-
 // claude code: in a bounce's freeze: a bounce status whose knockback energy is still switched off
 pub unsafe fn is_bounce_freeze(fighter: &mut L2CFighterCommon) -> bool {
     is_bounce_status(fighter.status())
@@ -233,7 +204,24 @@ pub unsafe fn bounce_collision(fighter: &mut L2CFighterCommon) {
     }
     VarModule::on_flag(fighter.battle_object, vars::common::status::BOUNCE_RELEASED);
     rebound_floor(fighter);
-    bounce_di(fighter);
+    // DI on a bounce, the same as on a hit: the stick turns the rebound by up to common
+    // `damage_fly_correction_max` degrees, toward the stick by how far it's held across the rebound's path
+    let speed_x = fighter.get_speed_x(*FIGHTER_KINETIC_ENERGY_ID_DAMAGE);
+    let speed_y = fighter.get_speed_y(*FIGHTER_KINETIC_ENERGY_ID_DAMAGE);
+    let speed = (speed_x * speed_x + speed_y * speed_y).sqrt();
+    let mut stick_x = fighter.left_stick_x();
+    let mut stick_y = fighter.left_stick_y();
+    let stick = (stick_x * stick_x + stick_y * stick_y).sqrt();
+    if speed > 0.0 && stick > 0.0 {
+        if stick > 1.0 {
+            stick_x /= stick;
+            stick_y /= stick;
+        }
+        let across = (speed_x * stick_y - speed_y * stick_x) / speed;
+        let angle = (fighter.get_param_float("common", "damage_fly_correction_max") * across).to_radians();
+        let (sin, cos) = angle.sin_cos();
+        fighter.set_speed(Vector2f::new(speed_x * cos - speed_y * sin, speed_x * sin + speed_y * cos), *FIGHTER_KINETIC_ENERGY_ID_DAMAGE);
+    }
     // DI can turn a floor bounce back down into the floor, so its upward speed is raised again after it
     if fighter.is_status(*FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_D) {
         rebound_floor(fighter);
@@ -321,15 +309,6 @@ pub unsafe fn record_launch_speed(fighter: &mut L2CFighterCommon) {
     VarModule::set_float(fighter.battle_object, vars::common::instance::LAUNCH_SPEED_Y, speed_y);
 }
 
-// claude code: a landing that vanilla would turn into DOWN with hitstun left (sub_AirChkDown: on the ground,
-// out of hitlag, FIGHTER_STATUS_DAMAGE_FLAG_ENABLE_DOWN on). the bounce statuses don't wait for that flag
-unsafe fn is_hitstun_landing(fighter: &mut L2CFighterCommon) -> bool {
-    fighter.is_situation(*SITUATION_KIND_GROUND)
-    && fighter.get_float(*FIGHTER_INSTANCE_WORK_ID_FLOAT_DAMAGE_REACTION_FRAME) > 0.0
-    && !FighterStopModuleImpl::is_damage_stop(fighter.module_accessor)
-    && (is_bounce_status(fighter.status()) || fighter.is_flag(*FIGHTER_STATUS_DAMAGE_FLAG_ENABLE_DOWN))
-}
-
 // floor bounce check: any launch still in hitstun that lands bounces
 #[skyline::hook(replace = L2CFighterCommon_sub_AirChkDamageReflectFloor)]
 unsafe fn sub_AirChkDamageReflectFloor_hook(fighter: &mut L2CFighterCommon) -> L2CValue {
@@ -339,7 +318,10 @@ unsafe fn sub_AirChkDamageReflectFloor_hook(fighter: &mut L2CFighterCommon) -> L
         let mut fall_speed = VarModule::get_float(fighter.battle_object, vars::common::instance::LAUNCH_SPEED_Y);
         // claude code: DI, drift DI or ASDI can land a launch that is barely falling or still rising, too
         // slow for the check. in hitstun it bounces anyway, keeping whatever vertical speed it had
-        if is_hitstun_landing(fighter) {
+        if fighter.is_situation(*SITUATION_KIND_GROUND)
+        && fighter.get_float(*FIGHTER_INSTANCE_WORK_ID_FLOAT_DAMAGE_REACTION_FRAME) > 0.0
+        && !FighterStopModuleImpl::is_damage_stop(fighter.module_accessor)
+        && (is_bounce_status(fighter.status()) || fighter.is_flag(*FIGHTER_STATUS_DAMAGE_FLAG_ENABLE_DOWN)) {
             let bounce_speed = fighter.get_param_float("common", "damage_fly_reflect_d_speed") + 0.1;
             if fall_speed > -bounce_speed {
                 fall_speed = -fall_speed.abs().max(bounce_speed);
@@ -377,7 +359,10 @@ unsafe fn sub_AirChkDamageReflectFloor_hook(fighter: &mut L2CFighterCommon) -> L
 // bounce lands (in game trace: with no hitstun gate it bounced forever)
 #[skyline::hook(replace = L2CFighterCommon_status_DamageFlyReflectD_Main)]
 unsafe fn status_DamageFlyReflectD_Main_hook(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if is_hitstun_landing(fighter) {
+    if fighter.is_situation(*SITUATION_KIND_GROUND)
+    && fighter.get_float(*FIGHTER_INSTANCE_WORK_ID_FLOAT_DAMAGE_REACTION_FRAME) > 0.0
+    && !FighterStopModuleImpl::is_damage_stop(fighter.module_accessor)
+    && (is_bounce_status(fighter.status()) || fighter.is_flag(*FIGHTER_STATUS_DAMAGE_FLAG_ENABLE_DOWN)) {
         // the bounce status has the floor bounce's own term off
         fighter.enable_transition_term(*FIGHTER_STATUS_TRANSITION_TERM_ID_DAMAGE_FLY_REFLECT_D);
         if VarModule::is_flag(fighter.battle_object, vars::common::status::BOUNCE_AIRBORNE)
@@ -615,16 +600,12 @@ pub unsafe fn is_inescapable(boma: &mut BattleObjectModuleAccessor) -> bool {
     && hit_statuses().contains(&StatusModule::status_kind(boma))
 }
 
-// claude code: the last hit was inescapable. asked while the hit's knockback is being set up, before the foe is in a hit status
-unsafe fn was_hit_inescapable(boma: *mut BattleObjectModuleAccessor) -> bool {
-    (*boma).is_fighter()
-    && VarModule::has_var_module((*boma).object())
-    && VarModule::is_flag((*boma).object(), vars::common::instance::INESCAPABLE_HIT)
-}
-
 // claude code: hitstun gravity: the foe's own, or common `damage_fix_gravity_accel` for everyone out of an inescapable hit
 pub unsafe fn hitstun_gravity(boma: *mut BattleObjectModuleAccessor) -> f32 {
-    if was_hit_inescapable(boma) {
+    // the last hit was inescapable. asked while the hit's knockback is being set up, before the foe is in a hit status
+    if (*boma).is_fighter()
+    && VarModule::has_var_module((*boma).object())
+    && VarModule::is_flag((*boma).object(), vars::common::instance::INESCAPABLE_HIT) {
         return WorkModule::get_param_float(boma, hash40("common"), hash40("damage_fix_gravity_accel"));
     }
     WorkModule::get_param_float(boma, hash40("air_accel_y"), 0)
@@ -632,7 +613,10 @@ pub unsafe fn hitstun_gravity(boma: *mut BattleObjectModuleAccessor) -> f32 {
 
 // claude code: hitstun fall speed, the same way: common `damage_fix_gravity_speed_y_stable`
 pub unsafe fn hitstun_fall_speed(boma: *mut BattleObjectModuleAccessor) -> f32 {
-    if was_hit_inescapable(boma) {
+    // the last hit was inescapable. asked while the hit's knockback is being set up, before the foe is in a hit status
+    if (*boma).is_fighter()
+    && VarModule::has_var_module((*boma).object())
+    && VarModule::is_flag((*boma).object(), vars::common::instance::INESCAPABLE_HIT) {
         return WorkModule::get_param_float(boma, hash40("common"), hash40("damage_fix_gravity_speed_y_stable"));
     }
     WorkModule::get_param_float(boma, hash40("air_speed_y_stable"), 0)
@@ -689,6 +673,15 @@ pub unsafe extern "C" fn drift_di(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// claude code: every hit and launch status starts here, with its hitstun set. a throw the fighter guessed, or a combo hit
+// after it, starts their grab immunity (grab.rs)
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_ftStatusUniqProcessDamage_init_common)]
+unsafe fn ftStatusUniqProcessDamage_init_common(fighter: &mut L2CFighterCommon) {
+    original!()(fighter);
+    let hitstun = fighter.reaction_frame_mul_speed_up().get_f32().ceil() as i32;
+    grab::start_grab_immunity(fighter.boma(), hitstun);
+}
+
 // installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
@@ -698,6 +691,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
             status_DamageFlyReflectD_Main_hook,
             sub_AirChkDamageReflectFloor_hook,
             exec_damage_elec_hit_stop_hook,
+            ftStatusUniqProcessDamage_init_common,
             virtual_ftStatusUniqProcessDamage_exec_common,
             FighterStatusDamage__correctDamageVectorEffect
         );

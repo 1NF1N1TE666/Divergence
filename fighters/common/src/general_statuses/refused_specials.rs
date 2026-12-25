@@ -13,7 +13,11 @@ extern "C" {
 unsafe fn is_special_refused(boma: &mut BattleObjectModuleAccessor, special: i32) -> bool {
     let kind = boma.kind();
     if special == *FIGHTER_STATUS_KIND_SPECIAL_N {
-        if kind == *FIGHTER_KIND_INKLING { return is_ink_refill(boma) && is_ink_fixed(boma); }
+        if kind == *FIGHTER_KIND_INKLING {
+            return boma.is_situation(*SITUATION_KIND_GROUND)
+                && (boma.is_button_on(Buttons::Guard) || boma.get_float(*FIGHTER_INKLING_INSTANCE_WORK_ID_FLOAT_INK) <= 0.0)
+                && (config::has_edit(boma, "perma_ink") || config::has_edit(boma, "no_ink"));
+        }
         if kind == *FIGHTER_KIND_PICKEL { return is_mining(boma) && config::has_edit(boma, "perma_materials"); }
     } else if special == *FIGHTER_STATUS_KIND_SPECIAL_LW {
         if kind == *FIGHTER_KIND_CLOUD { return config::has_lone_edit(boma, "no_limit", "perma_limit"); }
@@ -21,18 +25,6 @@ unsafe fn is_special_refused(boma: &mut BattleObjectModuleAccessor, special: i32
         if [*FIGHTER_KIND_PZENIGAME, *FIGHTER_KIND_PFUSHIGISOU, *FIGHTER_KIND_PLIZARDON].contains(&kind) { return config::has_edit(boma, "mon_lock"); }
     }
     false
-}
-
-// true when Inkling's neutral special would be the ink refill: on the ground with shield held (SpecialN's pre status) or with
-// an empty tank (the check before SpecialN)
-unsafe fn is_ink_refill(boma: &mut BattleObjectModuleAccessor) -> bool {
-    boma.is_situation(*SITUATION_KIND_GROUND)
-        && (boma.is_button_on(Buttons::Guard) || boma.get_float(*FIGHTER_INKLING_INSTANCE_WORK_ID_FLOAT_INK) <= 0.0)
-}
-
-// true when the ink can't change, full or empty, so refilling it does nothing
-unsafe fn is_ink_fixed(boma: &mut BattleObjectModuleAccessor) -> bool {
-    config::has_edit(boma, "perma_ink") || config::has_edit(boma, "no_ink")
 }
 
 // true when Steve's neutral special would mine, by the checks of SpecialN's pre status: on the ground, not putting a new table
@@ -84,7 +76,7 @@ pub unsafe fn special_request(boma: &mut BattleObjectModuleAccessor, status_kind
     // Inkling's shield asks for the refill every frame special is held, and goes on as a shield when it's refused
     if boma.kind() == *FIGHTER_KIND_INKLING
     && status_kind == *FIGHTER_INKLING_STATUS_KIND_CHARGE_INK_START
-    && is_ink_fixed(boma) {
+    && (config::has_edit(boma, "perma_ink") || config::has_edit(boma, "no_ink")) {
         return None;
     }
     Some(mining_request(boma, status_kind))

@@ -59,7 +59,7 @@ unsafe fn witch_indirect(attacker: *mut BattleObjectModuleAccessor) -> bool {
 }
 
 // Witch Time's checks and formula: the foe keeps the longest base slow and whose it is until they can be slowed
-// (witch_apply)
+// (witch_fighter_frame)
 pub unsafe fn witch_hit(attacker_id: u32, foe_id: u32, damage: f32) {
     let (Some(foe), Some(owner_id)) = (active_fighter(foe_id), hit_owner(attacker_id)) else { return };
     if damage <= 0.0 || owner_id == foe_id {
@@ -115,23 +115,6 @@ unsafe fn witch_clock(boma: &mut BattleObjectModuleAccessor, joint: &str, pos: &
     handle
 }
 
-// the attacker's side of a slow starting: her flash, clock and sound
-unsafe fn witch_attacker_start(boma: &mut BattleObjectModuleAccessor) {
-    witch_attacker_clear(boma);
-    let pos = Vector3f { x: 0.0, y: 12.0, z: 0.0 };
-    let slow = witch_effect(boma, WITCH_SLOW, "top", &pos);
-    witch_effect(boma, WITCH_START, "top", &pos);
-    let clock = witch_clock(boma, "top", &pos, WITCH_SELF_FRAME);
-    VarModule::set_int(boma.object(), vars::common::instance::WITCH_SELF_SLOW, slow as i32);
-    VarModule::set_int(boma.object(), vars::common::instance::WITCH_SELF_CLOCK, clock as i32);
-    VarModule::set_int(boma.object(), vars::common::instance::WITCH_SELF_FRAME, WITCH_SELF_FRAME);
-    if EffectModule::is_exist_common(boma, Hash40::new("color_normal")) {
-        EffectModule::remove_common(boma, Hash40::new("color_normal"));
-    }
-    EffectModule::req_common(boma, Hash40::new("color_normal"), 0.0);
-    play_sound(boma, WITCH_START_SOUND);
-}
-
 // the attacker's effects off
 unsafe fn witch_attacker_clear(boma: &mut BattleObjectModuleAccessor) {
     kill_kept(boma, vars::common::instance::WITCH_SELF_SLOW);
@@ -140,19 +123,6 @@ unsafe fn witch_attacker_clear(boma: &mut BattleObjectModuleAccessor) {
         EffectModule::remove_common(boma, Hash40::new("color_normal"));
     }
     VarModule::set_int(boma.object(), vars::common::instance::WITCH_SELF_FRAME, 0);
-}
-
-// the attacker's side each frame: the penalty wears off, the clock runs out
-unsafe fn witch_attacker_tick(boma: &mut BattleObjectModuleAccessor) {
-    let penalty = VarModule::get_float(boma.object(), vars::common::instance::WITCH_PENALTY) - WITCH_RECOVER;
-    VarModule::set_float(boma.object(), vars::common::instance::WITCH_PENALTY, penalty.max(0.0));
-    let left = VarModule::get_int(boma.object(), vars::common::instance::WITCH_SELF_FRAME);
-    if left > 1 {
-        VarModule::set_int(boma.object(), vars::common::instance::WITCH_SELF_FRAME, left - 1);
-    } else if left == 1 {
-        witch_attacker_clear(boma);
-        witch_effect(boma, WITCH_END, "top", &Vector3f { x: 0.0, y: 12.0, z: 0.0 });
-    }
 }
 
 // the foe's effects and loop sound off
@@ -195,9 +165,14 @@ unsafe fn witch_screen_clear() {
     WITCH_SCREEN_OWNER = None;
 }
 
-// claude code: the screen effect is on while anyone's slowed, but waits out cut-ins. the game shows one screen
-// effect at a time, and a cut-in ending wipes the tint of whichever is up
-unsafe fn witch_screen_tick(boma: &mut BattleObjectModuleAccessor) {
+// every frame, every fighter (opff.rs): both sides of Witch Time. a KO ends it
+pub unsafe extern "C" fn witch_fighter_frame(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.boma();
+    if !is_witch_on() || !boma.is_fighter() {
+        return;
+    }
+    // the screen effect is on while anyone's slowed, but waits out cut-ins. the game shows one screen
+    // effect at a time, and a cut-in ending wipes the tint of whichever is up
     let is_wanted = (0..8).any(|entry| WITCH_SLOWED[entry]) && !is_cut_in_up();
     if is_wanted && WITCH_SCREEN_OWNER.is_none() {
         EffectModule::req_screen(boma, Hash40::new(WITCH_SCREEN), false, false, false);
@@ -205,63 +180,6 @@ unsafe fn witch_screen_tick(boma: &mut BattleObjectModuleAccessor) {
     } else if !is_wanted && WITCH_SCREEN_OWNER.is_some() {
         witch_screen_clear();
     }
-}
-
-// the foe's clock, purple glow and loop sound
-unsafe fn witch_foe_start(boma: &mut BattleObjectModuleAccessor, frames: i32) {
-    kill_kept(boma, vars::common::instance::WITCH_FOE_SLOW);
-    kill_kept(boma, vars::common::instance::WITCH_FOE_CLOCK);
-    let slow = witch_effect(boma, WITCH_SLOW, "bust", &Vector3f::zero());
-    let clock = witch_clock(boma, "bust", &Vector3f::zero(), frames);
-    VarModule::set_int(boma.object(), vars::common::instance::WITCH_FOE_SLOW, slow as i32);
-    VarModule::set_int(boma.object(), vars::common::instance::WITCH_FOE_CLOCK, clock as i32);
-    if VarModule::is_flag(boma.object(), vars::common::instance::WITCH_SLOWED) {
-        return;
-    }
-    VarModule::on_flag(boma.object(), vars::common::instance::WITCH_SLOWED);
-    let entry = boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID);
-    if (0..8).contains(&entry) {
-        WITCH_SLOWED[entry as usize] = true;
-    }
-    let sound = SoundModule::play_se(boma, Hash40::new(WITCH_LOOP_SOUND), true, false, false, false, enSEType(0));
-    VarModule::set_int(boma.object(), vars::common::instance::WITCH_SOUND, sound as i32);
-}
-
-// a caught hit slows the foe, once they're out of hitlag and not grabbed. a shielded hit doesn't. a longer
-// slow already running stays (SlowModule::set would cut it short)
-unsafe fn witch_apply(boma: &mut BattleObjectModuleAccessor) {
-    let base = VarModule::get_float(boma.object(), vars::common::instance::WITCH_PENDING);
-    if base <= 0.0 || StopModule::is_stop(boma) || LinkModule::is_link(boma, *LINK_NO_CAPTURE) {
-        return;
-    }
-    VarModule::set_float(boma.object(), vars::common::instance::WITCH_PENDING, 0.0);
-    if is_shielding(boma) {
-        return;
-    }
-    let attacker_id = VarModule::get_int(boma.object(), vars::common::instance::WITCH_ATTACKER) as u32;
-    let frames = ((WITCH_PERCENT_FRAME * witch_percent(boma) + base.floor()) as i32).min(WITCH_FRAME_MAX);
-    let is_longer = frames > SlowModule::frame(boma, *FIGHTER_SLOW_KIND_NORMAL) as i32;
-    if is_longer {
-        SlowModule::set(boma, *FIGHTER_SLOW_KIND_NORMAL, WITCH_SLOW_RATE, frames, false, attacker_id);
-        witch_foe_start(boma, frames);
-    }
-    if sv_battle_object::is_active(attacker_id) {
-        let attacker = &mut *sv_battle_object::module_accessor(attacker_id);
-        let penalty = VarModule::get_float(attacker.object(), vars::common::instance::WITCH_PENALTY) + WITCH_COST;
-        VarModule::set_float(attacker.object(), vars::common::instance::WITCH_PENALTY, penalty.min(WITCH_BASE_MAX - WITCH_BASE_MIN));
-        if is_longer {
-            witch_attacker_start(attacker);
-        }
-    }
-}
-
-// every frame, every fighter (opff.rs): both sides of Witch Time. a KO ends it
-pub unsafe extern "C" fn witch_fighter_frame(fighter: &mut L2CFighterCommon) {
-    let boma = fighter.boma();
-    if !is_witch_on() || !boma.is_fighter() {
-        return;
-    }
-    witch_screen_tick(boma);
     if is_out(boma) {
         VarModule::set_float(boma.object(), vars::common::instance::WITCH_PENDING, 0.0);
         if VarModule::is_flag(boma.object(), vars::common::instance::WITCH_SLOWED) {
@@ -271,8 +189,69 @@ pub unsafe extern "C" fn witch_fighter_frame(fighter: &mut L2CFighterCommon) {
         witch_attacker_clear(boma);
         return;
     }
-    witch_attacker_tick(boma);
-    witch_apply(boma);
+    // the attacker's side each frame: the penalty wears off, the clock runs out
+    let penalty = VarModule::get_float(boma.object(), vars::common::instance::WITCH_PENALTY) - WITCH_RECOVER;
+    VarModule::set_float(boma.object(), vars::common::instance::WITCH_PENALTY, penalty.max(0.0));
+    let left = VarModule::get_int(boma.object(), vars::common::instance::WITCH_SELF_FRAME);
+    if left > 1 {
+        VarModule::set_int(boma.object(), vars::common::instance::WITCH_SELF_FRAME, left - 1);
+    } else if left == 1 {
+        witch_attacker_clear(boma);
+        witch_effect(boma, WITCH_END, "top", &Vector3f { x: 0.0, y: 12.0, z: 0.0 });
+    }
+    // a caught hit slows the foe, once they're out of hitlag and not grabbed. a shielded hit doesn't. a longer
+    // slow already running stays (SlowModule::set would cut it short)
+    let base = VarModule::get_float(boma.object(), vars::common::instance::WITCH_PENDING);
+    if base > 0.0 && !StopModule::is_stop(boma) && !LinkModule::is_link(boma, *LINK_NO_CAPTURE) {
+        VarModule::set_float(boma.object(), vars::common::instance::WITCH_PENDING, 0.0);
+        if !is_shielding(boma) {
+            let attacker_id = VarModule::get_int(boma.object(), vars::common::instance::WITCH_ATTACKER) as u32;
+            let frames = ((WITCH_PERCENT_FRAME * witch_percent(boma) + base.floor()) as i32).min(WITCH_FRAME_MAX);
+            let is_longer = frames > SlowModule::frame(boma, *FIGHTER_SLOW_KIND_NORMAL) as i32;
+            if is_longer {
+                SlowModule::set(boma, *FIGHTER_SLOW_KIND_NORMAL, WITCH_SLOW_RATE, frames, false, attacker_id);
+                // the foe's clock, purple glow and loop sound
+                {
+                    kill_kept(boma, vars::common::instance::WITCH_FOE_SLOW);
+                    kill_kept(boma, vars::common::instance::WITCH_FOE_CLOCK);
+                    let slow = witch_effect(boma, WITCH_SLOW, "bust", &Vector3f::zero());
+                    let clock = witch_clock(boma, "bust", &Vector3f::zero(), frames);
+                    VarModule::set_int(boma.object(), vars::common::instance::WITCH_FOE_SLOW, slow as i32);
+                    VarModule::set_int(boma.object(), vars::common::instance::WITCH_FOE_CLOCK, clock as i32);
+                    if !VarModule::is_flag(boma.object(), vars::common::instance::WITCH_SLOWED) {
+                        VarModule::on_flag(boma.object(), vars::common::instance::WITCH_SLOWED);
+                        let entry = boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID);
+                        if (0..8).contains(&entry) {
+                            WITCH_SLOWED[entry as usize] = true;
+                        }
+                        let sound = SoundModule::play_se(boma, Hash40::new(WITCH_LOOP_SOUND), true, false, false, false, enSEType(0));
+                        VarModule::set_int(boma.object(), vars::common::instance::WITCH_SOUND, sound as i32);
+                    }
+                }
+            }
+            if sv_battle_object::is_active(attacker_id) {
+                let attacker = &mut *sv_battle_object::module_accessor(attacker_id);
+                let penalty = VarModule::get_float(attacker.object(), vars::common::instance::WITCH_PENALTY) + WITCH_COST;
+                VarModule::set_float(attacker.object(), vars::common::instance::WITCH_PENALTY, penalty.min(WITCH_BASE_MAX - WITCH_BASE_MIN));
+                if is_longer {
+                    // the attacker's side of a slow starting: her flash, clock and sound
+                    witch_attacker_clear(attacker);
+                    let pos = Vector3f { x: 0.0, y: 12.0, z: 0.0 };
+                    let slow = witch_effect(attacker, WITCH_SLOW, "top", &pos);
+                    witch_effect(attacker, WITCH_START, "top", &pos);
+                    let clock = witch_clock(attacker, "top", &pos, WITCH_SELF_FRAME);
+                    VarModule::set_int(attacker.object(), vars::common::instance::WITCH_SELF_SLOW, slow as i32);
+                    VarModule::set_int(attacker.object(), vars::common::instance::WITCH_SELF_CLOCK, clock as i32);
+                    VarModule::set_int(attacker.object(), vars::common::instance::WITCH_SELF_FRAME, WITCH_SELF_FRAME);
+                    if EffectModule::is_exist_common(attacker, Hash40::new("color_normal")) {
+                        EffectModule::remove_common(attacker, Hash40::new("color_normal"));
+                    }
+                    EffectModule::req_common(attacker, Hash40::new("color_normal"), 0.0);
+                    play_sound(attacker, WITCH_START_SOUND);
+                }
+            }
+        }
+    }
     if VarModule::is_flag(boma.object(), vars::common::instance::WITCH_SLOWED)
     && SlowModule::frame(boma, *FIGHTER_SLOW_KIND_NORMAL) as i32 <= 0 {
         witch_foe_clear(boma);

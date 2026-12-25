@@ -25,23 +25,10 @@ unsafe extern "C" fn game_specialn_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.08);
 }
 
-unsafe fn charge_mul(boma: *mut BattleObjectModuleAccessor, min: f32, max: f32) -> f32 {
-    let time = WorkModule::get_param_float(boma, hash40("param_special_s"), hash40("special_s_tame_time_"));
-    let held = WorkModule::get_int(boma, *FIGHTER_PIKACHU_STATUS_WORK_ID_INT_SKULL_BASH_HOLD_COUNT) as f32;
-    (min + (max - min) * (held / time).clamp(0.0, 1.0)) / 7.0
-}
-
 unsafe fn flw_pos_no_stop(agent: &mut L2CAgentBase, effect: Hash40, bone: Hash40, v: [f32; 7]) {
     agent.clear_lua_stack();
     lua_args!(agent, effect, bone, v[0], v[1], v[2], v[3], v[4], v[5], v[6], true);
     smash::app::sv_animcmd::EFFECT_FLW_POS_NO_STOP(agent.lua_state_agent);
-    agent.clear_lua_stack();
-}
-
-unsafe fn flw_pos_unsync_vis(agent: &mut L2CAgentBase, effect: Hash40, bone: Hash40, v: [f32; 7]) {
-    agent.clear_lua_stack();
-    lua_args!(agent, effect, bone, v[0], v[1], v[2], v[3], v[4], v[5], v[6], true);
-    smash::app::sv_animcmd::EFFECT_FLW_POS_UNSYNC_VIS(agent.lua_state_agent);
     agent.clear_lua_stack();
 }
 
@@ -55,7 +42,9 @@ unsafe fn skull_bash_brake(agent: &mut L2CAgentBase, amount: f32) {
 unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    let mul = charge_mul(agent.module_accessor, 5.0, 10.0);
+    let time = WorkModule::get_param_float(agent.module_accessor, hash40("param_special_s"), hash40("special_s_tame_time_"));
+    let held = WorkModule::get_int(agent.module_accessor, *FIGHTER_PIKACHU_STATUS_WORK_ID_INT_SKULL_BASH_HOLD_COUNT) as f32;
+    let mul = (5.0 + (10.0 - 5.0) * (held / time).clamp(0.0, 1.0)) / 7.0;
     if is_excute(agent) {
         WorkModule::on_flag(boma, *FIGHTER_PIKACHU_STATUS_WORK_ID_FLAG_SKULL_BASH_ATTACK_NO_STOP);
         notify_event_msc_cmd!(agent, Hash40::new_raw(0x2127e37c07), *GROUND_CLIFF_CHECK_KIND_NONE);
@@ -82,7 +71,9 @@ unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    let mul = charge_mul(agent.module_accessor, 3.0, 15.0);
+    let time = WorkModule::get_param_float(agent.module_accessor, hash40("param_special_s"), hash40("special_s_tame_time_"));
+    let held = WorkModule::get_int(agent.module_accessor, *FIGHTER_PIKACHU_STATUS_WORK_ID_INT_SKULL_BASH_HOLD_COUNT) as f32;
+    let mul = (3.0 + (15.0 - 3.0) * (held / time).clamp(0.0, 1.0)) / 7.0;
     if is_excute(agent) {
         notify_event_msc_cmd!(agent, Hash40::new_raw(0x2127e37c07), *GROUND_CLIFF_CHECK_KIND_NONE);
     }
@@ -348,7 +339,11 @@ unsafe extern "C" fn effect_specialairhi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
-        flw_pos_unsync_vis(agent, Hash40::new("pikachu_denko_elec"), Hash40::new("rot"), [5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]);
+        let v: [f32; 7] = [5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0];
+        agent.clear_lua_stack();
+        lua_args!(agent, Hash40::new("pikachu_denko_elec"), Hash40::new("rot"), v[0], v[1], v[2], v[3], v[4], v[5], v[6], true);
+        smash::app::sv_animcmd::EFFECT_FLW_POS_UNSYNC_VIS(agent.lua_state_agent);
+        agent.clear_lua_stack();
         EffectModule::enable_sync_init_pos_last(boma);
         EFFECT_FLW_UNSYNC_VIS(agent, Hash40::new("pikachu_denko_line"), Hash40::new("rot"), 0, 0, 10, 90, 0, 0, 1.5, true);
         EffectModule::enable_sync_init_pos_last(boma);
@@ -368,7 +363,11 @@ unsafe extern "C" fn effect_specialairhi_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
-        flw_pos_unsync_vis(agent, Hash40::new("pikachu_denko_elec"), Hash40::new("rot"), [5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]);
+        let v: [f32; 7] = [5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0];
+        agent.clear_lua_stack();
+        lua_args!(agent, Hash40::new("pikachu_denko_elec"), Hash40::new("rot"), v[0], v[1], v[2], v[3], v[4], v[5], v[6], true);
+        smash::app::sv_animcmd::EFFECT_FLW_POS_UNSYNC_VIS(agent.lua_state_agent);
+        agent.clear_lua_stack();
         EffectModule::enable_sync_init_pos_last(boma);
         EFFECT_FLW_UNSYNC_VIS(agent, Hash40::new("pikachu_denko_line"), Hash40::new("rot"), 0, 0, 10, 90, 0, 0, 1.5, true);
         EffectModule::enable_sync_init_pos_last(boma);

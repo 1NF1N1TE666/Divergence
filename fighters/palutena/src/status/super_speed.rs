@@ -35,13 +35,6 @@ unsafe fn set_physics(fighter: &mut L2CFighterCommon, vy: f32) {
     stop_energy(fighter, vx, vy, 0.0, AIR_GRAVITY, AIR_FALL);
 }
 
-// wiki: 1% at the start to 11%, knockback rising with it; full after Sm4sh's 42 frames (sheet row 28)
-unsafe fn run_box(fighter: &mut L2CFighterCommon, t: i32) {
-    let power = t.min(FULL_POWER) as f32 / FULL_POWER as f32;
-    let damage = 1.0 + 10.0 * power;
-    macros::ATTACK(fighter, 0, 0, Hash40::new("top"), damage, 45, 60, 0, 30, 5.0, 0.0, 9.0, 2.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_BODY);
-}
-
 // run over: hitboxes and run effects off
 unsafe fn run_off(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
@@ -111,25 +104,6 @@ unsafe fn cancel(fighter: &mut L2CFighterCommon) -> bool {
     }
 }
 
-// run over: wait or fall, keeping the run's speed
-unsafe fn finish(fighter: &mut L2CFighterCommon) {
-    let boma = fighter.module_accessor;
-    let (vx, vy) = speed(fighter);
-    run_off(fighter);
-    macros::EFFECT(fighter, Hash40::new("sys_smash_flash_s"), Hash40::new("top"), 0, 10, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
-    if grounded(fighter) {
-        macros::FOOT_EFFECT(fighter, Hash40::new("sys_turn_smoke"), Hash40::new("top"), 0, 0, 4, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
-        sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_STOP, vx * END_MUL_X, 0.0);
-        fighter.change_status(FIGHTER_STATUS_KIND_RUN_BRAKE.into(), false.into());
-    } else {
-        macros::EFFECT(fighter, Hash40::new("sys_bound_smoke"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
-        KineticModule::change_kinetic(boma, *FIGHTER_KINETIC_TYPE_FALL);
-        sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, vx * END_MUL_X, 0.0);
-        sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_GRAVITY, vy * END_MUL_Y);
-        fighter.change_status(FIGHTER_STATUS_KIND_FALL.into(), false.into());
-    }
-}
-
 // status main loop: the run, its cancels and its end
 unsafe extern "C" fn speed_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.module_accessor;
@@ -140,7 +114,24 @@ unsafe extern "C" fn speed_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
     }
     let t = count_frame(fighter);
     if t >= START + TIMER || (t > START && ControlModule::check_button_trigger(boma, *CONTROL_PAD_BUTTON_SPECIAL)) {
-        finish(fighter);
+        // run over: wait or fall, keeping the run's speed
+        {
+            let boma = fighter.module_accessor;
+            let (vx, vy) = speed(fighter);
+            run_off(fighter);
+            macros::EFFECT(fighter, Hash40::new("sys_smash_flash_s"), Hash40::new("top"), 0, 10, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+            if grounded(fighter) {
+                macros::FOOT_EFFECT(fighter, Hash40::new("sys_turn_smoke"), Hash40::new("top"), 0, 0, 4, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+                sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_STOP, vx * END_MUL_X, 0.0);
+                fighter.change_status(FIGHTER_STATUS_KIND_RUN_BRAKE.into(), false.into());
+            } else {
+                macros::EFFECT(fighter, Hash40::new("sys_bound_smoke"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+                KineticModule::change_kinetic(boma, *FIGHTER_KINETIC_TYPE_FALL);
+                sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, vx * END_MUL_X, 0.0);
+                sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_GRAVITY, vy * END_MUL_Y);
+                fighter.change_status(FIGHTER_STATUS_KIND_FALL.into(), false.into());
+            }
+        }
         return 0.into();
     }
     if t > START && cancel(fighter) {
@@ -154,7 +145,10 @@ unsafe extern "C" fn speed_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
     VarModule::set_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED, speed_x);
     sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_STOP, speed_x * PostureModule::lr(boma), 0.0);
     if t > START {
-        run_box(fighter, t - START);
+        // wiki: 1% at the start to 11%, knockback rising with it; full after Sm4sh's 42 frames (sheet row 28)
+        let power = (t - START).min(FULL_POWER) as f32 / FULL_POWER as f32;
+        let damage = 1.0 + 10.0 * power;
+        macros::ATTACK(fighter, 0, 0, Hash40::new("top"), damage, 45, 60, 0, 30, 5.0, 0.0, 9.0, 2.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_BODY);
     }
     // claude code: run trail = white-blue speed lines (Sm4sh screenshot: light streaks behind her). The blue hip/top glows
     // read as blue circles. sys_attack_speedline lives 4 frames: respawned every 4
@@ -196,30 +190,27 @@ pub unsafe fn reset(fighter: &mut L2CFighterCommon) {
     VarModule::set_float(fighter.battle_object, vars::palutena::instance::SUPER_SPEED_CARRY, 0.0);
 }
 
-// claude code: the jump out of the run keeps the run's speed (SSBWiki: jump-cancelled Super Speed = "huge
-// horizontal recovery"). The run speed (up to 3.2 ground / 3.8 air, far over her jump speed cap) goes into CONTROL
-// energy on the jump's first settled frame, and the engine's air brake bleeds it off from there; aerials keep it.
-// Jump-cancelled attacks (up smash out of jump squat) drop it, as Sm4sh 1.0.6 did. Sm4sh's run is MSC code with
-// indirect param reads, so the carry is modelled on the wiki and the sheet's speeds, not copied from its bytecode
-unsafe fn jump_carry(fighter: &mut L2CFighterCommon, carry: f32) {
-    let boma = fighter.module_accessor;
-    let status = StatusModule::status_kind(boma);
-    if status == *FIGHTER_STATUS_KIND_SPECIAL_S || status == *FIGHTER_STATUS_KIND_JUMP_SQUAT || StatusModule::is_changing(boma) {
-        return;
-    }
-    if status == *FIGHTER_STATUS_KIND_JUMP || status == *FIGHTER_STATUS_KIND_JUMP_AERIAL {
-        sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, carry, 0.0);
-    }
-    VarModule::set_float(fighter.battle_object, vars::palutena::instance::SUPER_SPEED_CARRY, 0.0);
-}
-
 // every frame: the 230-frame wait before the next run (sheet row 24); when it's over, Sm4sh's ready alarm
 // (DashAlarm: glow + star) as palutena_escape_twinkle
 pub unsafe extern "C" fn cooldown(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
     let carry = VarModule::get_float(fighter.battle_object, vars::palutena::instance::SUPER_SPEED_CARRY);
     if carry != 0.0 {
-        jump_carry(fighter, carry);
+        // the jump out of the run keeps the run's speed (SSBWiki: jump-cancelled Super Speed = "huge
+        // horizontal recovery"). The run speed (up to 3.2 ground / 3.8 air, far over her jump speed cap) goes into CONTROL
+        // energy on the jump's first settled frame, and the engine's air brake bleeds it off from there; aerials keep it.
+        // Jump-cancelled attacks (up smash out of jump squat) drop it, as Sm4sh 1.0.6 did. Sm4sh's run is MSC code with
+        // indirect param reads, so the carry is modelled on the wiki and the sheet's speeds, not copied from its bytecode
+        {
+            let boma = fighter.module_accessor;
+            let status = StatusModule::status_kind(boma);
+            if status != *FIGHTER_STATUS_KIND_SPECIAL_S && status != *FIGHTER_STATUS_KIND_JUMP_SQUAT && !StatusModule::is_changing(boma) {
+                if status == *FIGHTER_STATUS_KIND_JUMP || status == *FIGHTER_STATUS_KIND_JUMP_AERIAL {
+                    sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, carry, 0.0);
+                }
+                VarModule::set_float(fighter.battle_object, vars::palutena::instance::SUPER_SPEED_CARRY, 0.0);
+            }
+        }
     }
     if VarModule::get_int(fighter.battle_object, vars::palutena::instance::SUPER_SPEED_COOLDOWN) <= 0 {
         return;

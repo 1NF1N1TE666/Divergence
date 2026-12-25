@@ -1,15 +1,8 @@
 use super::*;
 
-// turbo mode, borrowed from HDR's (utils/src/game_modes/turbo.rs, removed from HDR in 2024). while a fighter's attack has
-// hit a hurtbox this status, it can cancel into anything: grounded actions on the ground, aerial ones in the air.
-// shields don't count, and the same attack can follow itself
-unsafe fn is_turbo_on() -> bool {
-    config::modes().turbo
-}
-
 // every frame, every fighter (opff.rs): a landed hit opens every cancel
 pub unsafe extern "C" fn turbo_fighter_frame(fighter: &mut L2CFighterCommon) {
-    if !is_turbo_on() || !sv_information::is_ready_go() {
+    if !config::modes().turbo || !sv_information::is_ready_go() {
         return;
     }
     let boma = fighter.boma();

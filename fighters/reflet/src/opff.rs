@@ -17,16 +17,7 @@ unsafe fn hold_int(boma: *mut BattleObjectModuleAccessor, uses: Uses, max: u64, 
     is_off
 }
 
-unsafe fn hold_float(boma: *mut BattleObjectModuleAccessor, uses: Uses, max: u64, points: i32) -> bool {
-    let amount = if uses == Uses::Full { WorkModule::get_param_int(boma, hash40("param_private"), max) as f32 } else { 0.0 };
-    let is_off = WorkModule::get_float(boma, points) != amount;
-    if is_off {
-        WorkModule::set_float(boma, amount, points);
-    }
-    is_off
-}
-
-unsafe fn hold_uses(fighter: &mut L2CFighterCommon) {
+unsafe extern "C" fn reflet_frame(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
     if !config::is_in_play(boma) {
         return;
@@ -36,7 +27,11 @@ unsafe fn hold_uses(fighter: &mut L2CFighterCommon) {
         changed |= hold_int(boma, uses, THUNDER_MAX, *FIGHTER_REFLET_INSTANCE_WORK_ID_INT_SPECIAL_N_CURRENT_POINT);
     }
     if let Some(uses) = fixed_uses(boma, *FIGHTER_REFLET_MAGIC_KIND_GIGA_FIRE) {
-        changed |= hold_float(boma, uses, ARCFIRE_MAX, *FIGHTER_REFLET_INSTANCE_WORK_ID_FLOAT_SPECIAL_S_CURRENT_POINT);
+        let amount = if uses == Uses::Full { WorkModule::get_param_int(boma, hash40("param_private"), ARCFIRE_MAX) as f32 } else { 0.0 };
+        if WorkModule::get_float(boma, *FIGHTER_REFLET_INSTANCE_WORK_ID_FLOAT_SPECIAL_S_CURRENT_POINT) != amount {
+            WorkModule::set_float(boma, amount, *FIGHTER_REFLET_INSTANCE_WORK_ID_FLOAT_SPECIAL_S_CURRENT_POINT);
+            changed = true;
+        }
     }
     if let Some(uses) = fixed_uses(boma, *FIGHTER_REFLET_MAGIC_KIND_EL_WIND) {
         changed |= hold_int(boma, uses, ELWIND_MAX, *FIGHTER_REFLET_INSTANCE_WORK_ID_INT_SPECIAL_HI_CURRENT_POINT);
@@ -51,10 +46,6 @@ unsafe fn hold_uses(fighter: &mut L2CFighterCommon) {
         let shown = WorkModule::get_int(boma, *FIGHTER_REFLET_INSTANCE_WORK_ID_INT_HUD_MAGIC_KIND);
         FighterSpecializer_Reflet::change_hud_kind(&mut *(fighter.battle_object as *mut Fighter), shown);
     }
-}
-
-unsafe extern "C" fn reflet_frame(fighter: &mut L2CFighterCommon) {
-    hold_uses(fighter);
 }
 
 pub fn install(agent: &mut Agent) {

@@ -153,19 +153,6 @@ unsafe fn try_latch(boma: &mut BattleObjectModuleAccessor) -> bool {
     true
 }
 
-// every status request (lua_bind_hook.rs filter): a latch lets go once the fighter heads anywhere but the
-// tether's own statuses. latches have no limit, unlike standard wall jumps (walljump.rs)
-unsafe fn latch_request(boma: &mut BattleObjectModuleAccessor, status_kind: i32) {
-    if is_latched(boma) && ![
-        *FIGHTER_STATUS_KIND_AIR_LASSO_REACH,
-        *FIGHTER_STATUS_KIND_AIR_LASSO_HANG,
-        *FIGHTER_STATUS_KIND_AIR_LASSO_REWIND,
-        *FIGHTER_STATUS_KIND_WALL_JUMP
-    ].contains(&status_kind) {
-        VarModule::off_flag(boma.object(), vars::common::instance::TETHER_WALL);
-    }
-}
-
 // a tether status corrects its position to the ledge it's on. on a wall it's plain air correction, like
 // Byleth's
 unsafe fn air_correct(fighter: &mut L2CFighterCommon) {
@@ -236,7 +223,16 @@ pub unsafe fn ledge_request(boma: &mut BattleObjectModuleAccessor, status_kind: 
     } else {
         return None;
     };
-    latch_request(boma, status_kind);
+    // every status request (lua_bind_hook.rs filter): a latch lets go once the fighter heads anywhere but the
+    // tether's own statuses. latches have no limit, unlike standard wall jumps (walljump.rs)
+    if is_latched(boma) && ![
+        *FIGHTER_STATUS_KIND_AIR_LASSO_REACH,
+        *FIGHTER_STATUS_KIND_AIR_LASSO_HANG,
+        *FIGHTER_STATUS_KIND_AIR_LASSO_REWIND,
+        *FIGHTER_STATUS_KIND_WALL_JUMP
+    ].contains(&status_kind) {
+        VarModule::off_flag(boma.object(), vars::common::instance::TETHER_WALL);
+    }
     Some(status_kind)
 }
 

@@ -33,18 +33,6 @@ const RAND_STATS: [u64; 24] = [
 const RAND_STATS_MIN: f32 = 0.5;
 const RAND_STATS_MAX: f32 = 2.0;
 
-// a multiplier from RAND_STATS_MIN to RAND_STATS_MAX
-fn random_mul() -> f32 {
-    RAND_STATS_MIN + config::random_below(10001) as f32 / 10000.0 * (RAND_STATS_MAX - RAND_STATS_MIN)
-}
-
-// a fresh multiplier for every stat, kept until the next match or KO
-unsafe fn roll_stats(boma: &mut BattleObjectModuleAccessor) {
-    for index in 0..RAND_STATS.len() as i32 {
-        VarModule::set_float(boma.object(), vars::common::instance::RAND_STATS_MUL + index, random_mul());
-    }
-}
-
 // the param hook's question (function_hooks/get_param.rs): this fighter stat after its roll
 pub unsafe fn rand_stat(boma: &mut BattleObjectModuleAccessor, param_type: u64, value: f32) -> f32 {
     let Some(roll) = config::modes().rand_stats else { return value };
@@ -57,7 +45,7 @@ pub unsafe fn rand_stat(boma: &mut BattleObjectModuleAccessor, param_type: u64, 
         let id = vars::common::status::RAND_STATS_MUL + index as i32;
         let mut mul = VarModule::get_float(object, id);
         if mul <= 0.0 {
-            mul = random_mul();
+            mul = RAND_STATS_MIN + config::random_below(10001) as f32 / 10000.0 * (RAND_STATS_MAX - RAND_STATS_MIN);
             VarModule::set_float(object, id, mul);
         }
         return value * mul;
@@ -76,7 +64,10 @@ unsafe extern "C" fn rand_stats_fighter_start(fighter: &mut L2CFighterCommon) {
     let boma = fighter.boma();
     if boma.is_fighter() && matches!(config::modes().rand_stats, Some(config::StatsRoll::Match | config::StatsRoll::Ko)) {
         VarModule::off_flag(boma.object(), vars::common::instance::RAND_STATS_KO);
-        roll_stats(boma);
+        // a fresh multiplier for every stat, kept until the next match or KO
+        for index in 0..RAND_STATS.len() as i32 {
+            VarModule::set_float(boma.object(), vars::common::instance::RAND_STATS_MUL + index, RAND_STATS_MIN + config::random_below(10001) as f32 / 10000.0 * (RAND_STATS_MAX - RAND_STATS_MIN));
+        }
     }
 }
 
@@ -95,7 +86,10 @@ pub unsafe extern "C" fn rand_stats_fighter_frame(fighter: &mut L2CFighterCommon
         return;
     }
     VarModule::on_flag(object, vars::common::instance::RAND_STATS_KO);
-    roll_stats(boma);
+    // a fresh multiplier for every stat, kept until the next match or KO
+    for index in 0..RAND_STATS.len() as i32 {
+        VarModule::set_float(boma.object(), vars::common::instance::RAND_STATS_MUL + index, RAND_STATS_MIN + config::random_below(10001) as f32 / 10000.0 * (RAND_STATS_MAX - RAND_STATS_MIN));
+    }
 }
 
 pub fn install() {
