@@ -557,7 +557,7 @@ pub unsafe extern "C" fn hitstun_z_drop(fighter: &mut L2CFighterCommon) {
 // of a multihit decides for itself and a normal last hit can be DI'd. the lock zeroes common
 // hit_stop_delay_flick_mul / hit_stop_delay_auto_mul / damage_fly_correction_max for the foe
 // (get_param.rs) and skips drift DI. statuses the lock covers (no bounce statuses):
-fn hit_statuses() -> [i32; 5] {
+pub fn hit_statuses() -> [i32; 5] {
     [
         *FIGHTER_STATUS_KIND_DAMAGE,
         *FIGHTER_STATUS_KIND_DAMAGE_AIR,
