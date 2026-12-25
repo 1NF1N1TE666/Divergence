@@ -81,7 +81,10 @@ impl MotionEnergy {
 unsafe fn motion_update(energy: &mut MotionEnergy, boma: &mut BattleObjectModuleAccessor) {
     use ResetType::*;
     let reset_type = energy.reset_type;
-    let is_ground = matches!(reset_type, GroundTransLoop | GroundTransLoopGekikara | GroundTrans | GroundTransIgnoreNorm);
+    // claude code: a ground motion playing off the ground keeps its up and down movement. vanilla zeroes it (speed_limit y = 0)
+    // and GroundTrans turns the whole movement into forward speed when there is no floor to follow
+    let is_ground_type = matches!(reset_type, GroundTransLoop | GroundTransLoopGekikara | GroundTrans | GroundTransIgnoreNorm);
+    let is_ground = is_ground_type && GroundModule::get_correct(boma) != *GROUND_CORRECT_KIND_AIR;
     let is_2nd = reset_type == AirTrans2nd;
     let zero = PaddedVec2::new(0.0, 0.0);
     let mm = *(boma as *const BattleObjectModuleAccessor as *const u64).add(0x88 / 8);
@@ -154,10 +157,13 @@ unsafe fn motion_update(energy: &mut MotionEnergy, boma: &mut BattleObjectModule
     energy.active_flag = matches!(reset_type, GroundTransLoop | GroundTransLoopGekikara | CliffTransGround | LadderMove | LadderTrans);
     if is_ground {
         energy.speed_limit = PaddedVec2::new(-1.0, 0.0);
+    } else if is_ground_type {
+        energy.speed_limit = PaddedVec2::new(-1.0, -1.0);
     }
 
     let speed = match reset_type {
         GroundTransLoop | GroundTransIgnoreNorm | AirTrans | AirTrans2nd => move_speed,
+        GroundTrans if !is_ground => move_speed,
         GroundTrans => {
             let v = adjust_speed_for_ground_normal(Vector2 { vec: [move_speed.x, move_speed.y] }, boma);
             PaddedVec2::new(v.x(), v.y())

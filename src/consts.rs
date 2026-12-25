@@ -261,6 +261,12 @@ pub mod vars {
             // floats
             pub const INITIAL_KNOCKBACK_VEL_X: i32 = 0x1001;
             pub const INITIAL_KNOCKBACK_VEL_Y: i32 = 0x1002;
+            // claude code: motion plunge (general_statuses/slide_off.rs)
+            pub const PLUNGE_HIP_START: i32 = 0x1020; // the hip's height over the fighter's position as the motion began (a flying throw: the fighter's own height)
+            pub const PLUNGE_HIP_Y: i32 = 0x1021; // the same height last frame
+            pub const PLUNGE_SPEED: i32 = 0x1022; // the fall speed the motion gave this move, 0 = none
+            pub const PLUNGE_RATE: i32 = 0x1023; // the motion rate to give back on touching down, 0 = pose not held
+            pub const PLUNGE_HELD_FRAMES: i32 = 0x1024; // frames the pose has been held, 0 = never
             pub const RAND_STATS_MUL: i32 = 0x1003; // claude code: rand_stats.refresh, each stat's multiplier this status (0x1003..0x101A), 0 = not read yet
         }
     }

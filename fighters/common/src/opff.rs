@@ -122,6 +122,8 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
 pub fn install() {
     skyline::nro::add_hook(nro_hook);
     smashline::Agent::new("fighter")
+        .on_line(Main, general_statuses::slide_off::motion_plunge)
+        .on_line(Main, general_statuses::slide_off::flying_throw_plunge)
         .on_line(Main, general_statuses::slide_off::slide_off_air)
         .on_line(Main, general_statuses::slide_off::slide_off_own_status)
         .on_line(Main, pass_statuses)
