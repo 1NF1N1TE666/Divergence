@@ -552,7 +552,8 @@ pub unsafe extern "C" fn hitstun_z_drop(fighter: &mut L2CFighterCommon) {
 }
 
 // claude code: inescapable hits. an autolink-angle (362+) or set-knockback (FKB > 0) hitbox locks the foe's
-// SDI, ASDI, DI and drift DI until its knockback ends or the foe bounces (a bounce frees them). ATTACK marks each hitbox id on
+// SDI, ASDI, DI and drift DI until its knockback ends or the foe bounces (a bounce frees them). its knockback doesn't
+// stack, and the next hit's doesn't stack on it (stack_knockback, function_hooks/damage.rs). ATTACK marks each hitbox id on
 // its attacker (mark_inescapable); the damage event marks the foe per hit (note_inescapable), so every hit
 // of a multihit decides for itself and a normal last hit can be DI'd. the lock zeroes common
 // hit_stop_delay_flick_mul / hit_stop_delay_auto_mul / damage_fly_correction_max for the foe
@@ -589,6 +590,9 @@ pub unsafe fn note_inescapable(foe: *mut BattleObjectModuleAccessor, attacker_id
         locked = VarModule::has_var_module(attacker.object())
             && VarModule::get_int(attacker.object(), vars::common::instance::INESCAPABLE_IDS) & (1 << id) != 0;
     }
+    // still in the last inescapable hit's knockback: this hit replaces it
+    let was_locked = is_inescapable(&mut *foe);
+    VarModule::set_flag((*foe).object(), vars::common::instance::NO_KNOCKBACK_STACK, locked || was_locked);
     VarModule::set_flag((*foe).object(), vars::common::instance::INESCAPABLE_HIT, locked);
 }
 

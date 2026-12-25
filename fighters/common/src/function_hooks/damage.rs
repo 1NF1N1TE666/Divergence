@@ -58,16 +58,17 @@ unsafe fn hitstun_fall_speed_3(ctx: &mut skyline::hooks::InlineCtx) {
 // claude code: Melee's knockback stacking, without its 10 frame lockout. the game runs this on every hit against an
 // airborne fighter, before the launch is stored. on each axis, the old and new launch speeds add if they oppose, else
 // the stronger one stays. hitstun and DI are the new hit's. vanilla's own stacking, inside the original, is turned off
-// by `damage_speed_composition_speed` (common.prcxml)
+// by `damage_speed_composition_speed` (common.prcxml). inescapable hits never stack (general_statuses/damage.rs)
 #[skyline::hook(offset = 0x6c5ab0)]
 unsafe fn stack_knockback(module: u64, boma: &mut BattleObjectModuleAccessor, hit: *const u8, arg4: i32, launch: &mut [f32; 4], arg6: i32, is_stacked: *mut bool) -> bool {
     let ret = original!()(module, boma, hit, arg4, launch, arg6, is_stacked);
-    // 365 to 368 are the autolink angles: they carry the target along with the attacker, so they always replace
+    // the angle is checked too, for attackers that can't be marked (items)
     let angle = *(hit.add(0x88) as *const i32);
+    let is_no_stack = angle >= 362 || VarModule::is_flag(boma.object(), vars::common::instance::NO_KNOCKBACK_STACK);
     // the launch is switched off during electric hitlag, but still there. switched off anywhere else, it's over
     let is_launched = KineticModule::is_enable_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_DAMAGE)
         || boma.is_status_one_of(&crate::fighters::common::general_statuses::damage::hit_statuses());
-    if (365..=368).contains(&angle) || !is_launched {
+    if is_no_stack || !is_launched {
         return ret;
     }
     let energy = KineticModule::get_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_DAMAGE) as *mut smash::app::KineticEnergy;

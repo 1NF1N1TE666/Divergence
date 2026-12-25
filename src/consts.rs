@@ -121,6 +121,7 @@ pub mod vars {
             pub const SJR_JUMP_REFUND: i32 = 0x006E; // claude code: an SJR double jump is coming out; sjr_jump_refund gives its jump back
             // claude code: inescapable hits (fighters/common/src/general_statuses/damage.rs)
             pub const INESCAPABLE_HIT: i32 = 0x006D; // on the foe: the last hit was autolink or set knockback, no SDI/ASDI/DI/drift DI
+            pub const NO_KNOCKBACK_STACK: i32 = 0x0077; // on the foe: the last hit, or the launch it landed on, was inescapable
             // claude code: platform cancel (fighters/common/src/opff.rs)
             pub const PLAT_CANCEL_BUFFERED: i32 = 0x006F; // down flick saved this rise: lands on the next soft platform the ECB's bottom reaches
             // claude code: held attack and special (fighters/common/src/function_hooks/turbo.rs)
