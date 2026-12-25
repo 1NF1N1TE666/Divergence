@@ -21,13 +21,21 @@ unsafe fn status_pre_AttackLw4Hold(fighter: &mut L2CFighterCommon) -> L2CValue {
     1.into()
 }
 
+// claude code: the same for a held item's smash swing
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_pre_ItemSwingS4Hold)]
+unsafe fn status_pre_ItemSwingS4Hold(fighter: &mut L2CFighterCommon) -> L2CValue {
+    fighter.boma().set_status_kind_interrupt(*FIGHTER_STATUS_KIND_ITEM_SWING_S4);
+    1.into()
+}
+
 // installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
         skyline::install_hooks!(
             status_pre_AttackS4Hold,
             status_pre_AttackHi4Hold,
-            status_pre_AttackLw4Hold
+            status_pre_AttackLw4Hold,
+            status_pre_ItemSwingS4Hold
         );
     }
 }

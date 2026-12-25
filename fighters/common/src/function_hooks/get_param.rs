@@ -9,6 +9,10 @@ static mut FLOAT_OFFSET: usize = 0x4e53e0;
 // the params these hooks change, hashed once here since the hooks run for every param the game reads
 const COMMON: u64 = hash40("common");
 const WALL_JUMP_TYPE: u64 = hash40("wall_jump_type");
+const PASSIVE_WALL_JUMP_X_SPEED: u64 = hash40("passive_wall_jump_x_speed");
+const PASSIVE_WALL_JUMP_Y_SPEED: u64 = hash40("passive_wall_jump_y_speed");
+const PARAM_SPECIAL_HI: u64 = hash40("param_special_hi");
+const WALL_HIT_MAX: u64 = hash40("wall_hit_max");
 const AIR_LASSO_LANDING_FRAME: u64 = hash40("air_lasso_landing_frame");
 const LANDING_ATTACK_AIR_FRAME_N: u64 = hash40("landing_attack_air_frame_n");
 const LANDING_ATTACK_AIR_FRAME_F: u64 = hash40("landing_attack_air_frame_f");
@@ -40,8 +44,8 @@ const DAMAGE_FLY_CORRECTION_MAX: u64 = hash40("damage_fly_correction_max");
 // sees it (slotted values included)
 unsafe fn universal_param(param_type: u64, ret: f32, get: impl Fn(u64) -> f32) -> f32 {
     match param_type {
-        // fast fall is always fall speed x2, whatever the fighter's own is
-        DIVE_SPEED_Y => get(AIR_SPEED_Y_STABLE) * 2.0,
+        // fast fall is always fall speed x1.5, whatever the fighter's own is
+        DIVE_SPEED_Y => get(AIR_SPEED_Y_STABLE) * 1.5,
         GROUND_BRAKE => ret * 0.5,
         TREAD_JUMP_SPEED_Y_MUL => 1.0,
         // the short footstool's share of the full one's height, not speed (live_jump_speed)
@@ -112,6 +116,10 @@ pub unsafe fn get_param_int_hook_divergence(module_accessor: u64, param_type: u6
     if param_hash == 0 && param_type == WALL_JUMP_TYPE && boma.is_fighter() {
         return 1;
     }
+    // claude code: Byleth's up special, their tether, has no wall limit either (general_statuses/walljump.rs)
+    if param_type == PARAM_SPECIAL_HI && param_hash == WALL_HIT_MAX && boma.is_fighter() && boma.kind() == *FIGHTER_KIND_MASTER {
+        return 999999;
+    }
     // claude code: a tether's landing lag is halved too
     if param_type == COMMON && param_hash == AIR_LASSO_LANDING_FRAME {
         return ret / 2;
@@ -137,7 +145,7 @@ pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: 
             | LANDING_ATTACK_AIR_FRAME_HI | LANDING_ATTACK_AIR_FRAME_LW => return ret * 0.5,
             LANDING_FRAME | LANDING_FRAME_LIGHT => return 3.0,
             // claude code: bigger footstool boxes. the game copies the size once, as it builds the fighter (0x6079d0)
-            TREAD_RANGE_W | TREAD_RANGE_H => return ret * 2.0,
+            TREAD_RANGE_W | TREAD_RANGE_H => return ret * 1.5,
             _ => {}
         }
         if !boma.is_fighter() {
@@ -145,6 +153,11 @@ pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: 
         }
         if let Some(speed) = live_jump_speed(boma, param_type) {
             return speed;
+        }
+        // claude code: wall jumps off a tether are weaker, both ways
+        if matches!(param_type, PASSIVE_WALL_JUMP_X_SPEED | PASSIVE_WALL_JUMP_Y_SPEED)
+        && crate::fighters::common::general_statuses::walljump::is_tether_wall_jump(boma) {
+            return ret / 1.5;
         }
         // claude code: rand_stats' roll, then the universal rules, then the Monado Art that's on (modes)
         let original = original!();

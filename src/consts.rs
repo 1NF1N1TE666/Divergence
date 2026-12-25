@@ -132,6 +132,7 @@ pub mod vars {
             // claude code: float mode (fighters/common/src/modes)
             pub const FLOAT_ON: i32 = 0x0073; // floating now: gravity is off
             pub const FLOAT_USED: i32 = 0x0074; // this airtime's float is spent; landing gives it back
+            pub const GRAB_IMMUNE: i32 = 0x0076; // claude code: guessed the throw they're in, no grab connects until their hitstun ends (general_statuses/grab.rs)
             pub const RAND_STATS_KO: i32 = 0x0075; // claude code: rand_stats mode, this KO's stats are rolled already (fighters/common/src/modes)
 
             // ints
@@ -251,6 +252,7 @@ pub mod vars {
             pub const SPECIAL_FREE_FALL: i32 = 0x1018; // claude code: FALL stands in for the kinetic type this special asked for (general_statuses/air_specials.rs)
             pub const HOLD_REPEAT_OFF: i32 = 0x101B; // claude code: a held button's repeat asked this status to change, so it has no more (function_hooks/turbo.rs)
             pub const SUPER_JUMP: i32 = 0x101A; // claude code: this JUMP is a super jump (general_statuses/super_jump.rs)
+            pub const TETHER_WALL_JUMP: i32 = 0x101C; // claude code: this wall jump came off a tether (general_statuses/walljump.rs)
             pub const SPECIAL_OWN_MOVEMENT: i32 = 0x1019; // claude code: this special moves the fighter itself, so no free fall
 
             // ints

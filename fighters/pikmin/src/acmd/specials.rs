@@ -176,31 +176,31 @@ unsafe extern "C" fn effect_specialnstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe fn jump_streak(agent: &mut L2CAgentBase, x: f32, y: f32, z: f32, scale: f32) {
+    EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), x, y, z, 90, 0, 0, scale, true);
+    LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
+}
+
 unsafe extern "C" fn effect_specialairhi_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 3.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("pikmin_jet_line"), Hash40::new("top"), 0, 0, 0, 90, 0, 0, 1.0, true);
-        EFFECT_FOLLOW(agent, Hash40::new("pikmin_wind"), Hash40::new("top"), 0, 6, 0, 90, 0, 0, 1.0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pikmin_jet_line"), Hash40::new("top"), 0, 0, -2.5, 90, 0, 0, 1.0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pikmin_jet_line"), Hash40::new("top"), 0, 1, 2.5, 90, 0, 0, 0.7, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pikmin_wind"), Hash40::new("top"), 0, 0, 0, 90, 0, 0, 1.0, true);
         LAST_EFFECT_SET_COLOR(agent, 0.45, 0.8, 1.0);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, -3, 90, 0, 0, 0.8, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, 3, 90, 0, 0, 0.8, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
     }
-    frame(lua_state, 9.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, -3, 90, 0, 0, 0.8, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, 3, 90, 0, 0, 0.8, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
-    }
-    frame(lua_state, 15.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, -3, 90, 0, 0, 0.8, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, 3, 90, 0, 0, 0.8, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
+    loop {
+        if is_excute(agent) {
+            jump_streak(agent, -1.5, 0.0, -3.5, 0.8);
+            jump_streak(agent, 1.0, 1.0, 2.5, 0.65);
+        }
+        wait(lua_state, 2.0);
+        if is_excute(agent) {
+            jump_streak(agent, 1.5, 0.0, -1.5, 0.8);
+            jump_streak(agent, -1.0, 1.0, 3.0, 0.55);
+        }
+        wait(lua_state, 2.0);
     }
 }
 
@@ -234,6 +234,7 @@ unsafe extern "C" fn effect_specialairhiend_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("pikmin_jet_line"), false, true);
         EFFECT_OFF_KIND(agent, Hash40::new("pikmin_wind"), false, true);
+        EFFECT_OFF_KIND(agent, Hash40::new("sys_attack_line"), false, true);
     }
 }
 
@@ -241,27 +242,22 @@ unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 3.0);
     if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("pikmin_jet_line"), Hash40::new("top"), 0, 0, 0, 90, 0, 0, 1.0, true);
-        EFFECT_FOLLOW(agent, Hash40::new("pikmin_wind"), Hash40::new("top"), 0, 6, 0, 90, 0, 0, 1.0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pikmin_jet_line"), Hash40::new("top"), 0, 0, -2.5, 90, 0, 0, 1.0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pikmin_jet_line"), Hash40::new("top"), 0, 1, 2.5, 90, 0, 0, 0.7, true);
+        EFFECT_FOLLOW(agent, Hash40::new("pikmin_wind"), Hash40::new("top"), 0, 0, 0, 90, 0, 0, 1.0, true);
         LAST_EFFECT_SET_COLOR(agent, 0.45, 0.8, 1.0);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, -3, 90, 0, 0, 0.8, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, 3, 90, 0, 0, 0.8, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
     }
-    frame(lua_state, 9.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, -3, 90, 0, 0, 0.8, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, 3, 90, 0, 0, 0.8, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
-    }
-    frame(lua_state, 15.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, -3, 90, 0, 0, 0.8, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
-        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_line"), Hash40::new("top"), 0, 4, 3, 90, 0, 0, 0.8, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
+    loop {
+        if is_excute(agent) {
+            jump_streak(agent, -1.5, 0.0, -3.5, 0.8);
+            jump_streak(agent, 1.0, 1.0, 2.5, 0.65);
+        }
+        wait(lua_state, 2.0);
+        if is_excute(agent) {
+            jump_streak(agent, 1.5, 0.0, -1.5, 0.8);
+            jump_streak(agent, -1.0, 1.0, 3.0, 0.55);
+        }
+        wait(lua_state, 2.0);
     }
 }
 

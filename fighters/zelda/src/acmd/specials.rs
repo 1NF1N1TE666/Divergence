@@ -415,14 +415,18 @@ unsafe extern "C" fn game_phantom_attackmax_c3(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn game_phantom_build_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
-    MotionModule::set_rate(boma, 1.75);
+    if let Some(zelda) = config::fighter_of(boma) {
+        ArticleModule::set_rate(zelda, *FIGHTER_ZELDA_GENERATE_ARTICLE_PHANTOM, 1.75);
+    }
     for step in [0.0, 2.0, 9.0, 12.0, 14.0, 17.0, 19.0, 27.0, 29.0, 31.0, 37.0, 44.0, 49.0] {
         frame(lua_state, step);
         if is_excute(agent) {
             WorkModule::inc_int(boma, *WEAPON_ZELDA_PHANTOM_INSTANCE_WORK_ID_INT_BUILD_NEXT);
         }
     }
-    MotionModule::set_rate(boma, 1.0);
+    if let Some(zelda) = config::fighter_of(boma) {
+        ArticleModule::set_rate(zelda, *FIGHTER_ZELDA_GENERATE_ARTICLE_PHANTOM, 1.0);
+    }
     frame(lua_state, 120.0);
     if is_excute(agent) {
         WorkModule::inc_int(boma, *WEAPON_ZELDA_PHANTOM_INSTANCE_WORK_ID_INT_BUILD_NEXT);

@@ -69,9 +69,9 @@ pub unsafe fn sdi_reset(fighter: &mut L2CFighterCommon) {
     }
 }
 
-// claude code: wall jumps per airtime, every kind counted together (FIGHTER_INSTANCE_WORK_ID_INT_WALL_JUMP_COUNT,
-// raised by the WALL_JUMP status): plain ones, a tether's reel off a wall (lasso.rs) and Byleth's up special
-pub const WALL_JUMP_MAX: i32 = 3;
+// claude code: standard wall jumps per airtime (FIGHTER_INSTANCE_WORK_ID_INT_WALL_JUMP_COUNT, raised by the WALL_JUMP
+// status). the ones off a tether don't count and have no limit (walljump.rs)
+const WALL_JUMP_MAX: i32 = 1;
 
 // claude code: the wall jump test itself, without the fighter's own callback (global 0x31) the hook
 // below runs first. that callback belongs to the statuses that set it up; wall_jump_anytime

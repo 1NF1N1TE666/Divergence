@@ -1,7 +1,7 @@
 use super::*;
 use globals::*;
 
-// claude code: a wall jump gives back the aerial specials used this airtime: the no-special-fall locks
+// claude code: a standard wall jump gives back the aerial specials used this airtime: the no-special-fall locks
 // (function_hooks/lua_bind_hook.rs), and every fighter's own locks through the lock override below. hop flags
 // (a special's lift only once per airtime) are left alone for now
 
@@ -115,11 +115,31 @@ unsafe fn restore_specials(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// claude code: a wall jump off a tether: no limit, weaker (get_param.rs), and it gives nothing back. runs the status' own main and
+// puts the standard wall jump count back after it
+pub unsafe fn tether_wall_jump(fighter: &mut L2CFighterCommon, main: impl FnOnce(&mut L2CFighterCommon) -> L2CValue) -> L2CValue {
+    VarModule::on_flag(fighter.battle_object, vars::common::status::TETHER_WALL_JUMP);
+    let count = fighter.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_WALL_JUMP_COUNT);
+    let ret = main(fighter);
+    fighter.set_int(count, *FIGHTER_INSTANCE_WORK_ID_INT_WALL_JUMP_COUNT);
+    ret
+}
+
+// the wall jump running came off a tether. the game also reads its params before the fighter's VarModule exists
+pub unsafe fn is_tether_wall_jump(boma: &mut BattleObjectModuleAccessor) -> bool {
+    VarModule::has_var_module(boma.object())
+    && VarModule::is_flag(boma.object(), vars::common::status::TETHER_WALL_JUMP)
+}
+
 // the common WALL_JUMP Main, hooked the way HDR hooks common statuses. a smashline "fighter" status is
 // skipped on any costume a moveset claims (Knuckles' slots), so it can't be relied on
 #[skyline::hook(replace = L2CFighterCommon_status_wall_jump)]
 unsafe fn status_wall_jump(fighter: &mut L2CFighterCommon) -> L2CValue {
-    lasso::leave_wall(fighter);
+    if lasso::is_latched(fighter.boma()) {
+        lasso::leave_wall(fighter);
+        let original = original!();
+        return tether_wall_jump(fighter, |fighter| original(fighter));
+    }
     restore_specials(fighter);
     // every air jump back (count 1 = only the ground jump used), so multi-jumpers get all of theirs
     if fighter.get_num_used_jumps() > 1 {
@@ -130,9 +150,8 @@ unsafe fn status_wall_jump(fighter: &mut L2CFighterCommon) -> L2CValue {
 
 // claude code: wall jumps out of the states that come right before special fall, and more. any air state, specials included,
 // can wall jump whenever it has no hitbox out (a special's end, like PK Thunder 2's window between its attack and special fall,
-// or an aerial's endlag). it runs the same wall jump test falling does (general_statuses::try_wall_jump: general_statuses::WALL_JUMP_MAX per airtime,
+// or an aerial's endlag). it runs the same wall jump test falling does (general_statuses::try_wall_jump: one per airtime,
 // facing either way), and the wall jump itself gives the specials back like any other
-// (general_statuses/walljump.rs).
 //
 // which air states: the fighter's own moves only, as an allow-list (wall_jump_anytime_status). the
 // first version allowed every air state but a list of exceptions, and that let a fighter being carried

@@ -7,7 +7,7 @@
 // - the tether itself: the game's own AIR_LASSO statuses, each fighter's own called through the original,
 //   named and ordered like Dionysus' fighter template (custom_fighters/template_v2/src/tether.rs). they look
 //   for a ledge, so while latched the ledge checks answer with the wall
-// - the limits, the angle and lining up with the wall: Byleth's (param_special_hi, SPECIAL_HI_WALL_JUMP)
+// - the angle and lining up with the wall: Byleth's (param_special_hi, SPECIAL_HI_WALL_JUMP)
 // zairs, the tether specials and the Belmonts' whip aerials
 use super::*;
 use smash_rs::cpp::simd::Vector4;
@@ -141,9 +141,7 @@ unsafe fn try_latch(boma: &mut BattleObjectModuleAccessor) -> bool {
     if is_latched(boma) {
         return true;
     }
-    if !boma.is_fighter()
-    || !boma.is_situation(*SITUATION_KIND_AIR)
-    || boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_WALL_JUMP_COUNT) >= super::WALL_JUMP_MAX {
+    if !boma.is_fighter() || !boma.is_situation(*SITUATION_KIND_AIR) {
         return false;
     }
     let Some(reach) = reach(boma) else { return false };
@@ -156,7 +154,7 @@ unsafe fn try_latch(boma: &mut BattleObjectModuleAccessor) -> bool {
 }
 
 // every status request (lua_bind_hook.rs filter): a latch lets go once the fighter heads anywhere but the
-// tether's own statuses. latches share the wall jump limit (general_statuses::WALL_JUMP_MAX): each ends in one
+// tether's own statuses. latches have no limit, unlike standard wall jumps (walljump.rs)
 unsafe fn latch_request(boma: &mut BattleObjectModuleAccessor, status_kind: i32) {
     if is_latched(boma) && ![
         *FIGHTER_STATUS_KIND_AIR_LASSO_REACH,
@@ -311,7 +309,7 @@ unsafe fn divergence_on_link_event(fighter: *mut BattleObject, event: *mut u8) -
 
 // claude code: the backstop. no ledges, so a fighter never starts a ledge status, whatever path asked for it
 // (a request ledge_request missed, or a change straight from a status script): a latched tether wall jumps
-// off the wall (it already passed the limit when it latched), anything else falls
+// off the wall, anything else falls
 unsafe fn no_ledge(fighter: &mut L2CFighterCommon) -> L2CValue {
     let boma = fighter.boma();
     let kind = if is_latched(boma) { *FIGHTER_STATUS_KIND_WALL_JUMP } else { *FIGHTER_STATUS_KIND_FALL };

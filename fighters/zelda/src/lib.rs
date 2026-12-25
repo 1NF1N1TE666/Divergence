@@ -4,6 +4,7 @@
 
 pub mod acmd;
 pub mod opff;
+pub mod phantom_log;
 pub mod status;
 
 use smash::{
@@ -68,5 +69,6 @@ pub fn install() {
     acmd::install(agent);
     opff::install(agent);
     status::install(agent);
+    phantom_log::install();
     agent.install();
 }

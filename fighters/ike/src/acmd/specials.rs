@@ -6,9 +6,9 @@ unsafe fn leap_angle(agent: &mut L2CAgentBase, angle: f32) {
     lua_bind::FighterKineticEnergyMotion::set_angle_whole(energy, angle, 1);
 }
 
-unsafe fn tempest_gust(agent: &mut L2CAgentBase, y: f32, z: f32, scale: f32) {
-    EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, y, z, 90, 0, 0, scale, true);
-    EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, y, -z, -90, 0, 0, scale * 0.8, true);
+unsafe fn tempest_ring(agent: &mut L2CAgentBase, y: f32, z: f32, lean: f32, scale: f32) {
+    let open = 14.0 * PostureModule::lr(agent.module_accessor);
+    EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, y, z, lean, 0, open, scale, 0, 0, 0, 0, 0, 0, true);
 }
 
 unsafe fn speed_lines(agent: &mut L2CAgentBase, scale: f32) {
@@ -147,43 +147,44 @@ unsafe extern "C" fn effect_specialnend_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 10.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 3, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+        tempest_ring(agent, 2.0, 8.0, 4.0, 1.00);
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 8, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 12.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 13, 0, 0, 0, 0, 0.84, 0, 0, 0, 0, 0, 0, true);
-        LAST_EFFECT_SET_RATE(agent, 1.2);
+        tempest_ring(agent, 8.0, 8.0, -6.0, 1.30);
         FLASH(agent, 0.7, 1, 0.7, 0.3);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 8, 10, 0, 0, 0, 1.00, 0, 0, 0, 0, 0, 0, true);
-        tempest_gust(agent, 8.0, 14.0, 1.50);
+        tempest_ring(agent, 14.0, 8.0, 8.0, 1.00);
+        tempest_ring(agent, 3.0, 8.0, -3.0, 1.60);
+        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 1, 8, 0, 0, 0, 1.00, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.35, 0.95, 1.0);
     }
     frame(lua_state, 18.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 24.0, 1.60);
+        tempest_ring(agent, 16.0, 24.0, -12.0, 0.60);
     }
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("ike_sword2"), false, true);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_whirlwind_l"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 7, 0, 0, 0, 0, 1.38, 0, 0, 0, 0, 0, 0, true);
+        tempest_ring(agent, 7.0, 8.0, 5.0, 1.80);
+        LANDING_EFFECT(agent, Hash40::new("sys_whirlwind_l"), Hash40::new("top"), 0, 0, 8, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 22.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 34.0, 1.60);
-        tempest_gust(agent, 8.0, 44.0, 1.70);
+        tempest_ring(agent, 2.0, 8.0, -2.0, 2.10);
+        tempest_ring(agent, 12.0, 8.0, -8.0, 1.40);
     }
     frame(lua_state, 26.0);
     if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 8, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, false);
         FLASH_FRM(agent, 20, 1, 1, 1, 0);
     }
     frame(lua_state, 46.0);
@@ -205,38 +206,39 @@ unsafe extern "C" fn effect_specialairnend_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 10.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 3, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+        tempest_ring(agent, 2.0, 8.0, 4.0, 1.00);
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 8, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 12.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 13, 0, 0, 0, 0, 0.84, 0, 0, 0, 0, 0, 0, true);
-        LAST_EFFECT_SET_RATE(agent, 1.2);
+        tempest_ring(agent, 8.0, 8.0, -6.0, 1.30);
         FLASH(agent, 0.7, 1, 0.7, 0.3);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 8, 10, 0, 0, 0, 1.00, 0, 0, 0, 0, 0, 0, true);
-        tempest_gust(agent, 8.0, 14.0, 1.50);
+        tempest_ring(agent, 14.0, 8.0, 8.0, 1.00);
+        tempest_ring(agent, 3.0, 8.0, -3.0, 1.60);
+        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 1, 8, 0, 0, 0, 1.00, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.35, 0.95, 1.0);
     }
     frame(lua_state, 18.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 24.0, 1.60);
+        tempest_ring(agent, 16.0, 24.0, -12.0, 0.60);
     }
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("ike_sword2"), false, true);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 7, 0, 0, 0, 0, 1.38, 0, 0, 0, 0, 0, 0, true);
+        tempest_ring(agent, 7.0, 8.0, 5.0, 1.80);
     }
     frame(lua_state, 22.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 34.0, 1.60);
-        tempest_gust(agent, 8.0, 44.0, 1.70);
+        tempest_ring(agent, 2.0, 8.0, -2.0, 2.10);
+        tempest_ring(agent, 12.0, 8.0, -8.0, 1.40);
     }
     frame(lua_state, 26.0);
     if is_excute(agent) {
@@ -261,44 +263,45 @@ unsafe extern "C" fn effect_specialnendmdl_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 10.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 3, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
+        tempest_ring(agent, 2.0, 8.0, 4.0, 1.25);
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.1, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 8, 0, 0, 0, 1.1, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 12.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 13, 0, 0, 0, 0, 1.05, 0, 0, 0, 0, 0, 0, true);
-        LAST_EFFECT_SET_RATE(agent, 1.2);
+        tempest_ring(agent, 8.0, 8.0, -6.0, 1.62);
         FLASH(agent, 0.7, 1, 0.7, 0.3);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 8, 10, 0, 0, 0, 1.25, 0, 0, 0, 0, 0, 0, true);
-        tempest_gust(agent, 8.0, 16.1, 1.88);
+        tempest_ring(agent, 14.0, 8.0, 8.0, 1.25);
+        tempest_ring(agent, 3.0, 8.0, -3.0, 2.00);
+        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 1, 8, 0, 0, 0, 1.25, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.35, 0.95, 1.0);
     }
     frame(lua_state, 18.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 27.6, 2.00);
+        tempest_ring(agent, 16.0, 30.0, -12.0, 0.75);
     }
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("ike_sword2"), false, true);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_whirlwind_l"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, false);
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 7, 0, 0, 0, 0, 1.72, 0, 0, 0, 0, 0, 0, true);
+        tempest_ring(agent, 7.0, 8.0, 5.0, 2.25);
+        LANDING_EFFECT(agent, Hash40::new("sys_whirlwind_l"), Hash40::new("top"), 0, 0, 8, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 22.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 39.1, 2.00);
-        tempest_gust(agent, 8.0, 50.6, 2.12);
+        tempest_ring(agent, 2.0, 8.0, -2.0, 2.62);
+        tempest_ring(agent, 12.0, 8.0, -8.0, 1.75);
     }
     frame(lua_state, 26.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 59.8, 2.00);
-        LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.7, 0, 0, 0, 0, 0, 0, false);
+        tempest_ring(agent, 5.0, 8.0, 3.0, 2.88);
+        LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 8, 0, 0, 0, 1.7, 0, 0, 0, 0, 0, 0, false);
         FLASH_FRM(agent, 20, 1, 1, 1, 0);
     }
     frame(lua_state, 46.0);
@@ -320,42 +323,43 @@ unsafe extern "C" fn effect_specialairnendmdl_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 10.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 3, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
+        tempest_ring(agent, 2.0, 8.0, 4.0, 1.25);
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.1, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 8, 0, 0, 0, 1.1, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 12.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 13, 0, 0, 0, 0, 1.05, 0, 0, 0, 0, 0, 0, true);
-        LAST_EFFECT_SET_RATE(agent, 1.2);
+        tempest_ring(agent, 8.0, 8.0, -6.0, 1.62);
         FLASH(agent, 0.7, 1, 0.7, 0.3);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 8, 10, 0, 0, 0, 1.25, 0, 0, 0, 0, 0, 0, true);
-        tempest_gust(agent, 8.0, 16.1, 1.88);
+        tempest_ring(agent, 14.0, 8.0, 8.0, 1.25);
+        tempest_ring(agent, 3.0, 8.0, -3.0, 2.00);
+        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 1, 8, 0, 0, 0, 1.25, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.35, 0.95, 1.0);
     }
     frame(lua_state, 18.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 27.6, 2.00);
+        tempest_ring(agent, 16.0, 30.0, -12.0, 0.75);
     }
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("ike_sword2"), false, true);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 7, 0, 0, 0, 0, 1.72, 0, 0, 0, 0, 0, 0, true);
+        tempest_ring(agent, 7.0, 8.0, 5.0, 2.25);
     }
     frame(lua_state, 22.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 39.1, 2.00);
-        tempest_gust(agent, 8.0, 50.6, 2.12);
+        tempest_ring(agent, 2.0, 8.0, -2.0, 2.62);
+        tempest_ring(agent, 12.0, 8.0, -8.0, 1.75);
     }
     frame(lua_state, 26.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 59.8, 2.00);
+        tempest_ring(agent, 5.0, 8.0, 3.0, 2.88);
         FLASH_FRM(agent, 20, 1, 1, 1, 0);
     }
     frame(lua_state, 46.0);
@@ -377,44 +381,45 @@ unsafe extern "C" fn effect_specialnendmax_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 10.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 3, 0, 0, 0, 0, 1.8, 0, 0, 0, 0, 0, 0, true);
+        tempest_ring(agent, 2.0, 8.0, 4.0, 1.50);
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 8, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 12.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 13, 0, 0, 0, 0, 1.26, 0, 0, 0, 0, 0, 0, true);
-        LAST_EFFECT_SET_RATE(agent, 1.2);
+        tempest_ring(agent, 8.0, 8.0, -6.0, 1.95);
         FLASH(agent, 0.7, 1, 0.7, 0.3);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 8, 10, 0, 0, 0, 1.50, 0, 0, 0, 0, 0, 0, true);
-        tempest_gust(agent, 8.0, 18.2, 2.25);
+        tempest_ring(agent, 14.0, 8.0, 8.0, 1.50);
+        tempest_ring(agent, 3.0, 8.0, -3.0, 2.40);
+        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 1, 8, 0, 0, 0, 1.50, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.35, 0.95, 1.0);
     }
     frame(lua_state, 18.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 31.2, 2.40);
+        tempest_ring(agent, 16.0, 36.0, -12.0, 0.90);
     }
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("ike_sword2"), false, true);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_whirlwind_l"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 2.0, 0, 0, 0, 0, 0, 0, false);
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 7, 0, 0, 0, 0, 2.07, 0, 0, 0, 0, 0, 0, true);
+        tempest_ring(agent, 7.0, 8.0, 5.0, 2.70);
+        LANDING_EFFECT(agent, Hash40::new("sys_whirlwind_l"), Hash40::new("top"), 0, 0, 8, 0, 0, 0, 2.0, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 22.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 44.2, 2.40);
-        tempest_gust(agent, 8.0, 57.2, 2.55);
+        tempest_ring(agent, 2.0, 8.0, -2.0, 3.15);
+        tempest_ring(agent, 12.0, 8.0, -8.0, 2.10);
     }
     frame(lua_state, 26.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 67.6, 2.40);
-        LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 2.2, 0, 0, 0, 0, 0, 0, false);
+        tempest_ring(agent, 5.0, 8.0, 3.0, 3.45);
+        LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 8, 0, 0, 0, 2.2, 0, 0, 0, 0, 0, 0, false);
         FLASH_FRM(agent, 20, 1, 1, 1, 0);
     }
     frame(lua_state, 46.0);
@@ -436,42 +441,43 @@ unsafe extern "C" fn effect_specialairnendmax_c2(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 10.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 3, 0, 0, 0, 0, 1.8, 0, 0, 0, 0, 0, 0, true);
+        tempest_ring(agent, 2.0, 8.0, 4.0, 1.50);
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 8, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, false);
     }
     frame(lua_state, 12.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 13, 0, 0, 0, 0, 1.26, 0, 0, 0, 0, 0, 0, true);
-        LAST_EFFECT_SET_RATE(agent, 1.2);
+        tempest_ring(agent, 8.0, 8.0, -6.0, 1.95);
         FLASH(agent, 0.7, 1, 0.7, 0.3);
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 8, 10, 0, 0, 0, 1.50, 0, 0, 0, 0, 0, 0, true);
-        tempest_gust(agent, 8.0, 18.2, 2.25);
+        tempest_ring(agent, 14.0, 8.0, 8.0, 1.50);
+        tempest_ring(agent, 3.0, 8.0, -3.0, 2.40);
+        EFFECT(agent, Hash40::new("sys_windwave"), Hash40::new("top"), 0, 1, 8, 0, 0, 0, 1.50, 0, 0, 0, 0, 0, 0, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.35, 0.95, 1.0);
     }
     frame(lua_state, 18.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 31.2, 2.40);
+        tempest_ring(agent, 16.0, 36.0, -12.0, 0.90);
     }
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("ike_sword2"), false, true);
     }
     frame(lua_state, 20.0);
     if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 7, 0, 0, 0, 0, 2.07, 0, 0, 0, 0, 0, 0, true);
+        tempest_ring(agent, 7.0, 8.0, 5.0, 2.70);
     }
     frame(lua_state, 22.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 44.2, 2.40);
-        tempest_gust(agent, 8.0, 57.2, 2.55);
+        tempest_ring(agent, 2.0, 8.0, -2.0, 3.15);
+        tempest_ring(agent, 12.0, 8.0, -8.0, 2.10);
     }
     frame(lua_state, 26.0);
     if is_excute(agent) {
-        tempest_gust(agent, 8.0, 67.6, 2.40);
+        tempest_ring(agent, 5.0, 8.0, 3.0, 3.45);
         FLASH_FRM(agent, 20, 1, 1, 1, 0);
     }
     frame(lua_state, 46.0);

@@ -1,5 +1,6 @@
 // claude code: grabs without mashing or pummels. a grab holds for 60 frames (common `capture_cut_frame`). the attacker can
-// throw at any time in it, and its end is a throw instead of a release. either way both fighters' inputs pick the throw
+// throw at any time in it, and its end is a throw instead of a release. the attacker always gets the throw they input, or the one
+// toward the nearest blast zone without one. an opponent who guessed it can't be grabbed again until their hitstun ends
 use super::*;
 
 // a throw's direction from the attacker's side, kept in GRAB_THROW_* (0 = none picked)
@@ -24,14 +25,12 @@ unsafe fn throw_input(boma: *mut BattleObjectModuleAccessor) -> i32 {
     }
 }
 
-// the throw on the other end of the same axis
-fn opposite(throw: i32) -> i32 {
+// forward for back and back for forward, anything else as it is
+fn mirrored(throw: i32) -> i32 {
     match throw {
         THROW_F => THROW_B,
         THROW_B => THROW_F,
-        THROW_HI => THROW_LW,
-        THROW_LW => THROW_HI,
-        _ => 0
+        other => other
     }
 }
 
@@ -53,24 +52,77 @@ unsafe fn note_throw_inputs(boma: &mut BattleObjectModuleAccessor) {
     }
     let Some(opponent) = held_opponent(boma) else { return };
     let input = match throw_input(opponent) {
-        side @ (THROW_F | THROW_B) if (*opponent).lr() != boma.lr() => opposite(side),
-        other => other
+        input if (*opponent).lr() != boma.lr() => mirrored(input),
+        input => input
     };
     if input != 0 {
         VarModule::set_int(boma.object(), vars::common::instance::GRAB_THROW_OPPONENT, input);
     }
 }
 
-// the throw that comes out: the opponent's when it's opposite the attacker's, or when only they picked one. random with
-// no pick at all
+// the throw toward the blast zone the opponent is nearest to. each distance counts as a share of the way from the middle of the
+// blast zones to their edge: in plain units the floor is nearly always closest to the bottom one, even at a ledge
+unsafe fn throw_to_blast_zone(boma: &mut BattleObjectModuleAccessor) -> i32 {
+    let pos = *PostureModule::pos(held_opponent(boma).unwrap_or(boma));
+    let zone = sv_camera_manager::dead_range(get_fighter_common_from_accessor(boma).lua_state_agent);
+    let (left, right, top, bottom) = (zone.x, zone.y, zone.z, zone.w);
+    let x = (pos.x * 2.0 - left - right) / (right - left);
+    let y = (pos.y * 2.0 - top - bottom) / (top - bottom);
+    if y.abs() > x.abs() {
+        if y > 0.0 { THROW_HI } else { THROW_LW }
+    } else if x * boma.lr() >= 0.0 {
+        THROW_F
+    } else {
+        THROW_B
+    }
+}
+
+// the throw that comes out: the attacker's input, or the nearest blast zone's without one
 unsafe fn pick_throw(boma: &mut BattleObjectModuleAccessor) -> i32 {
-    let attacker = VarModule::get_int(boma.object(), vars::common::instance::GRAB_THROW_ATTACKER);
-    let opponent = VarModule::get_int(boma.object(), vars::common::instance::GRAB_THROW_OPPONENT);
-    match (attacker, opponent) {
-        (0, 0) => THROW_F + smash::app::sv_math::rand(hash40("fighter"), 4),
-        (0, _) => opponent,
-        _ if opponent == opposite(attacker) => opponent,
-        _ => attacker
+    match VarModule::get_int(boma.object(), vars::common::instance::GRAB_THROW_ATTACKER) {
+        0 => throw_to_blast_zone(boma),
+        input => input
+    }
+}
+
+// the game's own regrab immunity, the one common `invalid_capture_frame` times. the game counts the frames down and lets
+// grabs connect again at 0, so they're topped up every frame it should last
+unsafe fn hold_grab_immunity(boma: &mut BattleObjectModuleAccessor) {
+    boma.set_int(60, *FIGHTER_INSTANCE_WORK_ID_INT_INVALID_CAPTURE_FRAME);
+    boma.off_flag(*FIGHTER_INSTANCE_WORK_ID_FLAG_CHECK_CATCH);
+    HitModule::set_check_catch(boma, false, 0);
+}
+
+// still in the throw that gave the immunity, or in hitstun
+unsafe fn is_thrown_or_hitstun(boma: &mut BattleObjectModuleAccessor) -> bool {
+    if boma.is_status(*FIGHTER_STATUS_KIND_THROWN) || LinkModule::is_link(boma, *LINK_NO_CAPTURE) {
+        return true;
+    }
+    boma.is_status_one_of(&[
+        *FIGHTER_STATUS_KIND_DAMAGE,
+        *FIGHTER_STATUS_KIND_DAMAGE_AIR,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_ROLL,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_METEOR,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_LR,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_U,
+        *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_D
+    ]) && boma.get_float(*FIGHTER_INSTANCE_WORK_ID_FLOAT_DAMAGE_REACTION_FRAME) > 0.0
+}
+
+// runs every frame on the fighter who guessed the throw: no grab connects on them until its hitstun, and any combo's after it, ends
+pub unsafe extern "C" fn grab_immunity(fighter: &mut L2CFighterCommon) {
+    let boma = fighter.boma();
+    if !VarModule::is_flag(boma.object(), vars::common::instance::GRAB_IMMUNE)
+    || StatusModule::is_changing(boma) {
+        return;
+    }
+    if is_thrown_or_hitstun(boma) {
+        hold_grab_immunity(boma);
+    } else {
+        VarModule::off_flag(boma.object(), vars::common::instance::GRAB_IMMUNE);
+        // the game's countdown ends it next frame
+        boma.set_int(1, *FIGHTER_INSTANCE_WORK_ID_INT_INVALID_CAPTURE_FRAME);
     }
 }
 
@@ -135,7 +187,14 @@ pub unsafe fn throw_request(boma: &mut BattleObjectModuleAccessor, status_kind: 
         return status_kind;
     }
     note_throw_inputs(boma);
-    let (throw, term) = match pick_throw(boma) {
+    let picked = pick_throw(boma);
+    if VarModule::get_int(boma.object(), vars::common::instance::GRAB_THROW_OPPONENT) == picked {
+        if let Some(opponent) = held_opponent(boma) {
+            VarModule::on_flag((*opponent).object(), vars::common::instance::GRAB_IMMUNE);
+            hold_grab_immunity(&mut *opponent);
+        }
+    }
+    let (throw, term) = match picked {
         THROW_F => (throws[0], *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_THROW_F),
         THROW_B => (throws[1], *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_THROW_B),
         THROW_HI => (throws[2], *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_THROW_HI),
