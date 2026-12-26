@@ -242,10 +242,11 @@ unsafe extern "C" fn game_specialairnturn_blade(agent: &mut L2CAgentBase) {
 
 unsafe fn thrust_spot(agent: &mut L2CAgentBase) -> (f32, f32) {
     let boma = agent.boma();
-    let spot = &mut Vector3f { x: 0.0, y: 0.0, z: 0.0 };
-    ModelModule::joint_global_position_with_offset(boma, Hash40::new("arml"), &Vector3f { x: 1.5, y: 0.0, z: 0.0 }, spot, true);
+    let offset = [1.5f32, 0.0, 0.0, 0.0];
+    let mut spot = [0.0f32; 4];
+    ModelModule::joint_global_position_with_offset(boma, Hash40::new("arml"), &*(offset.as_ptr() as *const Vector3f), &mut *(spot.as_mut_ptr() as *mut Vector3f), true);
     let size = PostureModule::scale(boma);
-    ((spot.y - PostureModule::pos_y(boma)) / size, (spot.x - PostureModule::pos_x(boma)) * PostureModule::lr(boma) / size)
+    ((spot[1] - PostureModule::pos_y(boma)) / size, (spot[0] - PostureModule::pos_x(boma)) * PostureModule::lr(boma) / size)
 }
 
 unsafe fn thrust_blast(agent: &mut L2CAgentBase, rot_y: f32, scale: f32) {

@@ -20,8 +20,7 @@ unsafe extern "C" fn yoshi_frame(fighter: &mut L2CFighterCommon) {
             EffectModule::req_follow(boma, Hash40::new(eff), Hash40::new("egg"), &Vector3f::zero(), &Vector3f::zero(), 1.0, false, 0, 0, 0, 0, 0, false, false);
         }
         if custom == 3 && frame % 5 == 0 {
-            let mut pos = Vector3f::zero();
-            ModelModule::joint_global_position(boma, Hash40::new("egg"), &mut pos, false);
+            let pos = joint_pos(boma, Hash40::new("egg"), false);
             EffectModule::req(boma, Hash40::new("yoshi_roll_ring"), &pos, &Vector3f::zero(), 1.0, 0, -1, false, 0);
         }
     }

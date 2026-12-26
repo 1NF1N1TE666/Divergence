@@ -1,4 +1,4 @@
-// landing: Second Jump Recovery out of LANDING and LANDING_LIGHT, halved LANDING_FALL_SPECIAL lag
+// landing: Second Jump Recovery out of LANDING and LANDING_LIGHT, shorter LANDING_FALL_SPECIAL lag
 use super::*;
 
 // claude code: Second Jump Recovery. a jump input on any frame of LANDING or LANDING_LIGHT is a free double jump, and nothing
@@ -70,16 +70,16 @@ unsafe fn status_LandingLight_Main(fighter: &mut L2CFighterCommon) -> L2CValue {
     call_original!(fighter)
 }
 
-// claude code: LANDING_FALL_SPECIAL's lag is halved. the special's own value is put back after, so it never halves twice;
-// 0 means the motion at its own length, which plays twice as fast
+// claude code: LANDING_FALL_SPECIAL's lag is divided by 1.5. the special's own value is put back after, so it's never cut twice;
+// 0 means the motion at its own length, which plays 1.5 times as fast
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_sub_landing_fall_special_init)]
 unsafe fn sub_landing_fall_special_init(fighter: &mut L2CFighterCommon, motion: L2CValue) {
     let lag = fighter.get_float(*FIGHTER_INSTANCE_WORK_ID_FLOAT_LANDING_FRAME);
-    fighter.set_float(lag * 0.5, *FIGHTER_INSTANCE_WORK_ID_FLOAT_LANDING_FRAME);
+    fighter.set_float(lag / 1.5, *FIGHTER_INSTANCE_WORK_ID_FLOAT_LANDING_FRAME);
     call_original!(fighter, motion);
     fighter.set_float(lag, *FIGHTER_INSTANCE_WORK_ID_FLOAT_LANDING_FRAME);
     if lag == 0.0 {
-        MotionModule::set_rate(fighter.module_accessor, 2.0);
+        MotionModule::set_rate(fighter.module_accessor, 1.5);
     }
 }
 

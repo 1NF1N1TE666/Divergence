@@ -441,9 +441,13 @@ unsafe fn size_article(boma: &mut BattleObjectModuleAccessor) {
 
 // a spot in the world, from a bone and an offset in its space
 unsafe fn joint_spot(boma: &mut BattleObjectModuleAccessor, joint: u64, offset: [f32; 3]) -> [f32; 3] {
-    let mut pos = Vector3f::zero();
-    ModelModule::joint_global_position_with_offset(boma, Hash40::new_raw(joint), &Vector3f::new(offset[0], offset[1], offset[2]), &mut pos, false);
-    [pos.x, pos.y, pos.z]
+    // 16 bytes each, as the game reads and writes them (ext.rs joint_pos)
+    let offset = [offset[0], offset[1], offset[2], 0.0];
+    let mut pos = [0.0f32; 4];
+    ModelModule::joint_global_position_with_offset(
+        boma, Hash40::new_raw(joint), &*(offset.as_ptr() as *const Vector3f), &mut *(pos.as_mut_ptr() as *mut Vector3f), false
+    );
+    [pos[0], pos[1], pos[2]]
 }
 
 fn minus(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {

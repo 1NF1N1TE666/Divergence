@@ -118,8 +118,7 @@ unsafe fn find_wall(boma: &mut BattleObjectModuleAccessor, reach: &Reach) -> Opt
     let side = boma.lr() * reach.forward.signum();
     let scale = PostureModule::scale(boma);
     let start = if reach.from_shoulder {
-        let shoulder = &mut Vector3f::zero();
-        ModelModule::joint_global_position(boma, Hash40::new("shoulderr"), shoulder, true);
+        let shoulder = joint_pos(boma, Hash40::new("shoulderr"), true);
         Vector2f::new(shoulder.x, shoulder.y)
     } else {
         Vector2f::new(PostureModule::pos_x(boma), PostureModule::pos_y(boma))
@@ -196,8 +195,7 @@ pub unsafe fn leave_wall(fighter: &mut L2CFighterCommon) {
     VarModule::off_flag(fighter.battle_object, vars::common::instance::TETHER_WALL);
     let lr = VarModule::get_float(fighter.battle_object, vars::common::instance::TETHER_WALL_LR);
     let wall = *wall_pos(boma);
-    let rot = &mut Vector3f::zero();
-    ModelModule::joint_global_position(boma, Hash40::new("rot"), rot, true);
+    let rot = joint_pos(boma, Hash40::new("rot"), true);
     let pos = *PostureModule::pos(boma);
     let out = 4.0 * PostureModule::scale(boma);
     PostureModule::set_pos(boma, &Vector3f::new(pos.x + wall[0] - rot.x - lr * out, pos.y + wall[1] - rot.y, pos.z));

@@ -138,8 +138,9 @@ unsafe fn init_settings_hook(boma: &mut BattleObjectModuleAccessor, mut situatio
         ground_correct_kind = *GROUND_CORRECT_KIND_GROUND as u32;
     }
 
-    // claude code: a slid-off move's next status keeps its air situation and correction
-    if general_statuses::slide_off::is_slide_off_air(boma) {
+    // claude code: a slid-off move's next status keeps its air situation and correction, and so does a flying throw begun in the air
+    if general_statuses::slide_off::is_slide_off_air(boma)
+    || (boma.is_fighter() && boma.is_status(*FIGHTER_STATUS_KIND_THROW_KIRBY) && boma.is_situation(*SITUATION_KIND_AIR)) {
         situation = smash::app::SituationKind(*SITUATION_KIND_NONE);
         ground_correct_kind = *GROUND_CORRECT_KIND_AIR as u32;
     }

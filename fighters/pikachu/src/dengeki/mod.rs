@@ -23,8 +23,7 @@ unsafe extern "C" fn thunder_wave_bounce(weapon: &mut L2CWeaponCommon) {
         return;
     }
     let object = (*boma).object();
-    let ball = &mut Vector3f::zero();
-    ModelModule::joint_global_position(boma, Hash40::new("sphere"), ball, true);
+    let ball = joint_pos(boma, Hash40::new("sphere"), true);
     let last_x = VarModule::get_float(object, vars::pikachu::instance::JOLT_X);
     let last_y = VarModule::get_float(object, vars::pikachu::instance::JOLT_Y);
     VarModule::set_float(object, vars::pikachu::instance::JOLT_X, ball.x);

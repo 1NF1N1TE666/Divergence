@@ -46,7 +46,7 @@ unsafe fn universal_param(param_type: u64, ret: f32, get: impl Fn(u64) -> f32) -
     match param_type {
         // fast fall is always fall speed x1.5, whatever the fighter's own is
         DIVE_SPEED_Y => get(AIR_SPEED_Y_STABLE) * 1.5,
-        GROUND_BRAKE => ret * 0.5,
+        GROUND_BRAKE => ret / 3.0,
         TREAD_JUMP_SPEED_Y_MUL => 1.0,
         // the short footstool's share of the full one's height, not speed (live_jump_speed)
         TREAD_MINI_JUMP_SPEED_Y_MUL => 0.5,
@@ -115,9 +115,9 @@ pub unsafe fn get_param_int_hook_divergence(module_accessor: u64, param_type: u6
     if param_type == PARAM_SPECIAL_HI && param_hash == WALL_HIT_MAX && boma.is_fighter() && boma.kind() == *FIGHTER_KIND_MASTER {
         return 999999;
     }
-    // claude code: a tether's landing lag is halved too
+    // claude code: a tether's landing lag is divided by 1.5 too
     if param_type == COMMON && param_hash == AIR_LASSO_LANDING_FRAME {
-        return ret / 2;
+        return (ret as f32 / 1.5).round() as i32;
     }
     ret
 }
@@ -137,7 +137,7 @@ pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: 
     if param_hash == 0 {
         match param_type {
             LANDING_ATTACK_AIR_FRAME_N | LANDING_ATTACK_AIR_FRAME_F | LANDING_ATTACK_AIR_FRAME_B
-            | LANDING_ATTACK_AIR_FRAME_HI | LANDING_ATTACK_AIR_FRAME_LW => return ret * 0.5,
+            | LANDING_ATTACK_AIR_FRAME_HI | LANDING_ATTACK_AIR_FRAME_LW => return ret / 1.5,
             LANDING_FRAME | LANDING_FRAME_LIGHT => return 3.0,
             // claude code: bigger footstool boxes. the game copies the size once, as it builds the fighter (0x6079d0)
             TREAD_RANGE_W | TREAD_RANGE_H => return ret * 1.5,

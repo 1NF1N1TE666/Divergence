@@ -17,6 +17,7 @@ pub mod landing;
 pub mod lasso;
 pub mod refused_specials;
 pub mod shield;
+pub mod slam_throw;
 pub mod slide_off;
 pub mod special_lock;
 pub mod super_jump;
@@ -354,6 +355,7 @@ pub fn install() {
     landing::install();
     lasso::install();
     shield::install();
+    slam_throw::install();
     super_jump::install();
     walljump::install();
 

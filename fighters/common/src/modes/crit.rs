@@ -86,6 +86,8 @@ unsafe extern "C" fn crit_damage_hook(damage_module: *const u64, event: *mut u8)
     let (attacker_id, id, is_abs) = crit_log(log);
     // claude code: every hit (crit mode or not) marks the foe inescapable or not (general_statuses/damage.rs)
     crate::fighters::common::general_statuses::damage::note_inescapable(foe, attacker_id, id, is_abs);
+    // and a slam throw turns into a meteor (general_statuses/slam_throw.rs)
+    crate::fighters::common::general_statuses::slam_throw::slam_meteor(foe, attacker_id, id, is_abs);
     if !is_crit_on() {
         return original!()(damage_module, event);
     }
@@ -152,8 +154,7 @@ pub unsafe fn crit_show(foe: &mut BattleObjectModuleAccessor) {
     if common == 0 {
         return;
     }
-    let mut bust = Vector3f::zero();
-    ModelModule::joint_global_position(foe, Hash40::new("bust"), &mut bust, false);
+    let bust = joint_pos(foe, Hash40::new("bust"), false);
     let pos = [bust.x, bust.y, 0.0, 0.0];
     let zoom = (common + 0xe30) as *mut CritZoom;
     let kept = *zoom;

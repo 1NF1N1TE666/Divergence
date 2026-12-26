@@ -59,6 +59,14 @@ impl WideVector2f {
     }
 }
 
+// claude code: a bone's spot in the world. the game writes 16 bytes here too, 4 more than smash's Vector3f has (throws crashed
+// on it)
+pub unsafe fn joint_pos(boma: *mut BattleObjectModuleAccessor, joint: Hash40, update: bool) -> Vector3f {
+    let mut pos = [0.0f32; 4];
+    ModelModule::joint_global_position(boma, joint, pos.as_mut_ptr() as *mut Vector3f, update);
+    Vector3f{ x: pos[0], y: pos[1], z: pos[2] }
+}
+
 // where a ray first meets the stage or a platform, and that surface's normal
 pub unsafe fn ray_hit(boma: *mut BattleObjectModuleAccessor, start: &Vector2f, ray: &Vector2f) -> Option<(Vector2f, Vector2f)> {
     let mut start = WideVector2f::new(start);

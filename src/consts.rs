@@ -83,6 +83,7 @@ pub mod vars {
             pub const IN_SPECIAL: i32 = 0x0014; // claude code: a special started on the ground (and its follow-up statuses) is running
             pub const SLIDE_OFF_AIR: i32 = 0x0015; // claude code: a ground move slid off and keeps going in the air
             pub const PARRY_SHIELD_HELD: i32 = 0x0016; // claude code: shield still held since a parry, so no startup parry yet
+            pub const PLUNGE_EFFECT_SLEEP: i32 = 0x007A; // claude code: a plunge's effect script is asleep (general_statuses/slide_off.rs)
             pub const SLIDE_OFF_THROWN: i32 = 0x0017; // claude code: being thrown by a fighter who slid off an edge
             pub const CUSTOMS_PENDING: i32 = 0x0018; // claude code: Sm4sh customs not applied yet this match (src/config)
             pub const TETHER_WALL: i32 = 0x0019; // claude code: a tether is latched onto a wall (general_statuses/lasso.rs)
@@ -211,6 +212,8 @@ pub mod vars {
             pub const CURR_DASH_SPEED: i32 = 0x0007;
             pub const ECB_CENTER_Y_OFFSET: i32 = 0x0008;
             pub const SLIDE_OFF_SPEED_Y: i32 = 0x0009; // claude code: fall speed of a slid-off move, kept across its statuses
+            pub const PLUNGE_HIP_START: i32 = 0x005A; // claude code: the hip's height over the fighter's position as the motion began (a flying throw: the fighter's own height)
+            pub const PLUNGE_HIP_PEAK: i32 = 0x005B; // claude code: the highest the hip has been since
             pub const TETHER_WALL_X: i32 = 0x000A; // claude code: where a tether is latched (general_statuses/lasso.rs)
             pub const TETHER_WALL_Y: i32 = 0x000B;
             pub const TETHER_WALL_LR: i32 = 0x000C; // claude code: the way to the wall
@@ -262,11 +265,13 @@ pub mod vars {
             pub const INITIAL_KNOCKBACK_VEL_X: i32 = 0x1001;
             pub const INITIAL_KNOCKBACK_VEL_Y: i32 = 0x1002;
             // claude code: motion plunge (general_statuses/slide_off.rs)
-            pub const PLUNGE_HIP_START: i32 = 0x1020; // the hip's height over the fighter's position as the motion began (a flying throw: the fighter's own height)
             pub const PLUNGE_HIP_Y: i32 = 0x1021; // the same height last frame
             pub const PLUNGE_SPEED: i32 = 0x1022; // the fall speed the motion gave this move, 0 = none
             pub const PLUNGE_RATE: i32 = 0x1023; // the motion rate to give back on touching down, 0 = pose not held
             pub const PLUNGE_HELD_FRAMES: i32 = 0x1024; // frames the pose has been held, 0 = never
+            pub const PLUNGE_DROP_FRAME: i32 = 0x1025; // the motion frame it last dropped on
+            pub const THROW_RING_FRAME: i32 = 0x1026; // claude code: the motion frame a throw's ground slam ring came out on, plus 1. 0 = none yet (general_statuses/slam_throw.rs)
+            pub const THROW_RING_GAP: i32 = 0x1027; // claude code: how far the foe's hip was over the thrower's as that ring came out (general_statuses/slam_throw.rs)
             pub const RAND_STATS_MUL: i32 = 0x1003; // claude code: rand_stats.refresh, each stat's multiplier this status (0x1003..0x101A), 0 = not read yet
         }
     }
