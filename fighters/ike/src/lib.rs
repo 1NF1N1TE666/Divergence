@@ -43,9 +43,13 @@ use config::{Custom, Special};
 
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Tempest", special: Special::Neutral, number: 2, statuses: None },
-    Custom { name: "Furious Eruption", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Lightning Punch", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Furious Eruption", special: Special::Neutral, number: 4, statuses: None },
+    Custom { name: "Dashing Assault", special: Special::Neutral, number: 5, statuses: None },
     Custom { name: "Close Combat", special: Special::Side, number: 2, statuses: None },
-    Custom { name: "Unyielding Blade", special: Special::Side, number: 3, statuses: None },
+    Custom { name: "Flaming Straight Lunge", special: Special::Side, number: 3, statuses: None },
+    Custom { name: "Unyielding Blade", special: Special::Side, number: 4, statuses: None },
+    Custom { name: "Stunning Straight Lunge", special: Special::Side, number: 5, statuses: None },
     Custom { name: "Aether Drive", special: Special::Up, number: 2, statuses: None },
     Custom { name: "Aether Wave", special: Special::Up, number: 3, statuses: None },
     Custom { name: "Paralyzing Counter", special: Special::Down, number: 2, statuses: None },

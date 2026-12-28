@@ -122,6 +122,36 @@
     <struct index="2">
       <int hash="special_hi_stop_y_">10</int>
       <float hash="special_hi_warp_stick_">0.5</float>
+      <float hash="special_hi_warp_spd_add_">6.54</float>
+      <float hash="special_hi_warp_spd_multi_">0</float>
+      <int hash="special_hi_move_time_">11</int>
+      <int hash="special_hi_warp2_angle_">35</int>
+      <float hash="special_hi_warp_second_">1.4</float>
+      <int hash="special_hi_warp_angle_">57</int>
+      <float hash="special_hi_warp_xmax_">0.6</float>
+      <float hash="special_hi_fall_x_mul_value_">0.4</float>
+      <float hash="special_hi_landing_frame_">24</float>
+      <int hash="special_hi_guide_show_frame">0</int>
+      <int hash="special_hi_guide_after_frame">3</int>
+    </struct>
+    <struct index="3">
+      <int hash="special_hi_stop_y_">10</int>
+      <float hash="special_hi_warp_stick_">0.5</float>
+      <float hash="special_hi_warp_spd_add_">9.93</float>
+      <float hash="special_hi_warp_spd_multi_">0</float>
+      <int hash="special_hi_move_time_">5</int>
+      <int hash="special_hi_warp2_angle_">35</int>
+      <float hash="special_hi_warp_second_">1.8</float>
+      <int hash="special_hi_warp_angle_">57</int>
+      <float hash="special_hi_warp_xmax_">0.218</float>
+      <float hash="special_hi_fall_x_mul_value_">0.4</float>
+      <float hash="special_hi_landing_frame_">29</float>
+      <int hash="special_hi_guide_show_frame">0</int>
+      <int hash="special_hi_guide_after_frame">3</int>
+    </struct>
+    <struct index="4">
+      <int hash="special_hi_stop_y_">10</int>
+      <float hash="special_hi_warp_stick_">0.5</float>
       <float hash="special_hi_warp_spd_add_">15</float>
       <float hash="special_hi_warp_spd_multi_">0</float>
       <int hash="special_hi_move_time_">6</int>
@@ -134,7 +164,36 @@
       <int hash="special_hi_guide_show_frame">0</int>
       <int hash="special_hi_guide_after_frame">3</int>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="5">
+      <int hash="special_hi_stop_y_">10</int>
+      <float hash="special_hi_warp_stick_">0.5</float>
+      <float hash="special_hi_warp_spd_add_">20.6</float>
+      <float hash="special_hi_warp_spd_multi_">0</float>
+      <int hash="special_hi_move_time_">3</int>
+      <int hash="special_hi_warp2_angle_">181</int>
+      <float hash="special_hi_warp_second_">1</float>
+      <int hash="special_hi_warp_angle_">57</int>
+      <float hash="special_hi_warp_xmax_">1.01</float>
+      <float hash="special_hi_fall_x_mul_value_">0.567</float>
+      <float hash="special_hi_landing_frame_">19.5</float>
+      <int hash="special_hi_guide_show_frame">0</int>
+      <int hash="special_hi_guide_after_frame">3</int>
+    </struct>
+    <struct index="6">
+      <int hash="special_hi_stop_y_">10</int>
+      <float hash="special_hi_warp_stick_">0.5</float>
+      <float hash="special_hi_warp_spd_add_">14.8</float>
+      <float hash="special_hi_warp_spd_multi_">0</float>
+      <int hash="special_hi_move_time_">6</int>
+      <int hash="special_hi_warp2_angle_">35</int>
+      <float hash="special_hi_warp_second_">0.215</float>
+      <int hash="special_hi_warp_angle_">57</int>
+      <float hash="special_hi_warp_xmax_">0.75</float>
+      <float hash="special_hi_fall_x_mul_value_">0.4</float>
+      <float hash="special_hi_landing_frame_">24</float>
+      <int hash="special_hi_guide_show_frame">0</int>
+      <int hash="special_hi_guide_after_frame">3</int>
+    </struct>
   </list>
   <list hash="param_special_lw">
     <hash40 index="0">dummy</hash40>

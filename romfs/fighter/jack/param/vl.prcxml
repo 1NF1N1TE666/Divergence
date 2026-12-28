@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<struct>
+  <list hash="param_special_n">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="rapid_count">0</int>
+      <int hash="stick_frame">0</int>
+      <float hash="air_accel_y">0</float>
+      <int hash="landing_frame">0</int>
+      <int hash="escape_num_max">0</int>
+      <float hash="start_speed_mul_x">0</float>
+      <float hash="air_speed_y_stable">0</float>
+      <float hash="air_barrage_accel_y">0</float>
+      <int hash="rapid_count_barrage">0</int>
+      <int hash="air_barrage_loop_max">0</int>
+      <float hash="air_barrage_y_stable">0</float>
+      <float hash="air_start_speed_mul_y">0</float>
+      <int hash="barrage_landing_frame">0</int>
+      <int hash="0x1639f1d7de">0</int>
+      <int hash="escape_b_hit_xlu_frame">0</int>
+      <int hash="rapid_count_barrage_lw">0</int>
+      <int hash="barrage_interval_frame">0</int>
+      <int hash="escape_f_hit_xlu_frame">0</int>
+      <float hash="air_barrage_accel_mul_x">0</float>
+      <int hash="barrage_interval_frame2">0</int>
+      <float hash="jump_barrage_speed_max_x">0</float>
+      <int hash="escape_air_hit_xlu_frame">0</int>
+      <int hash="escape_f_hit_normal_frame">0</int>
+      <int hash="escape_b_hit_normal_frame">0</int>
+      <int hash="jump_barrage_landing_frame">0</int>
+      <int hash="escape_air_hit_normal_frame">0</int>
+      <float hash="air_barrage_speed_max_mul_x">0</float>
+      <float hash="escape_f_penalty_motion_rate">0</float>
+      <float hash="escape_b_penalty_motion_rate">0</float>
+      <int hash="air_barrage_lw_landing_frame">0</int>
+      <float hash="escape_air_penalty_motion_rate">0</float>
+      <float hash="jump_barrage_accel_x_stick_mul">0</float>
+      <int hash="escape_f_penalty_hit_xlu_frame">0</int>
+      <int hash="escape_b_penalty_hit_xlu_frame">0</int>
+      <int hash="escape_air_penalty_hit_xlu_frame">0</int>
+      <int hash="escape_b_penalty_hit_normal_frame">0</int>
+      <int hash="escape_f_penalty_hit_normal_frame">0</int>
+      <int hash="escape_air_penalty_hit_normal_frame">0</int>
+    </struct>
+    <hash40 index="2">dummy</hash40>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_s">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="accel_y">0</float>
+      <float hash="speed_max_y">0</float>
+      <float hash="fire_offset_x">0</float>
+      <float hash="fire_offset_y">0</float>
+      <float hash="air_start_speed_mul_y">0</float>
+      <float hash="air_start_speed_mul_x">0</float>
+    </struct>
+    <hash40 index="2">dummy</hash40>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_hi">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="accel_y">0</float>
+      <float hash="accel_x">0</float>
+      <float hash="rush_speed">0</float>
+      <float hash="rush_angle">0</float>
+      <float hash="rush_stick">0</float>
+      <float hash="lr_stick_x">0</float>
+      <float hash="start_x_mul2">0</float>
+      <int hash="stop_y_frame">0</int>
+      <float hash="rush_angle_b">0</float>
+      <int hash="landing_frame">0</int>
+      <int hash="rush_brake_frame">0</int>
+      <float hash="end_speed_rate_x">0</float>
+      <float hash="rush_angle_max_f">0</float>
+      <float hash="end_speed_rate_y">0</float>
+      <float hash="rush_angle_max_b">0</float>
+    </struct>
+    <hash40 index="2">dummy</hash40>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_lw">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="shield_offset_z">0</float>
+      <float hash="shield_offset_y">0</float>
+      <float hash="lw2_air_brake_x">0</float>
+      <float hash="lw2_air_accel_y">0</float>
+      <float hash="shield_radius_size">0</float>
+      <float hash="reflector_life_mul">0</float>
+      <int hash="counter_stop_frame">0</int>
+      <float hash="reflector_offset1_z">0</float>
+      <float hash="reflector_offset2_z">0</float>
+      <float hash="reflector_speed_mul">0</float>
+      <float hash="reflector_offset1_y">0</float>
+      <float hash="reflector_offset2_y">0</float>
+      <float hash="lw2_air_speed_max_y">0</float>
+      <float hash="lw2_start_speed_mul_x">0</float>
+      <float hash="reflector_radius_size">0</float>
+      <float hash="lw2_counter_air_accel_y">0</float>
+      <float hash="counter_attack_power_mul">0</float>
+      <float hash="counter_attack_power_min">0</float>
+      <float hash="counter_attack_power_max">0</float>
+      <float hash="lw2_air_start_speed_max_y">0</float>
+      <float hash="reflector_attack_power_mul">0</float>
+      <float hash="reflector_attack_power_max">0</float>
+      <float hash="lw2_counter_air_speed_max_y">0</float>
+      <float hash="lw2_counter_air_speed_mul_y">0</float>
+      <float hash="counter_attack_power_max_enemy">0</float>
+    </struct>
+    <hash40 index="2">dummy</hash40>
+    <hash40 index="3">dummy</hash40>
+  </list>
+</struct>

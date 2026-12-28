@@ -36,7 +36,7 @@ use crate::{
     consts::*,
 };
 use smashline::*;
-use config::{Edit, Param};
+use config::{Custom, Edit, Param, Special};
 
 const PARAM_ONE_WINGED: u64 = 0x10f22d2b49;
 
@@ -55,7 +55,14 @@ const EDITS: &[Edit] = &[
     Edit { name: "no_wing", params: &[] },
 ];
 
+const CUSTOMS: &[Custom] = &[
+    Custom { name: "Fast Fire Bird", special: Special::Up, number: 2, statuses: None },
+    Custom { name: "Distant Fire Bird", special: Special::Up, number: 3, statuses: None },
+    Custom { name: "Twisting Fox", special: Special::Up, number: 4, statuses: None },
+];
+
 pub fn install() {
+    config::register_customs(*FIGHTER_KIND_EDGE, "edge", CUSTOMS);
     config::register_edits("edge", EDITS);
     config::register_param_override(*FIGHTER_KIND_EDGE, params::wing_params);
     let agent = &mut config::agent("edge");

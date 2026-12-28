@@ -5,6 +5,7 @@
 pub mod acmd;
 pub mod hooks;
 pub mod opff;
+pub mod params;
 pub mod status;
 
 use smash::{
@@ -36,14 +37,20 @@ use crate::{
     consts::*,
 };
 use smashline::*;
-use config::Edit;
+use config::{Edit, Param, Stance};
 
 const EDITS: &[Edit] = &[
     Edit { name: "perma_limit", params: &[] },
     Edit { name: "no_limit", params: &[] },
 ];
 
+// Limit is the game's number 1
+const STANCES: &[Stance] = &[
+    Stance { number: 1, custom: 1, params: params::LIMIT },
+];
+
 pub fn install() {
+    config::stance_params(*FIGHTER_KIND_CLOUD, STANCES);
     config::register_edits("cloud", EDITS);
     hooks::install();
     let agent = &mut config::agent("cloud");

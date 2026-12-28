@@ -175,7 +175,7 @@ enum ModeRule {
 // a listed slot's customs
 #[derive(Clone, Copy)]
 enum CustomRule {
-    // neutral, side, up, down, each 1 to 3
+    // neutral, side, up, down, each 1 to CUSTOM_NUMBERS
     Numbers([u8; 4]),
     Rand
 }
@@ -198,7 +198,7 @@ pub struct Config {
 pub struct CustomSlot {
     pub fighter: String,
     pub slot: usize,
-    // neutral, side, up, down, each 1 to 3
+    // neutral, side, up, down, each 1 to CUSTOM_NUMBERS
     pub numbers: [u8; 4]
 }
 
@@ -221,7 +221,7 @@ fn parse_slot(name: &str) -> Option<usize> {
 // "1121" -> [1, 1, 2, 1]
 fn parse_numbers(text: &str) -> Option<[u8; 4]> {
     let numbers: Vec<u8> = text.bytes().map(|digit| digit.wrapping_sub(b'0')).collect();
-    let valid = numbers.iter().all(|number| (1..=3).contains(number));
+    let valid = numbers.iter().all(|number| (1..=CUSTOM_NUMBERS as u8).contains(number));
     if valid { numbers.try_into().ok() } else { None }
 }
 
@@ -333,7 +333,7 @@ impl Config {
                 slot: *slot,
                 numbers: match rule {
                     CustomRule::Numbers(numbers) => *numbers,
-                    CustomRule::Rand => std::array::from_fn(|_| random_below(3) as u8 + 1)
+                    CustomRule::Rand => roll_numbers(fighter)
                 }
             })
             .collect();

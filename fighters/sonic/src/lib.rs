@@ -45,8 +45,7 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Burning Spin Dash", special: Special::Side, number: 3, statuses: None },
     Custom { name: "Double Spring", special: Special::Up, number: 2, statuses: None },
     Custom { name: "Springing Headbutt", special: Special::Up, number: 3, statuses: None },
-    Custom { name: "Auto-Spin Charge", special: Special::Down, number: 2, statuses: None },
-    Custom { name: "Gravitational Charge", special: Special::Down, number: 3, statuses: None },
+    Custom { name: "Gravitational Charge", special: Special::Down, number: 2, statuses: None },
 ];
 
 const CUSTOM_LISTS: &[(&str, Special)] = &[

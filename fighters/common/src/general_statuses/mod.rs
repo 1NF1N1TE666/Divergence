@@ -252,11 +252,11 @@ pub unsafe fn end_pass_ground(fighter: &mut L2CFighterCommon) -> L2CValue {
     call_original!(fighter)
 }
 
-// claude code: platform drops play at twice the speed, so they can act out of them in half the time
+// claude code: platform drops play at 1.5x the speed, so they can act out of them 1.5x faster
 #[skyline::hook(replace = L2CFighterCommon_status_Pass_common)]
 unsafe fn status_Pass_common_hook(fighter: &mut L2CFighterCommon) {
     call_original!(fighter);
-    fighter.boma().set_rate(2.0);
+    fighter.boma().set_rate(1.5);
 }
 
 // hdr: based on HDR's version (fighters/common/src/general_statuses/mod.rs)

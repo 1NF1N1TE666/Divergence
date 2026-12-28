@@ -184,13 +184,28 @@
     </struct>
     <struct index="2">
       <float hash="move_x_mul_on_ground">1</float>
+      <float hash="move_y_mul_on_ground">1.4</float>
+      <float hash="spd_y">-3.73</float>
+      <int hash="passable_frame">5</int>
+      <float hash="offs_x">8</float>
+      <float hash="offs_y">1</float>
+    </struct>
+    <struct index="3">
+      <float hash="move_x_mul_on_ground">1</float>
       <float hash="move_y_mul_on_ground">1.96</float>
       <float hash="spd_y">-7.68</float>
       <int hash="passable_frame">5</int>
       <float hash="offs_x">8</float>
       <float hash="offs_y">1</float>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="move_x_mul_on_ground">1</float>
+      <float hash="move_y_mul_on_ground">1.4</float>
+      <float hash="spd_y">-5.23</float>
+      <int hash="passable_frame">5</int>
+      <float hash="offs_x">8</float>
+      <float hash="offs_y">1</float>
+    </struct>
   </list>
   <list hash="param_tamago">
     <hash40 index="0">dummy</hash40>
@@ -242,6 +257,19 @@
       <float hash="spd_x">0.6</float>
       <float hash="acl_x">0</float>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="3">
+      <float hash="acl_y">-0.2</float>
+      <float hash="spd_y_max">2</float>
+      <float hash="spd_y">2</float>
+      <float hash="spd_x">0.6</float>
+      <float hash="acl_x">0</float>
+    </struct>
+    <struct index="4">
+      <float hash="acl_y">-0.2</float>
+      <float hash="spd_y_max">2</float>
+      <float hash="spd_y">2</float>
+      <float hash="spd_x">0.6</float>
+      <float hash="acl_x">0</float>
+    </struct>
   </list>
 </struct>

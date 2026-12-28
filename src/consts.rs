@@ -160,6 +160,7 @@ pub mod vars {
             pub const DOWN_FRAME: i32 = 0x0013; // claude code: lying frames left before they can act (general_statuses/down.rs)
             pub const SPECIAL_TURN_FRAME: i32 = 0x0015; // claude code: frames left for a motion input special's B-reverse (general_statuses/air_specials.rs)
             pub const SPECIAL_SPLIT_KIND: i32 = 0x0014; // claude code: own status a generic special handed over to on its first frame (ground/air split), 0 = none
+            pub const STANCE_CUSTOM_N: i32 = 0x00B0; // claude code: Cloud, Joker and Sora: each special's custom number - 1, neutral to down (0xB0..0xB3)
             // claude code: monado arts mode (fighters/common/src/modes). arts are stored as index + 1
             // (jump 1, speed 2, shield 3, buster 4, smash 5), 0 = none
             pub const MONADO_ART: i32 = 0x0020; // the art active now
@@ -279,7 +280,6 @@ pub mod vars {
     pub mod palutena {
         pub mod instance {
             // flags
-            pub const HEAVENLY_LIGHT_COLUMN: i32 = 0x0100; // the looping light column is out
             pub const JUMP_GLIDE_HELPLESS: i32 = 0x0101; // an aerial cancelled the glide: it ends in helpless fall
             pub const REFLECT_BARRIER_MAKING: i32 = 0x0102; // the board is being made now, its id isn't known yet
 

@@ -13,7 +13,7 @@ unsafe extern "C" fn game_specials_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_shoot_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_shoot_c4(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("szero_whip_flash"), Hash40::new("plasmawhip1"), 1, 0, 0, 0, 0, 0, 1, true);
         EFFECT_FLW_POS(agent, Hash40::new("szero_whip"), Hash40::new("attach"), 0, 0, 0, 0, 0, 0, 0.7, true);
@@ -28,5 +28,5 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "game_specialairs", 2 => game_specials_c2);
     config::custom_acmd!(agent, Special::Side, "effect_specials", 2 => acmd_stub);
     config::custom_acmd!(agent, Special::Side, "effect_specialairs", 2 => acmd_stub);
-    config::custom_acmd!(agent, Special::Neutral, "effect_shoot", 3 => effect_shoot_c3);
+    config::custom_acmd!(agent, Special::Neutral, "effect_shoot", 4 => effect_shoot_c4);
 }

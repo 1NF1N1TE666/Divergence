@@ -35,6 +35,34 @@
       <float hash="gene_offs_z">-2</float>
       <float hash="gene_offs_kirby_x">0</float>
       <float hash="gene_offs_kirby_y">6</float>
+      <int hash="fire_frame">14</int>
+      <int hash="gene_interval">45</int>
+      <float hash="gene_angle_diffusion">5</float>
+      <float hash="gene_angle">355</float>
+      <float hash="gene_angle_limit_u">10</float>
+      <float hash="gene_angle_limit_d">0</float>
+      <float hash="gene_angle_speed_max">2.6</float>
+      <float hash="gene_angle_neck_value">1</float>
+      <float hash="fire_speed_mul_max">0.94</float>
+      <float hash="fire_speed_mul_min">0.94</float>
+      <float hash="fire_scale_max">0.83</float>
+      <float hash="fire_scale_min">0.70</float>
+      <float hash="fire_speed_min_frame">300</float>
+      <float hash="fire_speed_max_frame">300</float>
+      <int hash="quake_interval">54</int>
+      <float hash="se_volume_min">0</float>
+      <float hash="rebound_distance">45</float>
+      <int hash="rebound_count">3</int>
+      <int hash="rebound_frame">60</int>
+      <float hash="rebound_speed">0.55</float>
+      <float hash="fire_scale_min_frame">300</float>
+      <float hash="fire_scale_max_frame">300</float>
+    </struct>
+    <struct index="3">
+      <float hash="gene_offs_y">3</float>
+      <float hash="gene_offs_z">-2</float>
+      <float hash="gene_offs_kirby_x">0</float>
+      <float hash="gene_offs_kirby_y">6</float>
       <int hash="fire_frame">60</int>
       <int hash="gene_interval">28</int>
       <float hash="gene_angle_diffusion">50</float>
@@ -58,7 +86,34 @@
       <float hash="fire_scale_min_frame">240</float>
       <float hash="fire_scale_max_frame">600</float>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="gene_offs_y">3</float>
+      <float hash="gene_offs_z">-2</float>
+      <float hash="gene_offs_kirby_x">0</float>
+      <float hash="gene_offs_kirby_y">6</float>
+      <int hash="fire_frame">45</int>
+      <int hash="gene_interval">7</int>
+      <float hash="gene_angle_diffusion">20</float>
+      <float hash="gene_angle">10</float>
+      <float hash="gene_angle_limit_u">35</float>
+      <float hash="gene_angle_limit_d">18</float>
+      <float hash="gene_angle_speed_max">2.6</float>
+      <float hash="gene_angle_neck_value">0.7</float>
+      <float hash="fire_speed_mul_max">1.5</float>
+      <float hash="fire_speed_mul_min">0.1</float>
+      <float hash="fire_scale_max">1.47</float>
+      <float hash="fire_scale_min">0.105</float>
+      <float hash="fire_speed_min_frame">95</float>
+      <float hash="fire_speed_max_frame">1029</float>
+      <int hash="quake_interval">12</int>
+      <float hash="se_volume_min">0</float>
+      <float hash="rebound_distance">45</float>
+      <int hash="rebound_count">3</int>
+      <int hash="rebound_frame">60</int>
+      <float hash="rebound_speed">0.55</float>
+      <float hash="fire_scale_min_frame">95</float>
+      <float hash="fire_scale_max_frame">1029</float>
+    </struct>
   </list>
   <list hash="param_breath">
     <hash40 index="0">dummy</hash40>
@@ -72,13 +127,28 @@
     </struct>
     <struct index="2">
       <float hash="mp_coll_offset">-3.6</float>
+      <float hash="life">63</float>
+      <float hash="hit_frame">54</float>
+      <float hash="speed_min">1.36</float>
+      <float hash="speed_max">2.15</float>
+      <int hash="is_penetration">0</int>
+    </struct>
+    <struct index="3">
+      <float hash="mp_coll_offset">-3.6</float>
       <float hash="life">26</float>
       <float hash="hit_frame">20</float>
       <float hash="speed_min">3.5</float>
       <float hash="speed_max">4</float>
       <int hash="is_penetration">0</int>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="mp_coll_offset">-3.6</float>
+      <float hash="life">16</float>
+      <float hash="hit_frame">14</float>
+      <float hash="speed_min">3.12</float>
+      <float hash="speed_max">4.62</float>
+      <int hash="is_penetration">0</int>
+    </struct>
   </list>
   <list hash="param_special_s">
     <hash40 index="0">dummy</hash40>

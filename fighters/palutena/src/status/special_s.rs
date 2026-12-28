@@ -7,7 +7,7 @@ use config::{Param, Special};
 // reflect status plays Sm4sh's Reflect Barrier anim (special_lw_reflect, 70 frames in both games) and puts
 // out the same reflection board article. So side special plays that status whole (config::copy_status),
 // and its scripts (acmd/specials.rs) and the board's (reflectionboard/) switch to Sm4sh's while the
-// fighter is in SPECIAL_S. Counter's own reflect is untouched
+// fighter is in SPECIAL_S. Counter doesn't reflect on those slots, only counters (acmd/specials.rs)
 pub unsafe fn reflect_barrier(fighter: &mut L2CFighterCommon) {
     config::copy_status(fighter, Special::Side, *FIGHTER_PALUTENA_STATUS_KIND_SPECIAL_LW_REFLECT, *FIGHTER_STATUS_KIND_SPECIAL_S);
 }

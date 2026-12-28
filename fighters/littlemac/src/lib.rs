@@ -39,7 +39,9 @@ use config::{Custom, Edit, Param, Special};
 
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Flaming Straight Lunge", special: Special::Neutral, number: 2, statuses: None },
-    Custom { name: "Stunning Straight Lunge", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Close Combat", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Stunning Straight Lunge", special: Special::Neutral, number: 4, statuses: None },
+    Custom { name: "Unyielding Blade", special: Special::Neutral, number: 5, statuses: None },
     Custom { name: "Grounding Blow", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Guard Breaker", special: Special::Side, number: 3, statuses: None },
     Custom { name: "Tornado Uppercut", special: Special::Up, number: 2, statuses: None },

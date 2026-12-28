@@ -41,7 +41,98 @@ unsafe extern "C" fn effect_fly_charge(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn game_fly_explosive(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 0.0, 0, 100, 20, 0, 2.0, 0.0, 0.0, 0.8, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_F, false, 0, 0.0, 2, false, false, true, true, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_ENERGY);
+        AttackModule::enable_safe_pos(boma);
+    }
+    frame(agent.lua_state_agent, 10.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+    }
+    frame(agent.lua_state_agent, 18.0);
+    if is_excute(agent) {
+        KineticModule::clear_speed_all(boma);
+        ATTACK(agent, 0, 0, Hash40::new("top"), 1.0, 361, 100, 20, 0, 7.0, 0.0, 0.0, 0.0, None, None, None, 0.8, 0.8, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_SPEED, false, 0, 0.0, 6, true, true, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_ENERGY);
+    }
+    wait(agent.lua_state_agent, 19.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+    }
+    wait(agent.lua_state_agent, 1.0);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 2.0, 45, 25, 0, 55, 10.0, 0.0, 0.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_SPEED, false, 0, 0.0, 0, true, true, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_ENERGY);
+    }
+    wait(agent.lua_state_agent, 2.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+    }
+}
+
+unsafe fn effect_here(agent: &mut L2CAgentBase, effect: &str, scale: f32) -> u32 {
+    let boma = agent.module_accessor;
+    let pos = *PostureModule::pos(boma);
+    EffectModule::req(boma, Hash40::new(effect), &pos, &Vector3f::zero(), scale, 0, -1, false, 0) as u32
+}
+
+unsafe extern "C" fn effect_fly_explosive(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        EFFECT_FLW_POS(agent, Hash40::new("fox_blast_ball"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.6, true);
+    }
+    for i in 0..9 {
+        if is_excute(agent) {
+            if i < 2 {
+                EFFECT_OFF_KIND(agent, Hash40::new("fox_blaster_bullet"), true, true);
+            }
+            effect_here(agent, "fox_bolt_trail", 1.2);
+        }
+        wait(agent.lua_state_agent, 2.0);
+    }
+    frame(agent.lua_state_agent, 18.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("fox_blast_ball"), false, true);
+        EFFECT_FLW_POS(agent, Hash40::new("fox_blast_ball"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.7, true);
+    }
+    for _ in 0..3 {
+        if is_excute(agent) {
+            effect_here(agent, "fox_blast_spike", 0.7);
+            effect_here(agent, "fox_blast_spark", 1.0);
+        }
+        wait(agent.lua_state_agent, 6.0);
+    }
+    wait(agent.lua_state_agent, 2.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("fox_blast_ball"), false, true);
+        effect_here(agent, "fox_blast_bomb", 1.0);
+        effect_here(agent, "fox_blast_burst", 1.3);
+        let handle = effect_here(agent, "sys_attack_impact", 2.0);
+        if handle != 0 {
+            EffectModule::set_rgb(agent.module_accessor, handle, 0.3, 1.0, 0.85);
+        }
+        effect_here(agent, "sys_attack_impact", 1.3);
+    }
+    wait(agent.lua_state_agent, 1.0);
+    if is_excute(agent) {
+        effect_here(agent, "fox_blast_spark", 1.4);
+        effect_here(agent, "fox_blast_spike", 0.5);
+    }
+}
+
+unsafe extern "C" fn sound_fly_explosive(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        agent.clear_lua_stack();
+        agent.push_lua_stack(&mut L2CValue::new_int(hash40("se_fox_special_n01")));
+        smash::app::sv_animcmd::SET_TAKEOUT_SE(agent.lua_state_agent);
+    }
+    frame(agent.lua_state_agent, 38.0);
+    if is_excute(agent) {
+        PLAY_SE(agent, Hash40::new("se_common_electric_hit_l"));
+    }
+}
+
 pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_fly", 2 => game_fly_impact, 3 => game_fly_charge);
-    config::custom_acmd!(agent, Special::Neutral, "effect_fly", 3 => effect_fly_charge, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "game_fly", 2 => game_fly_impact, 3 => game_fly_explosive, 4 => game_fly_charge);
+    config::custom_acmd!(agent, Special::Neutral, "effect_fly", 3 => effect_fly_explosive, 4 => effect_fly_charge, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "sound_fly", 3 => sound_fly_explosive);
 }

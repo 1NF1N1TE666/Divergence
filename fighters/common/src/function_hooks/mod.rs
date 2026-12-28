@@ -5,6 +5,7 @@ pub mod attack;
 pub mod clatter;
 pub mod collision;
 pub mod damage;
+pub mod effects;
 pub mod energy;
 pub mod get_param;
 pub mod jumps;
@@ -65,6 +66,7 @@ pub fn install() {
     clatter::install();
     collision::install();
     damage::install();
+    effects::install();
     energy::install();
     get_param::install();
     jumps::install();

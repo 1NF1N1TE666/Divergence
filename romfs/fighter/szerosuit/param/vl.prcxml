@@ -10,13 +10,26 @@
       <int hash="is_penetration">0</int>
     </struct>
     <struct index="2">
+      <float hash="speed">0.0084</float>
+      <float hash="speed_tame">0.0316</float>
+      <int hash="life">61</int>
+      <int hash="life_tame">77</int>
+      <int hash="is_penetration">1</int>
+    </struct>
+    <struct index="3">
       <float hash="speed">0.66</float>
       <float hash="speed_tame">0.87</float>
       <int hash="life">36</int>
       <int hash="life_tame">40</int>
       <int hash="is_penetration">1</int>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="speed">0.336</float>
+      <float hash="speed_tame">1.66</float>
+      <int hash="life">42</int>
+      <int hash="life_tame">48</int>
+      <int hash="is_penetration">0</int>
+    </struct>
   </list>
   <list hash="param_special_n">
     <hash40 index="0">dummy</hash40>
@@ -26,11 +39,20 @@
       <float hash="charge_speed">1</float>
     </struct>
     <struct index="2">
+      <float hash="offset_x">8.25</float>
+      <float hash="offset_y">0.5</float>
+      <float hash="charge_speed">1</float>
+    </struct>
+    <struct index="3">
       <float hash="offset_x">3.5</float>
       <float hash="offset_y">0.5</float>
       <float hash="charge_speed">1</float>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="offset_x">5.5</float>
+      <float hash="offset_y">0.5</float>
+      <float hash="charge_speed">1</float>
+    </struct>
   </list>
   <list hash="param_special_hi">
     <hash40 index="0">dummy</hash40>

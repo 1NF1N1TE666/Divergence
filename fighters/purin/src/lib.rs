@@ -46,7 +46,6 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Sideways Pound", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Pound Blitz", special: Special::Side, number: 3, statuses: None },
     Custom { name: "Hyper Voice", special: Special::Up, number: 2, statuses: None },
-    Custom { name: "Spinphony", special: Special::Up, number: 3, statuses: None },
     Custom { name: "Leaping Rest", special: Special::Down, number: 2, statuses: None },
     Custom { name: "Wakie Wakie", special: Special::Down, number: 3, statuses: None },
 ];

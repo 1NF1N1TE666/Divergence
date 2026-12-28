@@ -42,6 +42,25 @@
     <struct index="2">
       <float hash="start_speed_mul_x">0.66</float>
       <float hash="start_gravity">0.5</float>
+      <float hash="jump_speed_f">4.693</float>
+      <float hash="jump_speed_n">4.391</float>
+      <float hash="jump_speed_b">4.088</float>
+      <float hash="jump_decel">0.15</float>
+      <float hash="jump_angle">75</float>
+      <float hash="jump_stick_angle">7.66</float>
+      <float hash="jump_rot_speed">0.2</float>
+      <float hash="jump_rot_accel">0.1</float>
+      <float hash="jump_rot_limit">1</float>
+      <float hash="end_accel_y_mul">1.1</float>
+      <float hash="end_brake">0.01</float>
+      <float hash="0x18689b3939">0.051</float>
+      <float hash="fall_special_limit_speed">0.825</float>
+      <float hash="landing_frame">33</float>
+      <float hash="stick_lr_threshold">0.25</float>
+    </struct>
+    <struct index="3">
+      <float hash="start_speed_mul_x">0.66</float>
+      <float hash="start_gravity">0.5</float>
       <float hash="jump_speed_f">3.875</float>
       <float hash="jump_speed_n">3.77</float>
       <float hash="jump_speed_b">3.664</float>
@@ -58,7 +77,25 @@
       <float hash="landing_frame">30</float>
       <float hash="stick_lr_threshold">0.25</float>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="start_speed_mul_x">0.66</float>
+      <float hash="start_gravity">0.5</float>
+      <float hash="jump_speed_f">4.871</float>
+      <float hash="jump_speed_n">4.557</float>
+      <float hash="jump_speed_b">4.243</float>
+      <float hash="jump_decel">0.22</float>
+      <float hash="jump_angle">75</float>
+      <float hash="jump_stick_angle">30.6</float>
+      <float hash="jump_rot_speed">0.2</float>
+      <float hash="jump_rot_accel">0.1</float>
+      <float hash="jump_rot_limit">1</float>
+      <float hash="end_accel_y_mul">1.8</float>
+      <float hash="end_brake">0.01</float>
+      <float hash="0x18689b3939">0.051</float>
+      <float hash="fall_special_limit_speed">1.1</float>
+      <float hash="landing_frame">45</float>
+      <float hash="stick_lr_threshold">0.25</float>
+    </struct>
   </list>
   <list hash="param_special_lw">
     <hash40 index="0">dummy</hash40>

@@ -252,29 +252,6 @@
       <float hash="special_lw_air_stick_accel_x_mul">0.5</float>
       <float hash="special_lw_start_rot_speed">25</float>
       <float hash="special_lw_start_rot_speed_air">25</float>
-      <float hash="special_lw_rot_brake">0.4</float>
-      <float hash="special_lw_trigger_rot_add">17</float>
-      <int hash="special_lw_trigger_interval">1</int>
-      <float hash="special_lw_rot_speed_max">60</float>
-      <float hash="special_lw_end_rot_speed">6</float>
-      <float hash="special_lw_motion_rate_max_mul">3</float>
-      <float hash="special_lw_motion_rate_min_mul">0.3</float>
-      <float hash="special_lw_dash_attack_power_min">1.5</float>
-      <float hash="special_lw_dash_attack_power_max">2.5</float>
-      <float hash="special_lw_dash_lw_speed_x_threshold">2</float>
-      <int hash="special_lw_hold_frame_limit">180</int>
-      <float hash="special_lw_hit_lw_extend_frame_end_frame">1.8</float>
-      <int hash="special_lw_dash_contine_frame">110</int>
-      <int hash="special_lw_inflict_dec_frame">8</int>
-      <int hash="special_lw_shield_inflict_dec_frame">20</int>
-      <float hash="special_lw_inflict_dec_speed">0.3</float>
-      <float hash="special_lw_shield_inflict_dec_speed">0.5</float>
-      <float hash="special_lw_spin_dash_speed_mul_max">0.7</float>
-    </struct>
-    <struct index="2">
-      <float hash="special_lw_air_stick_accel_x_mul">0.5</float>
-      <float hash="special_lw_start_rot_speed">25</float>
-      <float hash="special_lw_start_rot_speed_air">25</float>
       <float hash="special_lw_rot_brake">0.8</float>
       <float hash="special_lw_trigger_rot_add">8.5</float>
       <int hash="special_lw_trigger_interval">3</int>
@@ -294,6 +271,7 @@
       <float hash="special_lw_shield_inflict_dec_speed">0.5</float>
       <float hash="special_lw_spin_dash_speed_mul_max">1</float>
     </struct>
+    <hash40 index="2">dummy</hash40>
     <hash40 index="3">dummy</hash40>
   </list>
 </struct>

@@ -14,9 +14,10 @@ unsafe extern "C" fn breath_move_main(weapon: &mut L2CWeaponCommon) -> L2CValue 
     ret
 }
 
-unsafe extern "C" fn fire_shot_end(weapon: &mut L2CWeaponCommon) {
+// Fire Shot and Fireball Cannon end in a puff of fire instead of blinking out
+unsafe extern "C" fn fireball_end(weapon: &mut L2CWeaponCommon) {
     let boma = weapon.module_accessor;
-    if config::custom_number(boma, Special::Neutral) != 2
+    if !matches!(config::custom_number(boma, Special::Neutral), 2 | 5)
     || StatusModule::status_kind(boma) != *WEAPON_KOOPA_BREATH_STATUS_KIND_MOVE {
         return;
     }
@@ -26,6 +27,7 @@ unsafe extern "C" fn fire_shot_end(weapon: &mut L2CWeaponCommon) {
     }
     EFFECT_OFF_KIND(weapon, Hash40::new("koopa_breath_m_fire"), false, false);
     EFFECT_OFF_KIND(weapon, Hash40::new("sys_damage_fire_fly"), false, false);
+    EFFECT_OFF_KIND(weapon, Hash40::new("koopa_breath"), false, false);
     let lr = PostureModule::lr(boma);
     let pos = *PostureModule::pos(boma);
     EffectModule::req(boma, Hash40::new("sys_damage_fire"), &Vector3f::new(pos.x + 4.0 * lr, pos.y, pos.z), &Vector3f::zero(), 2.0, 0, -1, false, 0);
@@ -35,6 +37,6 @@ pub fn install() {
     let agent = &mut config::agent("koopa_breath");
     acmd::install(agent);
     agent.status(Main, *WEAPON_KOOPA_BREATH_STATUS_KIND_MOVE, breath_move_main);
-    agent.on_line(Main, fire_shot_end);
+    agent.on_line(Main, fireball_end);
     agent.install();
 }

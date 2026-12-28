@@ -15,12 +15,14 @@ pub enum Param {
 // (list, field) -> value
 type ParamMap = HashMap<(u64, u64), Param>;
 
-// a fighter's rows of its Sm4sh customs that the game doesn't read by itself: (list, field) -> the special they belong
-// to, and the value for custom 2 and custom 3
+// (list, field) -> the special they belong to, and the value for each number, 1 first
+type RowMap = HashMap<(u64, u64), (Special, [Option<Param>; CUSTOM_NUMBERS])>;
+
+// a fighter's rows of its Sm4sh customs that the game doesn't read by itself
 struct FighterParams {
     kind: i32,
     fighter: &'static str,
-    customs: HashMap<(u64, u64), (Special, [Option<Param>; 2])>
+    rows: RowMap
 }
 
 static mut PARAMS: Vec<FighterParams> = Vec::new();
@@ -39,8 +41,8 @@ fn prc_attribute<'a>(line: &'a str, attribute: &str) -> Option<&'a str> {
     line[start..].split('"').next()
 }
 
-// reads a prcxml into params: every int and float in a top-level struct, or in one row of a top-level list (index 1 or
-// 2, a custom's). anything nested deeper is skipped
+// reads a prcxml into params: every int and float in a top-level struct, or in one row of a top-level list (index 1
+// and up, a custom's). anything nested deeper is skipped
 fn parse_prcxml(text: &str, row: &str) -> ParamMap {
     let mut params = ParamMap::new();
     let mut group: Option<u64> = None;
@@ -91,21 +93,87 @@ fn parse_prcxml(text: &str, row: &str) -> ParamMap {
 }
 
 // registers the rows of a fighter's Sm4sh customs, from the lists each special owns: row 1 for number 2, row 2 for 3
+// and so on
 pub fn custom_params(kind: i32, fighter: &'static str, lists: &[(&str, Special)], vl: &str) {
-    let mut customs = HashMap::new();
-    for (index, row) in ["1", "2"].iter().enumerate() {
-        let params = parse_prcxml(vl, row);
+    let mut rows = RowMap::new();
+    for row in 1..CUSTOM_NUMBERS {
+        let params = parse_prcxml(vl, &row.to_string());
         for (list, special) in lists {
             let list = smash::hash40(list);
             for (key, value) in params.iter().filter(|((group, _), _)| *group == list) {
-                customs.entry(*key).or_insert((*special, [None; 2])).1[index] = Some(*value);
+                rows.entry(*key).or_insert((*special, [None; CUSTOM_NUMBERS])).1[row] = Some(*value);
             }
         }
     }
     unsafe {
         PARAMS.retain(|params| params.kind != kind);
-        PARAMS.push(FighterParams { kind, fighter, customs });
+        PARAMS.push(FighterParams { kind, fighter, rows });
     }
+}
+
+// claude code: Cloud's Limit, Joker's Arsene and Sora's spells. the game plays them as custom numbers, each with its own
+// row in vl.prc. here their values are in the fighter's params.rs instead, and those rows are zeros in romfs, free for
+// Sm4sh customs like any other fighter's
+//
+// the game's number still says which one is on (its own code asks "is it 0?" for "is Arsene out?"), so it can't hold a
+// custom: that's a number of Divergence's own, in VarModule (STANCE_CUSTOM_N, read by custom_number in customs.rs). since
+// the game won't read these fighters' custom rows by itself, their custom_params call lists param_special_* too
+//
+// number: the game's, from 1. custom: 1 for the usual special. a custom with its own Limit version adds a Stance with
+// its number, holding only what differs
+pub struct Stance {
+    pub number: i32,
+    pub custom: u8,
+    pub params: &'static [(u64, u64, Param)]
+}
+
+static mut STANCES: Vec<(i32, i32, u8, ParamMap)> = Vec::new();
+
+// registers a fighter's stances
+pub fn stance_params(kind: i32, stances: &[Stance]) {
+    unsafe {
+        STANCES.retain(|(other, _, _, _)| *other != kind);
+        for stance in stances {
+            let params = stance.params.iter().map(|(list, field, value)| ((*list, *field), *value)).collect();
+            STANCES.push((kind, stance.number, stance.custom, params));
+        }
+    }
+}
+
+// the value of the stance that's on, if this is one of its params. on every slot, a custom moveset's too: the row the
+// game would read is zeros. Kirby's copied neutral reads the copied fighter's rows, so it comes here as well
+unsafe fn stance_param(owner: *mut BattleObjectModuleAccessor, param_type: u64, param_hash: u64) -> Option<Param> {
+    let number = |special: Special| (*owner).get_int(*FIGHTER_INSTANCE_WORK_ID_INT_CUSTOMIZE_SPECIAL_N_NO + special as i32);
+    stance_value(owner, number, param_type, param_hash)
+}
+
+// the same for a stance picked by the caller, from its special
+pub unsafe fn stance_value(owner: *mut BattleObjectModuleAccessor, number: impl Fn(Special) -> i32, param_type: u64, param_hash: u64) -> Option<Param> {
+    let special = match param_type {
+        PARAM_SPECIAL_N => Special::Neutral,
+        PARAM_SPECIAL_S => Special::Side,
+        PARAM_SPECIAL_HI => Special::Up,
+        PARAM_SPECIAL_LW => Special::Down,
+        _ => return None
+    };
+    let mut kind = utility::get_kind(&mut *owner);
+    if kind == *FIGHTER_KIND_KIRBY && param_type == PARAM_SPECIAL_N {
+        kind = (*owner).get_int(*FIGHTER_KIRBY_INSTANCE_WORK_ID_INT_COPY_CHARA);
+    }
+    if !STANCES.iter().any(|(other, _, _, _)| *other == kind) {
+        return None;
+    }
+    let number = number(special);
+    let value = |custom: u8| STANCES.iter()
+        .find(|(other, stance, own, _)| *other == kind && *stance == number && *own == custom)
+        .and_then(|(_, _, _, params)| params.get(&(param_type, param_hash)).copied());
+    value(custom_number(owner, special)).or_else(|| value(1))
+}
+
+// true for a fighter whose custom numbers are the game's own stances (stance_params)
+pub unsafe fn has_stances(fighter: *mut BattleObjectModuleAccessor) -> bool {
+    let kind = utility::get_kind(&mut *fighter);
+    STANCES.iter().any(|(other, _, _, _)| *other == kind)
 }
 
 // true when this fighter's kind registered params, or an edit on its slot has some
@@ -115,9 +183,9 @@ pub unsafe fn has_params(fighter: *mut BattleObjectModuleAccessor) -> bool {
 }
 
 // Divergence's value for this param, if the fighter (or the weapon's owner) has one and isn't on a custom
-// moveset's slot: its override's, then its slot's edits', then its customs'
+// moveset's slot: its override's, then its slot's edits', its stance's, then its customs'
 pub unsafe fn slot_param(boma: *mut BattleObjectModuleAccessor, param_type: u64, param_hash: u64) -> Option<Param> {
-    if PARAMS.is_empty() && OVERRIDES.is_empty() && config().edit_slots.is_empty() {
+    if PARAMS.is_empty() && STANCES.is_empty() && OVERRIDES.is_empty() && config().edit_slots.is_empty() {
         return None;
     }
     let owner = fighter_of(boma)?;
@@ -127,14 +195,13 @@ pub unsafe fn slot_param(boma: *mut BattleObjectModuleAccessor, param_type: u64,
     if let Some(value) = edit_param(owner, param_type, param_hash) {
         return Some(value);
     }
+    if let Some(value) = stance_param(owner, param_type, param_hash) {
+        return Some(value);
+    }
     let kind = utility::get_kind(&mut *owner);
     let params = PARAMS.iter().find(|params| params.kind == kind)?;
-    let (special, values) = params.customs.get(&(param_type, param_hash))?;
-    let value = match custom_number(owner, *special) {
-        2 => values[0],
-        3 => values[1],
-        _ => None
-    }?;
+    let (special, values) = params.rows.get(&(param_type, param_hash))?;
+    let value = (*values.get(custom_number(owner, *special) as usize - 1)?)?;
     if is_custom(owner, params.fighter) {
         return None;
     }
@@ -158,6 +225,9 @@ pub fn register_param_override(kind: i32, function: ParamOverride) {
 }
 
 const PARAM_SPECIAL_N: u64 = smash::hash40("param_special_n");
+const PARAM_SPECIAL_S: u64 = smash::hash40("param_special_s");
+const PARAM_SPECIAL_HI: u64 = smash::hash40("param_special_hi");
+const PARAM_SPECIAL_LW: u64 = smash::hash40("param_special_lw");
 const PARAM_BLASTER_BULLET: u64 = smash::hash40("param_blaster_bullet");
 const BLASTER_SHOOT_SPEED: u64 = smash::hash40("blaster_shoot_speed");
 const BLASTER_SHOOT_X: u64 = smash::hash40("blaster_shoot_x");

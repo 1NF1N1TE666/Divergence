@@ -36,6 +36,35 @@
       <float hash="gene_off_y">-2</float>
       <float hash="kirby_gene_off_x">-1.5</float>
       <float hash="kirby_gene_off_y">4.5</float>
+      <int hash="fireframe">4</int>
+      <int hash="gene_interval">6</int>
+      <float hash="ptc_wide">0</float>
+      <float hash="gene_angle">330</float>
+      <float hash="angle_offset">-45</float>
+      <float hash="limit_up">30</float>
+      <float hash="limit_down">32</float>
+      <float hash="f_ang">1.55</float>
+      <float hash="neck_rate">0.3</float>
+      <float hash="fire_speed_mul_max">1.68</float>
+      <float hash="fire_speed_mul_min">1.68</float>
+      <float hash="fire_scale_max">2.72</float>
+      <float hash="fire_scale_min">2.72</float>
+      <float hash="fire_speed_min_frame">1</float>
+      <float hash="fire_speed_max_frame">420</float>
+      <int hash="quake_interval">10</int>
+      <float hash="se_volume_min">0.6</float>
+      <float hash="rebound_distance">45</float>
+      <int hash="rebound_count">3</int>
+      <int hash="rebound_frame">60</int>
+      <float hash="rebound_speed">0.55</float>
+      <float hash="fire_scale_min_frame">1</float>
+      <float hash="fire_scale_max_frame">420</float>
+    </struct>
+    <struct index="3">
+      <float hash="gene_off_z">8</float>
+      <float hash="gene_off_y">-2</float>
+      <float hash="kirby_gene_off_x">-1.5</float>
+      <float hash="kirby_gene_off_y">4.5</float>
       <int hash="fireframe">45</int>
       <int hash="gene_interval">7</int>
       <float hash="ptc_wide">20</float>
@@ -60,7 +89,35 @@
       <float hash="fire_scale_min_frame">95</float>
       <float hash="fire_scale_max_frame">1200</float>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="gene_off_z">8</float>
+      <float hash="gene_off_y">-2</float>
+      <float hash="kirby_gene_off_x">-1.5</float>
+      <float hash="kirby_gene_off_y">4.5</float>
+      <int hash="fireframe">60</int>
+      <int hash="gene_interval">28</int>
+      <float hash="ptc_wide">50</float>
+      <float hash="gene_angle">340</float>
+      <float hash="angle_offset">-45</float>
+      <float hash="limit_up">45</float>
+      <float hash="limit_down">37</float>
+      <float hash="f_ang">1.55</float>
+      <float hash="neck_rate">0.3</float>
+      <float hash="fire_speed_mul_max">2.4</float>
+      <float hash="fire_speed_mul_min">1</float>
+      <float hash="fire_scale_max">3.06</float>
+      <float hash="fire_scale_min">1.43</float>
+      <float hash="fire_speed_min_frame">240</float>
+      <float hash="fire_speed_max_frame">700</float>
+      <int hash="quake_interval">27</int>
+      <float hash="se_volume_min">0.6</float>
+      <float hash="rebound_distance">45</float>
+      <int hash="rebound_count">3</int>
+      <int hash="rebound_frame">60</int>
+      <float hash="rebound_speed">0.55</float>
+      <float hash="fire_scale_min_frame">240</float>
+      <float hash="fire_scale_max_frame">700</float>
+    </struct>
   </list>
   <list hash="param_breath">
     <hash40 index="0">dummy</hash40>
@@ -72,13 +129,26 @@
       <float hash="max_speed">2</float>
     </struct>
     <struct index="2">
+      <float hash="ground_offset">-3.6</float>
+      <float hash="life">3</float>
+      <float hash="hit_frames">3</float>
+      <float hash="min_speed">3.17</float>
+      <float hash="max_speed">3.17</float>
+    </struct>
+    <struct index="3">
       <float hash="ground_offset">0</float>
       <float hash="life">12</float>
       <float hash="hit_frames">12</float>
       <float hash="min_speed">3.9</float>
       <float hash="max_speed">4.3</float>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="ground_offset">-3.6</float>
+      <float hash="life">20</float>
+      <float hash="hit_frames">17</float>
+      <float hash="min_speed">3.7</float>
+      <float hash="max_speed">4.23</float>
+    </struct>
   </list>
   <list hash="param_special_s">
     <hash40 index="0">dummy</hash40>
@@ -180,8 +250,23 @@
       <float hash="special_lw_ax">0.02</float>
       <float hash="special_lw_ay">0.03</float>
       <float hash="special_lw_vy_max">0.4</float>
+      <float hash="special_lw_fall_vy">-9</float>
+    </struct>
+    <struct index="3">
+      <float hash="special_lw_vx0_mul">0.8</float>
+      <float hash="special_lw_vy0_mul">0.5</float>
+      <float hash="special_lw_ax">0.02</float>
+      <float hash="special_lw_ay">0.03</float>
+      <float hash="special_lw_vy_max">0.4</float>
       <float hash="special_lw_fall_vy">-9.8</float>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="special_lw_vx0_mul">0.8</float>
+      <float hash="special_lw_vy0_mul">0.5</float>
+      <float hash="special_lw_ax">0.02</float>
+      <float hash="special_lw_ay">0.03</float>
+      <float hash="special_lw_vy_max">0.4</float>
+      <float hash="special_lw_fall_vy">-14.4</float>
+    </struct>
   </list>
 </struct>

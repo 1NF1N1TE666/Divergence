@@ -10,7 +10,7 @@ unsafe extern "C" fn game_specialairhi_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialairhi_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialairhi_c5(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 4.0);
@@ -28,7 +28,7 @@ unsafe extern "C" fn effect_specialairhi_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialairhi_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialairhi_c5(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -47,7 +47,7 @@ unsafe extern "C" fn game_specialairhiend_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.4);
 }
 
-unsafe extern "C" fn game_specialairhiend_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialairhiend_c5(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -55,7 +55,7 @@ unsafe extern "C" fn game_specialairhiend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialairhiend_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialairhiend_c5(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -272,7 +272,7 @@ unsafe extern "C" fn game_specialairlwend_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn sound_specialairnhold_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn sound_specialairnhold_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
 }
@@ -291,7 +291,7 @@ unsafe extern "C" fn game_specialairnmaxshot_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialairnmaxshot_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialairnmaxshot_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 6.0);
@@ -343,7 +343,7 @@ unsafe extern "C" fn game_specialairnstart_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialairnstart_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialairnstart_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 8.0);
@@ -647,7 +647,27 @@ unsafe extern "C" fn game_specialairsendf_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.2);
 }
 
-unsafe extern "C" fn effect_specialhi2_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialairhi_c4(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_pump_splash"), Hash40::new("rot"), 0, -8, 0, 90, 0, 0, 1, true);
+        if WorkModule::is_flag(boma, *FIGHTER_GEKKOUGA_STATUS_WORK_ID_FLAG_2ND) {
+            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("rot"), 0, -2, 0, 90, 0, 0, 0.7, true);
+            LAST_EFFECT_SET_ALPHA(agent, 0.8);
+        }
+    }
+    frame(lua_state, 2.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_pump_line"), Hash40::new("rot"), 0, 20, 0, 90, 0, 0, 1.2, true);
+    }
+    frame(lua_state, 9.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("sys_attack_speedline"), false, false);
+    }
+}
+
+unsafe extern "C" fn effect_specialhi2_c5(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -659,7 +679,7 @@ unsafe extern "C" fn effect_specialhi2_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialhiend_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialhiend_c5(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -671,7 +691,7 @@ unsafe extern "C" fn effect_specialhiend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialhistart_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialhistart_c5(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 13.0);
@@ -723,7 +743,7 @@ unsafe extern "C" fn game_speciallwlanding_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn effect_specialnhold_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialnhold_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -740,7 +760,7 @@ unsafe extern "C" fn effect_specialnmaxshot_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialnmaxshot_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialnmaxshot_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -752,7 +772,7 @@ unsafe extern "C" fn effect_specialnmaxshot_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialnshot_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialnshot_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -940,22 +960,303 @@ unsafe extern "C" fn game_specialsattackf_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
+unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        JostleModule::set_status(boma, false);
+        ATTACK(agent, 0, 0, Hash40::new("hip"), 3.0, 270, 103, 0, 40, 4.8, 0.0, 0.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_POS, false, 5, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_water"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_WATER, *ATTACK_REGION_NONE);
+    }
+    frame(lua_state, 2.0);
+    if is_excute(agent) {
+        ArticleModule::generate_article(boma, *FIGHTER_GEKKOUGA_GENERATE_ARTICLE_WATER, false, -1);
+        ATTACK(agent, 0, 0, Hash40::new("hip"), 2.0, 270, 103, 35, 0, 3.2, 0.0, 0.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_POS, false, 5, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_water"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_WATER, *ATTACK_REGION_NONE);
+    }
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+    }
+    frame(lua_state, 7.0);
+    if is_excute(agent) {
+        ArticleModule::generate_article(boma, *FIGHTER_GEKKOUGA_GENERATE_ARTICLE_WATER, false, -1);
+    }
+}
+
+unsafe extern "C" fn game_specialhi_c6(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        JostleModule::set_status(boma, false);
+    }
+    frame(lua_state, 1.0);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("hip"), 5.0, 361, 100, 0, 30, 2.5, 0.0, 0.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_POS, false, 5, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_water"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_WATER, *ATTACK_REGION_NONE);
+    }
+    frame(lua_state, 2.0);
+    if is_excute(agent) {
+        ArticleModule::generate_article(boma, *FIGHTER_GEKKOUGA_GENERATE_ARTICLE_WATER, false, -1);
+    }
+    frame(lua_state, 7.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+        ArticleModule::generate_article(boma, *FIGHTER_GEKKOUGA_GENERATE_ARTICLE_WATER, false, -1);
+    }
+}
+
+unsafe extern "C" fn game_specialhistart_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 1.5);
+}
+
+unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_pump_splash"), Hash40::new("rot"), 0, -8, 0, 90, 0, 0, 1, true);
+        EFFECT(agent, Hash40::new("sys_flash"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, false);
+        LAST_EFFECT_SET_COLOR(agent, 0.35, 0.85, 1.0);
+    }
+    frame(lua_state, 2.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_pump_line"), Hash40::new("rot"), 0, 20, 0, 90, 0, 0, 1.2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("rot"), 0, -3, 0, 90, 0, 0, 1.2, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.35, 0.85, 1.0);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_flash"), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 0.6, 10, 10, 10, 0, 0, 0, false);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("rot"), 0, -3, 0, 90, 0, 0, 1.2, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.35, 0.85, 1.0);
+    }
+    frame(lua_state, 7.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_flash"), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 0.6, 10, 10, 10, 0, 0, 0, false);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("rot"), 0, -3, 0, 90, 0, 0, 1.2, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.35, 0.85, 1.0);
+    }
+}
+
+unsafe extern "C" fn effect_specialhi_c6(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_pump_splash"), Hash40::new("rot"), 0, -8, 0, 90, 0, 0, 1, true);
+    }
+    frame(lua_state, 2.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_pump_line"), Hash40::new("rot"), 0, 20, 0, 90, 0, 0, 1.2, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("rot"), 0, -3, 0, 90, 0, 0, 1.2, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.35, 0.85, 1.0);
+        LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_v"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_flash"), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 0.6, 10, 10, 10, 0, 0, 0, false);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("rot"), 0, -3, 0, 90, 0, 0, 1.2, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.35, 0.85, 1.0);
+    }
+    frame(lua_state, 7.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_flash"), Hash40::new("rot"), 0, 0, 0, 0, 0, 0, 0.6, 10, 10, 10, 0, 0, 0, false);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("rot"), 0, -3, 0, 90, 0, 0, 1.2, true);
+        LAST_EFFECT_SET_COLOR(agent, 0.35, 0.85, 1.0);
+    }
+}
+
+unsafe extern "C" fn game_specialnstart_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 0.58);
+    frame(lua_state, 13.0);
+    if is_excute(agent) {
+        ArticleModule::generate_article(boma, *FIGHTER_GEKKOUGA_GENERATE_ARTICLE_SHURIKEN, false, -1);
+    }
+}
+
+unsafe extern "C" fn game_specialnstart_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 0.94);
+    frame(lua_state, 13.0);
+    if is_excute(agent) {
+        ArticleModule::generate_article(boma, *FIGHTER_GEKKOUGA_GENERATE_ARTICLE_SHURIKEN, false, -1);
+    }
+}
+
+unsafe extern "C" fn game_specialnshot_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 6.0);
+    if is_excute(agent) {
+        WorkModule::on_flag(boma, *FIGHTER_GEKKOUGA_STATUS_SPECIAL_N_WORK_FLAG_SHURIKEN_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 0.9);
+}
+
+unsafe extern "C" fn game_specialnshot_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 6.0);
+    if is_excute(agent) {
+        WorkModule::on_flag(boma, *FIGHTER_GEKKOUGA_STATUS_SPECIAL_N_WORK_FLAG_SHURIKEN_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 1.8);
+}
+
+unsafe extern "C" fn effect_specialnshot_c3(agent: &mut L2CAgentBase) {
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_h"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 6.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -5, 0, 0, 0, 0, 0, 0.75, 0, 0, 0, 0, 0, 0, false);
+    }
+}
+
+unsafe extern "C" fn effect_specialnshot_c5(agent: &mut L2CAgentBase) {
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_h"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 6.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_net_spark"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -5, 0, 0, 0, 0, 0, 0.75, 0, 0, 0, 0, 0, 0, false);
+    }
+}
+
+unsafe extern "C" fn effect_specialairnshot_c5(agent: &mut L2CAgentBase) {
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 6.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_net_spark"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.0, true);
+    }
+}
+
+unsafe extern "C" fn effect_specialnmaxshot_c3(agent: &mut L2CAgentBase) {
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_h"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 6.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -5, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+}
+
+unsafe extern "C" fn effect_specialnmaxshot_c5(agent: &mut L2CAgentBase) {
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_h"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 6.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_net_spark"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.3, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -5, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+}
+
+unsafe extern "C" fn effect_specialairnmaxshot_c5(agent: &mut L2CAgentBase) {
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 6.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_net_spark"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.3, true);
+    }
+}
+
+unsafe extern "C" fn effect_specialnhold_c5(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_mizusyuriken_hold"), Hash40::new("haver"), -0.00001, 0, 0, 0, 0, 0, 1, true);
+    }
+    wait(agent.lua_state_agent, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_net_spark"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 0.6, true);
+        FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), 0, 0, -7, 0, 0, 0, 1, 4, 0, 8, 0, 0, 0, true);
+    }
+    wait(agent.lua_state_agent, 5.0);
+    wait(agent.lua_state_agent, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_net_spark"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 0.8, true);
+        FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), 0, 0, -7, 0, 0, 0, 1, 4, 0, 8, 0, 0, 0, true);
+    }
+    wait(agent.lua_state_agent, 5.0);
+    wait(agent.lua_state_agent, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_net_spark"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.0, true);
+        FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), 0, 0, -7, 0, 0, 0, 1, 4, 0, 8, 0, 0, 0, true);
+    }
+    wait(agent.lua_state_agent, 5.0);
+    loop {
+        wait(agent.lua_state_agent, 5.0);
+        if is_excute(agent) {
+            EFFECT_FOLLOW(agent, Hash40::new("gekkouga_net_spark"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.0, true);
+            FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), 0, 0, -7, 0, 0, 0, 1, 4, 0, 8, 0, 0, 0, true);
+        }
+        wait(agent.lua_state_agent, 5.0);
+    }
+}
+
+unsafe extern "C" fn effect_specialairnhold_c5(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_mizusyuriken_hold"), Hash40::new("haver"), -0.00001, 0, 0, 0, 0, 0, 1, true);
+    }
+    wait(agent.lua_state_agent, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_net_spark"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 0.6, true);
+    }
+    wait(agent.lua_state_agent, 5.0);
+    wait(agent.lua_state_agent, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_net_spark"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 0.8, true);
+    }
+    wait(agent.lua_state_agent, 5.0);
+    wait(agent.lua_state_agent, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("gekkouga_net_spark"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.0, true);
+    }
+    wait(agent.lua_state_agent, 5.0);
+    loop {
+        wait(agent.lua_state_agent, 5.0);
+        if is_excute(agent) {
+            EFFECT_FOLLOW(agent, Hash40::new("gekkouga_net_spark"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.0, true);
+        }
+        wait(agent.lua_state_agent, 5.0);
+    }
+}
+
+unsafe extern "C" fn game_specialnmaxshot_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 6.0);
+    if is_excute(agent) {
+        WorkModule::on_flag(boma, *FIGHTER_GEKKOUGA_STATUS_SPECIAL_N_WORK_FLAG_SHURIKEN_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 1.45);
+}
+
 pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Up, "game_specialairhi", 2 => game_specialairhi_c2, 3 => game_specialairhi_c3);
-    config::custom_acmd!(agent, Special::Up, "effect_specialairhi", 2 => effect_specialairhi_c2, 3 => effect_specialairhi_c3);
-    config::custom_acmd!(agent, Special::Up, "game_specialairhiend", 2 => game_specialairhiend_c2, 3 => game_specialairhiend_c3, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Up, "effect_specialairhiend", 3 => effect_specialairhiend_c3, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Up, "game_specialairhi", 2 => game_specialairhi_c2, 3 => game_specialhi_c3, 5 => game_specialairhi_c5, 6 => game_specialhi_c6);
+    config::custom_acmd!(agent, Special::Up, "effect_specialairhi", 2 => effect_specialairhi_c2, 3 => effect_specialhi_c3, 4 => effect_specialairhi_c4, 5 => effect_specialairhi_c5, 6 => effect_specialhi_c6);
+    config::custom_acmd!(agent, Special::Up, "game_specialairhiend", 2 => game_specialairhiend_c2, 5 => game_specialairhiend_c5, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Up, "effect_specialairhiend", 5 => effect_specialairhiend_c5, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Down, "game_specialairlw", 2 => game_specialairlw_c2, 3 => game_specialairlw_c3);
     config::custom_acmd!(agent, Special::Down, "effect_specialairlw", 2 => effect_specialairlw_c2, 3 => effect_specialairlw_c3);
     config::custom_acmd!(agent, Special::Down, "sound_specialairlw", 2 => sound_specialairlw_c2);
     config::custom_acmd!(agent, Special::Down, "game_specialairlwattack", 3 => game_specialairlwattack_c3);
     config::custom_acmd!(agent, Special::Down, "effect_specialairlwattack", 3 => effect_specialairlwattack_c3);
     config::custom_acmd!(agent, Special::Down, "game_specialairlwend", 3 => game_specialairlwend_c3);
-    config::custom_acmd!(agent, Special::Neutral, "sound_specialairnhold", 3 => sound_specialairnhold_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnmaxshot", 2 => game_specialairnmaxshot_c2, 3 => game_specialairnmaxshot_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnshot", 2 => game_specialairnshot_c2, 3 => game_specialairnmaxshot_c3);
-    config::custom_acmd!(agent, Special::Neutral, "sound_specialairnshot", 2 => sound_specialairnshot_c2, 3 => sound_specialairnhold_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnstart", 2 => game_specialairnstart_c2, 3 => game_specialairnstart_c3);
+    config::custom_acmd!(agent, Special::Neutral, "sound_specialairnhold", 4 => sound_specialairnhold_c4);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnmaxshot", 2 => game_specialairnmaxshot_c2, 3 => game_specialnshot_c3, 4 => game_specialairnmaxshot_c4, 5 => game_specialnmaxshot_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnshot", 2 => game_specialairnshot_c2, 3 => game_specialnshot_c3, 4 => game_specialairnmaxshot_c4, 5 => game_specialnshot_c5);
+    config::custom_acmd!(agent, Special::Neutral, "sound_specialairnshot", 2 => sound_specialairnshot_c2, 4 => sound_specialairnhold_c4);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnstart", 2 => game_specialairnstart_c2, 3 => game_specialnstart_c3, 4 => game_specialairnstart_c4, 5 => game_specialnstart_c5);
     config::custom_acmd!(agent, Special::Side, "sound_specialairsattack", 2 => sound_specialairsattack_c2, 3 => sound_specialairsattack_c3);
     config::custom_acmd!(agent, Special::Side, "game_specialairsattackb", 2 => game_specialairsattackb_c2, 3 => game_specialairsattackb_c3);
     config::custom_acmd!(agent, Special::Side, "effect_specialairsattackb", 2 => effect_specialairsattackb_c2);
@@ -965,12 +1266,12 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "sound_specialairsattackf", 2 => sound_specialairsattackb_c2, 3 => sound_specialairsattackb_c3);
     config::custom_acmd!(agent, Special::Side, "game_specialairsendb", 2 => game_specialairsendb_c2);
     config::custom_acmd!(agent, Special::Side, "game_specialairsendf", 2 => game_specialairsendf_c2);
-    config::custom_acmd!(agent, Special::Up, "game_specialhi", 2 => game_specialairhi_c2, 3 => game_specialairhi_c3);
-    config::custom_acmd!(agent, Special::Up, "effect_specialhi", 2 => effect_specialairhi_c2, 3 => effect_specialairhi_c3);
-    config::custom_acmd!(agent, Special::Up, "game_specialhi2", 2 => game_specialairhi_c2, 3 => game_specialairhi_c3);
-    config::custom_acmd!(agent, Special::Up, "effect_specialhi2", 3 => effect_specialhi2_c3);
-    config::custom_acmd!(agent, Special::Up, "effect_specialhiend", 3 => effect_specialhiend_c3, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Up, "effect_specialhistart", 3 => effect_specialhistart_c3);
+    config::custom_acmd!(agent, Special::Up, "game_specialhi", 2 => game_specialairhi_c2, 3 => game_specialhi_c3, 5 => game_specialairhi_c5, 6 => game_specialhi_c6);
+    config::custom_acmd!(agent, Special::Up, "effect_specialhi", 2 => effect_specialairhi_c2, 3 => effect_specialhi_c3, 5 => effect_specialairhi_c5, 6 => effect_specialhi_c6);
+    config::custom_acmd!(agent, Special::Up, "game_specialhi2", 2 => game_specialairhi_c2, 3 => game_specialhi_c3, 5 => game_specialairhi_c5, 6 => game_specialhi_c6);
+    config::custom_acmd!(agent, Special::Up, "effect_specialhi2", 3 => effect_specialhi_c3, 5 => effect_specialhi2_c5, 6 => effect_specialhi_c6);
+    config::custom_acmd!(agent, Special::Up, "effect_specialhiend", 5 => effect_specialhiend_c5, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Up, "effect_specialhistart", 5 => effect_specialhistart_c5);
     config::custom_acmd!(agent, Special::Down, "game_speciallw", 2 => game_specialairlw_c2, 3 => game_specialairlw_c3);
     config::custom_acmd!(agent, Special::Down, "effect_speciallw", 2 => effect_specialairlw_c2, 3 => effect_speciallw_c3);
     config::custom_acmd!(agent, Special::Down, "sound_speciallw", 2 => sound_specialairlw_c2);
@@ -978,13 +1279,16 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "effect_speciallwattack", 3 => effect_specialairlwattack_c3);
     config::custom_acmd!(agent, Special::Down, "game_speciallwbound", 3 => game_speciallwbound_c3);
     config::custom_acmd!(agent, Special::Down, "game_speciallwlanding", 3 => game_speciallwlanding_c3, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnhold", 3 => effect_specialnhold_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnmaxshot", 2 => game_specialairnmaxshot_c2, 3 => game_specialairnmaxshot_c3);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnmaxshot", 2 => effect_specialnmaxshot_c2, 3 => effect_specialnmaxshot_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnshot", 2 => game_specialairnshot_c2, 3 => game_specialairnmaxshot_c3);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnshot", 2 => effect_specialnmaxshot_c2, 3 => effect_specialnshot_c3);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialnhold", 4 => effect_specialnhold_c4, 5 => effect_specialnhold_c5);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnhold", 5 => effect_specialairnhold_c5);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnshot", 5 => effect_specialairnshot_c5, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnmaxshot", 5 => effect_specialairnmaxshot_c5, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnmaxshot", 2 => game_specialairnmaxshot_c2, 3 => game_specialnshot_c3, 4 => game_specialairnmaxshot_c4, 5 => game_specialnmaxshot_c5);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialnmaxshot", 2 => effect_specialnmaxshot_c2, 3 => effect_specialnmaxshot_c3, 4 => effect_specialnmaxshot_c4, 5 => effect_specialnmaxshot_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnshot", 2 => game_specialairnshot_c2, 3 => game_specialnshot_c3, 4 => game_specialairnmaxshot_c4, 5 => game_specialnshot_c5);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialnshot", 2 => effect_specialnmaxshot_c2, 3 => effect_specialnshot_c3, 4 => effect_specialnshot_c4, 5 => effect_specialnshot_c5);
     config::custom_acmd!(agent, Special::Neutral, "sound_specialnshot", 2 => sound_specialairnshot_c2);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnstart", 2 => game_specialairnstart_c2, 3 => game_specialairnstart_c3);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnstart", 2 => game_specialairnstart_c2, 3 => game_specialnstart_c3, 4 => game_specialairnstart_c4, 5 => game_specialnstart_c5);
     config::custom_acmd!(agent, Special::Side, "effect_specials", 2 => effect_specials_c2, 3 => effect_specials_c3);
     config::custom_acmd!(agent, Special::Side, "sound_specials", 2 => sound_specials_c2, 3 => sound_specials_c3);
     config::custom_acmd!(agent, Special::Side, "sound_specialsattack", 2 => sound_specialairsattack_c2, 3 => sound_specialairsattack_c3);
@@ -996,4 +1300,6 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "sound_specialsattackf", 2 => sound_specialairsattackb_c2, 3 => sound_specialairsattackb_c3);
     config::custom_acmd!(agent, Special::Side, "game_specialsendb", 2 => game_specialairsendb_c2);
     config::custom_acmd!(agent, Special::Side, "game_specialsendf", 2 => game_specialairsendf_c2);
+    config::custom_acmd!(agent, Special::Up, "game_specialhistart", 3 => game_specialhistart_c3, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Up, "game_specialairhistart", 3 => game_specialhistart_c3, _ => acmd_stub);
 }

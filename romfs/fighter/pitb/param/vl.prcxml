@@ -99,6 +99,23 @@
       <float hash="accel_x">0.02</float>
       <int hash="stop_y_frame">15</int>
       <float hash="accel_y">0.015</float>
+      <float hash="rush_speed">10.09</float>
+      <float hash="rush_arc_offset">0</float>
+      <int hash="rush_brake_frame">0</int>
+      <float hash="rush_end_speed_rate_x">-1.9</float>
+      <float hash="rush_end_speed_rate_y">-1.9</float>
+      <float hash="rush_back_angle">1.7</float>
+      <float hash="fall_x_mul">0.8</float>
+      <int hash="landing_frame">64</int>
+      <float hash="rush_angle">18.3</float>
+      <float hash="rush_stick">0.5</float>
+    </struct>
+    <struct index="3">
+      <float hash="turn_stick_x">0.125</float>
+      <float hash="start_x_mul">0.8</float>
+      <float hash="accel_x">0.02</float>
+      <int hash="stop_y_frame">15</int>
+      <float hash="accel_y">0.015</float>
       <float hash="rush_speed">5.343</float>
       <float hash="rush_arc_offset">4</float>
       <int hash="rush_brake_frame">0</int>
@@ -110,7 +127,23 @@
       <float hash="rush_angle">140</float>
       <float hash="rush_stick">0.5</float>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="turn_stick_x">0.125</float>
+      <float hash="start_x_mul">0.8</float>
+      <float hash="accel_x">0.02</float>
+      <int hash="stop_y_frame">15</int>
+      <float hash="accel_y">0.015</float>
+      <float hash="rush_speed">4.454</float>
+      <float hash="rush_arc_offset">0</float>
+      <int hash="rush_brake_frame">0</int>
+      <float hash="rush_end_speed_rate_x">-0.6</float>
+      <float hash="rush_end_speed_rate_y">-0.6</float>
+      <float hash="rush_back_angle">1.7</float>
+      <float hash="fall_x_mul">0.8</float>
+      <int hash="landing_frame">40</int>
+      <float hash="rush_angle">91.4</float>
+      <float hash="rush_stick">0.5</float>
+    </struct>
   </list>
   <list hash="param_special_lw">
     <hash40 index="0">dummy</hash40>

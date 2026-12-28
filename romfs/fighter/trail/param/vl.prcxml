@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<struct>
+  <list hash="param_special_n">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="ice_offset_x">0</float>
+      <float hash="ice_offset_y">0</float>
+      <float hash="start_brake_x_air">0</float>
+      <float hash="start_speed_y_air">0</float>
+      <int hash="0x12b266329e">0</int>
+      <float hash="start_brake_x_ground">0</float>
+      <float hash="start_accel_y_mul_air">0</float>
+      <float hash="start_speed_x_mul_air">0</float>
+      <float hash="start_speed_x_mul_ground">0</float>
+      <float hash="start_max_speed_y_mul_air">0</float>
+      <float hash="start_control_accel_x_mul_air">0</float>
+      <float hash="start_control_max_speed_x_mul_air">0</float>
+    </struct>
+    <struct index="2">
+      <float hash="0x0f2bbd3056">0</float>
+      <float hash="0x0f5cba00c0">0</float>
+      <float hash="0x0fb3786bfe">0</float>
+      <float hash="0x0fb78dbbc3">0</float>
+      <float hash="0x0fc08a8b55">0</float>
+      <float hash="0x0fc47f5b68">0</float>
+      <float hash="start_brake_x_air">0</float>
+      <float hash="start_speed_y_air">0</float>
+      <int hash="0x12b266329e">0</int>
+      <float hash="0x135bdedc2c">0</float>
+      <float hash="0x1366bef59c">0</float>
+      <float hash="0x1387d03131">0</float>
+      <float hash="0x13bab01881">0</float>
+      <float hash="0x13c6d13d5a">0</float>
+      <float hash="0x13fbb114ea">0</float>
+      <float hash="start_brake_x_ground">0</float>
+      <float hash="start_accel_y_mul_air">0</float>
+      <float hash="start_speed_x_mul_air">0</float>
+      <float hash="start_speed_x_mul_ground">0</float>
+      <float hash="start_max_speed_y_mul_air">0</float>
+      <float hash="start_control_accel_x_mul_air">0</float>
+      <float hash="start_control_max_speed_x_mul_air">0</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+</struct>

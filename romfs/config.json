@@ -49,12 +49,6 @@
             "fighter/ganon/motion/body/c07/d00specialairn2turn.nuanmb"
         ],
         "fighter/palutena/c00": [
-            "fighter/palutena/motion/body/c00/d00specialn3start.nuanmb",
-            "fighter/palutena/motion/body/c00/d00specialn3.nuanmb",
-            "fighter/palutena/motion/body/c00/d00specialn3end.nuanmb",
-            "fighter/palutena/motion/body/c00/d00specialairn3start.nuanmb",
-            "fighter/palutena/motion/body/c00/d00specialairn3.nuanmb",
-            "fighter/palutena/motion/body/c00/d00specialairn3end.nuanmb",
             "fighter/palutena/motion/body/c00/d01specialairs2end.nuanmb",
             "fighter/palutena/motion/body/c00/d01specialairs2start.nuanmb",
             "fighter/palutena/motion/body/c00/d01specials2.nuanmb",
@@ -76,12 +70,6 @@
             "fighter/palutena/motion/firework/c00/motion_list.bin"
         ],
         "fighter/palutena/c01": [
-            "fighter/palutena/motion/body/c01/d00specialn3start.nuanmb",
-            "fighter/palutena/motion/body/c01/d00specialn3.nuanmb",
-            "fighter/palutena/motion/body/c01/d00specialn3end.nuanmb",
-            "fighter/palutena/motion/body/c01/d00specialairn3start.nuanmb",
-            "fighter/palutena/motion/body/c01/d00specialairn3.nuanmb",
-            "fighter/palutena/motion/body/c01/d00specialairn3end.nuanmb",
             "fighter/palutena/motion/body/c01/d01specialairs2end.nuanmb",
             "fighter/palutena/motion/body/c01/d01specialairs2start.nuanmb",
             "fighter/palutena/motion/body/c01/d01specials2.nuanmb",
@@ -103,12 +91,6 @@
             "fighter/palutena/motion/firework/c01/motion_list.bin"
         ],
         "fighter/palutena/c02": [
-            "fighter/palutena/motion/body/c02/d00specialn3start.nuanmb",
-            "fighter/palutena/motion/body/c02/d00specialn3.nuanmb",
-            "fighter/palutena/motion/body/c02/d00specialn3end.nuanmb",
-            "fighter/palutena/motion/body/c02/d00specialairn3start.nuanmb",
-            "fighter/palutena/motion/body/c02/d00specialairn3.nuanmb",
-            "fighter/palutena/motion/body/c02/d00specialairn3end.nuanmb",
             "fighter/palutena/motion/body/c02/d01specialairs2end.nuanmb",
             "fighter/palutena/motion/body/c02/d01specialairs2start.nuanmb",
             "fighter/palutena/motion/body/c02/d01specials2.nuanmb",
@@ -130,12 +112,6 @@
             "fighter/palutena/motion/firework/c02/motion_list.bin"
         ],
         "fighter/palutena/c03": [
-            "fighter/palutena/motion/body/c03/d00specialn3start.nuanmb",
-            "fighter/palutena/motion/body/c03/d00specialn3.nuanmb",
-            "fighter/palutena/motion/body/c03/d00specialn3end.nuanmb",
-            "fighter/palutena/motion/body/c03/d00specialairn3start.nuanmb",
-            "fighter/palutena/motion/body/c03/d00specialairn3.nuanmb",
-            "fighter/palutena/motion/body/c03/d00specialairn3end.nuanmb",
             "fighter/palutena/motion/body/c03/d01specialairs2end.nuanmb",
             "fighter/palutena/motion/body/c03/d01specialairs2start.nuanmb",
             "fighter/palutena/motion/body/c03/d01specials2.nuanmb",
@@ -157,12 +133,6 @@
             "fighter/palutena/motion/firework/c03/motion_list.bin"
         ],
         "fighter/palutena/c04": [
-            "fighter/palutena/motion/body/c04/d00specialn3start.nuanmb",
-            "fighter/palutena/motion/body/c04/d00specialn3.nuanmb",
-            "fighter/palutena/motion/body/c04/d00specialn3end.nuanmb",
-            "fighter/palutena/motion/body/c04/d00specialairn3start.nuanmb",
-            "fighter/palutena/motion/body/c04/d00specialairn3.nuanmb",
-            "fighter/palutena/motion/body/c04/d00specialairn3end.nuanmb",
             "fighter/palutena/motion/body/c04/d01specialairs2end.nuanmb",
             "fighter/palutena/motion/body/c04/d01specialairs2start.nuanmb",
             "fighter/palutena/motion/body/c04/d01specials2.nuanmb",
@@ -184,12 +154,6 @@
             "fighter/palutena/motion/firework/c04/motion_list.bin"
         ],
         "fighter/palutena/c05": [
-            "fighter/palutena/motion/body/c05/d00specialn3start.nuanmb",
-            "fighter/palutena/motion/body/c05/d00specialn3.nuanmb",
-            "fighter/palutena/motion/body/c05/d00specialn3end.nuanmb",
-            "fighter/palutena/motion/body/c05/d00specialairn3start.nuanmb",
-            "fighter/palutena/motion/body/c05/d00specialairn3.nuanmb",
-            "fighter/palutena/motion/body/c05/d00specialairn3end.nuanmb",
             "fighter/palutena/motion/body/c05/d01specialairs2end.nuanmb",
             "fighter/palutena/motion/body/c05/d01specialairs2start.nuanmb",
             "fighter/palutena/motion/body/c05/d01specials2.nuanmb",
@@ -211,12 +175,6 @@
             "fighter/palutena/motion/firework/c05/motion_list.bin"
         ],
         "fighter/palutena/c06": [
-            "fighter/palutena/motion/body/c06/d00specialn3start.nuanmb",
-            "fighter/palutena/motion/body/c06/d00specialn3.nuanmb",
-            "fighter/palutena/motion/body/c06/d00specialn3end.nuanmb",
-            "fighter/palutena/motion/body/c06/d00specialairn3start.nuanmb",
-            "fighter/palutena/motion/body/c06/d00specialairn3.nuanmb",
-            "fighter/palutena/motion/body/c06/d00specialairn3end.nuanmb",
             "fighter/palutena/motion/body/c06/d01specialairs2end.nuanmb",
             "fighter/palutena/motion/body/c06/d01specialairs2start.nuanmb",
             "fighter/palutena/motion/body/c06/d01specials2.nuanmb",
@@ -238,12 +196,6 @@
             "fighter/palutena/motion/firework/c06/motion_list.bin"
         ],
         "fighter/palutena/c07": [
-            "fighter/palutena/motion/body/c07/d00specialn3start.nuanmb",
-            "fighter/palutena/motion/body/c07/d00specialn3.nuanmb",
-            "fighter/palutena/motion/body/c07/d00specialn3end.nuanmb",
-            "fighter/palutena/motion/body/c07/d00specialairn3start.nuanmb",
-            "fighter/palutena/motion/body/c07/d00specialairn3.nuanmb",
-            "fighter/palutena/motion/body/c07/d00specialairn3end.nuanmb",
             "fighter/palutena/motion/body/c07/d01specialairs2end.nuanmb",
             "fighter/palutena/motion/body/c07/d01specialairs2start.nuanmb",
             "fighter/palutena/motion/body/c07/d01specials2.nuanmb",
@@ -305,6 +257,12 @@
         ],
         "fighter/pitb/cmn": [
             "effect/fighter/pitb/transplant/pitb/ef_pitb.eff"
+        ],
+        "fighter/gekkouga/cmn": [
+            "effect/fighter/gekkouga/transplant/gekkouga/ef_gekkouga.eff"
+        ],
+        "fighter/koopa/cmn": [
+            "effect/fighter/koopa/transplant/koopa/ef_koopa.eff"
         ],
         "fighter/plizardon/cmn": [
             "effect/fighter/plizardon/transplant/plizardon/ef_plizardon.eff"

@@ -480,7 +480,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "effect_specialairlwattack", 2 => effect_specialairlwattack_c2, 3 => effect_specialairlwattack_c3);
     config::custom_acmd!(agent, Special::Down, "game_speciallwf", 2 => game_speciallwf_c2, 3 => game_speciallwf_c3);
     config::custom_acmd!(agent, Special::Down, "effect_speciallwf", 2 => effect_speciallwf_c2, 3 => effect_speciallwf_c3);
-    config::custom_acmd!(agent, Special::Down, "game_speciallwb", 2 => game_speciallwb_c2, 3 => game_speciallwb_c3);
+    config::custom_acmd!(agent, Special::Down, "game_speciallwb", 2 => game_speciallwb_c2, 3 => game_speciallwb_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Down, "effect_speciallwhit", 3 => effect_speciallwhit_c3);
     config::custom_acmd!(agent, Special::Down, "effect_specialairlwhit", 3 => effect_speciallwhit_c3);
 }

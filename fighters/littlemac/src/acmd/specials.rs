@@ -2021,6 +2021,1017 @@ unsafe extern "C" fn effect_specialairnstart_stunning(agent: &mut L2CAgentBase) 
     }
 }
 
+unsafe fn speed_lines(agent: &mut L2CAgentBase, z: f32, rot: f32) {
+    EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 2, z, 0, rot, 0, 1.1, true);
+    LAST_EFFECT_SET_COLOR(agent, 0.3, 0.55, 1.0);
+    EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 6, z * 1.7, 0, rot, 0, 1.3, true);
+    LAST_EFFECT_SET_COLOR(agent, 0.75, 0.88, 1.0);
+    EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 10, z, 0, rot, 0, 1.1, true);
+    LAST_EFFECT_SET_COLOR(agent, 0.3, 0.55, 1.0);
+}
+
+unsafe fn gold_aura(agent: &mut L2CAgentBase, bone: &str, y: i32, scale: f32) {
+    EFFECT_FOLLOW(agent, Hash40::new("sys_damage_fire"), Hash40::new(bone), 0, y, 0, 0, 0, 0, scale, true);
+    LAST_EFFECT_SET_COLOR(agent, 1.0, 0.8, 0.2);
+}
+
+unsafe extern "C" fn game_specialndash_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 8.0, 65, 80, 0, 57, 5.0, 0.0, 6.4, 4.8, Some(0.0), Some(6.4), Some(-4.8), 0.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+        WorkModule::set_float(boma, 8.0, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MIN);
+        WorkModule::set_float(boma, 8.92, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MAX);
+    }
+    frame(lua_state, 17.0);
+    FT_MOTION_RATE(agent, 1.199);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+        KineticModule::mul_speed(boma, &Vector3f { x: 0.737, y: 1.0, z: 1.0 }, *FIGHTER_KINETIC_ENERGY_ID_STOP);
+        ATTACK(agent, 0, 0, Hash40::new("top"), 6.0, 95, 80, 0, 43, 5.0, 0.0, 3.6, 4.8, Some(0.0), Some(3.6), Some(-4.8), 1.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+        WorkModule::set_float(boma, 6.0, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MIN);
+        WorkModule::set_float(boma, 6.69, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MAX);
+    }
+    frame(lua_state, 22.0);
+    FT_MOTION_RATE(agent, 1.2857);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+    }
+}
+
+unsafe extern "C" fn game_specialndash_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_ALWAYS, 0);
+    }
+    FT_MOTION_RATE(agent, 3.0);
+    frame(lua_state, 4.0);
+    FT_MOTION_RATE(agent, 2.0714);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("armr"), 14.0, 35, 64, 0, 46, 3.8, 4.25, 0.0, 0.0, Some(-13.0), Some(0.0), Some(0.0), 2.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+        WorkModule::set_float(boma, 14.0, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MIN);
+        WorkModule::set_float(boma, 42.61, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MAX);
+    }
+    frame(lua_state, 18.0);
+    FT_MOTION_RATE(agent, 1.18);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
+    }
+}
+
+unsafe extern "C" fn game_specialnmaxdash_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    FT_MOTION_RATE(agent, 0.913);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 9.23, 65, 88, 0, 57, 5.0, 0.0, 6.4, 3.5, Some(0.0), Some(6.4), Some(-3.5), 0.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+    }
+    frame(lua_state, 23.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+    }
+}
+
+unsafe extern "C" fn game_specialnmaxdash_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_ALWAYS, 0);
+    }
+    FT_MOTION_RATE(agent, 3.0);
+    frame(lua_state, 4.0);
+    FT_MOTION_RATE(agent, 2.158);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("armr"), 44.08, 361, 70, 0, 46, 3.8, 3.85, 0.0, 0.0, Some(-13.0), Some(0.0), Some(0.0), 2.6, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+    }
+    frame(lua_state, 23.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
+    }
+}
+
+unsafe extern "C" fn game_specialndashturn_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        WorkModule::on_flag(boma, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLAG_TURN_DASH_START);
+    }
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 6.67, 65, 80, 0, 57, 5.0, 0.0, 6.4, 4.8, Some(0.0), Some(6.4), Some(-4.8), 0.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+        WorkModule::set_float(boma, 6.67, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MIN);
+        WorkModule::set_float(boma, 8.31, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MAX);
+    }
+    frame(lua_state, 21.0);
+    FT_MOTION_RATE(agent, 1.199);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+        KineticModule::mul_speed(boma, &Vector3f { x: 0.737, y: 1.0, z: 1.0 }, *FIGHTER_KINETIC_ENERGY_ID_STOP);
+        ATTACK(agent, 0, 0, Hash40::new("top"), 5.0, 95, 80, 0, 43, 5.0, 0.0, 3.6, 4.8, Some(0.0), Some(3.6), Some(-4.8), 1.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+        WorkModule::set_float(boma, 5.0, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MIN);
+        WorkModule::set_float(boma, 6.23, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MAX);
+    }
+    frame(lua_state, 26.0);
+    FT_MOTION_RATE(agent, 1.2923);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+    }
+}
+
+unsafe extern "C" fn game_specialndashturn_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_ALWAYS, 0);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        WorkModule::on_flag(boma, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLAG_TURN_DASH_START);
+    }
+    frame(lua_state, 5.0);
+    FT_MOTION_RATE(agent, 3.0);
+    frame(lua_state, 8.0);
+    FT_MOTION_RATE(agent, 2.0714);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("armr"), 11.67, 35, 64, 0, 46, 3.8, 4.25, 0.0, 0.0, Some(-13.0), Some(0.0), Some(0.0), 2.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+        WorkModule::set_float(boma, 11.67, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MIN);
+        WorkModule::set_float(boma, 39.67, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MAX);
+    }
+    frame(lua_state, 22.0);
+    FT_MOTION_RATE(agent, 1.18);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
+    }
+}
+
+unsafe extern "C" fn game_specialnmaxdashturn_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        WorkModule::on_flag(boma, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLAG_MAX_TURN_DASH_START);
+    }
+    frame(lua_state, 5.0);
+    FT_MOTION_RATE(agent, 0.913);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 8.62, 65, 88, 0, 57, 5.0, 0.0, 6.4, 3.5, Some(0.0), Some(6.4), Some(-3.5), 0.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+    }
+    frame(lua_state, 27.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+    }
+}
+
+unsafe extern "C" fn game_specialnmaxdashturn_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_ALWAYS, 0);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        WorkModule::on_flag(boma, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLAG_MAX_TURN_DASH_START);
+    }
+    frame(lua_state, 5.0);
+    FT_MOTION_RATE(agent, 3.0);
+    frame(lua_state, 8.0);
+    FT_MOTION_RATE(agent, 2.158);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("armr"), 41.14, 361, 70, 0, 46, 3.8, 3.85, 0.0, 0.0, Some(-13.0), Some(0.0), Some(0.0), 2.6, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+    }
+    frame(lua_state, 27.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
+    }
+}
+
+unsafe extern "C" fn game_specialnmaxdashend_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 1.199);
+    if is_excute(agent) {
+        KineticModule::mul_speed(boma, &Vector3f { x: 0.737, y: 1.0, z: 1.0 }, *FIGHTER_KINETIC_ENERGY_ID_STOP);
+        ATTACK(agent, 0, 0, Hash40::new("top"), 6.92, 95, 88, 0, 43, 5.0, 0.0, 3.6, 3.5, Some(0.0), Some(3.6), Some(-3.5), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+    }
+    frame(lua_state, 5.0);
+    FT_MOTION_RATE(agent, 1.3286);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+    }
+}
+
+unsafe extern "C" fn game_specialnmaxdashend_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 1.1786);
+    if is_excute(agent) {
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
+        KineticModule::mul_speed(boma, &Vector3f { x: 1.3, y: 1.0, z: 1.0 }, *FIGHTER_KINETIC_ENERGY_ID_STOP);
+    }
+}
+
+unsafe extern "C" fn game_specialnstart_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 23.0);
+    if is_excute(agent) {
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_ALWAYS, 0);
+        WorkModule::on_flag(boma, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLAG_CHECK_DASH);
+    }
+    frame(lua_state, 30.0);
+    FT_MOTION_RATE(agent, 1.5843);
+}
+
+unsafe extern "C" fn effect_specialndash_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, 4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    for i in 0..6 {
+        if is_excute(agent) {
+            if i == 2 {
+                EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight3"), Hash40::new("top"), 1.6, 7.2, 13.5, 0, 0, 0, 0.8, true);
+                EffectModule::enable_sync_init_pos_last(boma);
+            }
+            speed_lines(agent, -3.0, 180.0);
+        }
+        wait(lua_state, 2.0);
+    }
+    frame(lua_state, 17.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("littlemac_straight_line"), false, false);
+        COL_NORMAL(agent);
+        LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 5, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+}
+
+unsafe extern "C" fn effect_specialndash_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        FLASH(agent, 1, 0.8, 0.1, 0.6);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, 4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -5, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight3"), Hash40::new("top"), 1.6, 7.2, 13.5, 0, 0, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("handr"), 0, 0, 0, 0, 0, 0, 0.65, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 7.2, 13.5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("top"), 0, 5.5, 13.5, 0, 0, 0, 0.55, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 6, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        LAST_EFFECT_SET_RATE(agent, 0.5);
+    }
+    for i in 0..4 {
+        if is_excute(agent) {
+            speed_lines(agent, -3.0, 180.0);
+            if i % 2 == 0 {
+                gold_aura(agent, "handr", 0, 0.8);
+                gold_aura(agent, "top", 6, 0.9);
+            }
+            FOOT_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, false);
+        }
+        wait(lua_state, 3.0);
+    }
+    frame(lua_state, 18.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("littlemac_straight_line"), false, false);
+        COL_NORMAL(agent);
+    }
+}
+
+unsafe extern "C" fn effect_specialndashturn_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 180, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, -4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 180, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    for i in 0..6 {
+        if is_excute(agent) {
+            if i == 2 {
+                EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight3"), Hash40::new("top"), -1.6, 7.2, -13.5, 0, 180, 0, 0.8, true);
+                EffectModule::enable_sync_init_pos_last(boma);
+            }
+            speed_lines(agent, 3.0, 0.0);
+        }
+        wait(lua_state, 2.0);
+    }
+    frame(lua_state, 21.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("littlemac_straight_line"), false, false);
+        COL_NORMAL(agent);
+        LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -5, 0, 0, 0, 180, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+}
+
+unsafe extern "C" fn effect_specialndashturn_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 180, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        FLASH(agent, 1, 0.8, 0.1, 0.6);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, -4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 5, 0, 0, 0, 180, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 180, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 8.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight3"), Hash40::new("top"), -1.6, 7.2, -13.5, 0, 180, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("handr"), 0, 0, 0, 0, 0, 0, 0.65, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 7.2, -13.5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("top"), 0, 5.5, -13.5, 0, 0, 0, 0.55, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), -6, 0, 0, 0, 180, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        LAST_EFFECT_SET_RATE(agent, 0.5);
+    }
+    for i in 0..4 {
+        if is_excute(agent) {
+            speed_lines(agent, 3.0, 0.0);
+            if i % 2 == 0 {
+                gold_aura(agent, "handr", 0, 0.8);
+                gold_aura(agent, "top", 6, 0.9);
+            }
+            FOOT_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 180, 0, 0.5, 0, 0, 0, 0, 0, 0, false);
+        }
+        wait(lua_state, 3.0);
+    }
+    frame(lua_state, 22.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("littlemac_straight_line"), false, false);
+        COL_NORMAL(agent);
+    }
+}
+
+unsafe extern "C" fn effect_specialnmaxdash_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, 4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    for i in 0..6 {
+        if is_excute(agent) {
+            if i == 2 {
+                EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_max"), Hash40::new("top"), -1.3, 8, 7, 0, 0, 0, 0.8, true);
+                EffectModule::enable_sync_init_pos_last(boma);
+            }
+            speed_lines(agent, -3.0, 180.0);
+        }
+        wait(lua_state, 2.0);
+    }
+}
+
+unsafe extern "C" fn effect_specialnmaxdash_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        FLASH(agent, 1, 0.8, 0.1, 0.6);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, 4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -5, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_max"), Hash40::new("top"), -1.3, 8, 7, 0, 0, 0, 1.1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("handr"), 0, 0, 0, 0, 0, 0, 0.65, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 7.2, 12, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("top"), 0, 5.5, 12, 0, 0, 0, 0.55, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 6, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        LAST_EFFECT_SET_RATE(agent, 0.5);
+    }
+    for i in 0..5 {
+        if is_excute(agent) {
+            speed_lines(agent, -3.0, 180.0);
+            if i % 2 == 0 {
+                gold_aura(agent, "handr", 0, 0.8);
+                gold_aura(agent, "top", 6, 0.9);
+            }
+            FOOT_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, false);
+        }
+        wait(lua_state, 3.0);
+    }
+}
+
+unsafe extern "C" fn effect_specialnmaxdashturn_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 180, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, -4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 180, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    for i in 0..6 {
+        if is_excute(agent) {
+            if i == 2 {
+                EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_max"), Hash40::new("top"), -1.3, 8, -7, 0, 180, 0, 0.8, true);
+                EffectModule::enable_sync_init_pos_last(boma);
+            }
+            speed_lines(agent, 3.0, 0.0);
+        }
+        wait(lua_state, 2.0);
+    }
+}
+
+unsafe extern "C" fn effect_specialnmaxdashturn_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 180, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        FLASH(agent, 1, 0.8, 0.1, 0.6);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, -4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 5, 0, 0, 0, 180, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 180, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 8.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_max"), Hash40::new("top"), -1.3, 8, -7, 0, 180, 0, 1.1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("handr"), 0, 0, 0, 0, 0, 0, 0.65, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 7.2, -12, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("top"), 0, 5.5, -12, 0, 0, 0, 0.55, 0, 0, 0, 0, 0, 0, true);
+        LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), -6, 0, 0, 0, 180, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        LAST_EFFECT_SET_RATE(agent, 0.5);
+    }
+    for i in 0..5 {
+        if is_excute(agent) {
+            speed_lines(agent, 3.0, 0.0);
+            if i % 2 == 0 {
+                gold_aura(agent, "handr", 0, 0.8);
+                gold_aura(agent, "top", 6, 0.9);
+            }
+            FOOT_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, 0, 0, 180, 0, 0.5, 0, 0, 0, 0, 0, 0, false);
+        }
+        wait(lua_state, 3.0);
+    }
+}
+
+unsafe extern "C" fn effect_specialnmaxdashend_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_aura"), Hash40::new("handr"), 0, 0, 0, 0, 90, 0, 1, true);
+    }
+    if is_excute(agent) {
+        speed_lines(agent, -3.0, 180.0);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_sliding_smoke"), Hash40::new("top"), 5, 0, 0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 12.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_sliding_smoke"), Hash40::new("top"), 7, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 70.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("littlemac_straight_aura"), false, false);
+    }
+}
+
+unsafe extern "C" fn effect_specialnmaxdashend_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_aura"), Hash40::new("handr"), 0, 0, 0, 0, 90, 0, 1, true);
+    }
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+        gold_aura(agent, "handr", 0, 0.8);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_sliding_smoke"), Hash40::new("top"), 5, 0, 0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 12.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_sliding_smoke"), Hash40::new("top"), 7, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, false);
+    }
+    frame(lua_state, 70.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("littlemac_straight_aura"), false, false);
+    }
+}
+
+unsafe extern "C" fn effect_specialnstart_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_hold"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1, true);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("handr"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_flash"), Hash40::new("top"), 3, 8, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 12.0);
+    loop {
+        if is_excute(agent) {
+            FLASH(agent, 1, 0.8, 0.1, 0.55);
+            gold_aura(agent, "top", 6, 0.8);
+            LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -8, 0, 0, 0, 0, 0, 0.6, 2, 0, 4, 0, 0, 0, false);
+            EFFECT(agent, Hash40::new("sys_smash_flash_s"), Hash40::new("handr"), 0, 0, 0, 0, 0, 0, 0.5, 1, 2, 1, 0, 0, 0, true);
+        }
+        wait(lua_state, 5.0);
+        if is_excute(agent) {
+            FLASH(agent, 1, 0.8, 0.1, 0.35);
+            gold_aura(agent, "handr", 0, 0.6);
+            EFFECT(agent, Hash40::new("sys_smash_flash_s"), Hash40::new("handr"), 0, 0, 0, 0, 0, 0, 0.4, 1, 2, 1, 0, 0, 0, true);
+        }
+        wait(lua_state, 5.0);
+    }
+}
+
+unsafe extern "C" fn game_specialairndash_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 6.67, 65, 97, 0, 29, 4.29, 0.0, 6.4, 3.0, Some(0.0), Some(6.4), Some(-3.0), 0.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+        WorkModule::set_float(boma, 6.67, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MIN);
+        WorkModule::set_float(boma, 5.85, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MAX);
+    }
+    frame(lua_state, 11.0);
+    FT_MOTION_RATE(agent, 1.278);
+    if is_excute(agent) {
+        AttackModule::clear(boma, 0, false);
+        KineticModule::mul_speed(boma, &Vector3f { x: 0.5, y: 1.0, z: 1.0 }, *FIGHTER_KINETIC_ENERGY_ID_STOP);
+    }
+}
+
+unsafe extern "C" fn game_specialairndash_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_ALWAYS, 0);
+    }
+    FT_MOTION_RATE(agent, 3.0);
+    frame(lua_state, 4.0);
+    FT_MOTION_RATE(agent, 2.0);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("armr"), 11.67, 35, 77, 0, 23, 3.26, 3.25, 0.0, 0.0, Some(-13.0), Some(0.0), Some(0.0), 2.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+        WorkModule::set_float(boma, 11.67, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MIN);
+        WorkModule::set_float(boma, 27.92, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MAX);
+    }
+    frame(lua_state, 11.0);
+    FT_MOTION_RATE(agent, 1.172);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
+    }
+}
+
+unsafe extern "C" fn game_specialairnmaxdash_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    FT_MOTION_RATE(agent, 0.913);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 6.15, 65, 108, 0, 29, 7.14, 0.0, 6.4, 1.3, Some(0.0), Some(6.4), Some(-1.3), 0.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+    }
+    frame(lua_state, 14.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+    }
+}
+
+unsafe extern "C" fn game_specialairnmaxdash_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_ALWAYS, 0);
+    }
+    FT_MOTION_RATE(agent, 3.0);
+    frame(lua_state, 3.0);
+    FT_MOTION_RATE(agent, 2.1818);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("armr"), 29.38, 361, 86, 0, 23, 5.43, 3.0, 0.0, 0.0, Some(-13.0), Some(0.0), Some(0.0), 2.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+    }
+    frame(lua_state, 14.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
+    }
+}
+
+unsafe extern "C" fn game_specialairndashturn_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        WorkModule::on_flag(boma, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLAG_TURN_DASH_START);
+    }
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 5.33, 65, 97, 0, 29, 4.29, 0.0, 6.4, 3.0, Some(0.0), Some(6.4), Some(-3.0), 0.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+        WorkModule::set_float(boma, 5.33, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MIN);
+        WorkModule::set_float(boma, 5.23, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MAX);
+    }
+    frame(lua_state, 15.0);
+    FT_MOTION_RATE(agent, 1.3102);
+    if is_excute(agent) {
+        AttackModule::clear(boma, 0, false);
+        KineticModule::mul_speed(boma, &Vector3f { x: 0.5, y: 1.0, z: 1.0 }, *FIGHTER_KINETIC_ENERGY_ID_STOP);
+    }
+}
+
+unsafe extern "C" fn game_specialairndashturn_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_ALWAYS, 0);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        WorkModule::on_flag(boma, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLAG_TURN_DASH_START);
+    }
+    frame(lua_state, 5.0);
+    FT_MOTION_RATE(agent, 3.0);
+    frame(lua_state, 8.0);
+    FT_MOTION_RATE(agent, 2.0);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("armr"), 9.33, 35, 77, 0, 23, 3.26, 3.25, 0.0, 0.0, Some(-13.0), Some(0.0), Some(0.0), 2.0, 1.0, *ATTACK_SETOFF_KIND_THRU, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+        WorkModule::set_float(boma, 9.33, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MIN);
+        WorkModule::set_float(boma, 24.98, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLOAT_POWER_MAX);
+    }
+    frame(lua_state, 15.0);
+    FT_MOTION_RATE(agent, 1.172);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
+    }
+}
+
+unsafe extern "C" fn game_specialairnmaxdashturn_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        WorkModule::on_flag(boma, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLAG_MAX_TURN_DASH_START);
+    }
+    frame(lua_state, 5.0);
+    FT_MOTION_RATE(agent, 0.913);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 5.54, 65, 108, 0, 29, 7.14, 0.0, 6.4, 1.3, Some(0.0), Some(6.4), Some(-1.3), 0.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+    }
+    frame(lua_state, 18.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+    }
+}
+
+unsafe extern "C" fn game_specialairnmaxdashturn_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_ALWAYS, 0);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        WorkModule::on_flag(boma, *FIGHTER_LITTLEMAC_STATUS_SPECIAL_N_FLAG_MAX_TURN_DASH_START);
+    }
+    frame(lua_state, 5.0);
+    FT_MOTION_RATE(agent, 3.0);
+    frame(lua_state, 7.0);
+    FT_MOTION_RATE(agent, 2.1818);
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("armr"), 26.45, 361, 86, 0, 23, 5.43, 3.0, 0.0, 0.0, Some(-13.0), Some(0.0), Some(0.0), 2.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_PUNCH);
+    }
+    frame(lua_state, 18.0);
+    if is_excute(agent) {
+        AttackModule::clear_all(boma);
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
+    }
+}
+
+unsafe extern "C" fn game_specialairnmaxdashend_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 1.3103);
+    if is_excute(agent) {
+        KineticModule::mul_speed(boma, &Vector3f { x: 0.5, y: 1.0, z: 1.0 }, *FIGHTER_KINETIC_ENERGY_ID_STOP);
+    }
+}
+
+unsafe extern "C" fn game_specialairnmaxdashend_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    FT_MOTION_RATE(agent, 1.172);
+    if is_excute(agent) {
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
+    }
+}
+
+unsafe extern "C" fn effect_specialairndash_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, 4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
+    for i in 0..5 {
+        if is_excute(agent) {
+            if i == 2 {
+                EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight3"), Hash40::new("top"), 1.6, 7.2, 13.5, 0, 0, 0, 0.8, true);
+                EffectModule::enable_sync_init_pos_last(boma);
+            }
+            speed_lines(agent, -3.0, 180.0);
+        }
+        wait(lua_state, 2.0);
+    }
+    frame(lua_state, 11.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("littlemac_straight_line"), false, false);
+        COL_NORMAL(agent);
+    }
+}
+
+unsafe extern "C" fn effect_specialairndash_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        FLASH(agent, 1, 0.8, 0.1, 0.6);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, 4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight3"), Hash40::new("top"), 1.6, 7.2, 13.5, 0, 0, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("handr"), 0, 0, 0, 0, 0, 0, 0.65, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 7.2, 13.5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("top"), 0, 5.5, 13.5, 0, 0, 0, 0.55, 0, 0, 0, 0, 0, 0, true);
+    }
+    for i in 0..2 {
+        if is_excute(agent) {
+            speed_lines(agent, -3.0, 180.0);
+            if i % 2 == 0 {
+                gold_aura(agent, "handr", 0, 0.8);
+                gold_aura(agent, "top", 6, 0.9);
+            }
+        }
+        wait(lua_state, 3.0);
+    }
+    frame(lua_state, 11.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("littlemac_straight_line"), false, false);
+        COL_NORMAL(agent);
+    }
+}
+
+unsafe extern "C" fn effect_specialairndashturn_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 180, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, -4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
+    for i in 0..5 {
+        if is_excute(agent) {
+            if i == 2 {
+                EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight3"), Hash40::new("top"), -1.6, 7.2, -13.5, 0, 180, 0, 0.8, true);
+                EffectModule::enable_sync_init_pos_last(boma);
+            }
+            speed_lines(agent, 3.0, 0.0);
+        }
+        wait(lua_state, 2.0);
+    }
+    frame(lua_state, 15.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("littlemac_straight_line"), false, false);
+        COL_NORMAL(agent);
+    }
+}
+
+unsafe extern "C" fn effect_specialairndashturn_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 180, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        FLASH(agent, 1, 0.8, 0.1, 0.6);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, -4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 8.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight3"), Hash40::new("top"), -1.6, 7.2, -13.5, 0, 180, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("handr"), 0, 0, 0, 0, 0, 0, 0.65, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 7.2, -13.5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("top"), 0, 5.5, -13.5, 0, 0, 0, 0.55, 0, 0, 0, 0, 0, 0, true);
+    }
+    for i in 0..2 {
+        if is_excute(agent) {
+            speed_lines(agent, 3.0, 0.0);
+            if i % 2 == 0 {
+                gold_aura(agent, "handr", 0, 0.8);
+                gold_aura(agent, "top", 6, 0.9);
+            }
+        }
+        wait(lua_state, 3.0);
+    }
+    frame(lua_state, 15.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("littlemac_straight_line"), false, false);
+        COL_NORMAL(agent);
+    }
+}
+
+unsafe extern "C" fn effect_specialairnmaxdash_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, 4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
+    for i in 0..6 {
+        if is_excute(agent) {
+            if i == 2 {
+                EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_max"), Hash40::new("top"), -1.3, 8, 7, 0, 0, 0, 0.8, true);
+                EffectModule::enable_sync_init_pos_last(boma);
+            }
+            speed_lines(agent, -3.0, 180.0);
+        }
+        wait(lua_state, 2.0);
+    }
+}
+
+unsafe extern "C" fn effect_specialairnmaxdash_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 0, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        FLASH(agent, 1, 0.8, 0.1, 0.6);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, 4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_max"), Hash40::new("top"), -1.3, 8, 7, 0, 0, 0, 1.1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("handr"), 0, 0, 0, 0, 0, 0, 0.65, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 7.2, 12, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("top"), 0, 5.5, 12, 0, 0, 0, 0.55, 0, 0, 0, 0, 0, 0, true);
+    }
+    for i in 0..5 {
+        if is_excute(agent) {
+            speed_lines(agent, -3.0, 180.0);
+            if i % 2 == 0 {
+                gold_aura(agent, "handr", 0, 0.8);
+                gold_aura(agent, "top", 6, 0.9);
+            }
+        }
+        wait(lua_state, 3.0);
+    }
+}
+
+unsafe extern "C" fn effect_specialairnmaxdashturn_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 180, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, -4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
+    for i in 0..6 {
+        if is_excute(agent) {
+            if i == 2 {
+                EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_max"), Hash40::new("top"), -1.3, 8, -7, 0, 180, 0, 0.8, true);
+                EffectModule::enable_sync_init_pos_last(boma);
+            }
+            speed_lines(agent, 3.0, 0.0);
+        }
+        wait(lua_state, 2.0);
+    }
+}
+
+unsafe extern "C" fn effect_specialairnmaxdashturn_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_line"), Hash40::new("top"), 0, 6, 0, 0, 180, 0, 1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        FLASH(agent, 1, 0.8, 0.1, 0.6);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 5.8, -4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 8.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_max"), Hash40::new("top"), -1.3, 8, -7, 0, 180, 0, 1.1, true);
+        EffectModule::enable_sync_init_pos_last(boma);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("handr"), 0, 0, 0, 0, 0, 0, 0.65, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_hit_fire"), Hash40::new("top"), 0, 7.2, -12, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        EFFECT(agent, Hash40::new("sys_bomb_b"), Hash40::new("top"), 0, 5.5, -12, 0, 0, 0, 0.55, 0, 0, 0, 0, 0, 0, true);
+    }
+    for i in 0..5 {
+        if is_excute(agent) {
+            speed_lines(agent, 3.0, 0.0);
+            if i % 2 == 0 {
+                gold_aura(agent, "handr", 0, 0.8);
+                gold_aura(agent, "top", 6, 0.9);
+            }
+        }
+        wait(lua_state, 3.0);
+    }
+}
+
+unsafe extern "C" fn effect_specialairnmaxdashend_c3(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_aura"), Hash40::new("haver"), 0, 0, 0, 0, 90, 0, 1, true);
+    }
+    if is_excute(agent) {
+        speed_lines(agent, -3.0, 180.0);
+    }
+    frame(lua_state, 4.0);
+    frame(lua_state, 70.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("littlemac_straight_aura"), false, false);
+    }
+}
+
+unsafe extern "C" fn effect_specialairnmaxdashend_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_aura"), Hash40::new("haver"), 0, 0, 0, 0, 90, 0, 1, true);
+    }
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+        gold_aura(agent, "handr", 0, 0.8);
+    }
+    frame(lua_state, 70.0);
+    if is_excute(agent) {
+        EFFECT_OFF_KIND(agent, Hash40::new("littlemac_straight_aura"), false, false);
+    }
+}
+
+unsafe extern "C" fn effect_specialairnstart_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("littlemac_straight_hold"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1, true);
+        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("handr"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_flash"), Hash40::new("top"), 3, 8, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 12.0);
+    loop {
+        if is_excute(agent) {
+            FLASH(agent, 1, 0.8, 0.1, 0.55);
+            gold_aura(agent, "top", 6, 0.8);
+            EFFECT(agent, Hash40::new("sys_smash_flash_s"), Hash40::new("handr"), 0, 0, 0, 0, 0, 0, 0.5, 1, 2, 1, 0, 0, 0, true);
+        }
+        wait(lua_state, 5.0);
+        if is_excute(agent) {
+            FLASH(agent, 1, 0.8, 0.1, 0.35);
+            gold_aura(agent, "handr", 0, 0.6);
+            EFFECT(agent, Hash40::new("sys_smash_flash_s"), Hash40::new("handr"), 0, 0, 0, 0, 0, 0, 0.4, 1, 2, 1, 0, 0, 0, true);
+        }
+        wait(lua_state, 5.0);
+    }
+}
+
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Up, "game_specialhistart", 2 => game_specialhistart_tornado, 3 => game_specialhistart_smash);
     config::custom_acmd!(agent, Special::Up, "game_specialairhistart", 2 => game_specialhistart_tornado, 3 => game_specialairhistart_smash);
@@ -2047,28 +3058,28 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "effect_specialsjump", 2 => effect_specialsjump_grounding, 3 => effect_specialsjump_guard);
     config::custom_acmd!(agent, Special::Side, "effect_specialairsjump", 3 => effect_specialairsjump_guard);
     config::custom_acmd!(agent, Special::Side, "effect_specialairsblow", 2 => effect_specialairsblow_grounding, 3 => effect_specialairsblow_guard);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialndash", 2 => effect_specialndash_flaming, 3 => effect_specialndash_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialndash", 2 => game_specialndash_flaming, 3 => game_specialndash_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairndash", 2 => effect_specialairndash_flaming, 3 => effect_specialairndash_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairndash", 2 => game_specialairndash_flaming, 3 => game_specialairndash_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialndashturn", 2 => effect_specialndashturn_flaming, 3 => effect_specialndashturn_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialndashturn", 2 => game_specialndashturn_flaming, 3 => game_specialndashturn_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairndashturn", 2 => effect_specialairndashturn_flaming, 3 => effect_specialairndashturn_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairndashturn", 2 => game_specialairndashturn_flaming, 3 => game_specialairndashturn_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnmaxdash", 2 => effect_specialnmaxdash_flaming, 3 => effect_specialnmaxdash_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnmaxdash", 2 => game_specialnmaxdash_flaming, 3 => game_specialnmaxdash_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnmaxdash", 2 => effect_specialairnmaxdash_flaming, 3 => effect_specialairnmaxdash_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnmaxdash", 2 => game_specialairnmaxdash_flaming, 3 => game_specialairnmaxdash_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnmaxdashturn", 2 => effect_specialnmaxdashturn_flaming, 3 => effect_specialnmaxdashturn_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnmaxdashturn", 2 => game_specialnmaxdashturn_flaming, 3 => game_specialnmaxdashturn_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnmaxdashturn", 2 => effect_specialairnmaxdashturn_flaming, 3 => effect_specialairnmaxdashturn_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnmaxdashturn", 2 => game_specialairnmaxdashturn_flaming, 3 => game_specialairnmaxdashturn_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnmaxdashend", 2 => effect_specialnmaxdashend_flaming, 3 => effect_specialnmaxdashend_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnmaxdashend", 2 => game_specialnmaxdashend_flaming, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnmaxdashend", 2 => effect_specialairnmaxdashend_flaming, 3 => effect_specialairnmaxdashend_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnmaxdashend", 2 => game_specialairnmaxdashend_flaming, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnstart", 2 => effect_specialnstart_flaming, 3 => effect_specialnstart_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnstart", 2 => game_specialnstart_flaming, 3 => game_specialnstart_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnstart", 2 => effect_specialairnstart_flaming, 3 => effect_specialairnstart_stunning);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnstart", 2 => game_specialnstart_flaming, 3 => game_specialnstart_stunning);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialndash", 2 => effect_specialndash_flaming, 3 => effect_specialndash_c3, 4 => effect_specialndash_stunning, 5 => effect_specialndash_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialndash", 2 => game_specialndash_flaming, 3 => game_specialndash_c3, 4 => game_specialndash_stunning, 5 => game_specialndash_c5);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairndash", 2 => effect_specialairndash_flaming, 3 => effect_specialairndash_c3, 4 => effect_specialairndash_stunning, 5 => effect_specialairndash_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairndash", 2 => game_specialairndash_flaming, 3 => game_specialairndash_c3, 4 => game_specialairndash_stunning, 5 => game_specialairndash_c5);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialndashturn", 2 => effect_specialndashturn_flaming, 3 => effect_specialndashturn_c3, 4 => effect_specialndashturn_stunning, 5 => effect_specialndashturn_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialndashturn", 2 => game_specialndashturn_flaming, 3 => game_specialndashturn_c3, 4 => game_specialndashturn_stunning, 5 => game_specialndashturn_c5);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairndashturn", 2 => effect_specialairndashturn_flaming, 3 => effect_specialairndashturn_c3, 4 => effect_specialairndashturn_stunning, 5 => effect_specialairndashturn_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairndashturn", 2 => game_specialairndashturn_flaming, 3 => game_specialairndashturn_c3, 4 => game_specialairndashturn_stunning, 5 => game_specialairndashturn_c5);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialnmaxdash", 2 => effect_specialnmaxdash_flaming, 3 => effect_specialnmaxdash_c3, 4 => effect_specialnmaxdash_stunning, 5 => effect_specialnmaxdash_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnmaxdash", 2 => game_specialnmaxdash_flaming, 3 => game_specialnmaxdash_c3, 4 => game_specialnmaxdash_stunning, 5 => game_specialnmaxdash_c5);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnmaxdash", 2 => effect_specialairnmaxdash_flaming, 3 => effect_specialairnmaxdash_c3, 4 => effect_specialairnmaxdash_stunning, 5 => effect_specialairnmaxdash_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnmaxdash", 2 => game_specialairnmaxdash_flaming, 3 => game_specialairnmaxdash_c3, 4 => game_specialairnmaxdash_stunning, 5 => game_specialairnmaxdash_c5);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialnmaxdashturn", 2 => effect_specialnmaxdashturn_flaming, 3 => effect_specialnmaxdashturn_c3, 4 => effect_specialnmaxdashturn_stunning, 5 => effect_specialnmaxdashturn_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnmaxdashturn", 2 => game_specialnmaxdashturn_flaming, 3 => game_specialnmaxdashturn_c3, 4 => game_specialnmaxdashturn_stunning, 5 => game_specialnmaxdashturn_c5);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnmaxdashturn", 2 => effect_specialairnmaxdashturn_flaming, 3 => effect_specialairnmaxdashturn_c3, 4 => effect_specialairnmaxdashturn_stunning, 5 => effect_specialairnmaxdashturn_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnmaxdashturn", 2 => game_specialairnmaxdashturn_flaming, 3 => game_specialairnmaxdashturn_c3, 4 => game_specialairnmaxdashturn_stunning, 5 => game_specialairnmaxdashturn_c5);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialnmaxdashend", 2 => effect_specialnmaxdashend_flaming, 3 => effect_specialnmaxdashend_c3, 4 => effect_specialnmaxdashend_stunning, 5 => effect_specialnmaxdashend_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnmaxdashend", 2 => game_specialnmaxdashend_flaming, 3 => game_specialnmaxdashend_c3, 5 => game_specialnmaxdashend_c5, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnmaxdashend", 2 => effect_specialairnmaxdashend_flaming, 3 => effect_specialairnmaxdashend_c3, 4 => effect_specialairnmaxdashend_stunning, 5 => effect_specialairnmaxdashend_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnmaxdashend", 2 => game_specialairnmaxdashend_flaming, 3 => game_specialairnmaxdashend_c3, 5 => game_specialairnmaxdashend_c5, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialnstart", 2 => effect_specialnstart_flaming, 4 => effect_specialnstart_stunning, 5 => effect_specialnstart_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnstart", 2 => game_specialnstart_flaming, 4 => game_specialnstart_stunning, 5 => game_specialnstart_c5);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnstart", 2 => effect_specialairnstart_flaming, 4 => effect_specialairnstart_stunning, 5 => effect_specialairnstart_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnstart", 2 => game_specialnstart_flaming, 4 => game_specialnstart_stunning, 5 => game_specialnstart_c5);
 }

@@ -59,7 +59,7 @@ unsafe extern "C" fn effect_specialnhoming_c3(agent: &mut L2CAgentBase) {
     config::vanilla_acmd(agent, "effect_specialnhoming");
 }
 
-unsafe extern "C" fn game_specialairlwhold_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialairlwhold_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -67,7 +67,7 @@ unsafe extern "C" fn game_specialairlwhold_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialairlwhold_c2(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialairlwhold(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -99,7 +99,7 @@ unsafe extern "C" fn effect_specialairlwhold_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialairlwhold_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialairlwhold_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -418,13 +418,13 @@ unsafe extern "C" fn sound_specialsdashlw_c3(agent: &mut L2CAgentBase) {
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "sound_specialsdashlw", 3 => sound_specialsdashlw_c3);
     config::custom_acmd!(agent, Special::Side, "sound_specialsdashhi", 3 => sound_specialsdashhi_c3);
-    config::custom_acmd!(agent, Special::Down, "game_specialairlwhold", 3 => game_specialairlwhold_c3, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Down, "effect_specialairlwhold", 2 => effect_specialairlwhold_c2, 3 => effect_specialairlwhold_c3);
+    config::custom_acmd!(agent, Special::Down, "game_specialairlwhold", 2 => game_specialairlwhold_c2, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Down, "effect_specialairlwhold", 2 => effect_specialairlwhold_c2, _ => effect_specialairlwhold);
     config::custom_acmd!(agent, Special::Side, "game_specialairsendstart", 3 => game_specialairsendstart_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Up, "game_specialhi", 3 => game_specialhi_c3);
     config::custom_acmd!(agent, Special::Up, "effect_specialhi", 2 => effect_specialhi_c2, 3 => effect_specialhi_c3);
-    config::custom_acmd!(agent, Special::Down, "game_speciallwhold", 3 => game_specialairlwhold_c3, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Down, "effect_speciallwhold", 2 => effect_specialairlwhold_c2, 3 => effect_specialairlwhold_c3);
+    config::custom_acmd!(agent, Special::Down, "game_speciallwhold", 2 => game_specialairlwhold_c2, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Down, "effect_speciallwhold", 2 => effect_specialairlwhold_c2, _ => effect_specialairlwhold);
     config::custom_acmd!(agent, Special::Neutral, "game_specialnhoming", 2 => game_specialnhoming_c2, 3 => game_specialnhoming_c3);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialnhoming", 2 => effect_specialnhoming_c2, 3 => effect_specialnhoming_c3);
     config::custom_acmd!(agent, Special::Neutral, "game_specialnhomingstart", 2 => acmd_stub);

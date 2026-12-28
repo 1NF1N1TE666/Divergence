@@ -45,7 +45,9 @@ use config::{Custom, Special};
 // Sm4sh customs; Plasma Whip keeps Ultimate's hold variant, so side B has no custom 3
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Blast Shot", special: Special::Neutral, number: 2, statuses: None },
-    Custom { name: "Electromagnetic Net", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Stagnant Shuriken", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Electromagnetic Net", special: Special::Neutral, number: 4, statuses: None },
+    Custom { name: "Shifting Shuriken", special: Special::Neutral, number: 5, statuses: None },
     Custom { name: "Plasma Dash", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Impact Kick", special: Special::Up, number: 2, statuses: None },
     Custom { name: "Lateral Kick", special: Special::Up, number: 3, statuses: None },

@@ -35,8 +35,17 @@ use crate::{
     consts::*,
 };
 use smashline::*;
+use config::{Custom, Special};
+
+const CUSTOMS: &[Custom] = &[
+    Custom { name: "Tempest", special: Special::Neutral, number: 2, statuses: None },
+    Custom { name: "Furious Eruption", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Effortless Blade", special: Special::Side, number: 2, statuses: None },
+    Custom { name: "Heavy Blade", special: Special::Side, number: 3, statuses: None },
+];
 
 pub fn install() {
+    config::register_customs(*FIGHTER_KIND_ROY, "roy", CUSTOMS);
     let agent = &mut config::agent("roy");
     acmd::install(agent);
     opff::install(agent);

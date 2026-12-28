@@ -37,8 +37,8 @@ use crate::{
 use smashline::*;
 use config::{Custom, Special};
 
-// claude code: with customs on its slot ([bases]), Monado Arts runs Sm4sh's stats (status::sm4sh_arts) and its two Sm4sh
-// customs: Decisive (longer, stronger arts that can't be switched or cancelled) and Hyper (short, extreme arts)
+// claude code: Sm4sh's custom specials. Monado Arts itself stays Ultimate's; Decisive (longer, stronger arts that can't be
+// switched or cancelled) and Hyper (short, extreme arts) are Ultimate's arts scaled by what each changed on Sm4sh's (vl.prcxml)
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Decisive Monado Arts", special: Special::Neutral, number: 2, statuses: None },
     Custom { name: "Hyper Monado Arts", special: Special::Neutral, number: 3, statuses: None },
@@ -50,10 +50,9 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Power Vision", special: Special::Down, number: 3, statuses: None },
 ];
 
-// installs this fighter's customs, params and scripts
+// installs this fighter's customs and scripts
 pub fn install() {
     config::register_customs(*FIGHTER_KIND_SHULK, "shulk", CUSTOMS);
-    status::install_params();
     decisive::install();
     let agent = &mut config::agent("shulk");
     acmd::install(agent);

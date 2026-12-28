@@ -43,13 +43,19 @@ use config::{Custom, Special};
 
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Impact Blaster", special: Special::Neutral, number: 2, statuses: None },
-    Custom { name: "Charge Blaster", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Explosive Blaster", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Charge Blaster", special: Special::Neutral, number: 4, statuses: None },
     Custom { name: "Fox Burst", special: Special::Side, number: 2, statuses: None },
-    Custom { name: "Wolf Flash", special: Special::Side, number: 3, statuses: None },
-    Custom { name: "Flying Fox", special: Special::Up, number: 2, statuses: None },
+    Custom { name: "Falco Phase", special: Special::Side, number: 3, statuses: None },
+    Custom { name: "Wolf Flash", special: Special::Side, number: 4, statuses: None },
+    Custom { name: "Falco Charge", special: Special::Side, number: 5, statuses: None },
+    Custom { name: "Fast Fire Bird", special: Special::Up, number: 2, statuses: None },
     Custom { name: "Twisting Fox", special: Special::Up, number: 3, statuses: None },
+    Custom { name: "Distant Fire Bird", special: Special::Up, number: 4, statuses: None },
     Custom { name: "Big Reflector", special: Special::Down, number: 2, statuses: None },
-    Custom { name: "Amplifying Reflector", special: Special::Down, number: 3, statuses: None },
+    Custom { name: "Accele-Reflector", special: Special::Down, number: 3, statuses: None },
+    Custom { name: "Amplifying Reflector", special: Special::Down, number: 4, statuses: None },
+    Custom { name: "Reflector Void", special: Special::Down, number: 5, statuses: None },
 ];
 
 const CUSTOM_LISTS: &[(&str, Special)] = &[

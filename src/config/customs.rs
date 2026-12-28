@@ -3,8 +3,8 @@ use super::*;
 
 // claude code: Sm4sh custom specials, chosen per costume slot in config.toml ([bases],
 // mod.rs). a slot's four numbers are neutral, side, up and down: 1 is the Divergence special, 2
-// and 3 the fighter's two Sm4sh customs. a number nobody has ported yet stays 1, so a slot is free to
-// ask for anything. an SSM's marked slot and a Dionysus clone (movesets.rs) ignore their customs: the
+// and 3 the fighter's two Sm4sh customs, 4 to 9 extra ones the game never had. a number nobody has
+// ported yet stays 1, so a slot is free to ask for anything. an SSM's marked slot and a Dionysus clone (movesets.rs) ignore their customs: the
 // moveset owns them
 //
 // the switch is the game's own custom move system, the way LilyLambda found it
@@ -17,7 +17,9 @@ use super::*;
 // three things look at the numbers:
 // - ACMD: custom_acmd! installs one script that runs the custom's version, or the usual one
 // - params: the lists in vl.prc have a row per number, index number - 1 (romfs/fighter/<x>/param/vl.prcxml
-//   fills rows 1 and 2, whole, since vanilla leaves them zeros). the game reads that row by itself, but
+//   fills rows 1 and 2, whole, since vanilla leaves them zeros). vanilla has rows 0 to 3, and the game
+//   makes as many as the file has: a custom numbered 5 or more adds its row and every one before it, whole.
+//   a number whose row is missing crashes, or reads junk. the game reads that row by itself, but
 //   only in param_special_n, _s, _hi and _lw. any other list (an article's, a reflector's) always gives
 //   row 0, so slot_param hands out those rows, read from the same romfs file when the plugin
 //   is built (custom_params, params.rs)
@@ -27,7 +29,11 @@ use super::*;
 //     config::register_customs(*FIGHTER_KIND_EXAMPLE, "example", CUSTOMS);
 //     config::custom_params(*FIGHTER_KIND_EXAMPLE, "example", &[("param_example", Special::Neutral)], include_str!("../../../romfs/fighter/example/param/vl.prcxml"));
 // (no custom_params call when its customs only change param_special_n, _s, _hi and _lw)
+// Cloud, Joker and Sora use the numbers for Limit, Arsene and the spells: they call stance_params too (params.rs)
 // and its scripts (the fighter's or an article's) go on its usual agents with custom_acmd!
+
+// the highest number a special can have: one digit in the config. the game itself has no limit
+pub const CUSTOM_NUMBERS: usize = 9;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Special {
@@ -42,7 +48,7 @@ impl Special {
     const NAMES: [&'static str; 4] = ["neutral", "side", "up", "down"];
 }
 
-// one ported custom. number: 2 or 3, as in the config (1 only for a fighter whose custom 1 isn't its
+// one ported custom. number: 2 to CUSTOM_NUMBERS, as in the config (1 only for a fighter whose custom 1 isn't its
 // Divergence special; it then applies on slots with a customs config alone). statuses: swaps the statuses it changes, one
 // custom_status call each
 pub struct Custom {
@@ -76,6 +82,18 @@ pub fn register_customs(kind: i32, fighter: &'static str, customs: &'static [Cus
     }
 }
 
+// random numbers for a `rand` slot: each special evenly picks 1 or one of the customs ported for it
+pub fn roll_numbers(fighter: &str) -> [u8; 4] {
+    let registered = unsafe { REGISTERED.iter().find(|registered| registered.fighter == fighter) };
+    Special::ALL.map(|special| {
+        let mut numbers = vec![1];
+        if let Some(registered) = registered {
+            numbers.extend(registered.customs.iter().filter(|custom| custom.special == special && custom.number > 1).map(|custom| custom.number));
+        }
+        numbers[random_below(numbers.len())]
+    })
+}
+
 // the customs registration for this fighter's kind, if any
 unsafe fn registered(fighter: *mut BattleObjectModuleAccessor) -> Option<&'static Registered> {
     let kind = utility::get_kind(&mut *fighter);
@@ -107,6 +125,10 @@ pub unsafe fn custom_number(boma: *mut BattleObjectModuleAccessor, special: Spec
         Some(owner) if registered(owner).is_some() => owner,
         _ => return 1
     };
+    // the game's number is a stance on these (stance_params, params.rs)
+    if has_stances(owner) {
+        return VarModule::get_int((*owner).object(), vars::common::instance::STANCE_CUSTOM_N + special as i32) as u8 + 1;
+    }
     let number = (*owner).get_int(*FIGHTER_INSTANCE_WORK_ID_INT_CUSTOMIZE_SPECIAL_N_NO + special as i32);
     number.max(0) as u8 + 1
 }
@@ -212,13 +234,19 @@ unsafe extern "C" fn customs_control(fighter: &mut L2CFighterCommon) -> L2CValue
         Some(special) => *special,
         None => return 0.into()
     };
+    let number = (to - special as i32 * 4 + 1) as u8;
+    apply_statuses(fighter, special, number);
+    0.into()
+}
+
+// puts back the statuses of the custom this special had, and swaps in the new one's
+unsafe fn apply_statuses(fighter: &mut L2CFighterCommon, special: Special, number: u8) {
     let object = (*fighter.battle_object).battle_object_id;
     // the newest swap first, so a script swapped twice ends on its first original
     while let Some(index) = SWAPPED.iter().rposition(|swapped| swapped.object == object && swapped.special == special) {
         let swapped = SWAPPED.remove(index);
         put_back(fighter, &swapped);
     }
-    let number = (to - special as i32 * 4 + 1) as u8;
     let custom = registered(fighter.module_accessor).and_then(|registered| registered.custom(special, number));
     if let Some(custom) = custom {
         crate::log(&format!("[Divergence] customs: object {:#x} {} -> {} ({})", object, Special::NAMES[special as usize], number, custom.name));
@@ -226,7 +254,6 @@ unsafe extern "C" fn customs_control(fighter: &mut L2CFighterCommon) -> L2CValue
     if let Some(statuses) = custom.and_then(|custom| custom.statuses) {
         statuses(fighter);
     }
-    0.into()
 }
 
 // claude code: a match starts, or training resets (on_start runs for both). the numbers wait for the first
@@ -255,6 +282,9 @@ unsafe extern "C" fn customs_start(fighter: &mut L2CFighterCommon) {
     if restored + dropped > 0 {
         crate::log(&format!("[Divergence] customs: {} start, {} swapped scripts put back, {} stale dropped", registered.fighter, restored, dropped));
     }
+    for special in Special::ALL {
+        VarModule::set_int(fighter.battle_object, vars::common::instance::STANCE_CUSTOM_N + special as i32, 0);
+    }
     VarModule::on_flag(fighter.battle_object, vars::common::instance::CUSTOMS_PENDING);
 }
 
@@ -267,6 +297,17 @@ unsafe extern "C" fn customs_frame(fighter: &mut L2CFighterCommon) {
     }
     VarModule::off_flag(fighter.battle_object, vars::common::instance::CUSTOMS_PENDING);
     let (Some(registered), Some(request)) = (registered(fighter.module_accessor), request_of(fighter.module_accessor)) else { return };
+    // the game's number is this fighter's stance, so its customs go by Divergence's own
+    if has_stances(fighter.module_accessor) {
+        for special in Special::ALL {
+            let wanted = request.numbers[special as usize];
+            if registered.custom(special, wanted).is_some() {
+                VarModule::set_int(fighter.battle_object, vars::common::instance::STANCE_CUSTOM_N + special as i32, wanted as i32 - 1);
+                apply_statuses(fighter, special, wanted);
+            }
+        }
+        return;
+    }
     fighter.global_table[WAZA_CUSTOMIZE_CONTROL].assign(&L2CValue::Ptr(customs_control as *const () as _));
     for special in Special::ALL {
         let wanted = request.numbers[special as usize];

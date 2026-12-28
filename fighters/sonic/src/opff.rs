@@ -24,20 +24,6 @@ unsafe extern "C" fn double_spring(fighter: &mut L2CFighterCommon) {
     }
 }
 
-unsafe extern "C" fn auto_spin(fighter: &mut L2CFighterCommon) {
-    let boma = fighter.boma();
-    if StatusModule::status_kind(boma) != *FIGHTER_SONIC_STATUS_KIND_SPECIAL_LW_HOLD
-        || config::custom_number(boma, Special::Down) != 2
-        || !ControlModule::check_button_on(boma, *CONTROL_PAD_BUTTON_SPECIAL)
-        || fighter.global_table[globals::CURRENT_FRAME].get_i32() % 4 != 3 {
-        return;
-    }
-    let speed = WorkModule::get_float(boma, *FIGHTER_SONIC_STATUS_SPECIAL_LW_HOLD_WORK_FLOAT_ROT_SPEED);
-    let add = WorkModule::get_param_float(boma, hash40("param_special_lw"), hash40("special_lw_trigger_rot_add"));
-    let max = WorkModule::get_param_float(boma, hash40("param_special_lw"), hash40("special_lw_rot_speed_max"));
-    WorkModule::set_float(boma, (speed + add).min(max), *FIGHTER_SONIC_STATUS_SPECIAL_LW_HOLD_WORK_FLOAT_ROT_SPEED);
-}
-
 unsafe extern "C" fn burning_flames(fighter: &mut L2CFighterCommon) {
     let boma = fighter.boma();
     let status = StatusModule::status_kind(boma);
@@ -55,6 +41,5 @@ unsafe extern "C" fn burning_flames(fighter: &mut L2CFighterCommon) {
 
 pub fn install(agent: &mut Agent) {
     agent.on_line(Main, double_spring);
-    agent.on_line(Main, auto_spin);
     agent.on_line(Main, burning_flames);
 }
