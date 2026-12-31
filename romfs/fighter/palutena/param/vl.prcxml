@@ -33,19 +33,6 @@
       <float hash="special_s_generate_range">45</float>
       <float hash="special_s_flick_generate_range">75</float>
     </struct>
-    <struct index="3">
-      <float hash="special_s_speed_x_mul">0.8</float>
-      <float hash="special_s_speed_y_mul">1</float>
-      <float hash="special_s_speed_y_add">0</float>
-      <float hash="special_s_generate_range">45</float>
-      <float hash="special_s_flick_generate_range">75</float>
-    </struct>
-    <struct index="4">
-      <float hash="special_s_speed_x_mul">0.8</float>
-      <float hash="special_s_speed_y_mul">1</float>
-      <float hash="special_s_speed_y_add">0</float>
-      <float hash="special_s_generate_range">45</float>
-      <float hash="special_s_flick_generate_range">75</float>
-    </struct>
+    <hash40 index="3">dummy</hash40>
   </list>
 </struct>

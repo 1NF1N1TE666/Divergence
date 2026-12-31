@@ -1,12 +1,15 @@
+// Pichu's ground Thunder Jolt article: its custom clones (article_clones.rs), Thunder Shock's end and Thunder Wave's bounce
+
 use super::*;
 use config::Special;
+use fighters::common::function_hooks::article_clones;
 
 mod acmd;
 
 unsafe extern "C" fn thunder_shock_end(weapon: &mut L2CWeaponCommon) {
     let boma = weapon.module_accessor;
     let life_out = (*boma).status_frame() > 0 && WorkModule::get_int(boma, *WEAPON_INSTANCE_WORK_ID_INT_LIFE) <= 1;
-    if config::custom_number(boma, Special::Neutral) != 3 || !life_out {
+    if !life_out {
         return;
     }
     AttackModule::clear_all(boma);
@@ -19,9 +22,6 @@ unsafe extern "C" fn thunder_shock_end(weapon: &mut L2CWeaponCommon) {
 // the game seeing the touch gets the same bounce here
 unsafe extern "C" fn thunder_wave_bounce(weapon: &mut L2CWeaponCommon) {
     let boma = weapon.module_accessor;
-    if config::custom_number(boma, Special::Neutral) != 2 {
-        return;
-    }
     let object = (*boma).object();
     let ball = joint_pos(boma, Hash40::new("sphere"), true);
     let last_x = VarModule::get_float(object, vars::pikachu::instance::JOLT_X);
@@ -56,9 +56,15 @@ unsafe extern "C" fn thunder_wave_bounce(weapon: &mut L2CWeaponCommon) {
 }
 
 pub fn install() {
-    let agent = &mut config::agent("pichu_dengeki");
-    acmd::install(agent);
-    agent.on_line(Main, thunder_shock_end);
+    article_clones::register(*FIGHTER_KIND_PICHU, "pichu", *WEAPON_KIND_PICHU_DENGEKI, Special::Neutral, &[(2, "dengeki_c2"), (3, "dengeki_c3")]);
+
+    let agent = &mut config::agent("pichu_dengeki_c2");
+    acmd::install_c2(agent);
     agent.on_line(Main, thunder_wave_bounce);
+    agent.install();
+
+    let agent = &mut config::agent("pichu_dengeki_c3");
+    acmd::install_c3(agent);
+    agent.on_line(Main, thunder_shock_end);
     agent.install();
 }

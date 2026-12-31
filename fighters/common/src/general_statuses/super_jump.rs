@@ -5,7 +5,7 @@ use super::*;
 const SPENT: i32 = 0xFF;
 
 // a super jump's height or distance is this many times the jump's own, and the other is divided by it
-const SUPER_JUMP_MUL: f32 = 1.5;
+const SUPER_JUMP_MUL: f32 = 1.75;
 
 // claude code: frames since the last grounded down flick, read like a fast fall (common `dive_cont_value` and
 // `dive_flick_frame_value`). runs every frame from sys_line_system_control_fighter (opff.rs), after the flick counters
@@ -24,7 +24,7 @@ pub unsafe fn down_flick_counter(fighter: &mut L2CFighterCommon) {
 // claude code: super jumps, set on the launch speeds as JUMP starts. full hop: the height times SUPER_JUMP_MUL, the
 // distance divided by it. short hop: the reverse. the double jump stays. height goes by the launch
 // speed squared (less the half frame of gravity the game adds on), and airtime by its square root, so the sideways
-// speed is corrected for the airtime
+// speed is corrected for the airtime. the speed a dash or run gave the jump is kept whole on both
 #[skyline::hook(replace = L2CFighterCommon_status_Jump_sub)]
 unsafe fn status_Jump_sub_hook(fighter: &mut L2CFighterCommon, arg1: L2CValue, arg2: L2CValue) -> L2CValue {
     let ret = call_original!(fighter, arg1, arg2);
@@ -51,8 +51,13 @@ unsafe fn status_Jump_sub_hook(fighter: &mut L2CFighterCommon, arg1: L2CValue, a
         (SUPER_JUMP_MUL, 1.0 / SUPER_JUMP_MUL)
     };
     let half_gravity = fighter.get_param_float("air_accel_y", "") * 0.5;
-    let speed_x = fighter.get_speed_x(*FIGHTER_KINETIC_ENERGY_ID_CONTROL) * distance / height.sqrt();
+    // the jump's own sideways speed is the stick's share. anything else in it came from the ground
+    let stick_speed = fighter.left_stick_x() * fighter.get_param_float("jump_speed_x", "");
+    let ground_speed = fighter.get_speed_x(*FIGHTER_KINETIC_ENERGY_ID_CONTROL) - stick_speed;
+    let speed_x = stick_speed * distance / height.sqrt() + ground_speed;
+    let limit = speed_x.abs().max(fighter.get_param_float("run_speed_max", ""));
     let speed_y = (fighter.get_speed_y(*FIGHTER_KINETIC_ENERGY_ID_GRAVITY) - half_gravity) * height.sqrt() + half_gravity;
+    sv_kinetic_energy!(set_limit_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, limit, 0.0);
     sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, speed_x, 0.0);
     sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_GRAVITY, speed_y);
     ret

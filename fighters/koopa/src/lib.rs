@@ -46,16 +46,16 @@ use config::{Custom, Special};
 
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Fire Shot", special: Special::Neutral, number: 2, statuses: None },
-    Custom { name: "Fire Fang", special: Special::Neutral, number: 3, statuses: None },
-    Custom { name: "Fire Roar", special: Special::Neutral, number: 4, statuses: None },
+    Custom { name: "Fire Roar", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Fire Fang", special: Special::Neutral, number: 4, statuses: None },
     Custom { name: "Fireball Cannon", special: Special::Neutral, number: 5, statuses: None },
     Custom { name: "Dash Slam", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Dash Slash", special: Special::Side, number: 3, statuses: None },
     Custom { name: "Flying Fortress", special: Special::Up, number: 2, statuses: None },
     Custom { name: "Sliding Fortress", special: Special::Up, number: 3, statuses: None },
     Custom { name: "Turbulent Bomb", special: Special::Down, number: 2, statuses: None },
-    Custom { name: "Star Bomb", special: Special::Down, number: 3, statuses: None },
-    Custom { name: "Slip Bomb", special: Special::Down, number: 4, statuses: None },
+    Custom { name: "Slip Bomb", special: Special::Down, number: 3, statuses: None },
+    Custom { name: "Star Bomb", special: Special::Down, number: 4, statuses: None },
     Custom { name: "Crushing Bomb", special: Special::Down, number: 5, statuses: None },
 ];
 

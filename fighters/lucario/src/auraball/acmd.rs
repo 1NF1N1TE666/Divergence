@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_shoot_snaring(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -44,7 +43,12 @@ unsafe extern "C" fn effect_shoot_piercing(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_shoot", 2 => game_shoot_snaring, 3 => game_shoot_piercing);
-    config::custom_acmd!(agent, Special::Neutral, "effect_shoot", 2 => effect_shoot_snaring, 3 => effect_shoot_piercing);
+pub fn install_snaring(agent: &mut Agent) {
+    agent.acmd("game_shoot", game_shoot_snaring, Priority::High);
+    agent.acmd("effect_shoot", effect_shoot_snaring, Priority::High);
+}
+
+pub fn install_piercing(agent: &mut Agent) {
+    agent.acmd("game_shoot", game_shoot_piercing, Priority::High);
+    agent.acmd("effect_shoot", effect_shoot_piercing, Priority::High);
 }

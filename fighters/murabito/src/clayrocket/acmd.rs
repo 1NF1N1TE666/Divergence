@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe fn burst_box(agent: &mut L2CAgentBase, damage: f32, angle: u64, kbg: i32, bkb: i32, size: f32, y: f32, hitlag: f32, wind: f32) {
     let boma = agent.boma();
@@ -219,19 +218,29 @@ unsafe extern "C" fn sound_lodgedburst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Side, "game_fly", 2 => game_fly_c2, 3 => game_fly_c3);
-    config::custom_acmd!(agent, Special::Side, "effect_fly", 2 => effect_fly_c2, 3 => effect_fly_c3);
-    config::custom_acmd!(agent, Special::Side, "sound_fly", 3 => sound_fly_c3, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Side, "game_fall", 3 => game_fall_c3);
-    config::custom_acmd!(agent, Special::Side, "effect_fall", 2 => effect_fall_c2);
-    config::custom_acmd!(agent, Special::Side, "game_ride", 3 => game_scale_c3, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Side, "game_lodged", 3 => game_scale_c3, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Side, "effect_ride", 2 => effect_ride_c2, 3 => effect_ride_c2, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Side, "game_burst", 2 => game_burst_c2, 3 => game_burst_c3);
-    config::custom_acmd!(agent, Special::Side, "effect_burst", 2 => effect_burst_c2, 3 => effect_burst_c3);
-    config::custom_acmd!(agent, Special::Side, "sound_burst", 3 => sound_burst_c3);
-    config::custom_acmd!(agent, Special::Side, "game_lodgedburst", 2 => game_lodgedburst_c2, 3 => game_lodgedburst_c3);
-    config::custom_acmd!(agent, Special::Side, "effect_lodgedburst", 2 => effect_burst_c2, 3 => effect_burst_c3);
-    config::custom_acmd!(agent, Special::Side, "sound_lodgedburst", 3 => sound_lodgedburst_c3);
+pub fn install_c2(agent: &mut Agent) {
+    agent.acmd("game_fly", game_fly_c2, Priority::High);
+    agent.acmd("effect_fly", effect_fly_c2, Priority::High);
+    agent.acmd("effect_fall", effect_fall_c2, Priority::High);
+    agent.acmd("effect_ride", effect_ride_c2, Priority::High);
+    agent.acmd("game_burst", game_burst_c2, Priority::High);
+    agent.acmd("effect_burst", effect_burst_c2, Priority::High);
+    agent.acmd("game_lodgedburst", game_lodgedburst_c2, Priority::High);
+    agent.acmd("effect_lodgedburst", effect_burst_c2, Priority::High);
+}
+
+pub fn install_c3(agent: &mut Agent) {
+    agent.acmd("game_fly", game_fly_c3, Priority::High);
+    agent.acmd("effect_fly", effect_fly_c3, Priority::High);
+    agent.acmd("sound_fly", sound_fly_c3, Priority::High);
+    agent.acmd("game_fall", game_fall_c3, Priority::High);
+    agent.acmd("game_ride", game_scale_c3, Priority::High);
+    agent.acmd("game_lodged", game_scale_c3, Priority::High);
+    agent.acmd("effect_ride", effect_ride_c2, Priority::High);
+    agent.acmd("game_burst", game_burst_c3, Priority::High);
+    agent.acmd("effect_burst", effect_burst_c3, Priority::High);
+    agent.acmd("sound_burst", sound_burst_c3, Priority::High);
+    agent.acmd("game_lodgedburst", game_lodgedburst_c3, Priority::High);
+    agent.acmd("effect_lodgedburst", effect_burst_c3, Priority::High);
+    agent.acmd("sound_lodgedburst", sound_lodgedburst_c3, Priority::High);
 }

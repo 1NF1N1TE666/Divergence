@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<struct>
+  <list hash="param_special_n">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="offset_x">0</float>
+      <float hash="offset_y">4</float>
+      <float hash="offset_x_turn">0</float>
+      <float hash="offset_y_turn">2</float>
+      <float hash="offset_x_kirby">0</float>
+      <float hash="offset_y_kirby">2</float>
+      <float hash="offset_x_turn_kirby">0</float>
+      <float hash="offset_y_turn_kirby">2</float>
+      <float hash="metalblade_speed">1.9</float>
+    </struct>
+    <struct index="2">
+      <float hash="offset_x">0</float>
+      <float hash="offset_y">4</float>
+      <float hash="offset_x_turn">0</float>
+      <float hash="offset_y_turn">2</float>
+      <float hash="offset_x_kirby">0</float>
+      <float hash="offset_y_kirby">2</float>
+      <float hash="offset_x_turn_kirby">0</float>
+      <float hash="offset_y_turn_kirby">2</float>
+      <float hash="metalblade_speed">1.9</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_s">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="offset_x">6</float>
+    </struct>
+    <struct index="2">
+      <float hash="offset_x">6</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_crashbomb">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="life">34</int>
+      <float hash="speed">2.04</float>
+      <int hash="is_penetration">1</int>
+      <float hash="accel_y">0.09</float>
+      <int hash="explode_frame">1</int>
+      <int hash="stick_keep_frame_first">60</int>
+      <int hash="stick_keep_frame_change_life">60</int>
+      <int hash="stick_keep_frame_second">25</int>
+      <int hash="explode_life">1</int>
+      <float hash="speed_y_max">2</float>
+    </struct>
+    <struct index="2">
+      <int hash="life">73</int>
+      <float hash="speed">0.336</float>
+      <int hash="is_penetration">0</int>
+      <float hash="accel_y">0.036</float>
+      <int hash="explode_frame">1</int>
+      <int hash="stick_keep_frame_first">60</int>
+      <int hash="stick_keep_frame_change_life">60</int>
+      <int hash="stick_keep_frame_second">25</int>
+      <int hash="explode_life">20</int>
+      <float hash="speed_y_max">3.1</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_hi">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="start_squat_frame">10</int>
+      <int hash="start_comp_frame">10</int>
+      <float hash="jump_speed_y">0.4</float>
+      <float hash="jump_air_speed_y_mul">1.03</float>
+      <float hash="jump_accel_y">0.2</float>
+      <int hash="jump_accel_recover_frame">28</int>
+      <float hash="jump_accel_x_mul">0.15</float>
+      <float hash="jump_stable_speed_x_mul">0.15</float>
+      <int hash="damage_wait_frame">30</int>
+      <float hash="landing_frame">0</float>
+    </struct>
+    <struct index="2">
+      <int hash="start_squat_frame">0</int>
+      <int hash="start_comp_frame">90</int>
+      <float hash="jump_speed_y">0.38</float>
+      <float hash="jump_air_speed_y_mul">1</float>
+      <float hash="jump_accel_y">0.037</float>
+      <int hash="jump_accel_recover_frame">89</int>
+      <float hash="jump_accel_x_mul">1.05</float>
+      <float hash="jump_stable_speed_x_mul">0.65</float>
+      <int hash="damage_wait_frame">60</int>
+      <float hash="landing_frame">0</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_rushcoil">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="life">72</int>
+      <int hash="is_penetration">0</int>
+      <float hash="fall_accel">0.03</float>
+      <float hash="shoot_speed">-0.5</float>
+      <float hash="shoot_offset_x">0</float>
+      <float hash="shoot_offset_y">-0.1</float>
+      <float hash="fall_speed_max">2</float>
+      <float hash="rot_y_speed">24</float>
+    </struct>
+    <struct index="2">
+      <int hash="life">100</int>
+      <int hash="is_penetration">0</int>
+      <float hash="fall_accel">0.05</float>
+      <float hash="shoot_speed">3.8</float>
+      <float hash="shoot_offset_x">0</float>
+      <float hash="shoot_offset_y">5.2</float>
+      <float hash="fall_speed_max">0.7</float>
+      <float hash="rot_y_speed">0</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_lw">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="speed_x_rate">0.8</float>
+      <float hash="speed_y_rate">0.5</float>
+      <float hash="speed_y_add">0</float>
+      <int hash="hold_frame">40</int>
+    </struct>
+    <struct index="2">
+      <float hash="speed_x_rate">0.8</float>
+      <float hash="speed_y_rate">0.5</float>
+      <float hash="speed_y_add">0</float>
+      <int hash="hold_frame">40</int>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_leafshield">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="speed">2.0</float>
+      <int hash="is_penetration">1</int>
+      <float hash="able_brake_x_stick">1.25</float>
+      <int hash="life_fly">25</int>
+    </struct>
+    <struct index="2">
+      <float hash="speed">1.0</float>
+      <int hash="is_penetration">1</int>
+      <float hash="able_brake_x_stick">1.25</float>
+      <int hash="life_fly">33</int>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+</struct>

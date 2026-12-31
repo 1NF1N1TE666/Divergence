@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_start_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -24,7 +23,12 @@ unsafe extern "C" fn effect_start_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Side, "game_start", 2 => game_start_c2, 3 => acmd_stub);
-    config::custom_acmd!(agent, Special::Side, "effect_start", 2 => effect_start_c2, 3 => acmd_stub);
+pub fn install_c2(agent: &mut Agent) {
+    agent.acmd("game_start", game_start_c2, Priority::High);
+    agent.acmd("effect_start", effect_start_c2, Priority::High);
+}
+
+pub fn install_c3(agent: &mut Agent) {
+    agent.acmd("game_start", acmd_stub, Priority::High);
+    agent.acmd("effect_start", acmd_stub, Priority::High);
 }

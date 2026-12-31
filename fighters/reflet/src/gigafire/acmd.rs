@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_shoot0_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
@@ -81,11 +80,18 @@ unsafe extern "C" fn game_vanish_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Side, "game_shoot0", 3 => game_shoot0_c3);
-    config::custom_acmd!(agent, Special::Side, "game_rise", 2 => game_rise_c2, 3 => game_rise_c3);
-    config::custom_acmd!(agent, Special::Side, "effect_rise", 2 => effect_rise_c2, 3 => effect_rise_c3);
-    config::custom_acmd!(agent, Special::Side, "sound_rise", 2 => sound_rise_c2);
-    config::custom_acmd!(agent, Special::Side, "game_burn", 2 => acmd_stub, 3 => game_burn_c3);
-    config::custom_acmd!(agent, Special::Side, "game_vanish", 2 => game_vanish_c2, 3 => game_vanish_c2);
+pub fn install_c2(agent: &mut Agent) {
+    agent.acmd("game_rise", game_rise_c2, Priority::High);
+    agent.acmd("effect_rise", effect_rise_c2, Priority::High);
+    agent.acmd("sound_rise", sound_rise_c2, Priority::High);
+    agent.acmd("game_burn", acmd_stub, Priority::High);
+    agent.acmd("game_vanish", game_vanish_c2, Priority::High);
+}
+
+pub fn install_c3(agent: &mut Agent) {
+    agent.acmd("game_shoot0", game_shoot0_c3, Priority::High);
+    agent.acmd("game_rise", game_rise_c3, Priority::High);
+    agent.acmd("effect_rise", effect_rise_c3, Priority::High);
+    agent.acmd("game_burn", game_burn_c3, Priority::High);
+    agent.acmd("game_vanish", game_vanish_c2, Priority::High);
 }

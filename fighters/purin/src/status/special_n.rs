@@ -153,3 +153,245 @@ pub unsafe fn relentless(fighter: &mut L2CFighterCommon) {
     config::custom_status(fighter, Special::Neutral, roll, *LUA_SCRIPT_STATUS_FUNC_STATUS_MAIN, relentless_roll_main as *const ());
     config::custom_status(fighter, Special::Neutral, roll_air, *LUA_SCRIPT_STATUS_FUNC_STATUS_MAIN, relentless_roll_air_main as *const ());
 }
+
+// claude code: Close Combat on Rollout passes through what it hits, but hits only once: Relentless
+// Rollout's way back into the roll, with box 0 off for the rest of that rollout (the roll's ACMD leaves it
+// out, and exec clears the one the game puts back with speed).
+static mut SPENT: [bool; 8] = [false; 8];
+
+// true once this rollout has landed its hit
+pub unsafe fn spent(boma: *mut BattleObjectModuleAccessor) -> bool {
+    SPENT[entry(boma)]
+}
+
+// a new rollout has its hit again
+unsafe extern "C" fn close_combat_start_main(fighter: &mut L2CFighterCommon) -> L2CValue {
+    SPENT[entry(fighter.module_accessor)] = false;
+    smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter)
+}
+
+// marks the hit as spent, then goes back into the roll
+unsafe extern "C" fn close_combat_hit_end_pre(fighter: &mut L2CFighterCommon) -> L2CValue {
+    SPENT[entry(fighter.module_accessor)] = true;
+    relentless_hit_end_pre(fighter)
+}
+
+// ground roll: box 0 stays off once spent
+unsafe extern "C" fn close_combat_roll_exec(fighter: &mut L2CFighterCommon) -> L2CValue {
+    let exec = smashline::original_status(Exec, fighter, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL)(fighter);
+    if spent(fighter.module_accessor) {
+        AttackModule::clear(fighter.module_accessor, 0, false);
+    }
+    exec
+}
+
+// the air version of close_combat_roll_exec
+unsafe extern "C" fn close_combat_roll_air_exec(fighter: &mut L2CFighterCommon) -> L2CValue {
+    let exec = smashline::original_status(Exec, fighter, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL_AIR)(fighter);
+    if spent(fighter.module_accessor) {
+        AttackModule::clear(fighter.module_accessor, 0, false);
+    }
+    exec
+}
+
+// installs the Close Combat status changes (for Custom::statuses)
+pub unsafe fn close_combat(fighter: &mut L2CFighterCommon) {
+    ROLLS[entry(fighter.module_accessor)] = EMPTY;
+    SPENT[entry(fighter.module_accessor)] = false;
+    let (hit_end, roll, roll_air) = (*FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_HIT_END, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL_AIR);
+    config::custom_status(fighter, Special::Neutral, *FIGHTER_STATUS_KIND_SPECIAL_N, *LUA_SCRIPT_STATUS_FUNC_STATUS_MAIN, close_combat_start_main as *const ());
+    config::custom_status(fighter, Special::Neutral, hit_end, *LUA_SCRIPT_STATUS_FUNC_STATUS_PRE, close_combat_hit_end_pre as *const ());
+    config::custom_status(fighter, Special::Neutral, roll, *LUA_SCRIPT_STATUS_FUNC_STATUS_MAIN, relentless_roll_main as *const ());
+    config::custom_status(fighter, Special::Neutral, roll_air, *LUA_SCRIPT_STATUS_FUNC_STATUS_MAIN, relentless_roll_air_main as *const ());
+    config::custom_status(fighter, Special::Neutral, roll, *LUA_SCRIPT_STATUS_FUNC_EXEC_STATUS, close_combat_roll_exec as *const ());
+    config::custom_status(fighter, Special::Neutral, roll_air, *LUA_SCRIPT_STATUS_FUNC_EXEC_STATUS, close_combat_roll_air_exec as *const ());
+}
+
+// claude code: Flaming Straight Lunge on Rollout passes through what it hits (Relentless Rollout's way back
+// into the roll, with the boxes off for 8 frames) and blasts at the end, by how far the roll was charged.
+static mut CHARGE: [f32; 8] = [0.0; 8];
+
+// this rollout's charge, 0 to 1
+pub unsafe fn charge(boma: *mut BattleObjectModuleAccessor) -> &'static mut f32 {
+    &mut CHARGE[entry(boma)]
+}
+
+// Relentless Rollout's pass-through with the longer gap between hits
+unsafe extern "C" fn flaming_hit_end_pre(fighter: &mut L2CFighterCommon) -> L2CValue {
+    let ret = relentless_hit_end_pre(fighter);
+    BOX_OFF[entry(fighter.module_accessor)] = 8;
+    ret
+}
+
+// installs the Flaming Straight Lunge status changes (for Custom::statuses)
+pub unsafe fn flaming(fighter: &mut L2CFighterCommon) {
+    relentless(fighter);
+    config::custom_status(fighter, Special::Neutral, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_HIT_END, *LUA_SCRIPT_STATUS_FUNC_STATUS_PRE, flaming_hit_end_pre as *const ());
+}
+
+// claude code: Shocking Skull Bash on Rollout passes through what it hits (Relentless Rollout's way back into
+// the roll): a dragging electric box, then one blast. Both are timed from the roll's start, and a pass-through
+// restarts the roll's scripts, so the frame count and "the blast has hit" are kept here.
+static mut SHOCK: [(i32, bool); 8] = [(0, false); 8];
+
+// this rollout's frames so far, and whether its blast has hit
+pub unsafe fn shock(boma: *mut BattleObjectModuleAccessor) -> &'static mut (i32, bool) {
+    &mut SHOCK[entry(boma)]
+}
+
+// a new rollout counts from the start
+unsafe extern "C" fn shocking_start_main(fighter: &mut L2CFighterCommon) -> L2CValue {
+    let id = entry(fighter.module_accessor);
+    SHOCK[id] = (0, false);
+    BOX_OFF[id] = 0;
+    CHARGE[id] = 0.0;
+    smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter)
+}
+
+// a hit after the pull's frames was the blast
+unsafe extern "C" fn shocking_hit_end_pre(fighter: &mut L2CFighterCommon) -> L2CValue {
+    let shock = shock(fighter.module_accessor);
+    if shock.0 > 17 {
+        shock.1 = true;
+    }
+    relentless_hit_end_pre(fighter)
+}
+
+// installs the Shocking Rollout status changes (for Custom::statuses)
+pub unsafe fn shocking(fighter: &mut L2CFighterCommon) {
+    relentless(fighter);
+    config::custom_status(fighter, Special::Neutral, *FIGHTER_STATUS_KIND_SPECIAL_N, *LUA_SCRIPT_STATUS_FUNC_STATUS_MAIN, shocking_start_main as *const ());
+    config::custom_status(fighter, Special::Neutral, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_HIT_END, *LUA_SCRIPT_STATUS_FUNC_STATUS_PRE, shocking_hit_end_pre as *const ());
+}
+
+// claude code: Shadow Strike on Rollout. The roll holds still for 8 frames, then crosses unseen and intangible
+// (attack_speed keeps its box off); the end script strikes where it arrives. The roll's script is stopped on
+// its first frame, so the windup, the vanishing and the departure are counted here.
+static mut SHADOW: [i32; 8] = [0; 8];
+static mut STRIKE: [(f32, bool); 8] = [(0.0, false); 8];
+
+// this rollout's charge (0 to 1) and whether the stick was held back at launch
+pub unsafe fn strike(boma: *mut BattleObjectModuleAccessor) -> (f32, bool) {
+    STRIKE[entry(boma)]
+}
+
+// a new rollout counts from the start
+unsafe extern "C" fn shadow_start_main(fighter: &mut L2CFighterCommon) -> L2CValue {
+    SHADOW[entry(fighter.module_accessor)] = 0;
+    smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter)
+}
+
+// ground and air roll: windup, then unseen travel at the launch speed
+unsafe extern "C" fn shadow_roll_exec(fighter: &mut L2CFighterCommon) -> L2CValue {
+    let boma = fighter.module_accessor;
+    // a stick never passes 2.0, so no turning
+    WorkModule::set_float(boma, 2.0, *FIGHTER_PURIN_STATUS_SPECIAL_N_WORK_FLOAT_TURN_STICK);
+    let exec = smashline::original_status(Exec, fighter, StatusModule::status_kind(boma))(fighter);
+    let id = entry(boma);
+    SHADOW[id] += 1;
+    let frame = SHADOW[id];
+    let speed = WorkModule::get_float(boma, *FIGHTER_PURIN_STATUS_SPECIAL_N_WORK_FLOAT_SPEED).abs();
+    let air = StatusModule::situation_kind(boma) == *SITUATION_KIND_AIR;
+    match frame {
+        1 => {
+            let back = ControlModule::get_stick_x(boma) * PostureModule::lr(boma) < -0.5;
+            STRIKE[id] = (((speed - 1.63) / 1.47).clamp(0.0, 1.0), back);
+            FLASH(fighter, 1.0, 1.0, 1.0, 0.588);
+            EFFECT(fighter, Hash40::new("sys_flash"), Hash40::new("top"), 0, 5, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, false);
+            if !air {
+                FOOT_EFFECT(fighter, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -5, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, false);
+            }
+        }
+        3 | 6 => {
+            COL_NORMAL(fighter);
+        }
+        4 => {
+            FLASH(fighter, 1.0, 1.0, 0.0, 0.392);
+        }
+        5 => {
+            PLAY_SE(fighter, Hash40::new("se_purin_special_n02"));
+        }
+        _ => {}
+    }
+    let (x, y) = if frame <= 8 {
+        (0.0, if air { 1.8 - 0.2 * (frame - 1) as f32 } else { 0.0 })
+    } else {
+        VisibilityModule::set_whole(boma, false);
+        HitModule::set_whole(boma, app::HitStatus(*HIT_STATUS_XLU), 0);
+        JostleModule::set_status(boma, false);
+        (speed * WorkModule::get_float(boma, *FIGHTER_PURIN_STATUS_SPECIAL_N_WORK_FLOAT_MOVE_DIR), 0.0)
+    };
+    if KineticModule::is_enable_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_STOP) {
+        sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_STOP, x, y);
+    }
+    if air && KineticModule::is_enable_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY) {
+        sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_GRAVITY, 0.0);
+    }
+    exec
+}
+
+// installs the Shadow Strike status changes (for Custom::statuses)
+pub unsafe fn shadow(fighter: &mut L2CFighterCommon) {
+    SHADOW[entry(fighter.module_accessor)] = 0;
+    config::custom_status(fighter, Special::Neutral, *FIGHTER_STATUS_KIND_SPECIAL_N, *LUA_SCRIPT_STATUS_FUNC_STATUS_MAIN, shadow_start_main as *const ());
+    config::custom_status(fighter, Special::Neutral, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL, *LUA_SCRIPT_STATUS_FUNC_EXEC_STATUS, shadow_roll_exec as *const ());
+    config::custom_status(fighter, Special::Neutral, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL_AIR, *LUA_SCRIPT_STATUS_FUNC_EXEC_STATUS, shadow_roll_exec as *const ());
+}
+
+// ground and air roll of Shadow Dash: windup, then unseen travel at a fixed speed
+unsafe extern "C" fn shadow_dash_roll_exec(fighter: &mut L2CFighterCommon) -> L2CValue {
+    let boma = fighter.module_accessor;
+    // a stick never passes 2.0, so no turning
+    WorkModule::set_float(boma, 2.0, *FIGHTER_PURIN_STATUS_SPECIAL_N_WORK_FLOAT_TURN_STICK);
+    let exec = smashline::original_status(Exec, fighter, StatusModule::status_kind(boma))(fighter);
+    let id = entry(boma);
+    SHADOW[id] += 1;
+    let frame = SHADOW[id];
+    let air = StatusModule::situation_kind(boma) == *SITUATION_KIND_AIR;
+    match frame {
+        1 => {
+            STRIKE[id] = (0.0, ControlModule::get_stick_x(boma) * PostureModule::lr(boma) < -0.5);
+        }
+        3 => {
+            FLASH(fighter, 1.0, 1.0, 1.0, 0.1);
+        }
+        4 => {
+            EFFECT(fighter, Hash40::new("sys_flash"), Hash40::new("top"), 0, 5, 0, 0, 0, 0, 1.4, 0, 0, 0, 0, 0, 0, false);
+            if !air {
+                FOOT_EFFECT(fighter, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -5, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, false);
+            }
+        }
+        5 => {
+            FLASH_FRM(fighter, 10, 1.0, 1.0, 1.0, 0.7);
+            PLAY_SE(fighter, Hash40::new("se_purin_special_n02"));
+        }
+        12 => {
+            COL_NORMAL(fighter);
+        }
+        _ => {}
+    }
+    let (x, y) = if frame <= 8 {
+        (0.0, if air { 0.857 - 0.05 * (frame - 1) as f32 } else { 0.0 })
+    } else {
+        VisibilityModule::set_whole(boma, false);
+        HitModule::set_whole(boma, app::HitStatus(*HIT_STATUS_XLU), 0);
+        JostleModule::set_status(boma, false);
+        let speed = WorkModule::get_float(boma, *FIGHTER_PURIN_STATUS_SPECIAL_N_WORK_FLOAT_SPEED).abs();
+        (speed * WorkModule::get_float(boma, *FIGHTER_PURIN_STATUS_SPECIAL_N_WORK_FLOAT_MOVE_DIR), 0.0)
+    };
+    if KineticModule::is_enable_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_STOP) {
+        sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_STOP, x, y);
+    }
+    if air && KineticModule::is_enable_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY) {
+        sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_GRAVITY, 0.0);
+    }
+    exec
+}
+
+// installs the Shadow Dash status changes (for Custom::statuses)
+pub unsafe fn shadow_dash(fighter: &mut L2CFighterCommon) {
+    SHADOW[entry(fighter.module_accessor)] = 0;
+    config::custom_status(fighter, Special::Neutral, *FIGHTER_STATUS_KIND_SPECIAL_N, *LUA_SCRIPT_STATUS_FUNC_STATUS_MAIN, shadow_start_main as *const ());
+    config::custom_status(fighter, Special::Neutral, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL, *LUA_SCRIPT_STATUS_FUNC_EXEC_STATUS, shadow_dash_roll_exec as *const ());
+    config::custom_status(fighter, Special::Neutral, *FIGHTER_PURIN_STATUS_KIND_SPECIAL_N_ROLL_AIR, *LUA_SCRIPT_STATUS_FUNC_EXEC_STATUS, shadow_dash_roll_exec as *const ());
+}

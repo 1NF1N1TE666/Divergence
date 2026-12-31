@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<struct>
+  <list hash="param_special_n">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="special_n_shoot_offset_x">6.5</float>
+      <float hash="special_n_shoot_offset_y">2</float>
+      <float hash="special_n_blow_back_mul">0.02</float>
+      <float hash="special_n_charge_start_ang">0</float>
+      <float hash="special_n_charge_end_ang">0</float>
+      <float hash="special_n_charge_start_spd_x">0</float>
+      <float hash="special_n_charge_end_spd_x">0</float>
+      <float hash="special_n_danger_spd_x">0</float>
+      <float hash="special_n_charge_spd_mul">1</float>
+    </struct>
+    <struct index="2">
+      <float hash="special_n_shoot_offset_x">7.5</float>
+      <float hash="special_n_shoot_offset_y">2.5</float>
+      <float hash="special_n_blow_back_mul">0.015</float>
+      <float hash="special_n_charge_start_ang">55</float>
+      <float hash="special_n_charge_end_ang">4</float>
+      <float hash="special_n_charge_start_spd_x">0.8</float>
+      <float hash="special_n_charge_end_spd_x">2</float>
+      <float hash="special_n_danger_spd_x">6</float>
+      <float hash="special_n_charge_spd_mul">1</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_diddypeanuts">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="diddypeanuts_scale_mul">1</float>
+    </struct>
+    <struct index="2">
+      <float hash="diddypeanuts_scale_mul">1.8</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_s">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="monkey_flip_jump_start_spd_x">-1.4</float>
+      <float hash="monkey_flip_smash_jump_start_spd_x">-1.8</float>
+      <float hash="monkey_flip_jump_start_spd_y">2.4</float>
+      <float hash="monkey_flip_escape_air_start_spd_y">-1.5</float>
+      <int hash="0x2621b21c82">30</int>
+      <int hash="monkey_flip_kick_frame">36</int>
+      <float hash="stick_check_dead_offset_y">-14</float>
+    </struct>
+    <struct index="2">
+      <float hash="monkey_flip_jump_start_spd_x">1.2</float>
+      <float hash="monkey_flip_smash_jump_start_spd_x">1.6</float>
+      <float hash="monkey_flip_jump_start_spd_y">5</float>
+      <float hash="monkey_flip_escape_air_start_spd_y">-1.5</float>
+      <int hash="0x2621b21c82">30</int>
+      <int hash="monkey_flip_kick_frame">36</int>
+      <float hash="stick_check_dead_offset_y">-14</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_hi">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="special_hi_charge_frame_max">60</int>
+      <float hash="special_hi_charge_ang_f_max">5</float>
+      <float hash="special_hi_charge_ang_max">15</float>
+      <float hash="special_hi_charge_gravity_mul">0.21</float>
+      <float hash="0x27e927c55d">0.18</float>
+      <float hash="0x2b766fe9aa">1</float>
+      <float hash="special_hi_jet_ang_f_max">0.07</float>
+      <float hash="special_hi_jet_start_spd_y">3.52</float>
+      <float hash="special_hi_jet_start_spd_y_mul">0.0075</float>
+      <float hash="special_hi_jet_air_start_spd_y_mul">1.05</float>
+      <float hash="special_hi_jet_velocity_check">150</float>
+      <int hash="special_hi_landing_frame">36</int>
+      <float hash="special_hi_ground_hit_explosion_gap">55</float>
+      <float hash="special_hi_ground_hit_explosion_gap_wall">85</float>
+      <float hash="special_hi_ground_hit_explosion_speed">0.8</float>
+      <float hash="special_hi_explosion_damage_value">5</float>
+      <float hash="special_hi_explosion_spd_mul">-0.3</float>
+      <float hash="special_hi_explosion_reverse_spd">1.2</float>
+      <float hash="special_hi_jet_start_spd_y_mul_powerup">1</float>
+      <float hash="0x2bb82de359">1</float>
+      <float hash="0x22bd8f3585">20</float>
+      <float hash="0x26d8adcadd">1</float>
+      <int hash="special_hi_charge_damage_input_interval">90</int>
+    </struct>
+    <struct index="2">
+      <int hash="special_hi_charge_frame_max">33</int>
+      <float hash="special_hi_charge_ang_f_max">2</float>
+      <float hash="special_hi_charge_ang_max">55</float>
+      <float hash="special_hi_charge_gravity_mul">0.3</float>
+      <float hash="0x27e927c55d">0.3</float>
+      <float hash="0x2b766fe9aa">20</float>
+      <float hash="special_hi_jet_ang_f_max">8</float>
+      <float hash="special_hi_jet_start_spd_y">2.54</float>
+      <float hash="special_hi_jet_start_spd_y_mul">0.0305</float>
+      <float hash="special_hi_jet_air_start_spd_y_mul">0.985</float>
+      <float hash="special_hi_jet_velocity_check">180</float>
+      <int hash="special_hi_landing_frame">44</int>
+      <float hash="special_hi_ground_hit_explosion_gap">5</float>
+      <float hash="special_hi_ground_hit_explosion_gap_wall">0</float>
+      <float hash="special_hi_ground_hit_explosion_speed">0.8</float>
+      <float hash="special_hi_explosion_damage_value">10</float>
+      <float hash="special_hi_explosion_spd_mul">-0.6</float>
+      <float hash="special_hi_explosion_reverse_spd">1.2</float>
+      <float hash="special_hi_jet_start_spd_y_mul_powerup">1</float>
+      <float hash="0x2bb82de359">1</float>
+      <float hash="0x22bd8f3585">1</float>
+      <float hash="0x26d8adcadd">1</float>
+      <int hash="special_hi_charge_damage_input_interval">90</int>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_barreljet">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="life">8</int>
+      <float hash="impellent">5.4</float>
+      <float hash="impellent_mul">0.0033</float>
+      <int hash="fly_interval_f_min">60</int>
+      <int hash="fly_interval_f_max">60</int>
+      <float hash="0x13c110decf">0.2</float>
+      <float hash="0x12fc74f3c7">0.35</float>
+      <float hash="fly_angle_accel">0.1</float>
+      <float hash="fly_control_angle">12</float>
+      <int hash="fly_control_frame">20</int>
+      <int hash="fly_no_control_frame">8</int>
+      <float hash="acl_y">0.36</float>
+      <float hash="spd_y_max">5.4</float>
+      <float hash="attack_power_up_mul">1</float>
+      <float hash="fly_roll_angle_accel">0.15</float>
+      <float hash="fly_roll_angle_speed_max">24</float>
+      <int hash="fly_frame">300</int>
+      <int hash="impellent_f">20</int>
+      <float hash="wind_resistance">0.8</float>
+      <float hash="air_brake_x">0.02</float>
+      <int hash="explosion_f">6</int>
+      <float hash="attack_power_up_spd">1</float>
+    </struct>
+    <struct index="2">
+      <int hash="life">8</int>
+      <float hash="impellent">3.8</float>
+      <float hash="impellent_mul">0</float>
+      <int hash="fly_interval_f_min">20</int>
+      <int hash="fly_interval_f_max">28</int>
+      <float hash="0x13c110decf">8</float>
+      <float hash="0x12fc74f3c7">14</float>
+      <float hash="fly_angle_accel">0.8</float>
+      <float hash="fly_control_angle">12</float>
+      <int hash="fly_control_frame">20</int>
+      <int hash="fly_no_control_frame">8</int>
+      <float hash="acl_y">0.4</float>
+      <float hash="spd_y_max">4.2</float>
+      <float hash="attack_power_up_mul">1</float>
+      <float hash="fly_roll_angle_accel">0.15</float>
+      <float hash="fly_roll_angle_speed_max">24</float>
+      <int hash="fly_frame">300</int>
+      <int hash="impellent_f">30</int>
+      <float hash="wind_resistance">0.8</float>
+      <float hash="air_brake_x">0.02</float>
+      <int hash="explosion_f">6</int>
+      <float hash="attack_power_up_spd">1</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_lw">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="special_lw_throw_ang">125</float>
+      <float hash="special_lw_throw_spd_x">2</float>
+      <float hash="special_lw_smash_throw_spd_mul">1.28</float>
+      <int hash="special_lw_banana_num_max">1</int>
+      <int hash="special_lw_interval">85</int>
+    </struct>
+    <struct index="2">
+      <float hash="special_lw_throw_ang">90</float>
+      <float hash="special_lw_throw_spd_x">2.6</float>
+      <float hash="special_lw_smash_throw_spd_mul">1.38</float>
+      <int hash="special_lw_banana_num_max">1</int>
+      <int hash="special_lw_interval">85</int>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+</struct>

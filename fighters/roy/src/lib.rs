@@ -39,9 +39,9 @@ use config::{Custom, Special};
 
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Tempest", special: Special::Neutral, number: 2, statuses: None },
-    Custom { name: "Furious Eruption", special: Special::Neutral, number: 3, statuses: None },
-    Custom { name: "Effortless Blade", special: Special::Side, number: 2, statuses: None },
-    Custom { name: "Heavy Blade", special: Special::Side, number: 3, statuses: None },
+    Custom { name: "Furious Flare Blade", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Effortless Double-Edge Dance", special: Special::Side, number: 2, statuses: None },
+    Custom { name: "Heavy Double-Edge Dance", special: Special::Side, number: 3, statuses: None },
 ];
 
 pub fn install() {

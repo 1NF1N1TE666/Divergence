@@ -255,11 +255,11 @@ pub unsafe extern "C" fn game_specialhistart_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-pub unsafe extern "C" fn game_specialhistart_c4(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialhistart_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.8);
 }
 
-pub unsafe extern "C" fn game_specialhi_c4(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 0.1);
@@ -338,8 +338,8 @@ pub unsafe extern "C" fn game_speciallwhold_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
         damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
-        ATTACK(agent, 0, 0, Hash40::new("top"), 5.0, 30, 90, 0, 70, 5.4, 0.0, 6.0, 16.0, Some(0.0), Some(18.0), Some(16.0), 2.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_NONE);
-        ATTACK(agent, 1, 0, Hash40::new("top"), 5.0, 30, 90, 0, 70, 5.4, 0.0, 6.0, -16.0, Some(0.0), Some(18.0), Some(-16.0), 2.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_NONE);
+        ATTACK(agent, 0, 0, Hash40::new("top"), 5.0, 30, 80, 0, 62, 5.4, 0.0, 6.0, 16.0, Some(0.0), Some(18.0), Some(16.0), 2.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_NONE);
+        ATTACK(agent, 1, 0, Hash40::new("top"), 5.0, 30, 80, 0, 62, 5.4, 0.0, 6.0, -16.0, Some(0.0), Some(18.0), Some(-16.0), 2.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_PUNCH, *ATTACK_REGION_NONE);
     }
     frame(lua_state, 5.0);
     if is_excute(agent) {
@@ -761,7 +761,7 @@ unsafe extern "C" fn effect_specialhi_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialhi_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -877,7 +877,7 @@ unsafe extern "C" fn effect_specialnfirehi_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialhistart_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialhistart_c4(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
     FT_MOTION_RATE(agent, 0.7);
@@ -885,7 +885,7 @@ unsafe extern "C" fn game_specialhistart_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialhi_c4(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 0.34);
@@ -956,7 +956,7 @@ unsafe extern "C" fn game_specialhi_c5(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialairhiend_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialairhiend_c4(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 2.0);
 }
 
@@ -978,7 +978,7 @@ unsafe extern "C" fn game_specialairhiend_c5(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 5.0);
 }
 
-unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialhi_c4(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
     if is_excute(agent) {
@@ -1028,7 +1028,7 @@ unsafe extern "C" fn effect_specialhi_c5(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialairhiend_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialairhiend_c4(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     let boma = agent.boma();
     if is_excute(agent) {
@@ -1112,7 +1112,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "effect_specialairlwhold", 2 => effect_speciallwhold_c2, 3 => effect_speciallwhold_c3);
     config::custom_acmd!(agent, Special::Up, "game_specialhi", 2 => game_specialhi_c2, 3 => game_specialhi_c3, 4 => game_specialhi_c4, 5 => game_specialhi_c5);
     config::custom_acmd!(agent, Special::Up, "effect_specialhi", 2 => effect_specialhi_c2, 3 => effect_specialhi_c3, 4 => effect_specialhi_c4, 5 => effect_specialhi_c5);
-    config::custom_acmd!(agent, Special::Up, "sound_specialairhiend", 2 => sound_specialairhiend_c2, 4 => sound_specialairhiend_c2, 5 => sound_specialairhiend_c5);
-    config::custom_acmd!(agent, Special::Up, "game_specialairhiend", 3 => game_specialairhiend_c3, 5 => game_specialairhiend_c5, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Up, "effect_specialairhiend", 3 => effect_specialairhiend_c3, 5 => effect_specialairhiend_c5, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Up, "sound_specialairhiend", 2 => sound_specialairhiend_c2, 3 => sound_specialairhiend_c2, 5 => sound_specialairhiend_c5);
+    config::custom_acmd!(agent, Special::Up, "game_specialairhiend", 4 => game_specialairhiend_c4, 5 => game_specialairhiend_c5, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Up, "effect_specialairhiend", 4 => effect_specialairhiend_c4, 5 => effect_specialairhiend_c5, _ => acmd_stub);
 }

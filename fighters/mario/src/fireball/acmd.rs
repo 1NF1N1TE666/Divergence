@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_regular_fast(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -72,8 +71,13 @@ unsafe extern "C" fn sound_regular_orb(agent: &mut L2CAgentBase) {
     config::vanilla_acmd(agent, "sound_regular");
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_regular", 2 => game_regular_fast, 3 => game_regular_orb);
-    config::custom_acmd!(agent, Special::Neutral, "effect_regular", 2 => effect_regular_fast, 3 => effect_regular_orb);
-    config::custom_acmd!(agent, Special::Neutral, "sound_regular", 3 => sound_regular_orb);
+pub fn install_fast(agent: &mut Agent) {
+    agent.acmd("game_regular", game_regular_fast, Priority::High);
+    agent.acmd("effect_regular", effect_regular_fast, Priority::High);
+}
+
+pub fn install_orb(agent: &mut Agent) {
+    agent.acmd("game_regular", game_regular_orb, Priority::High);
+    agent.acmd("effect_regular", effect_regular_orb, Priority::High);
+    agent.acmd("sound_regular", sound_regular_orb, Priority::High);
 }

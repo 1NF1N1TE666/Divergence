@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_specialhi2_drive(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -60,7 +59,12 @@ unsafe extern "C" fn game_specialhi2_wave(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Up, "game_specialhi2", 2 => game_specialhi2_drive, 3 => game_specialhi2_wave);
-    config::custom_acmd!(agent, Special::Up, "game_specialairhi2", 2 => game_specialhi2_drive, 3 => game_specialhi2_wave);
+pub fn install_drive(agent: &mut Agent) {
+    agent.acmd("game_specialhi2", game_specialhi2_drive, Priority::High);
+    agent.acmd("game_specialairhi2", game_specialhi2_drive, Priority::High);
+}
+
+pub fn install_wave(agent: &mut Agent) {
+    agent.acmd("game_specialhi2", game_specialhi2_wave, Priority::High);
+    agent.acmd("game_specialairhi2", game_specialhi2_wave, Priority::High);
 }

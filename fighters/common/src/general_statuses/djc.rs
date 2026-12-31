@@ -31,9 +31,23 @@ unsafe extern "C" fn attack_air_main_loop(fighter: &mut L2CFighterCommon) -> L2C
     0.into()
 }
 
+// true when a Peach-style floater's aerial comes out of her float
+unsafe fn is_from_float(fighter: &mut L2CFighterCommon) -> bool {
+    let prev_status = fighter.global_table[PREV_STATUS_KIND].get_i32();
+    prev_status == *FIGHTER_PEACH_STATUS_KIND_UNIQ_FLOAT || prev_status == *FIGHTER_PEACH_STATUS_KIND_UNIQ_FLOAT_START
+}
+
+// aerial init for Peach-style floaters: her own has no double jump motion, and attack_air_main needs its init to start the aerial
+unsafe extern "C" fn attack_air_init_float(fighter: &mut L2CFighterCommon) -> L2CValue {
+    if is_from_float(fighter) {
+        return fighter.sub_attack_air_uniq_process_init();
+    }
+    attack_air_init_inherit(fighter)
+}
+
 // aerial main for Peach-style floaters: out of a float the original runs
 unsafe extern "C" fn attack_air_main_float(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if fighter.global_table[PREV_STATUS_KIND].get_i32() == *FIGHTER_PEACH_STATUS_KIND_UNIQ_FLOAT {
+    if is_from_float(fighter) {
         return smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_ATTACK_AIR)(fighter);
     }
     attack_air_main(fighter)
@@ -123,7 +137,9 @@ pub fn install() {
     }
     for kind in ["peach", "daisy"] {
         smashline::Agent::new(kind)
+            .status(Init, *FIGHTER_STATUS_KIND_ATTACK_AIR, attack_air_init_float)
             .status(Main, *FIGHTER_STATUS_KIND_ATTACK_AIR, attack_air_main_float)
+            .status(Exec, *FIGHTER_STATUS_KIND_ATTACK_AIR, attack_air_exec_inherit)
             .install();
     }
     smashline::Agent::new("yoshi")

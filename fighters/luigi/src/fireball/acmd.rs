@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_regular_bouncing(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -41,8 +40,12 @@ unsafe extern "C" fn effect_bound_ice(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_regular", 2 => game_regular_bouncing, 3 => game_regular_ice);
-    config::custom_acmd!(agent, Special::Neutral, "effect_regular", 3 => effect_regular_ice);
-    config::custom_acmd!(agent, Special::Neutral, "effect_bound", 3 => effect_bound_ice);
+pub fn install_bouncing(agent: &mut Agent) {
+    agent.acmd("game_regular", game_regular_bouncing, Priority::High);
+}
+
+pub fn install_ice(agent: &mut Agent) {
+    agent.acmd("game_regular", game_regular_ice, Priority::High);
+    agent.acmd("effect_regular", effect_regular_ice, Priority::High);
+    agent.acmd("effect_bound", effect_bound_ice, Priority::High);
 }

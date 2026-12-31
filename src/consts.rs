@@ -83,6 +83,7 @@ pub mod vars {
             pub const IN_SPECIAL: i32 = 0x0014; // claude code: a special started on the ground (and its follow-up statuses) is running
             pub const SLIDE_OFF_AIR: i32 = 0x0015; // claude code: a ground move slid off and keeps going in the air
             pub const PARRY_SHIELD_HELD: i32 = 0x0016; // claude code: shield still held since a parry, so no startup parry yet
+            pub const OFFSTAGE_METEOR: i32 = 0x007B; // claude code: launched by a weakened offstage meteor throw (general_statuses/slam_throw.rs)
             pub const PLUNGE_EFFECT_SLEEP: i32 = 0x007A; // claude code: a plunge's effect script is asleep (general_statuses/slide_off.rs)
             pub const SLIDE_OFF_THROWN: i32 = 0x0017; // claude code: being thrown by a fighter who slid off an edge
             pub const CUSTOMS_PENDING: i32 = 0x0018; // claude code: Sm4sh customs not applied yet this match (src/config)
@@ -310,6 +311,19 @@ pub mod vars {
         pub mod instance {
             pub const JOLT_X: i32 = 0x0100; // Thunder Wave: where the ground jolt's ball was last frame
             pub const JOLT_Y: i32 = 0x0101;
+        }
+    }
+    pub mod kirby {
+        pub mod status {
+            pub const STONE_HOP: i32 = 0x1100; // Meteor Stone: on while it lifts Kirby off the ground
+        }
+    }
+    pub mod rockman {
+        pub mod instance {
+            pub const SKULL_REFLECTOR: i32 = 0x0100; // Skull Barrier: on while its skulls reflect
+        }
+        pub mod status {
+            pub const BLADE_THROWN: i32 = 0x1100; // Hyper Bomb, Shadow Blade: on once it leaves his hand
         }
     }
     pub mod sonic {

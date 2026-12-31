@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe fn grow_box(agent: &mut L2CAgentBase, first: bool, damage: f32, size: f32) {
     if first {
@@ -248,22 +247,29 @@ unsafe extern "C" fn game_scale_c3(agent: &mut L2CAgentBase) {
     set_scale(agent, 1.6);
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Down, "game_appear", 2 => game_appear_c2, 3 => game_appear_c3);
-    config::custom_acmd!(agent, Special::Down, "sound_appear", 3 => sound_appear_c3);
-    config::custom_acmd!(agent, Special::Down, "game_damage", 2 => game_damage_c2, 3 => game_scale_c3, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Down, "game_fallen", 2 => game_fallen_c2, 3 => game_fallen_c3);
-    config::custom_acmd!(agent, Special::Down, "effect_damage", 2 => effect_damage_c2);
-    config::custom_acmd!(agent, Special::Down, "effect_fallen", 2 => effect_fallen_c2);
-    config::custom_acmd!(agent, Special::Down, "sound_fallen", 3 => sound_fallen_c3);
-    config::custom_acmd!(agent, Special::Down, "game_bound", 2 => game_bound_c2, 3 => game_bound_c3);
-    config::custom_acmd!(agent, Special::Down, "effect_bound", 3 => effect_bound_c3);
-    config::custom_acmd!(agent, Special::Down, "sound_bound", 3 => sound_bound_c3);
-    config::custom_acmd!(agent, Special::Down, "game_dead", 3 => game_dead_c3);
-    config::custom_acmd!(agent, Special::Down, "game_disappear", 3 => game_scale_c3, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Down, "effect_disappear", 3 => effect_disappear_c3);
-    config::custom_acmd!(agent, Special::Down, "game_damagedestruct", 3 => game_scale_c3, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Down, "effect_damagedestruct", 3 => effect_damagedestruct_c3);
-    config::custom_acmd!(agent, Special::Down, "game_fallendestruct", 3 => game_scale_c3, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Down, "effect_fallendestruct", 2 => effect_fallendestruct_c2);
+pub fn install_c2(agent: &mut Agent) {
+    agent.acmd("game_appear", game_appear_c2, Priority::High);
+    agent.acmd("game_damage", game_damage_c2, Priority::High);
+    agent.acmd("game_fallen", game_fallen_c2, Priority::High);
+    agent.acmd("effect_damage", effect_damage_c2, Priority::High);
+    agent.acmd("effect_fallen", effect_fallen_c2, Priority::High);
+    agent.acmd("game_bound", game_bound_c2, Priority::High);
+    agent.acmd("effect_fallendestruct", effect_fallendestruct_c2, Priority::High);
+}
+
+pub fn install_c3(agent: &mut Agent) {
+    agent.acmd("game_appear", game_appear_c3, Priority::High);
+    agent.acmd("sound_appear", sound_appear_c3, Priority::High);
+    agent.acmd("game_damage", game_scale_c3, Priority::High);
+    agent.acmd("game_fallen", game_fallen_c3, Priority::High);
+    agent.acmd("sound_fallen", sound_fallen_c3, Priority::High);
+    agent.acmd("game_bound", game_bound_c3, Priority::High);
+    agent.acmd("effect_bound", effect_bound_c3, Priority::High);
+    agent.acmd("sound_bound", sound_bound_c3, Priority::High);
+    agent.acmd("game_dead", game_dead_c3, Priority::High);
+    agent.acmd("game_disappear", game_scale_c3, Priority::High);
+    agent.acmd("effect_disappear", effect_disappear_c3, Priority::High);
+    agent.acmd("game_damagedestruct", game_scale_c3, Priority::High);
+    agent.acmd("effect_damagedestruct", effect_damagedestruct_c3, Priority::High);
+    agent.acmd("game_fallendestruct", game_scale_c3, Priority::High);
 }

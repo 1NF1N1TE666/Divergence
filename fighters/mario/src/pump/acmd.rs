@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn effect_light_scalding(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -70,8 +69,13 @@ unsafe extern "C" fn effect_hold_pressure(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Down, "effect_hold", 3 => effect_hold_pressure);
-    config::custom_acmd!(agent, Special::Down, "effect_light", 2 => effect_light_scalding, 3 => effect_light_pressure);
-    config::custom_acmd!(agent, Special::Down, "effect_heavy", 2 => effect_heavy_scalding, 3 => effect_heavy_pressure);
+pub fn install_scalding(agent: &mut Agent) {
+    agent.acmd("effect_light", effect_light_scalding, Priority::High);
+    agent.acmd("effect_heavy", effect_heavy_scalding, Priority::High);
+}
+
+pub fn install_pressure(agent: &mut Agent) {
+    agent.acmd("effect_hold", effect_hold_pressure, Priority::High);
+    agent.acmd("effect_light", effect_light_pressure, Priority::High);
+    agent.acmd("effect_heavy", effect_heavy_pressure, Priority::High);
 }

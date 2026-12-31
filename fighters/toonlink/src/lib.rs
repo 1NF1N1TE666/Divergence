@@ -5,6 +5,9 @@
 pub mod acmd;
 pub mod opff;
 pub mod status;
+mod hooks;
+mod bowarrow;
+mod boomerang;
 
 use smash::{
     lib::{
@@ -36,10 +39,37 @@ use crate::{
 };
 use smashline::*;
 
+use config::{Custom, Special};
+
+// Toon Link's Sm4sh customs
+const CUSTOMS: &[Custom] = &[
+    Custom { name: "Fire Arrow", special: Special::Neutral, number: 2, statuses: None },
+    Custom { name: "Piercing Arrow", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Floating Boomerang", special: Special::Side, number: 2, statuses: None },
+    Custom { name: "High-Speed Boomerang", special: Special::Side, number: 3, statuses: None },
+    Custom { name: "Sliding Spin Attack", special: Special::Up, number: 2, statuses: None },
+    Custom { name: "Flying Spin Attack", special: Special::Up, number: 3, statuses: None },
+    Custom { name: "Time Bomb", special: Special::Down, number: 2, statuses: None },
+    Custom { name: "Short-Fuse Bomb", special: Special::Down, number: 3, statuses: None },
+];
+
+// lists outside param_special_*, by the special that owns them
+const CUSTOM_LISTS: &[(&str, Special)] = &[
+    ("param_bowarrow", Special::Neutral),
+    ("param_boomerang", Special::Side),
+];
+
+// installs this fighter's scripts, customs and articles
 pub fn install() {
+    config::register_customs(*FIGHTER_KIND_TOONLINK, "toonlink", CUSTOMS);
+    config::custom_params(*FIGHTER_KIND_TOONLINK, "toonlink", CUSTOM_LISTS, include_str!("../../../romfs/fighter/toonlink/param/vl.prcxml"));
     let agent = &mut config::agent("toonlink");
     acmd::install(agent);
     opff::install(agent);
     status::install(agent);
     agent.install();
+
+    bowarrow::install();
+    boomerang::install();
+    hooks::install();
 }

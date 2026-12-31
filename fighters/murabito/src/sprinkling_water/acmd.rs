@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_flow_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
@@ -22,7 +21,11 @@ unsafe extern "C" fn effect_flow_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Down, "game_flow", 2 => game_flow_c2, 3 => game_flow_c3);
-    config::custom_acmd!(agent, Special::Down, "effect_flow", 3 => effect_flow_c3);
+pub fn install_c2(agent: &mut Agent) {
+    agent.acmd("game_flow", game_flow_c2, Priority::High);
+}
+
+pub fn install_c3(agent: &mut Agent) {
+    agent.acmd("game_flow", game_flow_c3, Priority::High);
+    agent.acmd("effect_flow", effect_flow_c3, Priority::High);
 }

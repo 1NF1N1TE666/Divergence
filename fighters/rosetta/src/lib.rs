@@ -48,9 +48,9 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Floaty Star Bit", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Shooting Star Bit", special: Special::Side, number: 3, statuses: None },
     Custom { name: "Launch Star Plus", special: Special::Up, number: 2, statuses: None },
-    Custom { name: "Striking Flight", special: Special::Up, number: 3, statuses: None },
-    Custom { name: "Launch Star Attack", special: Special::Up, number: 4, statuses: None },
-    Custom { name: "Breezy Flight", special: Special::Up, number: 5, statuses: None },
+    Custom { name: "Launch Star Attack", special: Special::Up, number: 3, statuses: None },
+    Custom { name: "Striking Launch Star", special: Special::Up, number: 4, statuses: None },
+    Custom { name: "Breezy Launch Star", special: Special::Up, number: 5, statuses: None },
     Custom { name: "Catch & Release", special: Special::Down, number: 2, statuses: None },
     Custom { name: "Guardian Luma", special: Special::Down, number: 3, statuses: None },
 ];

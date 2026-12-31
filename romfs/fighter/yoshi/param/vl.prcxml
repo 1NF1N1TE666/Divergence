@@ -184,16 +184,16 @@
     </struct>
     <struct index="2">
       <float hash="move_x_mul_on_ground">1</float>
-      <float hash="move_y_mul_on_ground">1.4</float>
-      <float hash="spd_y">-3.73</float>
+      <float hash="move_y_mul_on_ground">1.96</float>
+      <float hash="spd_y">-7.68</float>
       <int hash="passable_frame">5</int>
       <float hash="offs_x">8</float>
       <float hash="offs_y">1</float>
     </struct>
     <struct index="3">
       <float hash="move_x_mul_on_ground">1</float>
-      <float hash="move_y_mul_on_ground">1.96</float>
-      <float hash="spd_y">-7.68</float>
+      <float hash="move_y_mul_on_ground">1.4</float>
+      <float hash="spd_y">-3.73</float>
       <int hash="passable_frame">5</int>
       <float hash="offs_x">8</float>
       <float hash="offs_y">1</float>

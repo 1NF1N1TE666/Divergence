@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_shoot_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -33,7 +32,7 @@ unsafe extern "C" fn game_shoot_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_shoot_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_shoot_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -157,15 +156,15 @@ unsafe fn effect_net(agent: &mut L2CAgentBase, balls: [f32; 3], k: f32) {
     }
 }
 
-unsafe extern "C" fn effect_shoot_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_shoot_c3(agent: &mut L2CAgentBase) {
     effect_net(agent, [1.0, 1.1, 1.5], 1.0);
 }
 
-unsafe extern "C" fn effect_shoottame_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_shoottame_c3(agent: &mut L2CAgentBase) {
     effect_net(agent, [1.2, 1.7, 2.3], 1.3);
 }
 
-unsafe extern "C" fn game_shoot_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_shoot_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -188,7 +187,7 @@ unsafe extern "C" fn game_shoot_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_shoottame_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_shoottame_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -298,13 +297,13 @@ unsafe extern "C" fn game_shoottame_c5(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_shoot_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_shoot_c4(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("szero_bullet_s"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 2.0, true);
     }
 }
 
-unsafe extern "C" fn effect_shoottame_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_shoottame_c4(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("szero_bullet_l"), Hash40::new("top"), 0, 0.7, 0, 0, 0, 0, 1.1, true);
@@ -343,9 +342,30 @@ unsafe extern "C" fn effect_shoottame_c5(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_shoot", 2 => game_shoot_c2, 3 => game_shoot_c3, 4 => game_shoot_c4, 5 => game_shoot_c5);
-    config::custom_acmd!(agent, Special::Neutral, "game_shoottame", 2 => game_shoot_c2, 3 => game_shoottame_c3, 4 => game_shoot_c4, 5 => game_shoottame_c5);
-    config::custom_acmd!(agent, Special::Neutral, "effect_shoot", 2 => effect_shoot_c2, 3 => effect_shoot_c3, 4 => effect_shoot_c4, 5 => effect_shoot_c5);
-    config::custom_acmd!(agent, Special::Neutral, "effect_shoottame", 2 => effect_shoottame_c2, 3 => effect_shoottame_c3, 4 => effect_shoottame_c4, 5 => effect_shoottame_c5);
+pub fn install_c2(agent: &mut Agent) {
+    agent.acmd("game_shoot", game_shoot_c2, Priority::High);
+    agent.acmd("game_shoottame", game_shoot_c2, Priority::High);
+    agent.acmd("effect_shoot", effect_shoot_c2, Priority::High);
+    agent.acmd("effect_shoottame", effect_shoottame_c2, Priority::High);
+}
+
+pub fn install_c3(agent: &mut Agent) {
+    agent.acmd("game_shoot", game_shoot_c3, Priority::High);
+    agent.acmd("game_shoottame", game_shoot_c3, Priority::High);
+    agent.acmd("effect_shoot", effect_shoot_c3, Priority::High);
+    agent.acmd("effect_shoottame", effect_shoottame_c3, Priority::High);
+}
+
+pub fn install_c4(agent: &mut Agent) {
+    agent.acmd("game_shoot", game_shoot_c4, Priority::High);
+    agent.acmd("game_shoottame", game_shoottame_c4, Priority::High);
+    agent.acmd("effect_shoot", effect_shoot_c4, Priority::High);
+    agent.acmd("effect_shoottame", effect_shoottame_c4, Priority::High);
+}
+
+pub fn install_c5(agent: &mut Agent) {
+    agent.acmd("game_shoot", game_shoot_c5, Priority::High);
+    agent.acmd("game_shoottame", game_shoottame_c5, Priority::High);
+    agent.acmd("effect_shoot", effect_shoot_c5, Priority::High);
+    agent.acmd("effect_shoottame", effect_shoottame_c5, Priority::High);
 }

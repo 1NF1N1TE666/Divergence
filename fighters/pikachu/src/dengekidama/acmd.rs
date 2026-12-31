@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_regular_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
@@ -49,7 +48,12 @@ unsafe extern "C" fn effect_regular_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_regular", 2 => game_regular_c2, 3 => game_regular_c3);
-    config::custom_acmd!(agent, Special::Neutral, "effect_regular", 2 => effect_regular_c2, 3 => effect_regular_c3);
+pub fn install_c2(agent: &mut Agent) {
+    agent.acmd("game_regular", game_regular_c2, Priority::High);
+    agent.acmd("effect_regular", effect_regular_c2, Priority::High);
+}
+
+pub fn install_c3(agent: &mut Agent) {
+    agent.acmd("game_regular", game_regular_c3, Priority::High);
+    agent.acmd("effect_regular", effect_regular_c3, Priority::High);
 }

@@ -56,9 +56,9 @@ const EDITS: &[Edit] = &[
 ];
 
 const CUSTOMS: &[Custom] = &[
-    Custom { name: "Fast Fire Bird", special: Special::Up, number: 2, statuses: None },
-    Custom { name: "Distant Fire Bird", special: Special::Up, number: 3, statuses: None },
-    Custom { name: "Twisting Fox", special: Special::Up, number: 4, statuses: None },
+    Custom { name: "Fast Blade Dash", special: Special::Up, number: 2, statuses: None },
+    Custom { name: "Distant Blade Dash", special: Special::Up, number: 3, statuses: None },
+    Custom { name: "Twisting Blade Dash", special: Special::Up, number: 4, statuses: None },
 ];
 
 pub fn install() {

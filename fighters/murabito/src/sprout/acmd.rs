@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_appear_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
@@ -15,8 +14,8 @@ unsafe extern "C" fn game_trip_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Down, "game_appear", 2 => game_appear_c2, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Down, "game_wait", 2 => game_trip_c2, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Down, "game_grow", 2 => game_trip_c2, _ => acmd_stub);
+pub fn install_c2(agent: &mut Agent) {
+    agent.acmd("game_appear", game_appear_c2, Priority::High);
+    agent.acmd("game_wait", game_trip_c2, Priority::High);
+    agent.acmd("game_grow", game_trip_c2, Priority::High);
 }

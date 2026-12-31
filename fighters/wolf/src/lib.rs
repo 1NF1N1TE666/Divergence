@@ -38,12 +38,11 @@ use smashline::*;
 use config::{Custom, Special};
 
 const CUSTOMS: &[Custom] = &[
-    Custom { name: "Fast Fire Bird", special: Special::Up, number: 2, statuses: None },
-    Custom { name: "Distant Fire Bird", special: Special::Up, number: 3, statuses: None },
-    Custom { name: "Twisting Fox", special: Special::Up, number: 4, statuses: None },
+    Custom { name: "Fast Fire Wolf", special: Special::Up, number: 2, statuses: None },
+    Custom { name: "Distant Fire Wolf", special: Special::Up, number: 3, statuses: None },
     Custom { name: "Accele-Reflector", special: Special::Down, number: 2, statuses: None },
-    Custom { name: "Big Reflector", special: Special::Down, number: 3, statuses: None },
-    Custom { name: "Reflector Void", special: Special::Down, number: 4, statuses: None },
+    Custom { name: "Reflector Void", special: Special::Down, number: 3, statuses: None },
+    Custom { name: "Big Reflector", special: Special::Down, number: 4, statuses: None },
     Custom { name: "Amplifying Reflector", special: Special::Down, number: 5, statuses: None },
 ];
 

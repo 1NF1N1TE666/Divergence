@@ -1,11 +1,14 @@
+// Isabelle's balloon article: Extreme Balloon Trip's clone (article_clones.rs) and its bursts
+
 use super::*;
+use config::Special;
+use fighters::common::function_hooks::article_clones;
 
 mod acmd;
 
 unsafe extern "C" fn extreme_detach(weapon: &mut L2CWeaponCommon) {
     let boma = weapon.module_accessor;
-    if config::custom_number(boma, Special::Up) != 2
-    || StatusModule::status_kind(boma) != *WEAPON_MURABITO_BALLOON_STATUS_KIND_DETACH {
+    if StatusModule::status_kind(boma) != *WEAPON_MURABITO_BALLOON_STATUS_KIND_DETACH {
         return;
     }
     let life_out = (*boma).status_frame() > 0 && WorkModule::get_int(boma, *WEAPON_INSTANCE_WORK_ID_INT_LIFE) <= 2;
@@ -45,8 +48,10 @@ pub unsafe fn lead_burst(boma: *mut BattleObjectModuleAccessor) -> bool {
 }
 
 pub fn install() {
-    let agent = &mut config::agent("shizue_balloon");
-    acmd::install(agent);
+    article_clones::register(*FIGHTER_KIND_SHIZUE, "shizue", *WEAPON_KIND_SHIZUE_BALLOON, Special::Up, &[(2, "balloon_c2")]);
+
+    let agent = &mut config::agent("shizue_balloon_c2");
+    acmd::install_c2(agent);
     agent.on_line(Main, extreme_detach);
     agent.install();
 }

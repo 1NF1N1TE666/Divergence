@@ -1,6 +1,7 @@
 // function hooks: game functions Divergence replaces or patches for every fighter
 use super::*;
 
+pub mod article_clones;
 pub mod attack;
 pub mod clatter;
 pub mod collision;
@@ -8,6 +9,7 @@ pub mod damage;
 pub mod effects;
 pub mod energy;
 pub mod get_param;
+pub mod item_params;
 pub mod jumps;
 pub mod lua_bind_hook;
 pub mod momentum_transfer;
@@ -69,6 +71,8 @@ pub fn install() {
     effects::install();
     energy::install();
     get_param::install();
+    article_clones::install();
+    item_params::install();
     jumps::install();
     lua_bind_hook::install();
     momentum_transfer::install();

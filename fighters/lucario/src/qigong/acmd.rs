@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_shoot_advancing(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -53,7 +52,12 @@ unsafe extern "C" fn effect_shoot_distant(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Side, "game_shoot", 2 => game_shoot_advancing, 3 => game_shoot_distant);
-    config::custom_acmd!(agent, Special::Side, "effect_shoot", 2 => effect_shoot_advancing, 3 => effect_shoot_distant);
+pub fn install_advancing(agent: &mut Agent) {
+    agent.acmd("game_shoot", game_shoot_advancing, Priority::High);
+    agent.acmd("effect_shoot", effect_shoot_advancing, Priority::High);
+}
+
+pub fn install_distant(agent: &mut Agent) {
+    agent.acmd("game_shoot", game_shoot_distant, Priority::High);
+    agent.acmd("effect_shoot", effect_shoot_distant, Priority::High);
 }

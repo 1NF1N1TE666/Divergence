@@ -41,18 +41,18 @@ use config::{Custom, Special};
 
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Warlock Blade", special: Special::Neutral, number: 2, statuses: Some(status::special_n::blade) },
-    Custom { name: "Falcon Dash Punch", special: Special::Neutral, number: 3, statuses: None },
-    Custom { name: "Mighty Thrust", special: Special::Neutral, number: 4, statuses: None },
+    Custom { name: "Mighty Thrust", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Warlock Dash Punch", special: Special::Neutral, number: 4, statuses: None },
     Custom { name: "Flame Wave", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Flame Chain", special: Special::Side, number: 3, statuses: None },
-    Custom { name: "Wind-Up Raptor Boost", special: Special::Side, number: 4, statuses: None },
+    Custom { name: "Wind-Up Flame Choke", special: Special::Side, number: 4, statuses: None },
     Custom { name: "Dark Fists", special: Special::Up, number: 2, statuses: None },
-    Custom { name: "Falcon Strike", special: Special::Up, number: 3, statuses: None },
-    Custom { name: "Dark Vault", special: Special::Up, number: 4, statuses: None },
-    Custom { name: "Explosive Falcon Dive", special: Special::Up, number: 5, statuses: None },
+    Custom { name: "Dark Vault", special: Special::Up, number: 3, statuses: None },
+    Custom { name: "Dark Strike", special: Special::Up, number: 4, statuses: None },
+    Custom { name: "Explosive Dark Dive", special: Special::Up, number: 5, statuses: None },
     Custom { name: "Wizard's Dropkick", special: Special::Down, number: 2, statuses: None },
     Custom { name: "Fury Assault", special: Special::Down, number: 3, statuses: None },
-    Custom { name: "Lightning Falcon Kick", special: Special::Down, number: 4, statuses: None },
+    Custom { name: "Lightning Wizard's Foot", special: Special::Down, number: 4, statuses: None },
 ];
 
 // installs this file's scripts

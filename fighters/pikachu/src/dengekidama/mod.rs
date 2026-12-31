@@ -2,15 +2,13 @@
 
 use super::*;
 use config::Special;
+use fighters::common::function_hooks::article_clones;
 
 mod acmd;
 
 // vanilla's main, with Thunder Shock on its own loop
 unsafe extern "C" fn regular_main(weapon: &mut L2CWeaponCommon) -> L2CValue {
     let boma = weapon.module_accessor;
-    if config::custom_number(boma, Special::Neutral) != 3 {
-        return smashline::original_status(Main, weapon, *WEAPON_PIKACHU_DENGEKIDAMA_STATUS_KIND_REGULAR)(weapon);
-    }
     MotionModule::change_motion(boma, Hash40::new("regular"), 0.0, 1.0, false, 0.0, false, false);
     weapon.fastshift(L2CValue::Ptr(thunder_shock_main_loop as *const () as _))
 }
@@ -32,8 +30,14 @@ unsafe extern "C" fn thunder_shock_main_loop(weapon: &mut L2CWeaponCommon) -> L2
 
 // installs this file's scripts and status
 pub fn install() {
-    let agent = &mut config::agent("pikachu_dengekidama");
-    acmd::install(agent);
+    article_clones::register(*FIGHTER_KIND_PIKACHU, "pikachu", *WEAPON_KIND_PIKACHU_DENGEKIDAMA, Special::Neutral, &[(2, "dengekidama_c2"), (3, "dengekidama_c3")]);
+
+    let agent = &mut config::agent("pikachu_dengekidama_c2");
+    acmd::install_c2(agent);
+    agent.install();
+
+    let agent = &mut config::agent("pikachu_dengekidama_c3");
+    acmd::install_c3(agent);
     agent.status(Main, *WEAPON_PIKACHU_DENGEKIDAMA_STATUS_KIND_REGULAR, regular_main);
     agent.install();
 }

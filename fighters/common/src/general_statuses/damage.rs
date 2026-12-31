@@ -640,7 +640,7 @@ pub unsafe extern "C" fn inescapable_reset(fighter: &mut L2CFighterCommon) {
     }
 }
 
-// drift DI: stick drift during a bounce's hitstun
+// drift DI: stick drift during hitstun, bounces and freezes
 pub unsafe extern "C" fn drift_di(fighter: &mut L2CFighterCommon) {
     // claude code: none out of an inescapable hit
     if is_inescapable(fighter.boma()) {
@@ -656,7 +656,8 @@ pub unsafe extern "C" fn drift_di(fighter: &mut L2CFighterCommon) {
         *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_U,
         *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_D,
         *FIGHTER_STATUS_KIND_DAMAGE_FALL,
-        *FIGHTER_STATUS_KIND_GUARD_DAMAGE
+        *FIGHTER_STATUS_KIND_GUARD_DAMAGE,
+        *FIGHTER_STATUS_KIND_ICE
     ];
     if fighter.is_situation(*SITUATION_KIND_AIR)
     && fighter.is_status_one_of(damage_statuses) 

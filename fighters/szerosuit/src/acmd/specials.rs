@@ -19,7 +19,7 @@ unsafe extern "C" fn game_specialnshoot_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialnshoot_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialnshoot_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -36,7 +36,7 @@ unsafe extern "C" fn game_specialnshoot_c4(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialairnshoot_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialairnshoot_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -65,7 +65,7 @@ unsafe extern "C" fn game_specialnshooth_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialnshooth_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialnshooth_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.3);
 }
 
@@ -76,7 +76,7 @@ unsafe extern "C" fn game_specialnstart_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.5);
 }
 
-unsafe extern "C" fn game_specialnstart_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialnstart_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 4.0);
     FT_MOTION_RATE(agent, 1.2);
@@ -86,7 +86,7 @@ unsafe extern "C" fn game_specialnstart_c4(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialnlanding_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialnlanding_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 3.0);
     FT_MOTION_RATE(agent, 2.0);
@@ -94,7 +94,7 @@ unsafe extern "C" fn game_specialnlanding_c4(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialnshoot_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialnshoot_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 1.5);
@@ -126,7 +126,7 @@ unsafe extern "C" fn game_specialnshoot_c5(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialnshooth_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialnshooth_c4(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 0.75);
     frame(lua_state, 21.0);
@@ -140,7 +140,7 @@ unsafe extern "C" fn game_specialnshooth_c5(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialnstart_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialnstart_c4(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 12.0);
     FT_MOTION_RATE(agent, 2.5);
@@ -161,7 +161,7 @@ unsafe extern "C" fn effect_specialnshoot_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialnshoot_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialnshoot_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("szerosuit_blaster_shot"), Hash40::new("top"), 0, 9, 7.0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
         LANDING_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -5, 0, 0, 0, 0, 0, 0.75, 0, 0, 0, 0, 0, 0, false);
@@ -177,7 +177,7 @@ unsafe extern "C" fn effect_specialairnshoot_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialairnshoot_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialairnshoot_c3(agent: &mut L2CAgentBase) {
     effect_specialairnshoot_c2(agent);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("szerosuit_net_spark"), Hash40::new("haver"), 0, 1.3, 3, 0, 0, 0, 1.0, true);
@@ -226,15 +226,15 @@ unsafe extern "C" fn effect_specialairnshooth_c2(agent: &mut L2CAgentBase) {
     effect_shooth(agent, true, [1.0, 1.2, 1.4], [10.0, 5.0], false);
 }
 
-unsafe extern "C" fn effect_specialnshooth_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialnshooth_c3(agent: &mut L2CAgentBase) {
     effect_shooth(agent, false, [2.0, 2.2, 2.4], [7.0, 3.0], true);
 }
 
-unsafe extern "C" fn effect_specialairnshooth_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialairnshooth_c3(agent: &mut L2CAgentBase) {
     effect_shooth(agent, true, [2.0, 2.2, 2.4], [7.0, 3.0], true);
 }
 
-unsafe extern "C" fn effect_specialnshoot_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialnshoot_c4(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("szero_pl_shot"), Hash40::new("top"), 0, 9.7, 8, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
         LAST_EFFECT_SET_RATE(agent, 1.2);
@@ -242,7 +242,7 @@ unsafe extern "C" fn effect_specialnshoot_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialnshooth_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialnshooth_c4(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("szero_pl_hold"), Hash40::new("haver"), 0, 1.3, 3, 0, 0, 0, 1, true);
@@ -300,14 +300,14 @@ unsafe extern "C" fn effect_specialnshooth_c5(agent: &mut L2CAgentBase) {
 
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_specialnshoot", 2 => game_specialnshoot_c2, 3 => game_specialnshoot_c3, 4 => game_specialnshoot_c4, 5 => game_specialnshoot_c5);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnshoot", 2 => game_specialnshoot_c2, 3 => game_specialnshoot_c3, 4 => game_specialairnshoot_c4, 5 => game_specialnshoot_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnshoot", 2 => game_specialnshoot_c2, 3 => game_specialairnshoot_c3, 4 => game_specialnshoot_c4, 5 => game_specialnshoot_c5);
     config::custom_acmd!(agent, Special::Neutral, "game_specialnshooth", 2 => game_specialnshooth_c2, 3 => game_specialnshooth_c3, 4 => game_specialnshooth_c4, 5 => game_specialnshooth_c5, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairnshooth", 2 => game_specialnshooth_c2, 3 => game_specialnshooth_c3, 4 => game_specialnshooth_c4, 5 => game_specialnshooth_c5, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "game_specialnstart", 2 => game_specialnstart_c2, 3 => game_specialnstart_c3, 4 => game_specialnstart_c4, 5 => game_specialnstart_c5, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairnstart", 2 => game_specialnstart_c2, 3 => game_specialnstart_c3, 4 => game_specialnstart_c4, 5 => game_specialnstart_c5, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnlanding", 4 => game_specialnlanding_c4, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnlanding", 3 => game_specialnlanding_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialnshoot", 2 => effect_specialnshoot_c2, 3 => effect_specialnshoot_c3, 4 => effect_specialnshoot_c4, 5 => effect_specialnshoot_c5);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnshoot", 2 => effect_specialairnshoot_c2, 4 => effect_specialairnshoot_c4);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnshoot", 2 => effect_specialairnshoot_c2, 3 => effect_specialairnshoot_c3);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialnshooth", 2 => effect_specialnshooth_c2, 3 => effect_specialnshooth_c3, 4 => effect_specialnshooth_c4, 5 => effect_specialnshooth_c5);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnshooth", 2 => effect_specialairnshooth_c2, 4 => effect_specialairnshooth_c4);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnshooth", 2 => effect_specialairnshooth_c2, 3 => effect_specialairnshooth_c3);
 }

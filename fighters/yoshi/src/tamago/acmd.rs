@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_throwed_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
@@ -45,10 +44,10 @@ unsafe extern "C" fn sound_burst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Up, "game_throwed", 3 => game_throwed_c3);
-    config::custom_acmd!(agent, Special::Up, "effect_throwed", 3 => acmd_stub);
-    config::custom_acmd!(agent, Special::Up, "game_burst", 3 => game_burst_c3);
-    config::custom_acmd!(agent, Special::Up, "effect_burst", 3 => effect_burst_c3);
-    config::custom_acmd!(agent, Special::Up, "sound_burst", 3 => sound_burst_c3);
+pub fn install_c3(agent: &mut Agent) {
+    agent.acmd("game_throwed", game_throwed_c3, Priority::High);
+    agent.acmd("effect_throwed", acmd_stub, Priority::High);
+    agent.acmd("game_burst", game_burst_c3, Priority::High);
+    agent.acmd("effect_burst", effect_burst_c3, Priority::High);
+    agent.acmd("sound_burst", sound_burst_c3, Priority::High);
 }

@@ -13,9 +13,9 @@
 // - [variants] adds divergent variants, by name (marth_reflet). these only count at boot, since
 //   Dionysus has to know its clones by then. a variant's slots can take its edits, as in [bases]:
 //   `marth_reflet.c02=edit_name`
-// - [bases] changes costume slots of the base fighters, any number of them on a line: `mario.c05=1333.c06=rand`.
-//   what a slot takes, more than one by listing it again (`mario.c05=1333.c05=edit_name`):
-//   - Sm4sh custom specials (customs.rs): four numbers, or `rand` for random ones each match
+// - [bases] changes costume slots of the base fighters, any number of them on a line: `mario.c05=01030303.c06=rand`.
+//   what a slot takes, more than one by listing it again (`mario.c05=01030303.c05=edit_name`):
+//   - Sm4sh custom specials (customs.rs): four numbers of two digits each, or `rand` for random ones each match
 //   - a character edit, by name (edits.rs)
 // the file is read at boot, then again as each match loads (reload()), which also rolls everything random
 // again. a line that doesn't read right is logged and skipped. if the file goes missing, the last
@@ -218,9 +218,12 @@ fn parse_slot(name: &str) -> Option<usize> {
     name.strip_prefix('c')?.parse().ok().filter(|slot| *slot < SLOT_COUNT)
 }
 
-// "1121" -> [1, 1, 2, 1]
+// "01011201" -> [1, 1, 12, 1]. always two digits each
 fn parse_numbers(text: &str) -> Option<[u8; 4]> {
-    let numbers: Vec<u8> = text.bytes().map(|digit| digit.wrapping_sub(b'0')).collect();
+    if text.len() != 8 || !text.bytes().all(|digit| digit.is_ascii_digit()) {
+        return None;
+    }
+    let numbers: Vec<u8> = text.as_bytes().chunks(2).map(|pair| (pair[0] - b'0') * 10 + pair[1] - b'0').collect();
     let valid = numbers.iter().all(|number| (1..=CUSTOM_NUMBERS as u8).contains(number));
     if valid { numbers.try_into().ok() } else { None }
 }

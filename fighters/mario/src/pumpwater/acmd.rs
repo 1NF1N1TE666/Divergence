@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_regular_scalding(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -29,7 +28,11 @@ unsafe extern "C" fn effect_clash_scalding(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Down, "game_regular", 2 => game_regular_scalding, 3 => game_regular_pressure);
-    config::custom_acmd!(agent, Special::Down, "effect_clash", 2 => effect_clash_scalding);
+pub fn install_scalding(agent: &mut Agent) {
+    agent.acmd("game_regular", game_regular_scalding, Priority::High);
+    agent.acmd("effect_clash", effect_clash_scalding, Priority::High);
+}
+
+pub fn install_pressure(agent: &mut Agent) {
+    agent.acmd("game_regular", game_regular_pressure, Priority::High);
 }

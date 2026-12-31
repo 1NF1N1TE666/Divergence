@@ -63,16 +63,6 @@
       <float hash="fall_x_mul">0.7</float>
     </struct>
     <struct index="2">
-      <float hash="speed_coef">1</float>
-      <int hash="landing_frame">21</int>
-      <float hash="lr_stick_x">0.25</float>
-      <float hash="speed_x_mul_ground">1.1</float>
-      <float hash="speed_x_mul">6.05</float>
-      <float hash="speed_max_x_mul">1.14</float>
-      <float hash="accel_y">0.103</float>
-      <float hash="fall_x_mul">0.972</float>
-    </struct>
-    <struct index="3">
       <float hash="speed_coef">0.8</float>
       <int hash="landing_frame">24</int>
       <float hash="lr_stick_x">0.25</float>
@@ -81,6 +71,16 @@
       <float hash="speed_max_x_mul">0.95</float>
       <float hash="accel_y">0.103</float>
       <float hash="fall_x_mul">0.7</float>
+    </struct>
+    <struct index="3">
+      <float hash="speed_coef">1</float>
+      <int hash="landing_frame">21</int>
+      <float hash="lr_stick_x">0.25</float>
+      <float hash="speed_x_mul_ground">1.1</float>
+      <float hash="speed_x_mul">6.05</float>
+      <float hash="speed_max_x_mul">1.14</float>
+      <float hash="accel_y">0.103</float>
+      <float hash="fall_x_mul">0.972</float>
     </struct>
     <struct index="4">
       <float hash="speed_coef">1</float>
@@ -104,17 +104,17 @@
     </struct>
     <struct index="2">
       <float hash="hit_reduct_coef">1</float>
-      <int hash="hit_reduct_count">4</int>
-      <float hash="end_ground_to_ground_rate">1.724</float>
-      <float hash="end_air_to_ground_rate">1</float>
-      <float hash="end_ground_to_ground_brake">0.168</float>
-    </struct>
-    <struct index="3">
-      <float hash="hit_reduct_coef">1</float>
       <int hash="hit_reduct_count">0</int>
       <float hash="end_ground_to_ground_rate">1.053</float>
       <float hash="end_air_to_ground_rate">0.842</float>
       <float hash="end_ground_to_ground_brake">0.12</float>
+    </struct>
+    <struct index="3">
+      <float hash="hit_reduct_coef">1</float>
+      <int hash="hit_reduct_count">4</int>
+      <float hash="end_ground_to_ground_rate">1.724</float>
+      <float hash="end_air_to_ground_rate">1</float>
+      <float hash="end_ground_to_ground_brake">0.168</float>
     </struct>
   </list>
 </struct>

@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn effect_specialn_thrust(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
@@ -37,13 +36,13 @@ unsafe extern "C" fn effect_specialnhit_thrust(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialn", 3 => effect_specialn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnhit", 3 => effect_specialnhit_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnturn", 3 => effect_specialn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnturnhit", 3 => effect_specialnhit_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairn", 3 => effect_specialn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnhit", 3 => effect_specialnhit_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnturn", 3 => effect_specialn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnturnhit", 3 => effect_specialnhit_thrust);
+pub fn install_thrust(agent: &mut Agent) {
+    agent.acmd("effect_specialn", effect_specialn_thrust, Priority::High);
+    agent.acmd("effect_specialnhit", effect_specialnhit_thrust, Priority::High);
+    agent.acmd("effect_specialnturn", effect_specialn_thrust, Priority::High);
+    agent.acmd("effect_specialnturnhit", effect_specialnhit_thrust, Priority::High);
+    agent.acmd("effect_specialairn", effect_specialn_thrust, Priority::High);
+    agent.acmd("effect_specialairnhit", effect_specialnhit_thrust, Priority::High);
+    agent.acmd("effect_specialairnturn", effect_specialn_thrust, Priority::High);
+    agent.acmd("effect_specialairnturnhit", effect_specialnhit_thrust, Priority::High);
 }

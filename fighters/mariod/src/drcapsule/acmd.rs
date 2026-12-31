@@ -28,6 +28,10 @@ unsafe extern "C" fn game_regular_mega(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_regular", 2 => game_regular_fast, 3 => game_regular_mega);
+pub fn install_fast(agent: &mut Agent) {
+    agent.acmd("game_regular", game_regular_fast, Priority::High);
+}
+
+pub fn install_mega(agent: &mut Agent) {
+    agent.acmd("game_regular", game_regular_mega, Priority::High);
 }

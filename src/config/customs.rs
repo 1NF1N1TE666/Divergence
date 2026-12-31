@@ -2,8 +2,8 @@
 use super::*;
 
 // claude code: Sm4sh custom specials, chosen per costume slot in config.toml ([bases],
-// mod.rs). a slot's four numbers are neutral, side, up and down: 1 is the Divergence special, 2
-// and 3 the fighter's two Sm4sh customs, 4 to 9 extra ones the game never had. a number nobody has
+// mod.rs). a slot's four numbers, two digits each (01 to 15), are neutral, side, up and down: 1 is the Divergence special, 2
+// and 3 the fighter's two Sm4sh customs, 4 to 15 extra ones the game never had. a number nobody has
 // ported yet stays 1, so a slot is free to ask for anything. an SSM's marked slot and a Dionysus clone (movesets.rs) ignore their customs: the
 // moveset owns them
 //
@@ -32,8 +32,8 @@ use super::*;
 // Cloud, Joker and Sora use the numbers for Limit, Arsene and the spells: they call stance_params too (params.rs)
 // and its scripts (the fighter's or an article's) go on its usual agents with custom_acmd!
 
-// the highest number a special can have: one digit in the config. the game itself has no limit
-pub const CUSTOM_NUMBERS: usize = 9;
+// the highest number a special can have: two digits in the config. the game itself has no limit
+pub const CUSTOM_NUMBERS: usize = 15;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Special {
@@ -131,6 +131,27 @@ pub unsafe fn custom_number(boma: *mut BattleObjectModuleAccessor, special: Spec
     }
     let number = (*owner).get_int(*FIGHTER_INSTANCE_WORK_ID_INT_CUSTOMIZE_SPECIAL_N_NO + special as i32);
     number.max(0) as u8 + 1
+}
+
+// the number config.toml gives this fighter's special, 1 if none. unlike custom_number, the game can't have changed it
+pub unsafe fn picked_number(fighter: *mut BattleObjectModuleAccessor, special: Special) -> u8 {
+    match (registered(fighter), request_of(fighter)) {
+        (Some(registered), Some(request)) if registered.custom(special, request.numbers[special as usize]).is_some() => request.numbers[special as usize],
+        _ => 1
+    }
+}
+
+// the number config.toml gives a costume slot's special, 0 on a slot without customs. for code that runs before the
+// fighter exists
+pub fn slot_number(kind: i32, slot: usize, special: Special) -> u8 {
+    let Some(registered) = (unsafe { REGISTERED.iter().find(|registered| registered.kind == kind) }) else { return 0 };
+    if is_marked(registered.fighter, slot) {
+        return 0;
+    }
+    config().custom_slots.iter()
+        .find(|request| request.fighter == registered.fighter && request.slot as usize == slot)
+        .map(|request| request.numbers[special as usize])
+        .map_or(0, |number| if registered.custom(special, number).is_some() { number } else { 1 })
 }
 
 // the game's waza_customize, at the same place in 13.0.4 and 13.0.5
@@ -249,7 +270,7 @@ unsafe fn apply_statuses(fighter: &mut L2CFighterCommon, special: Special, numbe
     }
     let custom = registered(fighter.module_accessor).and_then(|registered| registered.custom(special, number));
     if let Some(custom) = custom {
-        crate::log(&format!("[Divergence] customs: object {:#x} {} -> {} ({})", object, Special::NAMES[special as usize], number, custom.name));
+        crate::log(&format!("[Divergence] customs: object {:#x} {} -> {:02} ({})", object, Special::NAMES[special as usize], number, custom.name));
     }
     if let Some(statuses) = custom.and_then(|custom| custom.statuses) {
         statuses(fighter);
@@ -379,8 +400,8 @@ pub fn report_customs() {
                 continue;
             }
             match registered.and_then(|registered| registered.custom(special, number)) {
-                Some(custom) => crate::log(&format!("[Divergence] customs: {} c{:02} {} {} is {}", fighter, slot, Special::NAMES[special as usize], number, custom.name)),
-                None => crate::log(&format!("[Divergence] customs: {} c{:02} {} {} isn't ported, it stays default", fighter, slot, Special::NAMES[special as usize], number))
+                Some(custom) => crate::log(&format!("[Divergence] customs: {} c{:02} {} {:02} is {}", fighter, slot, Special::NAMES[special as usize], number, custom.name)),
+                None => crate::log(&format!("[Divergence] customs: {} c{:02} {} {:02} isn't ported, it stays default", fighter, slot, Special::NAMES[special as usize], number))
             }
         }
     }

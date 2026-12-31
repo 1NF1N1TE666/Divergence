@@ -67,32 +67,14 @@ unsafe extern "C" fn effect_burst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_shoot(agent: &mut L2CAgentBase) {
-    match side_custom(agent.module_accessor) {
-        2 => game_shoot_c2(agent),
-        3 => game_shoot_c3(agent),
-        _ => config::vanilla_acmd(agent, "game_shoot")
-    }
+pub fn install_c2(agent: &mut Agent) {
+    agent.acmd("game_shoot", game_shoot_c2, Priority::High);
+    agent.acmd("effect_shoot", effect_shoot_c2, Priority::High);
+    agent.acmd("effect_burst", effect_burst_c2, Priority::High);
 }
 
-unsafe extern "C" fn effect_shoot(agent: &mut L2CAgentBase) {
-    match side_custom(agent.module_accessor) {
-        2 => effect_shoot_c2(agent),
-        3 => effect_shoot_c3(agent),
-        _ => config::vanilla_acmd(agent, "effect_shoot")
-    }
-}
-
-unsafe extern "C" fn effect_burst(agent: &mut L2CAgentBase) {
-    match side_custom(agent.module_accessor) {
-        2 => effect_burst_c2(agent),
-        3 => effect_burst_c3(agent),
-        _ => config::vanilla_acmd(agent, "effect_burst")
-    }
-}
-
-pub fn install(agent: &mut Agent) {
-    agent.acmd("game_shoot", game_shoot, Priority::High);
-    agent.acmd("effect_shoot", effect_shoot, Priority::High);
-    agent.acmd("effect_burst", effect_burst, Priority::High);
+pub fn install_c3(agent: &mut Agent) {
+    agent.acmd("game_shoot", game_shoot_c3, Priority::High);
+    agent.acmd("effect_shoot", effect_shoot_c3, Priority::High);
+    agent.acmd("effect_burst", effect_burst_c3, Priority::High);
 }

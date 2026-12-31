@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_move_phase(agent: &mut L2CAgentBase) {
 }
@@ -31,7 +30,12 @@ unsafe extern "C" fn game_moveground_c5(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Side, "game_moveair", 2 => game_move_phase, 5 => game_moveair_c5);
-    config::custom_acmd!(agent, Special::Side, "game_moveground", 2 => game_move_phase, 5 => game_moveground_c5);
+pub fn install_phase(agent: &mut Agent) {
+    agent.acmd("game_moveair", game_move_phase, Priority::High);
+    agent.acmd("game_moveground", game_move_phase, Priority::High);
+}
+
+pub fn install_c5(agent: &mut Agent) {
+    agent.acmd("game_moveair", game_moveair_c5, Priority::High);
+    agent.acmd("game_moveground", game_moveground_c5, Priority::High);
 }

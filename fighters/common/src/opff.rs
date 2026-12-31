@@ -142,6 +142,7 @@ pub fn install() {
         .on_line(Main, general_statuses::damage::hitstun_z_drop)
         .on_line(Main, attack_air_fastfall_hitfall)
         .on_line(Main, general_statuses::damage::inescapable_reset)
+        .on_line(Main, general_statuses::slam_throw::offstage_meteor_reset)
         .on_line(Main, general_statuses::landing::sjr_jump_refund)
         .on_line(Main, modes::aura::aura_fighter_frame)
         .on_line(Main, mode_inputs::mode_input_frame)

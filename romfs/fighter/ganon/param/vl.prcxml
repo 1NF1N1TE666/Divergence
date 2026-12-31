@@ -25,7 +25,7 @@
       <int hash="critical_1_on_1">1</int>
       <int hash="critical_bg_only_frame">30</int>
       <float hash="ganon_punch_angle">45</float>
-      <float hash="ganon_punch_accel">2.254</float>
+      <float hash="ganon_punch_accel">0.637</float>
       <float hash="0x1a2355de81">0.5</float>
     </struct>
     <struct index="3">
@@ -38,7 +38,7 @@
       <int hash="critical_1_on_1">1</int>
       <int hash="critical_bg_only_frame">30</int>
       <float hash="ganon_punch_angle">45</float>
-      <float hash="ganon_punch_accel">0.637</float>
+      <float hash="ganon_punch_accel">2.254</float>
       <float hash="0x1a2355de81">0.5</float>
     </struct>
   </list>
@@ -95,17 +95,6 @@
       <float hash="special_hi_speed_coef">1</float>
     </struct>
     <struct index="2">
-      <float hash="special_hi_speed_max_x_mul">0.5</float>
-      <float hash="special_hi_accel_y">0.33</float>
-      <float hash="special_hi_fall_x_mul">0.72</float>
-      <float hash="special_hi_landing_frame">30</float>
-      <float hash="special_hi_lr_stick_x">0.25</float>
-      <float hash="special_hi_speed_x_mul">0</float>
-      <float hash="special_hi_catch_speed">0.1</float>
-      <float hash="special_hi_catched_frame">8</float>
-      <float hash="special_hi_speed_coef">1.2</float>
-    </struct>
-    <struct index="3">
       <float hash="special_hi_speed_max_x_mul">0</float>
       <float hash="special_hi_accel_y">0.33</float>
       <float hash="special_hi_fall_x_mul">0.72</float>
@@ -115,6 +104,17 @@
       <float hash="special_hi_catch_speed">0.1</float>
       <float hash="special_hi_catched_frame">8</float>
       <float hash="special_hi_speed_coef">1</float>
+    </struct>
+    <struct index="3">
+      <float hash="special_hi_speed_max_x_mul">0.5</float>
+      <float hash="special_hi_accel_y">0.33</float>
+      <float hash="special_hi_fall_x_mul">0.72</float>
+      <float hash="special_hi_landing_frame">30</float>
+      <float hash="special_hi_lr_stick_x">0.25</float>
+      <float hash="special_hi_speed_x_mul">0</float>
+      <float hash="special_hi_catch_speed">0.1</float>
+      <float hash="special_hi_catched_frame">8</float>
+      <float hash="special_hi_speed_coef">1.2</float>
     </struct>
     <struct index="4">
       <float hash="special_hi_speed_max_x_mul">0.5</float>

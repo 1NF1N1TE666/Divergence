@@ -3357,7 +3357,7 @@ unsafe extern "C" fn game_specialhithrow_explosive(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
-        macros::ATTACK_ABS(agent, *FIGHTER_ATTACK_ABSOLUTE_KIND_THROW, 0, 11.25, 361, 105, 0, 100, 0.0, 1.0, *ATTACK_LR_CHECK_F, 0.0, true, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_THROW);
+        macros::ATTACK_ABS(agent, *FIGHTER_ATTACK_ABSOLUTE_KIND_THROW, 0, 11.25, 361, 114, 0, 77, 0.0, 1.0, *ATTACK_LR_CHECK_F, 0.0, true, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_THROW);
         macros::ATTACK_ABS(agent, *FIGHTER_ATTACK_ABSOLUTE_KIND_CATCH, 0, 8.0, 0, 10, 0, 100, 0.0, 1.0, *ATTACK_LR_CHECK_F, 0.0, true, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_THROW);
         let target_object = WorkModule::get_int64(boma, *FIGHTER_STATUS_THROW_WORK_INT_TARGET_OBJECT);
         let target_hit_group = WorkModule::get_int64(boma, *FIGHTER_STATUS_THROW_WORK_INT_TARGET_HIT_GROUP);
@@ -3797,6 +3797,9 @@ unsafe extern "C" fn game_specialairlwend_lightning(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn game_speciallwend_lightning(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
+    if is_excute(agent) {
+        KineticModule::clear_speed_all(boma);
+    }
     FT_MOTION_RATE(agent, 2.0);
     frame(lua_state, 3.0);
     if is_excute(agent) {
@@ -4056,7 +4059,8 @@ unsafe extern "C" fn game_speciallw_furyassault(agent: &mut L2CAgentBase) {
     frame(lua_state, 16.0);
     FT_MOTION_RATE(agent, 1.1);
     if is_excute(agent) {
-        ADD_SPEED_NO_LIMIT(agent, 0.573, 0.0);
+        let energy = KineticModule::get_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_MOTION) as *mut app::FighterKineticEnergyMotion;
+        lua_bind::FighterKineticEnergyMotion::set_speed_mul(energy, 1.1);
         ATTACK(agent, 0, 0, Hash40::new("kneer"), 0.0, 366, 100, 50, 0, 4.6, 7.0, -1.4, 0.0, Some(5.6), Some(0.0), Some(0.0), 0.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_F, false, 0, 0.0, 1, false, false, true, true, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
         ATTACK(agent, 1, 0, Hash40::new("kneer"), 0.0, 366, 100, 40, 0, 4.6, 7.0, -1.4, 0.0, Some(0.0), Some(0.0), Some(0.0), 0.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_F, false, 0, 0.0, 1, false, false, true, true, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_NONE);
         ATTACK(agent, 2, 1, Hash40::new("kneer"), 1.154, 366, 100, 60, 0, 3.5, 7.0, -1.4, 0.0, Some(0.0), Some(0.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 6, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_purple"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_KICK);
@@ -4084,7 +4088,6 @@ unsafe extern "C" fn game_speciallw_furyassault(agent: &mut L2CAgentBase) {
     frame(lua_state, 36.0);
     FT_MOTION_RATE(agent, 1.8);
     if is_excute(agent) {
-        ADD_SPEED_NO_LIMIT(agent, -0.573, 0.0);
         AttackModule::clear_all(boma);
         JostleModule::set_status(boma, true);
     }
@@ -4107,10 +4110,6 @@ unsafe extern "C" fn game_specialairlw_furyassault(agent: &mut L2CAgentBase) {
         ATTACK(agent, 0, 0, Hash40::new("legl"), 2.0, 366, 100, 40, 0, 5.0, 12.0, 0.0, 0.0, Some(0.0), Some(0.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 2, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_purple"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_KICK);
         JostleModule::set_status(boma, false);
     }
-    frame(lua_state, 17.0);
-    if is_excute(agent) {
-        ADD_SPEED_NO_LIMIT(agent, 0.0, -0.5);
-    }
     frame(lua_state, 22.0);
     if is_excute(agent) {
         AttackModule::clear_all(boma);
@@ -4124,7 +4123,6 @@ unsafe extern "C" fn game_specialairlw_furyassault(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 29.0);
     if is_excute(agent) {
-        ADD_SPEED_NO_LIMIT(agent, 0.0, 0.5);
         AttackModule::clear_all(boma);
         JostleModule::set_status(boma, true);
     }
@@ -4251,9 +4249,9 @@ unsafe extern "C" fn effect_speciallw_furyassault(agent: &mut L2CAgentBase) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_rekkikyaku"), Hash40::new("kneer"), 12, -1.5, 0, 0, 0, 0, 1, true);
         EffectModule::enable_sync_init_pos_last(boma);
         LAST_EFFECT_SET_COLOR(agent, 1.569, 0.588, 0.588);
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 8, 14, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_impact"), Hash40::new("kneer"), 12, -1.5, 0, 0, 0, 0, 1.6, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.1, 1.0);
-        EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, 5, 8, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_bomb_a"), Hash40::new("kneer"), 12, -1.5, 0, 0, 0, 0, 0.7, true);
     }
     if is_excute(agent) {
         FLASH(agent, 1, 0.8, 1, 0.5);
@@ -4334,9 +4332,9 @@ unsafe extern "C" fn effect_specialairlw_furyassault(agent: &mut L2CAgentBase) {
         EFFECT_FOLLOW(agent, Hash40::new("ganon_rekkikyaku"), Hash40::new("kneel"), 12, -1.5, 0, 0, 0, 0, 1, true);
         EffectModule::enable_sync_init_pos_last(boma);
         LAST_EFFECT_SET_COLOR(agent, 1.569, 0.588, 0.588);
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, -5, 10, 0, 0, 0, 1.6, 0, 0, 0, 0, 0, 0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_attack_impact"), Hash40::new("kneel"), 12, -1.5, 0, 0, 0, 0, 1.6, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.1, 1.0);
-        EFFECT(agent, Hash40::new("sys_bomb_a"), Hash40::new("top"), 0, -3, 5, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
+        EFFECT_FOLLOW(agent, Hash40::new("sys_bomb_a"), Hash40::new("kneel"), 12, -1.5, 0, 0, 0, 0, 0.7, true);
     }
     if is_excute(agent) {
         FLASH(agent, 1, 0.8, 1, 0.5);
@@ -4396,22 +4394,22 @@ unsafe extern "C" fn sound_specialairlw_furyassault(agent: &mut L2CAgentBase) {
 }
 
 pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_specialn", 2 => game_specialn_blade, 3 => game_specialn_dash, 4 => game_specialn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialn", 2 => effect_specialn_blade, 3 => effect_specialn_dash, 4 => effect_specialn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "sound_specialn", 2 => sound_specialn_blade, 3 => sound_specialn_dash, 4 => sound_specialn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "expression_specialn", 2 => expression_specialn_blade, 4 => expression_specialn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnturn", 2 => game_specialnturn_blade, 3 => game_specialnturn_dash, 4 => game_specialnturn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnturn", 2 => effect_specialnturn_blade, 3 => effect_specialnturn_dash, 4 => effect_specialnturn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "sound_specialnturn", 2 => sound_specialnturn_blade, 3 => sound_specialnturn_dash, 4 => sound_specialnturn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "expression_specialnturn", 2 => expression_specialnturn_blade, 4 => expression_specialnturn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairn", 2 => game_specialairn_blade, 3 => game_specialairn_dash, 4 => game_specialairn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairn", 2 => effect_specialairn_blade, 3 => effect_specialairn_dash, 4 => effect_specialairn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "sound_specialairn", 2 => sound_specialn_blade, 3 => sound_specialairn_dash, 4 => sound_specialairn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "expression_specialairn", 2 => expression_specialairn_blade, 4 => expression_specialairn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnturn", 2 => game_specialairnturn_blade, 3 => game_specialairnturn_dash, 4 => game_specialairnturn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnturn", 2 => effect_specialairnturn_blade, 3 => effect_specialairnturn_dash, 4 => effect_specialairnturn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "sound_specialairnturn", 2 => sound_specialnturn_blade, 3 => sound_specialairnturn_dash, 4 => sound_specialairnturn_thrust);
-    config::custom_acmd!(agent, Special::Neutral, "expression_specialairnturn", 2 => expression_specialairnturn_blade, 4 => expression_specialairnturn_thrust);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialn", 2 => game_specialn_blade, 3 => game_specialn_thrust, 4 => game_specialn_dash);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialn", 2 => effect_specialn_blade, 3 => effect_specialn_thrust, 4 => effect_specialn_dash);
+    config::custom_acmd!(agent, Special::Neutral, "sound_specialn", 2 => sound_specialn_blade, 3 => sound_specialn_thrust, 4 => sound_specialn_dash);
+    config::custom_acmd!(agent, Special::Neutral, "expression_specialn", 2 => expression_specialn_blade, 3 => expression_specialn_thrust);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnturn", 2 => game_specialnturn_blade, 3 => game_specialnturn_thrust, 4 => game_specialnturn_dash);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialnturn", 2 => effect_specialnturn_blade, 3 => effect_specialnturn_thrust, 4 => effect_specialnturn_dash);
+    config::custom_acmd!(agent, Special::Neutral, "sound_specialnturn", 2 => sound_specialnturn_blade, 3 => sound_specialnturn_thrust, 4 => sound_specialnturn_dash);
+    config::custom_acmd!(agent, Special::Neutral, "expression_specialnturn", 2 => expression_specialnturn_blade, 3 => expression_specialnturn_thrust);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairn", 2 => game_specialairn_blade, 3 => game_specialairn_thrust, 4 => game_specialairn_dash);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairn", 2 => effect_specialairn_blade, 3 => effect_specialairn_thrust, 4 => effect_specialairn_dash);
+    config::custom_acmd!(agent, Special::Neutral, "sound_specialairn", 2 => sound_specialn_blade, 3 => sound_specialairn_thrust, 4 => sound_specialairn_dash);
+    config::custom_acmd!(agent, Special::Neutral, "expression_specialairn", 2 => expression_specialairn_blade, 3 => expression_specialairn_thrust);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnturn", 2 => game_specialairnturn_blade, 3 => game_specialairnturn_thrust, 4 => game_specialairnturn_dash);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnturn", 2 => effect_specialairnturn_blade, 3 => effect_specialairnturn_thrust, 4 => effect_specialairnturn_dash);
+    config::custom_acmd!(agent, Special::Neutral, "sound_specialairnturn", 2 => sound_specialnturn_blade, 3 => sound_specialairnturn_thrust, 4 => sound_specialairnturn_dash);
+    config::custom_acmd!(agent, Special::Neutral, "expression_specialairnturn", 2 => expression_specialairnturn_blade, 3 => expression_specialairnturn_thrust);
     config::custom_acmd!(agent, Special::Side, "game_specialsstart", 2 => game_specialsstart_wave, 3 => game_specialsstart_chain, 4 => game_specialsstart_windup);
     config::custom_acmd!(agent, Special::Side, "game_specialairsstart", 2 => game_specialairsstart_wave, 3 => game_specialairsstart_chain, 4 => game_specialairsstart_windup);
     config::custom_acmd!(agent, Special::Side, "game_specials", 2 => game_specials_wave);
@@ -4422,14 +4420,14 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "effect_specialairs", 2 => effect_specialairs_wave);
     config::custom_acmd!(agent, Special::Side, "sound_specialsstart", 2 => sound_specialsstart_wave, 3 => sound_specialsstart_wave, 4 => sound_specialsstart_windup);
     config::custom_acmd!(agent, Special::Side, "sound_specialairsstart", 2 => sound_specialairsstart_wave, 3 => sound_specialairsstart_wave, 4 => sound_specialairsstart_windup);
-    config::custom_acmd!(agent, Special::Up, "game_specialhi", 2 => game_specialhi_fists, 3 => game_specialhi_strike, 4 => game_specialhi_vault, 5 => game_specialhi_explosive);
-    config::custom_acmd!(agent, Special::Up, "game_specialairhi", 2 => game_specialhi_fists, 3 => game_specialhi_strike, 4 => game_specialhi_vault, 5 => game_specialhi_explosive);
-    config::custom_acmd!(agent, Special::Up, "game_specialhicatch", 4 => game_specialhicatch_vault, 5 => game_specialhicatch_explosive);
-    config::custom_acmd!(agent, Special::Up, "game_specialhithrow", 4 => game_specialhithrow_vault, 5 => game_specialhithrow_explosive);
-    config::custom_acmd!(agent, Special::Up, "effect_specialhi", 2 => effect_specialhi_fists, 3 => effect_specialhi_strike, 4 => effect_specialhi_vault, 5 => effect_specialhi_explosive);
-    config::custom_acmd!(agent, Special::Up, "effect_specialairhi", 2 => effect_specialhi_fists, 3 => effect_specialairhi_strike, 4 => effect_specialhi_vault, 5 => effect_specialairhi_explosive);
-    config::custom_acmd!(agent, Special::Up, "sound_specialhi", 2 => sound_specialhi_fists, 3 => sound_specialhi_strike, 4 => sound_specialhi_vault);
-    config::custom_acmd!(agent, Special::Up, "sound_specialairhi", 2 => sound_specialhi_fists, 3 => sound_specialairhi_strike, 4 => sound_specialhi_vault);
+    config::custom_acmd!(agent, Special::Up, "game_specialhi", 2 => game_specialhi_fists, 3 => game_specialhi_vault, 4 => game_specialhi_strike, 5 => game_specialhi_explosive);
+    config::custom_acmd!(agent, Special::Up, "game_specialairhi", 2 => game_specialhi_fists, 3 => game_specialhi_vault, 4 => game_specialhi_strike, 5 => game_specialhi_explosive);
+    config::custom_acmd!(agent, Special::Up, "game_specialhicatch", 3 => game_specialhicatch_vault, 5 => game_specialhicatch_explosive);
+    config::custom_acmd!(agent, Special::Up, "game_specialhithrow", 3 => game_specialhithrow_vault, 5 => game_specialhithrow_explosive);
+    config::custom_acmd!(agent, Special::Up, "effect_specialhi", 2 => effect_specialhi_fists, 3 => effect_specialhi_vault, 4 => effect_specialhi_strike, 5 => effect_specialhi_explosive);
+    config::custom_acmd!(agent, Special::Up, "effect_specialairhi", 2 => effect_specialhi_fists, 3 => effect_specialhi_vault, 4 => effect_specialairhi_strike, 5 => effect_specialairhi_explosive);
+    config::custom_acmd!(agent, Special::Up, "sound_specialhi", 2 => sound_specialhi_fists, 3 => sound_specialhi_vault, 4 => sound_specialhi_strike);
+    config::custom_acmd!(agent, Special::Up, "sound_specialairhi", 2 => sound_specialhi_fists, 3 => sound_specialhi_vault, 4 => sound_specialairhi_strike);
     config::custom_acmd!(agent, Special::Up, "expression_specialhi", 2 => expression_specialhi_fists);
     config::custom_acmd!(agent, Special::Up, "expression_specialairhi", 2 => expression_specialairhi_fists);
     config::custom_acmd!(agent, Special::Down, "game_speciallw", 2 => game_speciallw_dropkick, 3 => game_speciallw_furyassault, 4 => game_speciallw_lightning);

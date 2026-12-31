@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_fly_explosive(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -127,8 +126,18 @@ unsafe extern "C" fn effect_fly_charge(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_fly", 2 => game_fly_explosive, 3 => game_fly_burst, 4 => game_fly_charge);
-    config::custom_acmd!(agent, Special::Neutral, "effect_fly", 2 => effect_fly_explosive, 3 => effect_fly_burst, 4 => effect_fly_charge, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Neutral, "sound_fly", 2 => sound_fly_explosive);
+pub fn install_explosive(agent: &mut Agent) {
+    agent.acmd("game_fly", game_fly_explosive, Priority::High);
+    agent.acmd("effect_fly", effect_fly_explosive, Priority::High);
+    agent.acmd("sound_fly", sound_fly_explosive, Priority::High);
+}
+
+pub fn install_burst(agent: &mut Agent) {
+    agent.acmd("game_fly", game_fly_burst, Priority::High);
+    agent.acmd("effect_fly", effect_fly_burst, Priority::High);
+}
+
+pub fn install_charge(agent: &mut Agent) {
+    agent.acmd("game_fly", game_fly_charge, Priority::High);
+    agent.acmd("effect_fly", effect_fly_charge, Priority::High);
 }

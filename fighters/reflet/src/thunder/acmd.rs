@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_shoot0_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -119,10 +118,18 @@ unsafe extern "C" fn game_gigaspark_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_shoot0", 2 => game_shoot0_c2, 3 => game_shoot0_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_shoot1", 2 => game_shoot1_c2, 3 => game_shoot1_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_shoot2", 2 => game_shoot2_c2, 3 => game_shoot2_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_tron0", 2 => game_tron0_c2, 3 => game_tron0_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_gigaspark", 2 => game_gigaspark_c2, 3 => game_gigaspark_c3);
+pub fn install_c2(agent: &mut Agent) {
+    agent.acmd("game_shoot0", game_shoot0_c2, Priority::High);
+    agent.acmd("game_shoot1", game_shoot1_c2, Priority::High);
+    agent.acmd("game_shoot2", game_shoot2_c2, Priority::High);
+    agent.acmd("game_tron0", game_tron0_c2, Priority::High);
+    agent.acmd("game_gigaspark", game_gigaspark_c2, Priority::High);
+}
+
+pub fn install_c3(agent: &mut Agent) {
+    agent.acmd("game_shoot0", game_shoot0_c3, Priority::High);
+    agent.acmd("game_shoot1", game_shoot1_c3, Priority::High);
+    agent.acmd("game_shoot2", game_shoot2_c3, Priority::High);
+    agent.acmd("game_tron0", game_tron0_c3, Priority::High);
+    agent.acmd("game_gigaspark", game_gigaspark_c3, Priority::High);
 }

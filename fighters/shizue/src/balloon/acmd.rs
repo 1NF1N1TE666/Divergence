@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_wait_c2(agent: &mut L2CAgentBase) {
     PostureModule::set_scale(agent.module_accessor, 1.1, false);
@@ -57,9 +56,9 @@ unsafe extern "C" fn sound_burst_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Up, "game_wait", 2 => game_wait_c2, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Up, "game_burst", 2 => game_burst_c2);
-    config::custom_acmd!(agent, Special::Up, "effect_burst", 2 => effect_burst_c2);
-    config::custom_acmd!(agent, Special::Up, "sound_burst", 2 => sound_burst_c2);
+pub fn install_c2(agent: &mut Agent) {
+    agent.acmd("game_wait", game_wait_c2, Priority::High);
+    agent.acmd("game_burst", game_burst_c2, Priority::High);
+    agent.acmd("effect_burst", effect_burst_c2, Priority::High);
+    agent.acmd("sound_burst", sound_burst_c2, Priority::High);
 }

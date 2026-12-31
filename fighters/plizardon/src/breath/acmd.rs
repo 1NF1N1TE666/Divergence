@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_move_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -9,7 +8,7 @@ unsafe extern "C" fn game_move_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_move_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_move_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -22,7 +21,7 @@ unsafe extern "C" fn game_move_c4(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_move_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_move_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -64,7 +63,7 @@ unsafe extern "C" fn effect_move_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_move_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_move_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
     if is_excute(agent) {
@@ -73,7 +72,7 @@ unsafe extern "C" fn effect_move_c4(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_move_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_move_c4(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
     if is_excute(agent) {
@@ -87,7 +86,21 @@ unsafe extern "C" fn effect_move_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_move", 2 => game_move_c2, 3 => game_move_c3, 4 => game_move_c4, 5 => game_move_c5);
-    config::custom_acmd!(agent, Special::Neutral, "effect_move", 2 => effect_move_c2, 3 => effect_move_c3, 4 => effect_move_c4);
+pub fn install_c2(agent: &mut Agent) {
+    agent.acmd("game_move", game_move_c2, Priority::High);
+    agent.acmd("effect_move", effect_move_c2, Priority::High);
+}
+
+pub fn install_c3(agent: &mut Agent) {
+    agent.acmd("game_move", game_move_c3, Priority::High);
+    agent.acmd("effect_move", effect_move_c3, Priority::High);
+}
+
+pub fn install_c4(agent: &mut Agent) {
+    agent.acmd("game_move", game_move_c4, Priority::High);
+    agent.acmd("effect_move", effect_move_c4, Priority::High);
+}
+
+pub fn install_c5(agent: &mut Agent) {
+    agent.acmd("game_move", game_move_c5, Priority::High);
 }

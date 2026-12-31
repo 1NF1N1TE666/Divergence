@@ -88,6 +88,8 @@ unsafe extern "C" fn crit_damage_hook(damage_module: *const u64, event: *mut u8)
     crate::fighters::common::general_statuses::damage::note_inescapable(foe, attacker_id, id, is_abs);
     // and a slam throw turns into a meteor (general_statuses/slam_throw.rs)
     crate::fighters::common::general_statuses::slam_throw::slam_meteor(foe, attacker_id, id, is_abs);
+    // and a bury's numbers are kept for the lying time (general_statuses/down.rs)
+    crate::fighters::common::general_statuses::down::note_bury(foe, attacker_id, id, is_abs);
     if !is_crit_on() {
         return original!()(damage_module, event);
     }

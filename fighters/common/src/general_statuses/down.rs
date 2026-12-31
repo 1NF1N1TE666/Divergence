@@ -71,6 +71,33 @@ pub unsafe fn note_throw(victim: *mut BattleObjectModuleAccessor, damage: f32, k
     VarModule::set_float(object, vars::common::instance::THROW_BKB, bkb);
 }
 
+// claude code: a hit landed on `foe` (modes/crit.rs crit_damage_hook). one that buries keeps its numbers on them the same way
+pub unsafe fn note_bury(foe: *mut BattleObjectModuleAccessor, attacker_id: u32, id: i32, is_abs: bool) {
+    if foe.is_null() || !(*foe).is_fighter() || !sv_battle_object::is_active(attacker_id) {
+        return;
+    }
+    let data = AttackModule::attack_data(sv_battle_object::module_accessor(attacker_id), id, is_abs) as *const smash_rs::app::AttackData;
+    if data.is_null() || ![
+        hash40("collision_attr_bury"),
+        hash40("collision_attr_bury_f"),
+        hash40("collision_attr_bury_r"),
+        hash40("collision_attr_pit_fall")
+    ].contains(&(*data).attr.0) {
+        return;
+    }
+    note_throw(foe, (*data).power, (*data).r_eff as f32, (*data).r_fix as f32, (*data).r_add as f32);
+}
+
+// claude code: no burying. a bury puts them on the floor instead, like Flame Choke, for the hitstun its hit would have dealt
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_pre_Bury)]
+unsafe fn status_pre_Bury(fighter: &mut L2CFighterCommon) -> L2CValue {
+    // hitstun left from an earlier hit would be used first (forced_down)
+    fighter.set_float(0.0, *FIGHTER_INSTANCE_WORK_ID_FLOAT_DAMAGE_REACTION_FRAME);
+    VarModule::on_flag(fighter.battle_object, vars::common::instance::THROW_PENDING);
+    fighter.boma().set_status_kind_interrupt(*FIGHTER_STATUS_KIND_DOWN);
+    1.into()
+}
+
 // claude code: the hitstun the noted throw deals, the game's own way (Rubendal's SSBU calculator,
 // js/formulas.js): knockback ((((p+d)/10 + (p+d)*d/20) * 1.4 * 200/(weight+100)) + 18) * kbg/100 + bkb,
 // or for set knockback (((1 + fkb/2) * 200/(weight+100) * 1.4) + 18) * kbg/100 + bkb, then hitstun
@@ -238,6 +265,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
         skyline::install_hooks!(
             sub_DamageFlyChkUniq,
             sub_down_wait_common,
+            status_pre_Bury,
             status_pre_Down,
             status_pre_DownStand,
             status_pre_DownStandFb,

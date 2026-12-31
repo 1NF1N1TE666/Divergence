@@ -70,15 +70,11 @@ unsafe fn reverse_hit_object(boma: &mut BattleObjectModuleAccessor) -> bool {
     }
 }
 
-// claude code: every sleep hit is Snooze's sleep, and every bury hit is a pitfall, which buries on the ground and spikes in the air
+// claude code: every sleep hit is Snooze's sleep
 fn forced_attr(attr: u64) -> u64 {
     const SLEEP: u64 = hash40("collision_attr_sleep");
-    const BURY: u64 = hash40("collision_attr_bury");
-    const BURY_F: u64 = hash40("collision_attr_bury_f");
-    const BURY_R: u64 = hash40("collision_attr_bury_r");
     match attr {
         SLEEP => hash40("collision_attr_sleep_ex"),
-        BURY | BURY_F | BURY_R => hash40("collision_attr_pit_fall"),
         _ => attr
     }
 }
@@ -115,6 +111,9 @@ unsafe fn attack_abs_replace(lua_state: u64) {
 #[skyline::hook(offset = 0x3dc180)]
 unsafe fn attack_module_set_attack(module: u64, id: i32, group: i32, data: &mut smash_rs::app::AttackData) {
     let boma = &mut **(module as *mut *mut BattleObjectModuleAccessor).add(1);
+    if !item_params::item_attack(boma, data) {
+        return;
+    }
     let angle = modes::rand_angle::rand_angle(data.vector);
     if angle != data.vector {
         data.vector = angle;

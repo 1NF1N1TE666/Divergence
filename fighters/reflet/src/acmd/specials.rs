@@ -174,7 +174,7 @@ unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialhi_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialhi_c6(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 1.625);
     frame(agent.lua_state_agent, 8.0);
@@ -189,7 +189,7 @@ unsafe extern "C" fn game_specialhi_c4(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialhi_c5(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     frame(agent.lua_state_agent, 3.0);
     FT_MOTION_RATE(agent, 1.4);
@@ -208,7 +208,7 @@ unsafe extern "C" fn game_specialhi_c5(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn sound_specialhi_c5(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn sound_specialhi_c3(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 8.0);
     if is_excute(agent) {
         PLAY_SEQUENCE(agent, Hash40::new("seq_reflet_rnd_special_h"));
@@ -321,7 +321,7 @@ unsafe extern "C" fn sound_specialhi2_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialhi_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 1.125);
     frame(agent.lua_state_agent, 8.0);
@@ -336,7 +336,7 @@ unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialhi_c4(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("reflet_elwind_start"), Hash40::new("handr"), 1, 1, 0, 0, 0, 0, 1, true);
@@ -352,7 +352,7 @@ unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialhi_c6(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialhi_c5(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 1.375);
     frame(agent.lua_state_agent, 8.0);
@@ -363,7 +363,7 @@ unsafe extern "C" fn game_specialhi_c6(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialhi_c6(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialhi_c5(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("reflet_elwind_start"), Hash40::new("handr"), 1, 1, 0, 0, 0, 0, 1, true);
@@ -410,7 +410,7 @@ unsafe extern "C" fn effect_specialhi_c7(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialhi2_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_specialhi2_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     FT_MOTION_RATE(agent, 1.125);
     frame(agent.lua_state_agent, 17.0);
@@ -426,7 +426,7 @@ unsafe extern "C" fn game_specialhi2_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialhi2_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_specialhi2_c4(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 9.0);
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("reflet_elwind_start"), Hash40::new("handr"), 1, 1, 0, 0, 0, 0, 1, true);
@@ -683,16 +683,16 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "game_specialairs", 2 => game_specials_c2, 3 => game_specialairs_c3);
     config::custom_acmd!(agent, Special::Side, "sound_specialairs", 2 => sound_specials_c2, 3 => sound_specials_c2);
     config::custom_acmd!(agent, Special::Up, "game_specialhi", 2 => game_specialhi_c2, 3 => game_specialhi_c3, 4 => game_specialhi_c4, 5 => game_specialhi_c5, 6 => game_specialhi_c6, 7 => game_specialhi_c7);
-    config::custom_acmd!(agent, Special::Up, "sound_specialhi", 5 => sound_specialhi_c5);
-    config::custom_acmd!(agent, Special::Up, "effect_specialhi", 3 => effect_specialhi_c3, 6 => effect_specialhi_c6, 7 => effect_specialhi_c7);
-    config::custom_acmd!(agent, Special::Up, "game_specialhi2", 2 => game_specialhi2_c2, 3 => game_specialhi2_c3);
-    config::custom_acmd!(agent, Special::Up, "effect_specialhi2", 2 => effect_specialhi2_c2, 3 => effect_specialhi2_c3);
+    config::custom_acmd!(agent, Special::Up, "sound_specialhi", 3 => sound_specialhi_c3);
+    config::custom_acmd!(agent, Special::Up, "effect_specialhi", 4 => effect_specialhi_c4, 5 => effect_specialhi_c5, 7 => effect_specialhi_c7);
+    config::custom_acmd!(agent, Special::Up, "game_specialhi2", 2 => game_specialhi2_c2, 4 => game_specialhi2_c4);
+    config::custom_acmd!(agent, Special::Up, "effect_specialhi2", 2 => effect_specialhi2_c2, 4 => effect_specialhi2_c4);
     config::custom_acmd!(agent, Special::Up, "sound_specialhi2", 2 => sound_specialhi2_c2);
     config::custom_acmd!(agent, Special::Up, "game_specialairhi", 2 => game_specialhi_c2, 3 => game_specialhi_c3, 4 => game_specialhi_c4, 5 => game_specialhi_c5, 6 => game_specialhi_c6, 7 => game_specialhi_c7);
-    config::custom_acmd!(agent, Special::Up, "sound_specialairhi", 5 => sound_specialhi_c5);
-    config::custom_acmd!(agent, Special::Up, "effect_specialairhi", 3 => effect_specialhi_c3, 6 => effect_specialhi_c6, 7 => effect_specialhi_c7);
-    config::custom_acmd!(agent, Special::Up, "game_specialairhi2", 2 => game_specialhi2_c2, 3 => game_specialhi2_c3);
-    config::custom_acmd!(agent, Special::Up, "effect_specialairhi2", 2 => effect_specialairhi2_c2, 3 => effect_specialhi2_c3);
+    config::custom_acmd!(agent, Special::Up, "sound_specialairhi", 3 => sound_specialhi_c3);
+    config::custom_acmd!(agent, Special::Up, "effect_specialairhi", 4 => effect_specialhi_c4, 5 => effect_specialhi_c5, 7 => effect_specialhi_c7);
+    config::custom_acmd!(agent, Special::Up, "game_specialairhi2", 2 => game_specialhi2_c2, 4 => game_specialhi2_c4);
+    config::custom_acmd!(agent, Special::Up, "effect_specialairhi2", 2 => effect_specialairhi2_c2, 4 => effect_specialhi2_c4);
     config::custom_acmd!(agent, Special::Up, "sound_specialairhi2", 2 => sound_specialhi2_c2);
     config::custom_acmd!(agent, Special::Down, "game_speciallwstart", 2 => game_speciallwstart_c2, 3 => game_speciallwstart_c3);
     config::custom_acmd!(agent, Special::Down, "game_speciallwcapture", 2 => game_speciallwcapture_c2, 3 => game_speciallwcapture_c3);

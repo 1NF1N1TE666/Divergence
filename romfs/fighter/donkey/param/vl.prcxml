@@ -74,19 +74,7 @@
       <int hash="critical_1_on_1">1</int>
       <int hash="critical_bg_only_frame">22</int>
     </struct>
-    <struct index="3">
-      <int hash="max_charge_frame">121</int>
-      <float hash="max_attack_add">12.9</float>
-      <float hash="add_motion_rate">0.009</float>
-      <int hash="critical_frame">35</int>
-      <int hash="critical_slow_rate">2</int>
-      <float hash="critical_zoom_rate">4</float>
-      <int hash="critical_zoom_in_frame">3</int>
-      <float hash="critical_camera_offset_x">0</float>
-      <float hash="critical_camera_offset_y">0</float>
-      <int hash="critical_1_on_1">1</int>
-      <int hash="critical_bg_only_frame">22</int>
-    </struct>
+    <hash40 index="3">dummy</hash40>
   </list>
   <list hash="param_special_lw">
     <hash40 index="0">dummy</hash40>

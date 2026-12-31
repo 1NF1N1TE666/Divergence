@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_regular_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
@@ -16,6 +15,6 @@ unsafe extern "C" fn game_regular_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Down, "game_regular", 3 => game_regular_c3);
+pub fn install_c3(agent: &mut Agent) {
+    agent.acmd("game_regular", game_regular_c3, Priority::High);
 }

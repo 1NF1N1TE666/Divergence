@@ -44,9 +44,9 @@ const DAMAGE_FLY_CORRECTION_MAX: u64 = hash40("damage_fly_correction_max");
 // sees it (slotted values included)
 unsafe fn universal_param(param_type: u64, ret: f32, get: impl Fn(u64) -> f32) -> f32 {
     match param_type {
-        // fast fall is always fall speed x1.5, whatever the fighter's own is
-        DIVE_SPEED_Y => get(AIR_SPEED_Y_STABLE) * 1.5,
-        GROUND_BRAKE => ret / 3.0,
+        // fast fall is always fall speed x1.75, whatever the fighter's own is
+        DIVE_SPEED_Y => get(AIR_SPEED_Y_STABLE) * 1.75,
+        GROUND_BRAKE => ret / 1.75,
         TREAD_JUMP_SPEED_Y_MUL => 1.0,
         // the short footstool's share of the full one's height, not speed (live_jump_speed)
         TREAD_MINI_JUMP_SPEED_Y_MUL => 0.5,
@@ -140,7 +140,7 @@ pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: 
             | LANDING_ATTACK_AIR_FRAME_HI | LANDING_ATTACK_AIR_FRAME_LW => return ret / 1.5,
             LANDING_FRAME | LANDING_FRAME_LIGHT => return 3.0,
             // claude code: bigger footstool boxes. the game copies the size once, as it builds the fighter (0x6079d0)
-            TREAD_RANGE_W | TREAD_RANGE_H => return ret * 1.5,
+            TREAD_RANGE_W | TREAD_RANGE_H => return ret * 1.75,
             _ => {}
         }
         if !boma.is_fighter() {

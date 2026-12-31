@@ -5,6 +5,10 @@
 pub mod acmd;
 pub mod opff;
 pub mod status;
+mod bomb;
+mod cshot;
+mod missile;
+mod supermissile;
 
 use smash::{
     lib::{
@@ -36,10 +40,40 @@ use crate::{
 };
 use smashline::*;
 
+use config::{Custom, Special};
+
+// Samus's Sm4sh customs
+const CUSTOMS: &[Custom] = &[
+    Custom { name: "Dense Charge Shot", special: Special::Neutral, number: 2, statuses: None },
+    Custom { name: "Melee Charge Shot", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Relentless Missile", special: Special::Side, number: 2, statuses: None },
+    Custom { name: "Turbo Missile", special: Special::Side, number: 3, statuses: None },
+    Custom { name: "Screw Rush", special: Special::Up, number: 2, statuses: None },
+    Custom { name: "Apex Screw Attack", special: Special::Up, number: 3, statuses: None },
+    Custom { name: "Slip Bomb", special: Special::Down, number: 2, statuses: None },
+    Custom { name: "Mega Bomb", special: Special::Down, number: 3, statuses: None },
+];
+
+// lists outside param_special_*, by the special that owns them
+const CUSTOM_LISTS: &[(&str, Special)] = &[
+    ("param_cshot", Special::Neutral),
+    ("param_missile", Special::Side),
+    ("param_supermissile", Special::Side),
+    ("param_bomb", Special::Down),
+];
+
+// installs this fighter's scripts, customs and articles
 pub fn install() {
+    config::register_customs(*FIGHTER_KIND_SAMUS, "samus", CUSTOMS);
+    config::custom_params(*FIGHTER_KIND_SAMUS, "samus", CUSTOM_LISTS, include_str!("../../../romfs/fighter/samus/param/vl.prcxml"));
     let agent = &mut config::agent("samus");
     acmd::install(agent);
     opff::install(agent);
     status::install(agent);
     agent.install();
+
+    bomb::install();
+    cshot::install();
+    missile::install();
+    supermissile::install();
 }

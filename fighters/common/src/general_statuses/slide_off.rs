@@ -115,13 +115,13 @@ pub fn is_slide_off_kind(status_kind: i32) -> bool {
 
 // claude code: true while a slid-off move runs in the air. its scripts are told they're still on the
 // ground (StatusModule::situation_kind, below), so a throw keeps hold of the opponent and
-// plays out, while the fighter really falls
+// plays out, while the fighter really falls. a flying throw isn't told: R.O.B.'s up throw ends its dive as soon as it reads ground
 pub unsafe fn is_slide_off_air(boma: &mut BattleObjectModuleAccessor) -> bool {
     if !boma.is_fighter() {
         return false;
     }
     let status_kind = boma.status();
-    (VarModule::is_flag(boma.object(), vars::common::instance::SLIDE_OFF_AIR) && is_slide_off_kind(status_kind))
+    (VarModule::is_flag(boma.object(), vars::common::instance::SLIDE_OFF_AIR) && is_slide_off_kind(status_kind) && !is_flying_throw(boma))
     || (VarModule::is_flag(boma.object(), vars::common::instance::SLIDE_OFF_THROWN) && is_held_kind(status_kind))
 }
 
@@ -157,22 +157,30 @@ unsafe fn set_throw_rate(fighter: &mut L2CFighterCommon, rate: f32) {
     LinkModule::send_event_nodes_throw(fighter.module_accessor, Hash40::new("throw_sync_motion"), Hash40::new("invalid"), true, 0, 0, 0);
 }
 
-// a plunge dropped this frame: its effect script sleeps until motion_plunge wakes it
+// a plunge dropped this frame: its effect and sound scripts sleep until motion_plunge wakes them
 unsafe fn note_drop(fighter: &mut L2CFighterCommon) {
     VarModule::set_float(fighter.battle_object, vars::common::status::PLUNGE_DROP_FRAME, MotionModule::frame(fighter.module_accessor));
     VarModule::on_flag(fighter.battle_object, vars::common::instance::PLUNGE_EFFECT_SLEEP);
     MotionAnimcmdModule::set_sleep_effect(fighter.module_accessor, true);
+    MotionAnimcmdModule::set_sleep_sound(fighter.module_accessor, true);
 }
 
-// the flying throws (Kirby, Meta Knight, Charizard, R.O.B. and K. Rool: THROW_KIRBY) really move the fighter, so vanilla
+// the throws whose animation really moves the fighter up and down: the THROW_KIRBY ones, and R.O.B.'s up throw, a plain THROW
+unsafe fn is_flying_throw(boma: &mut BattleObjectModuleAccessor) -> bool {
+    boma.is_status(*FIGHTER_STATUS_KIND_THROW_KIRBY)
+    || (boma.kind() == *FIGHTER_KIND_ROBOT && boma.is_status(*FIGHTER_STATUS_KIND_THROW) && boma.is_motion(Hash40::new("throw_hi")))
+}
+
+// the flying throws (is_flying_throw: Kirby, Meta Knight, Charizard, R.O.B. and K. Rool) really move the fighter, so vanilla
 // already dives them. it stops dead at the height the throw left from, floor or not: with no floor there, the dive goes on
 // with the pose held, opponent and all, and the throw finishes on touching down. it finishes on air physics, like vanilla's
 // (START_AIR), so a throw that leaps back up at the end still can.
 // hdr: based on HDR's Kirby throws (fighters/kirby/src/status/mod.rs, throw_kirby_map_correction)
 pub unsafe extern "C" fn flying_throw_plunge(fighter: &mut L2CFighterCommon) {
-    if fighter.status() != *FIGHTER_STATUS_KIND_THROW_KIRBY {
+    if !is_flying_throw(fighter.boma()) {
         return;
     }
+    let is_kirby = fighter.is_status(*FIGHTER_STATUS_KIND_THROW_KIRBY);
     let object = fighter.battle_object;
     let pos_y = PostureModule::pos_y(fighter.module_accessor);
     let drop = VarModule::get_float(object, vars::common::status::PLUNGE_HIP_Y) - pos_y;
@@ -188,7 +196,12 @@ pub unsafe extern "C" fn flying_throw_plunge(fighter: &mut L2CFighterCommon) {
             VarModule::set_float(object, vars::common::status::PLUNGE_RATE, 0.0);
             VarModule::set_float(object, vars::common::status::PLUNGE_SPEED, 0.0);
             VarModule::set_float(object, vars::common::instance::PLUNGE_HIP_START, pos_y);
-            fighter.on_flag(*FIGHTER_STATUS_THROW_FLAG_START_AIR);
+            if is_kirby {
+                fighter.on_flag(*FIGHTER_STATUS_THROW_FLAG_START_AIR);
+            } else {
+                GroundModule::correct(fighter.module_accessor, GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND));
+                KineticModule::unable_energy(fighter.module_accessor, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
+            }
             set_throw_rate(fighter, held_rate);
         }
         return;
@@ -221,7 +234,9 @@ pub unsafe extern "C" fn flying_throw_plunge(fighter: &mut L2CFighterCommon) {
     }
     if pos_y <= start_y + 1.0 {
         VarModule::set_float(object, vars::common::status::PLUNGE_RATE, rate);
-        KineticModule::change_kinetic(fighter.module_accessor, *FIGHTER_KINETIC_TYPE_FALL);
+        if is_kirby {
+            KineticModule::change_kinetic(fighter.module_accessor, *FIGHTER_KINETIC_TYPE_FALL);
+        }
         function_hooks::air_physics(fighter.boma(), -plunge, plunge);
         // the motion is on its landing pose by now, so it goes back a frame, to the dive
         MotionModule::set_frame(fighter.module_accessor, (MotionModule::frame(fighter.module_accessor) - rate).max(0.0), true);
@@ -232,7 +247,8 @@ pub unsafe extern "C" fn flying_throw_plunge(fighter: &mut L2CFighterCommon) {
 // claude code: a motion's own drop carries a move that slid off. most jumping ground moves only raise the hip bone, not the
 // fighter's position, so the hip is measured against "top" every frame. once a move has risen, a hip drop faster than the
 // fall speed becomes the fall speed. a plunging attack then holds its pose and the hitbox stays with it until it touches down.
-// a plunging throw holds the same way, opponent and all.
+// a plunging throw holds the same way, opponent and all, but only if it drops faster than a fast fall: K. Rool's forward
+// throw just bobs the hip, a little faster than he falls
 // HDR does this by hand per fighter (krool/gaogaen/trail status/attack_lw4.rs), at -12 for the two heavies
 const PLUNGE_RISE_MIN: f32 = 3.0;
 const PLUNGE_HIT_WAIT: f32 = 3.0;
@@ -240,20 +256,22 @@ const PLUNGE_LANDED_HEIGHT: f32 = 2.0;
 const PLUNGE_SPEED_MAX: f32 = 12.0;
 pub unsafe extern "C" fn motion_plunge(fighter: &mut L2CFighterCommon) {
     let object = fighter.battle_object;
-    // the effect script a plunge put to sleep wakes once the pose is let go, the move is over, or no hitbox came with the drop
+    // the effect and sound scripts a plunge put to sleep wake once the pose is let go, the move is over, or no hitbox came with the drop
     if VarModule::is_flag(object, vars::common::instance::PLUNGE_EFFECT_SLEEP)
     && VarModule::get_float(object, vars::common::status::PLUNGE_RATE) == 0.0
     && (VarModule::get_float(object, vars::common::status::PLUNGE_SPEED) == 0.0
         || MotionModule::frame(fighter.module_accessor) > VarModule::get_float(object, vars::common::status::PLUNGE_DROP_FRAME) + PLUNGE_HIT_WAIT) {
         VarModule::off_flag(object, vars::common::instance::PLUNGE_EFFECT_SLEEP);
         MotionAnimcmdModule::set_sleep_effect(fighter.module_accessor, false);
+        MotionAnimcmdModule::set_sleep_sound(fighter.module_accessor, false);
     }
     let status_kind = fighter.status();
-    if status_kind == *FIGHTER_STATUS_KIND_THROW_KIRBY
+    if is_flying_throw(fighter.boma())
     || (!is_slide_off_kind(status_kind) && !VarModule::is_flag(object, vars::common::status::EDGE_STOP_SLIPPED)) {
         return;
     }
     let hip_y = joint_pos(fighter.module_accessor, Hash40::new("hip"), true).y - joint_pos(fighter.module_accessor, Hash40::new("top"), true).y;
+    let is_throw = status_kind == *FIGHTER_STATUS_KIND_THROW;
     let last_hip_y = VarModule::get_float(object, vars::common::status::PLUNGE_HIP_Y);
     let start = VarModule::get_float(object, vars::common::instance::PLUNGE_HIP_START);
     VarModule::set_float(object, vars::common::status::PLUNGE_HIP_Y, hip_y);
@@ -274,7 +292,6 @@ pub unsafe extern "C" fn motion_plunge(fighter: &mut L2CFighterCommon) {
     let held_rate = VarModule::get_float(object, vars::common::status::PLUNGE_RATE);
     let held_frames = VarModule::get_float(object, vars::common::status::PLUNGE_HELD_FRAMES);
     // what a plunge holds for: an attack's hitbox, or the opponent a throw still has
-    let is_throw = status_kind == *FIGHTER_STATUS_KIND_THROW;
     let is_hitting = if is_throw {
         LinkModule::get_node_object_id(fighter.module_accessor, *LINK_NO_CAPTURE) as u32 != *BATTLE_OBJECT_ID_INVALID as u32
     } else {
@@ -300,14 +317,15 @@ pub unsafe extern "C" fn motion_plunge(fighter: &mut L2CFighterCommon) {
     if is_drop {
         VarModule::set_float(object, vars::common::status::PLUNGE_SPEED, plunge);
     }
-    // grab holds never hold the pose
+    // grab holds never hold the pose, nor do throws that drop no faster than a fast fall. a throw plays slower on a heavy
+    // opponent, so its drop is judged at full speed
     let rate = MotionModule::rate(fighter.module_accessor);
     if plunge == 0.0
     || held_frames != 0.0
     || rate == 0.0
     || !is_slide_off_kind(status_kind)
     || is_hold_kind(status_kind)
-    || (is_throw && !is_hitting) {
+    || (is_throw && (!is_hitting || plunge <= fighter.boma().get_param_float("dive_speed_y", "") * rate)) {
         return;
     }
     // an impact effect often shares its frame with the hitbox, so the effect script sleeps from the drop on and waits for the floor
@@ -410,6 +428,12 @@ pub unsafe extern "C" fn slide_off_air(fighter: &mut L2CFighterCommon) {
     if !is_hold_kind(status_kind)
     && (MotionModule::is_end(fighter.module_accessor) || CancelModule::is_enable_cancel(fighter.module_accessor)) {
         fighter.change_status_req(*FIGHTER_STATUS_KIND_FALL, false);
+        return;
+    }
+    // a flying throw's own motion carries it until its dive holds
+    if is_flying_throw(fighter.boma()) && VarModule::get_float(fighter.battle_object, vars::common::status::PLUNGE_RATE) == 0.0 {
+        hold_thrown_opponent(fighter.boma());
+        KineticModule::unable_energy(fighter.module_accessor, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
         return;
     }
     keep_slide_off_air(fighter.boma());

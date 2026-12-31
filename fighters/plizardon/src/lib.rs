@@ -44,9 +44,9 @@ use config::{Custom, Special};
 
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Fire Fang", special: Special::Neutral, number: 2, statuses: None },
-    Custom { name: "Fire Shot", special: Special::Neutral, number: 3, statuses: None },
-    Custom { name: "Fireball Cannon", special: Special::Neutral, number: 4, statuses: None },
-    Custom { name: "Fire Roar", special: Special::Neutral, number: 5, statuses: None },
+    Custom { name: "Fireball Cannon", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Flamethrower Shot", special: Special::Neutral, number: 4, statuses: None },
+    Custom { name: "Flamethrower Roar", special: Special::Neutral, number: 5, statuses: None },
     Custom { name: "Blast Burn", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Dragon Rush", special: Special::Side, number: 3, statuses: None },
     Custom { name: "Fly High", special: Special::Up, number: 2, statuses: None },

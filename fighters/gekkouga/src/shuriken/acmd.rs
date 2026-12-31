@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_shuriken_maxshot_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -15,7 +14,7 @@ unsafe extern "C" fn game_shuriken_maxshot_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_shuriken_maxshot_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_shuriken_maxshot_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -52,7 +51,7 @@ unsafe extern "C" fn sound_shuriken_maxshot_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn sound_shuriken_maxshot_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn sound_shuriken_maxshot_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -74,7 +73,7 @@ unsafe extern "C" fn game_shuriken_shot_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_shuriken_shot_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_shuriken_shot_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -102,7 +101,7 @@ unsafe extern "C" fn sound_shuriken_shot_c2(agent: &mut L2CAgentBase) {
     wait(lua_state, 3.0);
 }
 
-unsafe extern "C" fn sound_shuriken_shot_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn sound_shuriken_shot_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -111,7 +110,7 @@ unsafe extern "C" fn sound_shuriken_shot_c4(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_shuriken_shot_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_shuriken_shot_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("gekkouga_mizusyuriken_tail_s"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, true);
     }
@@ -125,7 +124,7 @@ unsafe extern "C" fn effect_shuriken_shot_c4(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_shuriken_maxshot_c4(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_shuriken_maxshot_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("gekkouga_mizusyuriken_tail"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, true);
     }
@@ -139,7 +138,7 @@ unsafe extern "C" fn effect_shuriken_maxshot_c4(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_shuriken_shot_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_shuriken_shot_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -150,7 +149,7 @@ unsafe extern "C" fn game_shuriken_shot_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_shuriken_maxshot_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_shuriken_maxshot_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -160,7 +159,7 @@ unsafe extern "C" fn game_shuriken_maxshot_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_shuriken_maxvanish_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn game_shuriken_maxvanish_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -268,7 +267,7 @@ unsafe extern "C" fn effect_shuriken_maxshot_c5(agent: &mut L2CAgentBase) {
     effect_net(agent, "gekkouga_mizusyuriken_tail", [1.2, 1.7, 2.3]);
 }
 
-unsafe extern "C" fn effect_shuriken_shot_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_shuriken_shot_c4(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("gekkouga_mizusyuriken_tail_s"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, true);
         EFFECT(agent, Hash40::new("gekkouga_water_impact_air"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 0.6, 0, 0, 0, 0, 0, 0, true);
@@ -282,7 +281,7 @@ unsafe extern "C" fn effect_shuriken_shot_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_shuriken_maxshot_c3(agent: &mut L2CAgentBase) {
+unsafe extern "C" fn effect_shuriken_maxshot_c4(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("gekkouga_mizusyuriken_tail"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.5, true);
         EFFECT(agent, Hash40::new("gekkouga_water_impact_air"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, true);
@@ -296,12 +295,34 @@ unsafe extern "C" fn effect_shuriken_maxshot_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_maxshot", 2 => game_shuriken_maxshot_c2, 3 => game_shuriken_maxshot_c3, 4 => game_shuriken_maxshot_c4, 5 => game_shuriken_maxshot_c5);
-    config::custom_acmd!(agent, Special::Neutral, "sound_maxshot", 2 => sound_shuriken_maxshot_c2, 4 => sound_shuriken_maxshot_c4);
-    config::custom_acmd!(agent, Special::Neutral, "game_shot", 2 => game_shuriken_shot_c2, 3 => game_shuriken_shot_c3, 4 => game_shuriken_shot_c4, 5 => game_shuriken_shot_c5);
-    config::custom_acmd!(agent, Special::Neutral, "sound_shot", 2 => sound_shuriken_shot_c2, 4 => sound_shuriken_shot_c4);
-    config::custom_acmd!(agent, Special::Neutral, "effect_shot", 3 => effect_shuriken_shot_c3, 4 => effect_shuriken_shot_c4, 5 => effect_shuriken_shot_c5);
-    config::custom_acmd!(agent, Special::Neutral, "effect_maxshot", 3 => effect_shuriken_maxshot_c3, 4 => effect_shuriken_maxshot_c4, 5 => effect_shuriken_maxshot_c5);
-    config::custom_acmd!(agent, Special::Neutral, "game_maxvanish", 3 => game_shuriken_maxvanish_c3, 5 => acmd_stub);
+pub fn install_c2(agent: &mut Agent) {
+    agent.acmd("game_maxshot", game_shuriken_maxshot_c2, Priority::High);
+    agent.acmd("sound_maxshot", sound_shuriken_maxshot_c2, Priority::High);
+    agent.acmd("game_shot", game_shuriken_shot_c2, Priority::High);
+    agent.acmd("sound_shot", sound_shuriken_shot_c2, Priority::High);
+}
+
+pub fn install_c3(agent: &mut Agent) {
+    agent.acmd("game_maxshot", game_shuriken_maxshot_c3, Priority::High);
+    agent.acmd("sound_maxshot", sound_shuriken_maxshot_c3, Priority::High);
+    agent.acmd("game_shot", game_shuriken_shot_c3, Priority::High);
+    agent.acmd("sound_shot", sound_shuriken_shot_c3, Priority::High);
+    agent.acmd("effect_shot", effect_shuriken_shot_c3, Priority::High);
+    agent.acmd("effect_maxshot", effect_shuriken_maxshot_c3, Priority::High);
+}
+
+pub fn install_c4(agent: &mut Agent) {
+    agent.acmd("game_maxshot", game_shuriken_maxshot_c4, Priority::High);
+    agent.acmd("game_shot", game_shuriken_shot_c4, Priority::High);
+    agent.acmd("effect_shot", effect_shuriken_shot_c4, Priority::High);
+    agent.acmd("effect_maxshot", effect_shuriken_maxshot_c4, Priority::High);
+    agent.acmd("game_maxvanish", game_shuriken_maxvanish_c4, Priority::High);
+}
+
+pub fn install_c5(agent: &mut Agent) {
+    agent.acmd("game_maxshot", game_shuriken_maxshot_c5, Priority::High);
+    agent.acmd("game_shot", game_shuriken_shot_c5, Priority::High);
+    agent.acmd("effect_shot", effect_shuriken_shot_c5, Priority::High);
+    agent.acmd("effect_maxshot", effect_shuriken_maxshot_c5, Priority::High);
+    agent.acmd("game_maxvanish", acmd_stub, Priority::High);
 }

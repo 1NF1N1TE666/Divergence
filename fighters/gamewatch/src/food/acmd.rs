@@ -1,5 +1,4 @@
 use super::*;
-use config::Special;
 
 unsafe extern "C" fn game_fish_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -65,9 +64,16 @@ unsafe extern "C" fn game_steak_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_fish", 2 => game_fish_c2, 3 => game_fish_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_friedprawns", 2 => game_friedprawns_c2, 3 => game_friedprawns_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_sausage", 2 => game_sausage_c2, 3 => game_sausage_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_steak", 2 => game_steak_c2, 3 => game_steak_c3);
+pub fn install_c2(agent: &mut Agent) {
+    agent.acmd("game_fish", game_fish_c2, Priority::High);
+    agent.acmd("game_friedprawns", game_friedprawns_c2, Priority::High);
+    agent.acmd("game_sausage", game_sausage_c2, Priority::High);
+    agent.acmd("game_steak", game_steak_c2, Priority::High);
+}
+
+pub fn install_c3(agent: &mut Agent) {
+    agent.acmd("game_fish", game_fish_c3, Priority::High);
+    agent.acmd("game_friedprawns", game_friedprawns_c3, Priority::High);
+    agent.acmd("game_sausage", game_sausage_c3, Priority::High);
+    agent.acmd("game_steak", game_steak_c3, Priority::High);
 }

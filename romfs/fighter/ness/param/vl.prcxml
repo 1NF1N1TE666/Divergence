@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<struct>
+  <list hash="param_special_n">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="stop_y_time">15</int>
+      <float hash="accel_y">0.015</float>
+      <int hash="time">69</int>
+      <int hash="nobang_time">15</int>
+      <float hash="landing_frame">30</float>
+    </struct>
+    <struct index="2">
+      <int hash="stop_y_time">10</int>
+      <float hash="accel_y">0.017</float>
+      <int hash="time">92</int>
+      <int hash="nobang_time">30</int>
+      <float hash="landing_frame">30</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_pkflash">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="accel_y">-0.027</float>
+      <float hash="speed">0</float>
+      <float hash="accel_x">0.01</float>
+      <float hash="speed_max_x">0.34</float>
+      <float hash="speed_max_y">2</float>
+      <float hash="power_min">7.2</float>
+      <float hash="power_mul">0.2</float>
+      <float hash="count">64</float>
+      <float hash="size_min">0.7</float>
+      <float hash="size_max">2.52</float>
+      <int hash="bang_time">6</int>
+      <int hash="no_bomb_frame_on_button">16</int>
+      <float hash="angle">-15</float>
+    </struct>
+    <struct index="2">
+      <float hash="accel_y">0.038</float>
+      <float hash="speed">1.65</float>
+      <float hash="accel_x">0.03</float>
+      <float hash="speed_max_x">0.85</float>
+      <float hash="speed_max_y">2</float>
+      <float hash="power_min">11</float>
+      <float hash="power_mul">0.09</float>
+      <float hash="count">92</float>
+      <float hash="size_min">1.05</float>
+      <float hash="size_max">2.01</float>
+      <int hash="bang_time">8</int>
+      <int hash="no_bomb_frame_on_button">16</int>
+      <float hash="angle">-15</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_s">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="offset_x">2.2</float>
+      <float hash="offset_y">0</float>
+      <float hash="landing_frame">12</float>
+      <float hash="brake_x_on_ground">0.1</float>
+      <float hash="brake_x_on_air">0.01</float>
+      <float hash="shot_speed_x_on_ground">1.2</float>
+      <float hash="shot_speed_x_on_air">0.6</float>
+    </struct>
+    <struct index="2">
+      <float hash="offset_x">2.2</float>
+      <float hash="offset_y">0</float>
+      <float hash="landing_frame">12</float>
+      <float hash="brake_x_on_ground">0.1</float>
+      <float hash="brake_x_on_air">0.01</float>
+      <float hash="shot_speed_x_on_ground">1.2</float>
+      <float hash="shot_speed_x_on_air">0.6</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_pkfire">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="life">20</int>
+      <float hash="angle_ground">-6.6</float>
+      <float hash="speed_ground">1.5</float>
+      <float hash="angle_air">-43</float>
+      <float hash="speed_air">2</float>
+      <int hash="pillar_life">150</int>
+      <float hash="pillar_damage_mul">3</float>
+      <float hash="pillar_offset_y">1</float>
+      <float hash="pillar_accel_y">0.05</float>
+      <float hash="pillar_speed_max_y">1.1</float>
+      <float hash="pillar_scale_min">0.8</float>
+    </struct>
+    <struct index="2">
+      <int hash="life">20</int>
+      <float hash="angle_ground">-3</float>
+      <float hash="speed_ground">3</float>
+      <float hash="angle_air">0</float>
+      <float hash="speed_air">3</float>
+      <int hash="pillar_life">11</int>
+      <float hash="pillar_damage_mul">0</float>
+      <float hash="pillar_offset_y">3</float>
+      <float hash="pillar_accel_y">0</float>
+      <float hash="pillar_speed_max_y">0</float>
+      <float hash="pillar_scale_min">0.5</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_hi">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="stop_y_time">30</int>
+      <float hash="accel_y">0.017</float>
+      <int hash="time">40</int>
+      <float hash="landing_frame">24</float>
+      <float hash="start_xmul">0.5</float>
+      <float hash="enable_guide_frame">26</float>
+      <float hash="guide_distance">4.1</float>
+      <int hash="stop_time">10</int>
+      <float hash="attack_speed">2.8</float>
+      <float hash="attack_brake">0.041</float>
+      <float hash="attack_angle">65</float>
+      <float hash="bound_angle">60</float>
+      <float hash="reflect_speed_y">1</float>
+      <float hash="speed_y_to_bound">1.8</float>
+      <float hash="speed_x_mul_on_bound">0.5</float>
+      <float hash="speed_y_mul_on_bound">0.6</float>
+      <float hash="accel_y_on_bound">0.095</float>
+      <int hash="critical_frame">58</int>
+      <int hash="critical_slow_rate">2</int>
+      <float hash="critical_zoom_rate">5</float>
+      <int hash="critical_zoom_in_frame">3</int>
+      <float hash="critical_camera_offset_x">0</float>
+      <float hash="critical_camera_offset_y">0</float>
+      <int hash="critical_1_on_1">1</int>
+      <int hash="critical_bg_only_frame">28</int>
+      <float hash="attack_hit_brake">0.025</float>
+      <float hash="guide_radius">10</float>
+      <float hash="guide_offset_y">0</float>
+    </struct>
+    <struct index="2">
+      <int hash="stop_y_time">30</int>
+      <float hash="accel_y">0.017</float>
+      <int hash="time">70</int>
+      <float hash="landing_frame">24</float>
+      <float hash="start_xmul">0.5</float>
+      <float hash="enable_guide_frame">26</float>
+      <float hash="guide_distance">4.1</float>
+      <int hash="stop_time">10</int>
+      <float hash="attack_speed">2.2</float>
+      <float hash="attack_brake">0.0325</float>
+      <float hash="attack_angle">65</float>
+      <float hash="bound_angle">60</float>
+      <float hash="reflect_speed_y">1</float>
+      <float hash="speed_y_to_bound">1.8</float>
+      <float hash="speed_x_mul_on_bound">0.5</float>
+      <float hash="speed_y_mul_on_bound">0.6</float>
+      <float hash="accel_y_on_bound">0.095</float>
+      <int hash="critical_frame">58</int>
+      <int hash="critical_slow_rate">2</int>
+      <float hash="critical_zoom_rate">5</float>
+      <int hash="critical_zoom_in_frame">3</int>
+      <float hash="critical_camera_offset_x">0</float>
+      <float hash="critical_camera_offset_y">0</float>
+      <int hash="critical_1_on_1">1</int>
+      <int hash="critical_bg_only_frame">28</int>
+      <float hash="attack_hit_brake">0</float>
+      <float hash="guide_radius">10</float>
+      <float hash="guide_offset_y">0</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_pkthunder">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="speed">1.5</float>
+      <float hash="angle">90</float>
+      <float hash="life">120</float>
+      <float hash="stick_min">0.5</float>
+      <float hash="add_angle">8</float>
+      <int hash="penetration_frame">120</int>
+    </struct>
+    <struct index="2">
+      <float hash="speed">1.25</float>
+      <float hash="angle">90</float>
+      <float hash="life">120</float>
+      <float hash="stick_min">0.5</float>
+      <float hash="add_angle">5</float>
+      <int hash="penetration_frame">10</int>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+  <list hash="param_special_lw">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <int hash="stop_y_time">4</int>
+      <float hash="accel_y">0.027</float>
+      <int hash="time">13</int>
+      <float hash="brake_x_on_air">0.018</float>
+      <float hash="start_xmul">1</float>
+      <float hash="start_ymul">0.5</float>
+      <float hash="recover_mul">1.6</float>
+      <float hash="absorb_power_max">30</float>
+      <float hash="capture_rot_speed">10</float>
+      <int hash="capture_speed_disable_frame">6</int>
+      <float hash="capture_speed">1</float>
+      <float hash="shock">8</float>
+      <hash40 hash="phy_magnet_parts">trans</hash40>
+      <float hash="phy_magnet_offset_x">0</float>
+      <float hash="phy_magnet_offset_y">6.5</float>
+      <float hash="phy_magnet_offset_z">0</float>
+      <float hash="phy_magnet_size">0</float>
+      <float hash="phy_magnet_effect_scale">0</float>
+    </struct>
+    <struct index="2">
+      <int hash="stop_y_time">4</int>
+      <float hash="accel_y">0.027</float>
+      <int hash="time">17</int>
+      <float hash="brake_x_on_air">0.018</float>
+      <float hash="start_xmul">1</float>
+      <float hash="start_ymul">0.5</float>
+      <float hash="recover_mul">1.2</float>
+      <float hash="absorb_power_max">30</float>
+      <float hash="capture_rot_speed">0</float>
+      <int hash="capture_speed_disable_frame">0</int>
+      <float hash="capture_speed">0.5</float>
+      <float hash="shock">8</float>
+      <hash40 hash="phy_magnet_parts">trans</hash40>
+      <float hash="phy_magnet_offset_x">0</float>
+      <float hash="phy_magnet_offset_y">6.5</float>
+      <float hash="phy_magnet_offset_z">12</float>
+      <float hash="phy_magnet_size">14</float>
+      <float hash="phy_magnet_effect_scale">0.9</float>
+    </struct>
+    <hash40 index="3">dummy</hash40>
+  </list>
+</struct>
