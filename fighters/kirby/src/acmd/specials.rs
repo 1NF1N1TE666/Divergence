@@ -397,6 +397,7 @@ unsafe extern "C" fn effect_specials_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW_FLIP(agent, Hash40::new("kirby_onigoroshi_arc"), Hash40::new("kirby_onigoroshi_arc"), Hash40::new("top"), 1, 6, 3, -13, 4, 180, 1.4, false, *EF_FLIP_YZ);
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("kirby_onigoroshi_wind"), Hash40::new("kirby_onigoroshi_wind"), Hash40::new("top"), 1, 6, 3, 13, -20, 0, 1.4, false, *EF_FLIP_YZ);
     }
 }
@@ -409,6 +410,7 @@ unsafe extern "C" fn effect_specialairs_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW_FLIP(agent, Hash40::new("kirby_onigoroshi_arc"), Hash40::new("kirby_onigoroshi_arc"), Hash40::new("top"), 1, 6, 3, -13, 4, 180, 1.4, false, *EF_FLIP_YZ);
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("kirby_onigoroshi_wind"), Hash40::new("kirby_onigoroshi_wind"), Hash40::new("top"), 1, 6, 3, 13, -30, 0, 1.4, false, *EF_FLIP_YZ);
     }
     frame(lua_state, 20.0);
@@ -417,6 +419,7 @@ unsafe extern "C" fn effect_specialairs_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 25.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW_FLIP(agent, Hash40::new("kirby_onigoroshi_arc"), Hash40::new("kirby_onigoroshi_arc"), Hash40::new("top"), 1, 7, 4, -13, 7, 190, 1.4, false, *EF_FLIP_YZ);
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("kirby_onigoroshi_wind"), Hash40::new("kirby_onigoroshi_wind"), Hash40::new("top"), 1, 7, 4, 13, -14, 0, 1.4, false, *EF_FLIP_YZ);
     }
 }
@@ -441,6 +444,7 @@ unsafe extern "C" fn effect_specialsmax_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW_FLIP(agent, Hash40::new("kirby_onigoroshi_arc"), Hash40::new("kirby_onigoroshi_arc"), Hash40::new("top"), 1, 10, 3, 14, 55, -120, 1.55, false, *EF_FLIP_YZ);
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("kirby_onigoroshi_wind"), Hash40::new("kirby_onigoroshi_wind"), Hash40::new("top"), 1, 6, 3, 13, -20, 0, 1.55, false, *EF_FLIP_YZ);
     }
 }
@@ -461,6 +465,7 @@ unsafe extern "C" fn effect_specialairsmax_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 11.0);
     if is_excute(agent) {
+        EFFECT_FOLLOW_FLIP(agent, Hash40::new("kirby_onigoroshi_arc"), Hash40::new("kirby_onigoroshi_arc"), Hash40::new("top"), 1, 10, 3, 14, 55, -120, 1.55, false, *EF_FLIP_YZ);
         EFFECT_FOLLOW_FLIP(agent, Hash40::new("kirby_onigoroshi_wind"), Hash40::new("kirby_onigoroshi_wind"), Hash40::new("top"), 1, 6, 3, 13, -30, 0, 1.55, false, *EF_FLIP_YZ);
     }
 }

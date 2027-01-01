@@ -633,6 +633,12 @@ unsafe extern "C" fn effect_specialsend_c3(agent: &mut L2CAgentBase) {
         EFFECT(agent, Hash40::new("sys_hit_normal_s"), Hash40::new("top"), 0, 10, 20, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
         LANDING_EFFECT(agent, Hash40::new("sys_whirlwind_l"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, false);
     }
+    frame(lua_state, 7.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW_FLIP(agent, Hash40::new("sys_attack_arc_d"), Hash40::new("sys_attack_arc_d"), Hash40::new("top"), 0, 13, 6, 0, 40, 90, 1.1, true, *EF_FLIP_YZ);
+        LAST_EFFECT_SET_COLOR(agent, 0.196, 0.196, 0.216);
+        LAST_EFFECT_SET_RATE(agent, 2.0);
+    }
     frame(lua_state, 8.0);
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
@@ -686,10 +692,17 @@ unsafe extern "C" fn game_specialairsend_c3(agent: &mut L2CAgentBase) {
 }
 
 unsafe extern "C" fn effect_specialairsend_c3(agent: &mut L2CAgentBase) {
+    let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
         EFFECT_OFF_KIND(agent, Hash40::new("robot_armspin"), false, false);
         EFFECT_OFF_KIND(agent, Hash40::new("robot_armspin_wind"), false, false);
         EFFECT(agent, Hash40::new("sys_hit_normal_s"), Hash40::new("top"), 0, 8, 20, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 7.0);
+    if is_excute(agent) {
+        EFFECT_FOLLOW_FLIP(agent, Hash40::new("sys_attack_arc_d"), Hash40::new("sys_attack_arc_d"), Hash40::new("top"), 0, 13, 6, 0, 40, 90, 1.1, true, *EF_FLIP_YZ);
+        LAST_EFFECT_SET_COLOR(agent, 0.196, 0.196, 0.216);
+        LAST_EFFECT_SET_RATE(agent, 2.0);
     }
 }
 

@@ -2,7 +2,6 @@
 <struct>
   <int hash="precede">3</int>
   <int hash="precede_extension">0</int>
-  <float hash="ground_speed_limit">999999</float>
   <float hash="stop_over_speed_brake_mul">1</float>
   <int hash="dash_speed_keep_frame">1</int>
   <float hash="dash_escape_frame">1</float>
@@ -48,6 +47,9 @@
   <int hash="passive_trigger_frame">6</int>
   <int hash="passive_wall_stop_frame">6</int>
   <float hash="invalid_passive_speed">999999</float>
+  <float hash="ground_speed_limit">999999</float>
+  <float hash="air_speed_x_limit">999999</float>
+  <float hash="air_speed_y_limit">999999</float>
   <float hash="tread_jump_speed_dec">1</float>
   <float hash="tread_jump_speed_limit">0</float>
   <float hash="wall_jump_speed_dec">1</float>

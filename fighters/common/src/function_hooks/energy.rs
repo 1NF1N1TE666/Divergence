@@ -1,6 +1,6 @@
 #![allow(improper_ctypes_definitions)]
 
-// energy hooks: Divergence's own motion energy update replaces the game's
+// energy hooks: Divergence's own motion energy update replaces the game's, and friction grows with speed above the max
 use super::*;
 use std::mem::transmute;
 use smash_rs::cpp::simd::{Vector2, Vector3, Vector4};
@@ -236,9 +236,54 @@ unsafe fn motion_update(energy: &mut MotionEnergy, boma: &mut BattleObjectModule
     energy.set_and_process(PaddedVec2::new(speed.x - from.x, speed.y - from.y), PaddedVec2::new(-1.0, -1.0), speed, boma);
 }
 
+// the parts of the control (stick) and stop (carried speed) energies that friction needs
+#[repr(C)]
+struct FrictionEnergy {
+    _x0: [u8; 0x10],
+    speed: PaddedVec2,
+    _x20: [u8; 0x40],
+    speed_brake: PaddedVec2,
+    _x70: [u8; 0x30],
+    stop_reset_type: i32,
+}
+
+// claude code: friction doubles for each 1.0 of speed above the fighter's max: run speed on ground, air speed in the air.
+// at the max it is the fighter's own friction
+unsafe fn overspeed_friction(energy: &FrictionEnergy, boma: &mut BattleObjectModuleAccessor) -> f32 {
+    let max = if StatusModule::situation_kind(boma) == *SITUATION_KIND_GROUND { "run_speed_max" } else { "air_speed_x_stable" };
+    let excess = energy.speed.x.abs() - WorkModule::get_param_float(boma, hash40(max), 0);
+    energy.speed_brake.x * excess.max(0.0).exp2()
+}
+
+// hdr: control energy update, which HDR also hooks to raise air friction (energy/control.rs)
+#[skyline::hook(offset = 0x6d3630)]
+unsafe fn control_update_divergence(energy: &mut FrictionEnergy, boma: &mut BattleObjectModuleAccessor) {
+    let brake = energy.speed_brake;
+    energy.speed_brake.x = overspeed_friction(energy, boma);
+    original!()(energy, boma);
+    energy.speed_brake = brake;
+}
+
+// hdr: stop energy update, which HDR also hooks to raise traction (energy/stop.rs). common statuses only, so specials keep
+// their own slides, and only carried speed: shield and hit pushback have their own reset types
+#[skyline::hook(offset = 0x6d6650)]
+unsafe fn stop_update_divergence(energy: &mut FrictionEnergy, boma: &mut BattleObjectModuleAccessor) {
+    let brake = energy.speed_brake;
+    let is_carried = [*ENERGY_STOP_RESET_TYPE_GROUND, *ENERGY_STOP_RESET_TYPE_AIR, *ENERGY_STOP_RESET_TYPE_AIR_X_NORMAL_MAX,
+        *ENERGY_STOP_RESET_TYPE_AIR_BRAKE, *ENERGY_STOP_RESET_TYPE_AIR_BRAKE_ALWAYS, *ENERGY_STOP_RESET_TYPE_RUN,
+        *ENERGY_STOP_RESET_TYPE_RUN_BRAKE, *ENERGY_STOP_RESET_TYPE_CATCH_DASH].contains(&energy.stop_reset_type);
+    if is_carried && StatusModule::status_kind(boma) < *FIGHTER_STATUS_KIND_SPECIAL_N {
+        energy.speed_brake.x = overspeed_friction(energy, boma);
+    }
+    original!()(energy, boma);
+    energy.speed_brake = brake;
+}
+
 // installs this file's hooks
 pub fn install() {
     skyline::install_hooks!(
-        motion_update
+        motion_update,
+        control_update_divergence,
+        stop_update_divergence
     );
 }
