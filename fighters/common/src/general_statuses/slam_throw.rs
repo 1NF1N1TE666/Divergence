@@ -9,7 +9,7 @@ const RING_FRAMES: f32 = 12.0;
 // K. Rool's and Incineroar's up throws over 10 at both
 const SLAM_HIP_GAP: f32 = 8.0;
 // a throw that sends a foe down offstage has its knockback divided by this
-const OFFSTAGE_METEOR_DIV: f32 = 1.75;
+const OFFSTAGE_METEOR_DIV: f32 = 3.0;
 
 // how far the foe's hip is over the thrower's
 unsafe fn hip_gap(thrower: *mut BattleObjectModuleAccessor, foe: *mut BattleObjectModuleAccessor) -> f32 {
