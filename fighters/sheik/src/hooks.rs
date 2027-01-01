@@ -79,7 +79,7 @@ pub fn install() {
         kind: *ITEM_KIND_EXPLOSIONBOMB,
         owner: *FIGHTER_KIND_SHEIK,
         special: Special::Side,
-        clones: ["explosionbomb_gravity", "explosionbomb_skimming"],
+        clones: &["explosionbomb_gravity", "explosionbomb_skimming"],
         fighter: 0x3f0,
         list: 0x108,
         row_size: 0x3c,

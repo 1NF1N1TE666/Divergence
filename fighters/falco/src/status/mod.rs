@@ -6,7 +6,7 @@ unsafe fn twisting_motion(boma: &mut BattleObjectModuleAccessor, motion: Hash40)
     if motion.hash == hash40("special_hi")
     && boma.is_fighter()
     && boma.kind() == *FIGHTER_KIND_FALCO
-    && config::custom_number(boma, Special::Up) == 4 {
+    && config::custom_number(boma, Special::Up) == 5 {
         return Hash40::new("special_hi4");
     }
     motion

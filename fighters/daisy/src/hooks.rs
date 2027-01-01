@@ -14,7 +14,7 @@ pub fn install() {
         kind: *ITEM_KIND_DAISYDAIKON,
         owner: *FIGHTER_KIND_DAISY,
         special: Special::Down,
-        clones: ["daisydaikon_light", "daisydaikon_heavy"],
+        clones: &["daisydaikon_light", "daisydaikon_heavy"],
         fighter: 0x380,
         list: 0x158,
         row_size: 0x60,

@@ -10,23 +10,23 @@ use skyline::hooks::InlineCtx;
 type FruitHit = (f32, i32, i32, i32, f32, f32, f32, u32);
 
 // one fruit: kind, its list, the size of a row, the clones' names, and the hits of customs 2 and 3
-type Fruit = (LuaConst, usize, usize, [&'static str; 2], [FruitHit; 2]);
+type Fruit = (LuaConst, usize, usize, &'static [&'static str], [FruitHit; 2]);
 const FRUITS: [Fruit; 8] = [
-    (ITEM_KIND_PACMANCHERRY, 0xf0, 0x28, ["pacmancherry_freaky", "pacmancherry_lazy"],
+    (ITEM_KIND_PACMANCHERRY, 0xf0, 0x28, &["pacmancherry_freaky", "pacmancherry_lazy"],
         [(2.15, 120, 71, 41, 3.5, 1.0, 1.0, 0), (2.15, 55, 71, 41, 3.0, 1.0, 1.0, 0)]),
-    (ITEM_KIND_PACMANSTRAWBERRY, 0x108, 0x28, ["pacmanstrawberry_freaky", "pacmanstrawberry_lazy"],
+    (ITEM_KIND_PACMANSTRAWBERRY, 0x108, 0x28, &["pacmanstrawberry_freaky", "pacmanstrawberry_lazy"],
         [(4.0, 150, 70, 41, 3.0, 1.0, 1.0, 0), (5.0, 55, 71, 41, 3.0, 1.3, 1.0, 0)]),
-    (ITEM_KIND_PACMANORANGE, 0x120, 0x20, ["pacmanorange_freaky", "pacmanorange_lazy"],
+    (ITEM_KIND_PACMANORANGE, 0x120, 0x20, &["pacmanorange_freaky", "pacmanorange_lazy"],
         [(1.875, 45, 60, 51, 3.0, 0.8, 1.0, 0), (7.5, 70, 53, 51, 3.0, 1.5, 1.0, 0)]),
-    (ITEM_KIND_PACMANAPPLE, 0x138, 0x28, ["pacmanapple_freaky", "pacmanapple_lazy"],
+    (ITEM_KIND_PACMANAPPLE, 0x138, 0x28, &["pacmanapple_freaky", "pacmanapple_lazy"],
         [(9.5, 65, 73, 61, 3.0, 1.0, 1.0, 0), (9.5, 80, 91, 61, 3.0, 1.0, 1.0, 0)]),
-    (ITEM_KIND_PACMANMELON, 0x150, 0x28, ["pacmanmelon_freaky", "pacmanmelon_lazy"],
+    (ITEM_KIND_PACMANMELON, 0x150, 0x28, &["pacmanmelon_freaky", "pacmanmelon_lazy"],
         [(13.0, 55, 94, 39, 3.8, 1.2, 1.0, 0), (12.0, 60, 94, 39, 3.8, 1.0, 1.0, 0)]),
-    (ITEM_KIND_PACMANBOSS, 0x168, 0x38, ["pacmanboss_freaky", "pacmanboss_lazy"],
+    (ITEM_KIND_PACMANBOSS, 0x168, 0x38, &["pacmanboss_freaky", "pacmanboss_lazy"],
         [(7.0, 80, 42, 75, 4.0, 0.5, 0.5, 20), (3.0, 100, 36, 60, 4.0, 0.8, 1.0, 24)]),
-    (ITEM_KIND_PACMANBELL, 0x180, 0x34, ["pacmanbell_freaky", "pacmanbell_lazy"],
+    (ITEM_KIND_PACMANBELL, 0x180, 0x34, &["pacmanbell_freaky", "pacmanbell_lazy"],
         [(5.625, 80, 27, 112, 4.7, 1.0, 1.0, 25), (9.375, 55, 60, 72, 3.0, 1.0, 1.0, 0)]),
-    (ITEM_KIND_PACMANKEY, 0x198, 0x24, ["pacmankey_freaky", "pacmankey_lazy"],
+    (ITEM_KIND_PACMANKEY, 0x198, 0x24, &["pacmankey_freaky", "pacmankey_lazy"],
         [(10.67, 260, 77, 32, 2.2, 1.5, 1.0, 0), (10.67, 33, 46, 84, 3.5, 1.0, 1.0, 60)]),
 ];
 

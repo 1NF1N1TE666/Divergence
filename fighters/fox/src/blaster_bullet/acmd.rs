@@ -130,6 +130,29 @@ unsafe extern "C" fn sound_fly_explosive(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn game_fly_burst(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 2.0, 361, 0, 0, 0, 1.44, 0.0, 0.0, 0.8, Some(0.0), Some(0.0), Some(9.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_SPEED, false, 0, 0.0, 0, true, true, false, false, false, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_blaster_throw_down"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_NONE, *ATTACK_REGION_ENERGY);
+        AttackModule::enable_safe_pos(boma);
+    }
+    wait(agent.lua_state_agent, 2.0);
+    if is_excute(agent) {
+        ATK_POWER(agent, 0, 1.3);
+    }
+    wait(agent.lua_state_agent, 3.0);
+    if is_excute(agent) {
+        ATK_POWER(agent, 0, 0.7);
+    }
+}
+
+unsafe extern "C" fn effect_fly_burst(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        EFFECT_FOLLOW(agent, Hash40::new("fox_blaster_bullet"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.8, true);
+        EFFECT_FLW_POS(agent, Hash40::new("fox_bolt_spark"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.0, true);
+    }
+}
+
 pub fn install_impact(agent: &mut Agent) {
     agent.acmd("game_fly", game_fly_impact, Priority::High);
 }
@@ -143,4 +166,9 @@ pub fn install_explosive(agent: &mut Agent) {
     agent.acmd("game_fly", game_fly_explosive, Priority::High);
     agent.acmd("effect_fly", effect_fly_explosive, Priority::High);
     agent.acmd("sound_fly", sound_fly_explosive, Priority::High);
+}
+
+pub fn install_burst(agent: &mut Agent) {
+    agent.acmd("game_fly", game_fly_burst, Priority::High);
+    agent.acmd("effect_fly", effect_fly_burst, Priority::High);
 }

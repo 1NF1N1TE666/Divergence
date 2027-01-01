@@ -45,12 +45,20 @@ use config::{Custom, Special};
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Fire Arrow", special: Special::Neutral, number: 2, statuses: None },
     Custom { name: "Piercing Arrow", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Power Bow", special: Special::Neutral, number: 4, statuses: None },
+    Custom { name: "Quickfire Bow", special: Special::Neutral, number: 5, statuses: None },
     Custom { name: "Floating Boomerang", special: Special::Side, number: 2, statuses: None },
     Custom { name: "High-Speed Boomerang", special: Special::Side, number: 3, statuses: None },
+    Custom { name: "Gale Boomerang", special: Special::Side, number: 4, statuses: None },
+    Custom { name: "Ripping Boomerang", special: Special::Side, number: 5, statuses: None },
     Custom { name: "Sliding Spin Attack", special: Special::Up, number: 2, statuses: None },
     Custom { name: "Flying Spin Attack", special: Special::Up, number: 3, statuses: None },
+    Custom { name: "Shocking Spin", special: Special::Up, number: 4, statuses: None },
+    Custom { name: "Whirling Leap", special: Special::Up, number: 5, statuses: None },
     Custom { name: "Time Bomb", special: Special::Down, number: 2, statuses: None },
     Custom { name: "Short-Fuse Bomb", special: Special::Down, number: 3, statuses: None },
+    Custom { name: "Giant Bomb", special: Special::Down, number: 4, statuses: None },
+    Custom { name: "Meteor Bomb", special: Special::Down, number: 5, statuses: None },
 ];
 
 // lists outside param_special_*, by the special that owns them

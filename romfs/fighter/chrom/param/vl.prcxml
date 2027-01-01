@@ -43,6 +43,106 @@
       <float hash="charge_speed_mul">1</float>
     </struct>
     <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="special_n_start_spd_x_mul">0.8</float>
+      <float hash="special_n_brake_spd_x">0.02</float>
+      <int hash="special_n_charge_count_to_2">3</int>
+      <int hash="special_n_charge_count_to_3">5</int>
+      <int hash="special_n_charge_count_max">8</int>
+      <int hash="special_n_unable_turn_frame">5</int>
+      <int hash="special_n_attack_power_min">8</int>
+      <int hash="special_n_charge_power_mul">5</int>
+      <float hash="special_n_charge_max_damage">10</float>
+      <int hash="critical_frame">40</int>
+      <int hash="critical_slow_rate">4</int>
+      <float hash="critical_zoom_rate">4</float>
+      <int hash="critical_zoom_in_frame">3</int>
+      <float hash="critical_camera_offset_x">0</float>
+      <float hash="critical_camera_offset_y">0</float>
+      <int hash="critical_1_on_1">1</int>
+      <int hash="critical_bg_only_frame">30</int>
+      <float hash="charge_speed_mul">1</float>
+    </struct>
+    <struct index="5">
+      <float hash="special_n_start_spd_x_mul">0.8</float>
+      <float hash="special_n_brake_spd_x">0.02</float>
+      <int hash="special_n_charge_count_to_2">3</int>
+      <int hash="special_n_charge_count_to_3">5</int>
+      <int hash="special_n_charge_count_max">8</int>
+      <int hash="special_n_unable_turn_frame">5</int>
+      <int hash="special_n_attack_power_min">8</int>
+      <int hash="special_n_charge_power_mul">5</int>
+      <float hash="special_n_charge_max_damage">10</float>
+      <int hash="critical_frame">40</int>
+      <int hash="critical_slow_rate">4</int>
+      <float hash="critical_zoom_rate">4</float>
+      <int hash="critical_zoom_in_frame">3</int>
+      <float hash="critical_camera_offset_x">0</float>
+      <float hash="critical_camera_offset_y">0</float>
+      <int hash="critical_1_on_1">1</int>
+      <int hash="critical_bg_only_frame">30</int>
+      <float hash="charge_speed_mul">1</float>
+    </struct>
+    <struct index="6">
+      <float hash="special_n_start_spd_x_mul">0.8</float>
+      <float hash="special_n_brake_spd_x">0.02</float>
+      <int hash="special_n_charge_count_to_2">3</int>
+      <int hash="special_n_charge_count_to_3">5</int>
+      <int hash="special_n_charge_count_max">8</int>
+      <int hash="special_n_unable_turn_frame">5</int>
+      <int hash="special_n_attack_power_min">8</int>
+      <int hash="special_n_charge_power_mul">5</int>
+      <float hash="special_n_charge_max_damage">10</float>
+      <int hash="critical_frame">40</int>
+      <int hash="critical_slow_rate">4</int>
+      <float hash="critical_zoom_rate">4</float>
+      <int hash="critical_zoom_in_frame">3</int>
+      <float hash="critical_camera_offset_x">0</float>
+      <float hash="critical_camera_offset_y">0</float>
+      <int hash="critical_1_on_1">1</int>
+      <int hash="critical_bg_only_frame">30</int>
+      <float hash="charge_speed_mul">1</float>
+    </struct>
+    <struct index="7">
+      <float hash="special_n_start_spd_x_mul">0.8</float>
+      <float hash="special_n_brake_spd_x">0.02</float>
+      <int hash="special_n_charge_count_to_2">3</int>
+      <int hash="special_n_charge_count_to_3">5</int>
+      <int hash="special_n_charge_count_max">8</int>
+      <int hash="special_n_unable_turn_frame">5</int>
+      <int hash="special_n_attack_power_min">8</int>
+      <int hash="special_n_charge_power_mul">5</int>
+      <float hash="special_n_charge_max_damage">10</float>
+      <int hash="critical_frame">40</int>
+      <int hash="critical_slow_rate">4</int>
+      <float hash="critical_zoom_rate">4</float>
+      <int hash="critical_zoom_in_frame">3</int>
+      <float hash="critical_camera_offset_x">0</float>
+      <float hash="critical_camera_offset_y">0</float>
+      <int hash="critical_1_on_1">1</int>
+      <int hash="critical_bg_only_frame">30</int>
+      <float hash="charge_speed_mul">1</float>
+    </struct>
+    <struct index="8">
+      <float hash="special_n_start_spd_x_mul">0.8</float>
+      <float hash="special_n_brake_spd_x">0.02</float>
+      <int hash="special_n_charge_count_to_2">3</int>
+      <int hash="special_n_charge_count_to_3">5</int>
+      <int hash="special_n_charge_count_max">8</int>
+      <int hash="special_n_unable_turn_frame">5</int>
+      <int hash="special_n_attack_power_min">8</int>
+      <int hash="special_n_charge_power_mul">5</int>
+      <float hash="special_n_charge_max_damage">10</float>
+      <int hash="critical_frame">40</int>
+      <int hash="critical_slow_rate">4</int>
+      <float hash="critical_zoom_rate">4</float>
+      <int hash="critical_zoom_in_frame">3</int>
+      <float hash="critical_camera_offset_x">0</float>
+      <float hash="critical_camera_offset_y">0</float>
+      <int hash="critical_1_on_1">1</int>
+      <int hash="critical_bg_only_frame">30</int>
+      <float hash="charge_speed_mul">1</float>
+    </struct>
   </list>
   <list hash="param_special_s">
     <hash40 index="0">dummy</hash40>
@@ -57,6 +157,31 @@
       <int hash="enable_input_hi_lw">1</int>
     </struct>
     <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="start_spd_x_mul">0.8</float>
+      <float hash="air_spd_y">1.2</float>
+      <int hash="enable_input_hi_lw">1</int>
+    </struct>
+    <struct index="5">
+      <float hash="start_spd_x_mul">0.8</float>
+      <float hash="air_spd_y">1.2</float>
+      <int hash="enable_input_hi_lw">1</int>
+    </struct>
+    <struct index="6">
+      <float hash="start_spd_x_mul">0.8</float>
+      <float hash="air_spd_y">1.2</float>
+      <int hash="enable_input_hi_lw">1</int>
+    </struct>
+    <struct index="7">
+      <float hash="start_spd_x_mul">0.8</float>
+      <float hash="air_spd_y">1.2</float>
+      <int hash="enable_input_hi_lw">1</int>
+    </struct>
+    <struct index="8">
+      <float hash="start_spd_x_mul">0.8</float>
+      <float hash="air_spd_y">1.2</float>
+      <int hash="enable_input_hi_lw">1</int>
+    </struct>
   </list>
   <list hash="param_special_hi">
     <hash40 index="0">dummy</hash40>
@@ -75,5 +200,179 @@
       <float hash="jump_speed_mul">1</float>
     </struct>
     <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="turn_after_flip_y_mul">0.95</float>
+      <int hash="special_hi_cliff_num">5</int>
+      <float hash="special_hi_landing_frame">20</float>
+      <float hash="special_hi_x_spd_coef">13</float>
+      <float hash="jump_speed_mul">1</float>
+    </struct>
+    <struct index="5">
+      <float hash="turn_after_flip_y_mul">0.95</float>
+      <int hash="special_hi_cliff_num">5</int>
+      <float hash="special_hi_landing_frame">20</float>
+      <float hash="special_hi_x_spd_coef">13</float>
+      <float hash="jump_speed_mul">1</float>
+    </struct>
+    <struct index="6">
+      <float hash="turn_after_flip_y_mul">0.95</float>
+      <int hash="special_hi_cliff_num">5</int>
+      <float hash="special_hi_landing_frame">20</float>
+      <float hash="special_hi_x_spd_coef">13</float>
+      <float hash="jump_speed_mul">1</float>
+    </struct>
+    <struct index="7">
+      <float hash="turn_after_flip_y_mul">0.95</float>
+      <int hash="special_hi_cliff_num">5</int>
+      <float hash="special_hi_landing_frame">20</float>
+      <float hash="special_hi_x_spd_coef">13</float>
+      <float hash="jump_speed_mul">1</float>
+    </struct>
+    <struct index="8">
+      <float hash="turn_after_flip_y_mul">0.95</float>
+      <int hash="special_hi_cliff_num">5</int>
+      <float hash="special_hi_landing_frame">20</float>
+      <float hash="special_hi_x_spd_coef">13</float>
+      <float hash="jump_speed_mul">1</float>
+    </struct>
+  </list>
+  <list hash="param_special_lw">
+    <hash40 index="0">dummy</hash40>
+    <struct index="1">
+      <float hash="start_mul_spd_x">0.5</float>
+      <float hash="start_air_acl_x">0.0025</float>
+      <float hash="attack_acl_y">0.015</float>
+      <float hash="attack_max_y">1.4</float>
+      <int hash="attack_time">21</int>
+      <float hash="attack_mul">1.35</float>
+      <float hash="attack_power_limit">8</float>
+      <hash40 hash="shield_parts_no">top</hash40>
+      <float hash="shield_size">9.7</float>
+      <float hash="shield_offset_x">0</float>
+      <float hash="shield_offset_y">8.2</float>
+      <float hash="shield_offset_z">0</float>
+      <float hash="attack_max">50</float>
+      <float hash="attack_max_for_enemy">50</float>
+      <float hash="motion_rate">1</float>
+    </struct>
+    <struct index="2">
+      <float hash="start_mul_spd_x">0.5</float>
+      <float hash="start_air_acl_x">0.0025</float>
+      <float hash="attack_acl_y">0.06</float>
+      <float hash="attack_max_y">1.4</float>
+      <int hash="attack_time">21</int>
+      <float hash="attack_mul">1.841</float>
+      <float hash="attack_power_limit">10.91</float>
+      <hash40 hash="shield_parts_no">top</hash40>
+      <float hash="shield_size">9.7</float>
+      <float hash="shield_offset_x">0</float>
+      <float hash="shield_offset_y">8.2</float>
+      <float hash="shield_offset_z">0</float>
+      <float hash="attack_max">50</float>
+      <float hash="attack_max_for_enemy">50</float>
+      <float hash="motion_rate">1</float>
+    </struct>
+    <struct index="3">
+      <float hash="start_mul_spd_x">0.5</float>
+      <float hash="start_air_acl_x">0.0025</float>
+      <float hash="attack_acl_y">0.06</float>
+      <float hash="attack_max_y">1.4</float>
+      <int hash="attack_time">21</int>
+      <float hash="attack_mul">0</float>
+      <float hash="attack_power_limit">0</float>
+      <hash40 hash="shield_parts_no">top</hash40>
+      <float hash="shield_size">9.7</float>
+      <float hash="shield_offset_x">0</float>
+      <float hash="shield_offset_y">8.2</float>
+      <float hash="shield_offset_z">0</float>
+      <float hash="attack_max">50</float>
+      <float hash="attack_max_for_enemy">50</float>
+      <float hash="motion_rate">1</float>
+    </struct>
+    <struct index="4">
+      <float hash="start_mul_spd_x">0.5</float>
+      <float hash="start_air_acl_x">0.0025</float>
+      <float hash="attack_acl_y">0.06</float>
+      <float hash="attack_max_y">1.4</float>
+      <int hash="attack_time">21</int>
+      <float hash="attack_mul">1.688</float>
+      <float hash="attack_power_limit">12</float>
+      <hash40 hash="shield_parts_no">top</hash40>
+      <float hash="shield_size">9.7</float>
+      <float hash="shield_offset_x">0</float>
+      <float hash="shield_offset_y">8.2</float>
+      <float hash="shield_offset_z">0</float>
+      <float hash="attack_max">50</float>
+      <float hash="attack_max_for_enemy">50</float>
+      <float hash="motion_rate">1</float>
+    </struct>
+    <struct index="5">
+      <float hash="start_mul_spd_x">0.5</float>
+      <float hash="start_air_acl_x">0.0025</float>
+      <float hash="attack_acl_y">0.06</float>
+      <float hash="attack_max_y">1.4</float>
+      <int hash="attack_time">21</int>
+      <float hash="attack_mul">0.8307</float>
+      <float hash="attack_power_limit">3.2</float>
+      <hash40 hash="shield_parts_no">top</hash40>
+      <float hash="shield_size">9.7</float>
+      <float hash="shield_offset_x">0</float>
+      <float hash="shield_offset_y">8.2</float>
+      <float hash="shield_offset_z">0</float>
+      <float hash="attack_max">50</float>
+      <float hash="attack_max_for_enemy">50</float>
+      <float hash="motion_rate">1</float>
+    </struct>
+    <struct index="6">
+      <float hash="start_mul_spd_x">0.5</float>
+      <float hash="start_air_acl_x">0.0025</float>
+      <float hash="attack_acl_y">0.06</float>
+      <float hash="attack_max_y">1.4</float>
+      <int hash="attack_time">21</int>
+      <float hash="attack_mul">1.143</float>
+      <float hash="attack_power_limit">5.6</float>
+      <hash40 hash="shield_parts_no">top</hash40>
+      <float hash="shield_size">9.7</float>
+      <float hash="shield_offset_x">0</float>
+      <float hash="shield_offset_y">8.2</float>
+      <float hash="shield_offset_z">0</float>
+      <float hash="attack_max">50</float>
+      <float hash="attack_max_for_enemy">50</float>
+      <float hash="motion_rate">1</float>
+    </struct>
+    <struct index="7">
+      <float hash="start_mul_spd_x">0.45</float>
+      <float hash="start_air_acl_x">0.003</float>
+      <float hash="attack_acl_y">0.0375</float>
+      <float hash="attack_max_y">1.283</float>
+      <int hash="attack_time">21</int>
+      <float hash="attack_mul">0.7875</float>
+      <float hash="attack_power_limit">4</float>
+      <hash40 hash="shield_parts_no">top</hash40>
+      <float hash="shield_size">9.7</float>
+      <float hash="shield_offset_x">0</float>
+      <float hash="shield_offset_y">8.2</float>
+      <float hash="shield_offset_z">0</float>
+      <float hash="attack_max">50</float>
+      <float hash="attack_max_for_enemy">50</float>
+      <float hash="motion_rate">1</float>
+    </struct>
+    <struct index="8">
+      <float hash="start_mul_spd_x">0.5</float>
+      <float hash="start_air_acl_x">0.0025</float>
+      <float hash="attack_acl_y">0.06</float>
+      <float hash="attack_max_y">1.4</float>
+      <int hash="attack_time">10</int>
+      <float hash="attack_mul">1.463</float>
+      <float hash="attack_power_limit">6</float>
+      <hash40 hash="shield_parts_no">top</hash40>
+      <float hash="shield_size">9.7</float>
+      <float hash="shield_offset_x">0</float>
+      <float hash="shield_offset_y">8.2</float>
+      <float hash="shield_offset_z">0</float>
+      <float hash="attack_max">50</float>
+      <float hash="attack_max_for_enemy">50</float>
+      <float hash="motion_rate">1</float>
+    </struct>
   </list>
 </struct>

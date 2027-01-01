@@ -41,8 +41,9 @@ use config::{Custom, Special};
 
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Warlock Blade", special: Special::Neutral, number: 2, statuses: Some(status::special_n::blade) },
-    Custom { name: "Mighty Thrust", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Warlock Thrust", special: Special::Neutral, number: 3, statuses: None },
     Custom { name: "Warlock Dash Punch", special: Special::Neutral, number: 4, statuses: None },
+    Custom { name: "Mighty Warlock Punch", special: Special::Neutral, number: 5, statuses: None },
     Custom { name: "Flame Wave", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Flame Chain", special: Special::Side, number: 3, statuses: None },
     Custom { name: "Wind-Up Flame Choke", special: Special::Side, number: 4, statuses: None },
@@ -51,8 +52,9 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Dark Strike", special: Special::Up, number: 4, statuses: None },
     Custom { name: "Explosive Dark Dive", special: Special::Up, number: 5, statuses: None },
     Custom { name: "Wizard's Dropkick", special: Special::Down, number: 2, statuses: None },
-    Custom { name: "Fury Assault", special: Special::Down, number: 3, statuses: None },
+    Custom { name: "Wizard's Assault", special: Special::Down, number: 3, statuses: None },
     Custom { name: "Lightning Wizard's Foot", special: Special::Down, number: 4, statuses: None },
+    Custom { name: "Wizard's Foot Fury", special: Special::Down, number: 5, statuses: None },
 ];
 
 // installs this file's scripts

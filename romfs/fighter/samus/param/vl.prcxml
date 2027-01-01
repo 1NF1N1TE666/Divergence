@@ -16,7 +16,34 @@
       <int hash="0x2bf59db69d">0</int>
       <float hash="cshot_land_f">0</float>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="3">
+      <float hash="cshot_shot_spd_min">-0.1</float>
+      <float hash="cshot_shot_spd_max">-0.4571</float>
+      <float hash="cshot_charge_frame">93</float>
+      <int hash="0x2bf59db69d">0</int>
+      <float hash="cshot_land_f">0</float>
+    </struct>
+    <struct index="4">
+      <float hash="cshot_shot_spd_min">-0.1</float>
+      <float hash="cshot_shot_spd_max">-0.6286</float>
+      <float hash="cshot_charge_frame">52</float>
+      <int hash="0x2bf59db69d">0</int>
+      <float hash="cshot_land_f">0</float>
+    </struct>
+    <struct index="5">
+      <float hash="cshot_shot_spd_min">-0.1</float>
+      <float hash="cshot_shot_spd_max">-0.8</float>
+      <float hash="cshot_charge_frame">90</float>
+      <int hash="0x2bf59db69d">0</int>
+      <float hash="cshot_land_f">0</float>
+    </struct>
+    <struct index="6">
+      <float hash="cshot_shot_spd_min">-0.1</float>
+      <float hash="cshot_shot_spd_max">-0.8</float>
+      <float hash="cshot_charge_frame">146</float>
+      <int hash="0x2bf59db69d">0</int>
+      <float hash="cshot_land_f">0</float>
+    </struct>
   </list>
   <list hash="param_cshot">
     <hash40 index="0">dummy</hash40>
@@ -40,7 +67,46 @@
       <int hash="is_penetration">1</int>
       <int hash="angle">0</int>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="3">
+      <int hash="life">150</int>
+      <float hash="min_speed">0.8</float>
+      <float hash="max_speed">0.264</float>
+      <float hash="min_scale">0.629</float>
+      <float hash="max_scale">0.8716</float>
+      <int hash="ground_effect_frame_span">8</int>
+      <int hash="is_penetration">1</int>
+      <int hash="angle">0</int>
+    </struct>
+    <struct index="4">
+      <int hash="life">50</int>
+      <float hash="min_speed">3.36</float>
+      <float hash="max_speed">5.016</float>
+      <float hash="min_scale">0.3</float>
+      <float hash="max_scale">0.6183</float>
+      <int hash="ground_effect_frame_span">8</int>
+      <int hash="is_penetration">1</int>
+      <int hash="angle">0</int>
+    </struct>
+    <struct index="5">
+      <int hash="life">50</int>
+      <float hash="min_speed">1.067</float>
+      <float hash="max_speed">3.696</float>
+      <float hash="min_scale">1.18</float>
+      <float hash="max_scale">0.2316</float>
+      <int hash="ground_effect_frame_span">8</int>
+      <int hash="is_penetration">0</int>
+      <int hash="angle">0</int>
+    </struct>
+    <struct index="6">
+      <int hash="life">63</int>
+      <float hash="min_speed">1.173</float>
+      <float hash="max_speed">1.98</float>
+      <float hash="min_scale">0.3</float>
+      <float hash="max_scale">1</float>
+      <int hash="ground_effect_frame_span">8</int>
+      <int hash="is_penetration">1</int>
+      <int hash="angle">0</int>
+    </struct>
   </list>
   <list hash="param_special_s">
     <hash40 index="0">dummy</hash40>
@@ -61,6 +127,30 @@
       <float hash="sp_s_spd_x_div">2</float>
     </struct>
     <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <int hash="sp_s_smash_f">5</int>
+      <float hash="sp_s_acc_x">0.0025</float>
+      <float hash="sp_s_ofs_x">1</float>
+      <int hash="missile_max_req">2</int>
+      <int hash="supermissile_max_req">1</int>
+      <float hash="sp_s_spd_x_div">2</float>
+    </struct>
+    <struct index="5">
+      <int hash="sp_s_smash_f">5</int>
+      <float hash="sp_s_acc_x">0.0025</float>
+      <float hash="sp_s_ofs_x">1</float>
+      <int hash="missile_max_req">2</int>
+      <int hash="supermissile_max_req">1</int>
+      <float hash="sp_s_spd_x_div">2</float>
+    </struct>
+    <struct index="6">
+      <int hash="sp_s_smash_f">5</int>
+      <float hash="sp_s_acc_x">0.0025</float>
+      <float hash="sp_s_ofs_x">1</float>
+      <int hash="missile_max_req">2</int>
+      <int hash="supermissile_max_req">1</int>
+      <float hash="sp_s_spd_x_div">2</float>
+    </struct>
   </list>
   <list hash="param_missile">
     <hash40 index="0">dummy</hash40>
@@ -131,6 +221,36 @@
       <float hash="sjump_speed_mul">0.9</float>
     </struct>
     <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="sjump_ar_vy0">2.8</float>
+      <float hash="sjump_acc_x">0.017</float>
+      <float hash="sjump_vx_max">0.57</float>
+      <float hash="sjump_gr_vx0">0.35</float>
+      <float hash="sjump_fall_x_mul">0.66</float>
+      <float hash="sjump_landing_frame">24</float>
+      <float hash="sjump_lr_stick_x">0.25</float>
+      <float hash="sjump_speed_mul">1</float>
+    </struct>
+    <struct index="5">
+      <float hash="sjump_ar_vy0">2.8</float>
+      <float hash="sjump_acc_x">0.017</float>
+      <float hash="sjump_vx_max">0.57</float>
+      <float hash="sjump_gr_vx0">0.35</float>
+      <float hash="sjump_fall_x_mul">0.66</float>
+      <float hash="sjump_landing_frame">24</float>
+      <float hash="sjump_lr_stick_x">0.25</float>
+      <float hash="sjump_speed_mul">1</float>
+    </struct>
+    <struct index="6">
+      <float hash="sjump_ar_vy0">2.8</float>
+      <float hash="sjump_acc_x">0.017</float>
+      <float hash="sjump_vx_max">0.57</float>
+      <float hash="sjump_gr_vx0">0.35</float>
+      <float hash="sjump_fall_x_mul">0.66</float>
+      <float hash="sjump_landing_frame">24</float>
+      <float hash="sjump_lr_stick_x">0.25</float>
+      <float hash="sjump_speed_mul">1</float>
+    </struct>
   </list>
   <list hash="param_special_lw">
     <hash40 index="0">dummy</hash40>
@@ -179,6 +299,72 @@
       <float hash="sp_lw_set_oz">0</float>
     </struct>
     <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="sp_lw_gr_vx0_mul">1</float>
+      <float hash="sp_lw_ar_vx0_mul">1</float>
+      <float hash="sp_lw_gr_vy0">1.2</float>
+      <float hash="sp_lw_ar_vy0">0.9</float>
+      <float hash="sp_lw_ar_vx_mul">0.8</float>
+      <float hash="sp_lw_ar_ax_mul">2</float>
+      <float hash="sp_lw_bj_ang_max">44.7</float>
+      <float hash="sp_lw_bj_spd0">1.9</float>
+      <float hash="sp_lw_bj_spd_mul_a">0.7</float>
+      <float hash="sp_lw_bj_hit_size">7.4</float>
+      <int hash="bomb_max_req">3</int>
+      <float hash="0x10d088fec9">-0.5</float>
+      <int hash="sp_lw_bj_ball_f">11</int>
+      <float hash="sp_lw_bj_spd_mul_g">0.5</float>
+      <float hash="sp_lw_gr_vx_mul">0.8</float>
+      <float hash="sp_lw_gr_ax_mul">2</float>
+      <float hash="0x13e3c3b664">-0.5</float>
+      <float hash="sp_lw_set_ox">0</float>
+      <float hash="sp_lw_set_oy">2</float>
+      <float hash="sp_lw_set_oz">0</float>
+    </struct>
+    <struct index="5">
+      <float hash="sp_lw_gr_vx0_mul">1</float>
+      <float hash="sp_lw_ar_vx0_mul">1</float>
+      <float hash="sp_lw_gr_vy0">1.2</float>
+      <float hash="sp_lw_ar_vy0">0.9</float>
+      <float hash="sp_lw_ar_vx_mul">0.8</float>
+      <float hash="sp_lw_ar_ax_mul">2</float>
+      <float hash="sp_lw_bj_ang_max">44.7</float>
+      <float hash="sp_lw_bj_spd0">1.9</float>
+      <float hash="sp_lw_bj_spd_mul_a">0.7</float>
+      <float hash="sp_lw_bj_hit_size">7.4</float>
+      <int hash="bomb_max_req">3</int>
+      <float hash="0x10d088fec9">-0.5</float>
+      <int hash="sp_lw_bj_ball_f">11</int>
+      <float hash="sp_lw_bj_spd_mul_g">0.5</float>
+      <float hash="sp_lw_gr_vx_mul">0.8</float>
+      <float hash="sp_lw_gr_ax_mul">2</float>
+      <float hash="0x13e3c3b664">-0.5</float>
+      <float hash="sp_lw_set_ox">0</float>
+      <float hash="sp_lw_set_oy">2</float>
+      <float hash="sp_lw_set_oz">0</float>
+    </struct>
+    <struct index="6">
+      <float hash="sp_lw_gr_vx0_mul">1</float>
+      <float hash="sp_lw_ar_vx0_mul">1</float>
+      <float hash="sp_lw_gr_vy0">1.2</float>
+      <float hash="sp_lw_ar_vy0">0.9</float>
+      <float hash="sp_lw_ar_vx_mul">0.8</float>
+      <float hash="sp_lw_ar_ax_mul">2</float>
+      <float hash="sp_lw_bj_ang_max">44.7</float>
+      <float hash="sp_lw_bj_spd0">1.9</float>
+      <float hash="sp_lw_bj_spd_mul_a">0.7</float>
+      <float hash="sp_lw_bj_hit_size">7.4</float>
+      <int hash="bomb_max_req">3</int>
+      <float hash="0x10d088fec9">-0.5</float>
+      <int hash="sp_lw_bj_ball_f">11</int>
+      <float hash="sp_lw_bj_spd_mul_g">0.5</float>
+      <float hash="sp_lw_gr_vx_mul">0.8</float>
+      <float hash="sp_lw_gr_ax_mul">2</float>
+      <float hash="0x13e3c3b664">-0.5</float>
+      <float hash="sp_lw_set_ox">0</float>
+      <float hash="sp_lw_set_oy">2</float>
+      <float hash="sp_lw_set_oz">0</float>
+    </struct>
   </list>
   <list hash="param_bomb">
     <hash40 index="0">dummy</hash40>

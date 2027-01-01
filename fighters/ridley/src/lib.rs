@@ -35,16 +35,8 @@ use crate::{
     consts::*,
 };
 use smashline::*;
-use config::{Custom, Special};
-
-const CUSTOMS: &[Custom] = &[
-    Custom { name: "Fast Wing Blitz", special: Special::Up, number: 2, statuses: None },
-    Custom { name: "Distant Wing Blitz", special: Special::Up, number: 3, statuses: None },
-    Custom { name: "Twisting Wing Blitz", special: Special::Up, number: 4, statuses: None },
-];
 
 pub fn install() {
-    config::register_customs(*FIGHTER_KIND_RIDLEY, "ridley", CUSTOMS);
     let agent = &mut config::agent("ridley");
     acmd::install(agent);
     opff::install(agent);

@@ -26,19 +26,33 @@
       <float hash="critical_camera_offset_y">0</float>
       <int hash="critical_1_on_1">1</int>
       <int hash="critical_bg_only_frame">30</int>
-      <float hash="accel">0.796</float>
+      <float hash="accel">0.591</float>
       <float hash="angle">35</float>
       <float hash="stick_y_min">0.25</float>
       <float hash="stick_y_max">0.65</float>
       <float hash="red_coef">0.92</float>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="3">
+      <int hash="critical_frame">40</int>
+      <int hash="critical_slow_rate">2</int>
+      <float hash="critical_zoom_rate">4.5</float>
+      <int hash="critical_zoom_in_frame">3</int>
+      <float hash="critical_camera_offset_x">0</float>
+      <float hash="critical_camera_offset_y">0</float>
+      <int hash="critical_1_on_1">1</int>
+      <int hash="critical_bg_only_frame">30</int>
+      <float hash="accel">1</float>
+      <float hash="angle">35</float>
+      <float hash="stick_y_min">0.25</float>
+      <float hash="stick_y_max">0.65</float>
+      <float hash="red_coef">0.92</float>
+    </struct>
   </list>
   <list hash="param_special_s">
     <hash40 index="0">dummy</hash40>
     <struct index="1">
       <float hash="red_coef">0.18</float>
-      <float hash="speed_coef">1</float>
+      <float hash="speed_coef">0.6</float>
       <float hash="landing_frame">22</float>
       <float hash="landing_frame_2">40</float>
     </struct>
@@ -48,7 +62,12 @@
       <float hash="landing_frame">22</float>
       <float hash="landing_frame_2">40</float>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="3">
+      <float hash="red_coef">0.18</float>
+      <float hash="speed_coef">1</float>
+      <float hash="landing_frame">22</float>
+      <float hash="landing_frame_2">40</float>
+    </struct>
   </list>
   <list hash="param_special_hi">
     <hash40 index="0">dummy</hash40>
@@ -96,10 +115,10 @@
   <list hash="param_special_lw">
     <hash40 index="0">dummy</hash40>
     <struct index="1">
-      <float hash="hit_reduct_coef">0.975</float>
+      <float hash="hit_reduct_coef">0.95</float>
       <int hash="hit_reduct_count">4</int>
-      <float hash="end_ground_to_ground_rate">1.026</float>
-      <float hash="end_air_to_ground_rate">0.846</float>
+      <float hash="end_ground_to_ground_rate">1.053</float>
+      <float hash="end_air_to_ground_rate">0.842</float>
       <float hash="end_ground_to_ground_brake">0.12</float>
     </struct>
     <struct index="2">
@@ -115,6 +134,13 @@
       <float hash="end_ground_to_ground_rate">1.724</float>
       <float hash="end_air_to_ground_rate">1</float>
       <float hash="end_ground_to_ground_brake">0.168</float>
+    </struct>
+    <struct index="4">
+      <float hash="hit_reduct_coef">1</float>
+      <int hash="hit_reduct_count">4</int>
+      <float hash="end_ground_to_ground_rate">1</float>
+      <float hash="end_air_to_ground_rate">0.85</float>
+      <float hash="end_ground_to_ground_brake">0.12</float>
     </struct>
   </list>
 </struct>

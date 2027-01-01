@@ -46,8 +46,6 @@ use config::{Custom, Special};
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Blast Shot", special: Special::Neutral, number: 2, statuses: None },
     Custom { name: "Electromagnetic Net", special: Special::Neutral, number: 3, statuses: None },
-    Custom { name: "Stagnant Paralyzer", special: Special::Neutral, number: 4, statuses: None },
-    Custom { name: "Shifting Paralyzer", special: Special::Neutral, number: 5, statuses: None },
     Custom { name: "Plasma Dash", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Impact Kick", special: Special::Up, number: 2, statuses: None },
     Custom { name: "Lateral Kick", special: Special::Up, number: 3, statuses: None },

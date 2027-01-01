@@ -1,6 +1,7 @@
 use super::*;
 use config::Special;
 use super::super::status::special_s;
+use super::super::status::special_n::REHIT;
 
 unsafe extern "C" fn game_speciallwreflect_s1(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -364,7 +365,25 @@ unsafe extern "C" fn expression_speciallw3(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn game_specialn3(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        ATTACK(agent, 0, 0, Hash40::new("top"), 1.2, 24, 98, 9, 0, 25.0, 0.0, 45.0, 0.0, Some(0.0), Some(23.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, REHIT, false, true, true, false, false, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
+        ATTACK(agent, 1, 0, Hash40::new("top"), 1.2, 24, 98, 5, 0, 25.0, 0.0, 70.0, 0.0, Some(0.0), Some(15.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, REHIT, false, true, true, false, false, *COLLISION_SITUATION_MASK_A, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
+        ATTACK(agent, 2, 0, Hash40::new("top"), 1.2, 24, 98, 19, 0, 25.0, 0.0, 45.0, 0.0, Some(0.0), Some(23.0), Some(0.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_OFF, *ATTACK_LR_CHECK_POS, false, 0, 0.0, REHIT, false, true, true, false, false, *COLLISION_SITUATION_MASK_G, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_fire"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_FIRE, *ATTACK_REGION_BOMB);
+    }
+}
+
+unsafe extern "C" fn game_specialn3end(agent: &mut L2CAgentBase) {
+    if is_excute(agent) {
+        AttackModule::clear_all(agent.boma());
+    }
+}
+
 pub fn install(agent: &mut Agent) {
+    agent.acmd("game_specialn3", game_specialn3, Priority::Low);
+    agent.acmd("game_specialairn3", game_specialn3, Priority::Low);
+    agent.acmd("game_specialn3end", game_specialn3end, Priority::Low);
+    agent.acmd("game_specialairn3end", game_specialn3end, Priority::Low);
     agent.acmd("game_specialhi2", game_specialhi2, Priority::Low);
     agent.acmd("game_specialairhi2", game_specialhi2, Priority::Low);
     agent.acmd("effect_specialhi2", effect_specialhi2, Priority::Low);
@@ -399,6 +418,14 @@ pub fn install(agent: &mut Agent) {
     agent.acmd("sound_specialairlw3", sound_speciallw3, Priority::Low);
     agent.acmd("expression_speciallw3", expression_speciallw3, Priority::Low);
     agent.acmd("expression_specialairlw3", expression_speciallw3, Priority::Low);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialn", 3 => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialn", 3 => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "sound_specialn", 3 => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "expression_specialn", 3 => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairn", 3 => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairn", 3 => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "sound_specialairn", 3 => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "expression_specialairn", 3 => acmd_stub);
     reflect_scripts!(agent,
         "game_speciallwreflect" => game_speciallwreflect_s1, true,
         "game_specialairlwreflect" => game_speciallwreflect_s1, true,

@@ -125,3 +125,63 @@ pub const ARSENE: &[(u64, u64, Param)] = &[
     (SPECIAL_LW, hash40("lw2_counter_air_speed_mul_y"), Float(0.05)),
     (SPECIAL_LW, hash40("counter_attack_power_max_enemy"), Float(50.0)),
 ];
+
+// what the counter customs change while Arsene is out. the rest stays ARSENE's
+// Exploding Guard
+pub const EXPLODING: &[(u64, u64, Param)] = &[
+    (SPECIAL_LW, hash40("lw2_air_accel_y"), Float(0.0175)),
+];
+
+// Ambush Guard
+pub const AMBUSH: &[(u64, u64, Param)] = &[
+    (SPECIAL_LW, hash40("counter_attack_power_mul"), Float(2.182)),
+    (SPECIAL_LW, hash40("counter_attack_power_min"), Float(16.36)),
+    (SPECIAL_LW, hash40("reflector_attack_power_mul"), Float(2.182)),
+];
+
+// Paralyzing Guard
+pub const PARALYZING: &[(u64, u64, Param)] = &[
+    (SPECIAL_LW, hash40("counter_attack_power_mul"), Float(0.0)),
+    (SPECIAL_LW, hash40("counter_attack_power_min"), Float(0.0)),
+    (SPECIAL_LW, hash40("reflector_attack_power_mul"), Float(0.1778)),
+];
+
+// Smash Guard
+pub const SMASH: &[(u64, u64, Param)] = &[
+    (SPECIAL_LW, hash40("counter_attack_power_mul"), Float(2.0)),
+    (SPECIAL_LW, hash40("counter_attack_power_min"), Float(18.0)),
+    (SPECIAL_LW, hash40("reflector_attack_power_mul"), Float(2.0)),
+];
+
+// Compact Guard
+pub const COMPACT: &[(u64, u64, Param)] = &[
+    (SPECIAL_LW, hash40("counter_attack_power_mul"), Float(0.9845)),
+    (SPECIAL_LW, hash40("counter_attack_power_min"), Float(4.8)),
+    (SPECIAL_LW, hash40("reflector_attack_power_mul"), Float(0.9845)),
+];
+
+// Dash Guard
+pub const DASH: &[(u64, u64, Param)] = &[
+    (SPECIAL_LW, hash40("counter_attack_power_mul"), Float(1.355)),
+    (SPECIAL_LW, hash40("counter_attack_power_min"), Float(8.4)),
+    (SPECIAL_LW, hash40("reflector_attack_power_mul"), Float(1.355)),
+];
+
+// Easy Guard
+pub const EASY: &[(u64, u64, Param)] = &[
+    (SPECIAL_LW, hash40("lw2_air_brake_x"), Float(0.003)),
+    (SPECIAL_LW, hash40("lw2_air_accel_y"), Float(0.04375)),
+    (SPECIAL_LW, hash40("lw2_air_speed_max_y"), Float(1.1)),
+    (SPECIAL_LW, hash40("lw2_start_speed_mul_x"), Float(0.27)),
+    (SPECIAL_LW, hash40("counter_attack_power_mul"), Float(0.9333)),
+    (SPECIAL_LW, hash40("counter_attack_power_min"), Float(6.0)),
+    (SPECIAL_LW, hash40("reflector_attack_power_mul"), Float(0.9333)),
+    (SPECIAL_LW, hash40("lw2_counter_air_speed_max_y"), Float(0.55)),
+];
+
+// Iai Guard
+pub const IAI: &[(u64, u64, Param)] = &[
+    (SPECIAL_LW, hash40("counter_attack_power_mul"), Float(1.733)),
+    (SPECIAL_LW, hash40("counter_attack_power_min"), Float(9.0)),
+    (SPECIAL_LW, hash40("reflector_attack_power_mul"), Float(1.733)),
+];

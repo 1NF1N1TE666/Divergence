@@ -121,7 +121,7 @@ pub fn install() {
         kind: *ITEM_KIND_MECHAKOOPA,
         owner: *FIGHTER_KIND_KOOPAJR,
         special: Special::Down,
-        clones: ["mechakoopa_impatient", "mechakoopa_big"],
+        clones: &["mechakoopa_impatient", "mechakoopa_big"],
         fighter: 0xd20,
         list: 0x198,
         row_size: 0x54,

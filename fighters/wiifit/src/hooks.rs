@@ -76,7 +76,7 @@ pub fn install() {
         kind: *ITEM_KIND_WIIFITBALL,
         owner: *FIGHTER_KIND_WIIFIT,
         special: Special::Side,
-        clones: ["wiifitball_huge", "wiifitball_weighted"],
+        clones: &["wiifitball_huge", "wiifitball_weighted"],
         fighter: 0xb60,
         list: 0x120,
         row_size: 0xb8,

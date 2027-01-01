@@ -1,4 +1,4 @@
-// Link's Remote Bomb for his customs. a bomb is an item anyone can grab: customs 2 and 3 pull out Dionysus clones of it
+// Link's Remote Bomb for his customs. a bomb is an item anyone can grab: each custom pulls out a Dionysus clone of it
 // (item_params.rs), so a bomb stays the custom it was pulled out as. its lua reads row 0 of param_linkbomb (vl.prc),
 // so that list is moved while the bomb's own code runs. three native readers it shares with Toon Link's bomb
 // get their row pointer moved instead
@@ -8,14 +8,16 @@ use skyline::hooks::{A64HookFunction, InlineCtx};
 
 const ROW_SIZE: usize = 0x48;
 
-// what the explosion does for customs 2 and 3: damage, angle, knockback growth, base knockback, size, hitlag
-const BLASTS: [(f32, i32, i32, i32, f32, f32); 2] = [
+// what the explosion does for customs 2 to 5: damage, angle, knockback growth, base knockback, size, hitlag
+const BLASTS: [(f32, i32, i32, i32, f32, f32); 4] = [
     (11.2, 52, 106, 51, 12.6, 2.0),
     (7.0, 270, 124, 9, 5.74, 0.8),
+    (1.75, 27, 306, 85, 16.3, 0.8),
+    (17.5, 57, 76, 73, 19.8, 0.8),
 ];
 
 // the explosion: its hitbox is in the bomb's script, the same for every row, so the customs' numbers go in here.
-// Meteor Bomb's red blast is drawn over the bomb's own
+// Meteor Bomb's red blast and Short-Fuse Bomb's bigger one are drawn over the bomb's own
 unsafe fn bomb_attack(bomb: &mut BattleObjectModuleAccessor, row: usize, data: &mut smash_rs::app::AttackData) -> bool {
     if row == 0 || row > BLASTS.len() || StatusModule::status_kind(bomb) != *ITEM_STATUS_KIND_BORN {
         return true;
@@ -29,9 +31,10 @@ unsafe fn bomb_attack(bomb: &mut BattleObjectModuleAccessor, row: usize, data: &
     // the game scales a hitbox with its item. if this one is exempt, Giant Bomb's grows here by its item's share
     data.size = if row == 1 && data.no_scale { size * 2.5 } else { size };
     data.stop_frame = hitlag;
-    if row == 2 {
+    if row == 2 || row == 4 {
         let pos = *PostureModule::pos(bomb);
-        EffectModule::req(bomb, Hash40::new("link_bomb_red"), &pos, &Vector3f::zero(), 1.0, 0, -1, false, 0);
+        let (name, size) = if row == 2 { ("link_bomb_red", 1.0) } else { ("link_bomb", 1.4) };
+        EffectModule::req(bomb, Hash40::new(name), &pos, &Vector3f::zero(), size, 0, -1, false, 0);
     }
     true
 }
@@ -112,7 +115,7 @@ pub fn install() {
         kind: *ITEM_KIND_LINKBOMB,
         owner: *FIGHTER_KIND_LINK,
         special: Special::Down,
-        clones: ["linkbomb_giant", "linkbomb_meteor"],
+        clones: &["linkbomb_giant", "linkbomb_meteor", "linkbomb_time", "linkbomb_short"],
         fighter: 0xe0,
         list: 0x1a8,
         row_size: ROW_SIZE,

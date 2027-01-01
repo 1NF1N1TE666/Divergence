@@ -5,6 +5,7 @@
 pub mod acmd;
 pub mod opff;
 pub mod params;
+mod flash;
 pub mod status;
 
 use smash::{
@@ -38,6 +39,18 @@ use crate::{
 use smashline::*;
 use config::{Custom, Edit, Param, Special};
 
+// the counters of Greninja, Ike, Little Mac and Marth
+const CUSTOMS: &[Custom] = &[
+    Custom { name: "Exploding Scintilla", special: Special::Down, number: 2, statuses: None },
+    Custom { name: "Ambush Scintilla", special: Special::Down, number: 3, statuses: None },
+    Custom { name: "Paralyzing Scintilla", special: Special::Down, number: 4, statuses: None },
+    Custom { name: "Smash Scintilla", special: Special::Down, number: 5, statuses: None },
+    Custom { name: "Compact Scintilla", special: Special::Down, number: 6, statuses: None },
+    Custom { name: "Dash Scintilla", special: Special::Down, number: 7, statuses: None },
+    Custom { name: "Easy Scintilla", special: Special::Down, number: 8, statuses: None },
+    Custom { name: "Iai Scintilla", special: Special::Down, number: 9, statuses: None },
+];
+
 const PARAM_ONE_WINGED: u64 = 0x10f22d2b49;
 
 // the wing comes out once Sephiroth's damage reaches a point made of these: its base, what the damage gap (ahead, then
@@ -55,12 +68,6 @@ const EDITS: &[Edit] = &[
     Edit { name: "no_wing", params: &[] },
 ];
 
-const CUSTOMS: &[Custom] = &[
-    Custom { name: "Fast Blade Dash", special: Special::Up, number: 2, statuses: None },
-    Custom { name: "Distant Blade Dash", special: Special::Up, number: 3, statuses: None },
-    Custom { name: "Twisting Blade Dash", special: Special::Up, number: 4, statuses: None },
-];
-
 pub fn install() {
     config::register_customs(*FIGHTER_KIND_EDGE, "edge", CUSTOMS);
     config::register_edits("edge", EDITS);
@@ -70,4 +77,5 @@ pub fn install() {
     opff::install(agent);
     status::install(agent);
     agent.install();
+    flash::install();
 }

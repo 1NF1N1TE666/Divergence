@@ -8,7 +8,7 @@ mod acmd;
 
 // installs this file's scripts
 pub fn install() {
-    article_clones::register(*FIGHTER_KIND_TOONLINK, "toonlink", *WEAPON_KIND_TOONLINK_BOOMERANG, Special::Side, &[(2, "boomerang_c2"), (3, "boomerang_c3")]);
+    article_clones::register(*FIGHTER_KIND_TOONLINK, "toonlink", *WEAPON_KIND_TOONLINK_BOOMERANG, Special::Side, &[(2, "boomerang_c2"), (3, "boomerang_c3"), (4, "boomerang_c4"), (5, "boomerang_c5")]);
 
     let agent = &mut config::agent("toonlink_boomerang_c2");
     acmd::install_c2(agent);
@@ -16,5 +16,13 @@ pub fn install() {
 
     let agent = &mut config::agent("toonlink_boomerang_c3");
     acmd::install_c3(agent);
+    agent.install();
+
+    let agent = &mut config::agent("toonlink_boomerang_c4");
+    acmd::install_c4(agent);
+    agent.install();
+
+    let agent = &mut config::agent("toonlink_boomerang_c5");
+    acmd::install_c5(agent);
     agent.install();
 }

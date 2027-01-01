@@ -281,6 +281,7 @@ pub mod vars {
     pub mod palutena {
         pub mod instance {
             // flags
+            pub const HEAVENLY_LIGHT_COLUMN: i32 = 0x0100; // the looping light column is out
             pub const JUMP_GLIDE_HELPLESS: i32 = 0x0101; // an aerial cancelled the glide: it ends in helpless fall
             pub const REFLECT_BARRIER_MAKING: i32 = 0x0102; // the board is being made now, its id isn't known yet
 

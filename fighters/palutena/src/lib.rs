@@ -1,7 +1,7 @@
 #![deny(deprecated)]
 #![allow(unused)]
 #![allow(non_snake_case)]
-// Palutena: Sm4sh custom specials (Explosive Flame, Reflect Barrier, Angelic Missile,
+// Palutena: Sm4sh custom specials (Explosive Flame, Heavenly Light, Reflect Barrier, Angelic Missile,
 // Super Speed, Jump Glide, Rocket Jump, Lightweight, Celestial Firework) and their articles
 
 pub mod acmd;
@@ -44,11 +44,12 @@ use crate::{
 use smashline::*;
 use config::{Custom, Special};
 
-// claude code: with customs on its slot ([bases]), Sm4sh's layout: Explosive Flame on neutral,
+// claude code: with customs on its slot ([bases]), Sm4sh's layout: Explosive Flame and Heavenly Light on neutral,
 // Reflect Barrier, Angelic Missile and Super Speed on side, Jump Glide and Rocket Jump on up, Lightweight and Celestial Firework on down. Counter
 // loses its reflect there, since Reflect Barrier has it. Slots without one stay Ultimate's
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Explosive Flame", special: Special::Neutral, number: 2, statuses: Some(status::special_n::explosive_flame) },
+    Custom { name: "Heavenly Light", special: Special::Neutral, number: 3, statuses: Some(status::special_n::heavenly_light) },
     Custom { name: "Reflect Barrier", special: Special::Side, number: 1, statuses: Some(status::special_s::reflect_barrier) },
     Custom { name: "Angelic Missile", special: Special::Side, number: 2, statuses: Some(status::angelic_missile::angelic_missile) },
     Custom { name: "Super Speed", special: Special::Side, number: 3, statuses: Some(status::super_speed::super_speed) },
@@ -58,6 +59,7 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Celestial Firework", special: Special::Down, number: 3, statuses: Some(status::celestial_firework::celestial_firework) },
 ];
 
+pub const VOICE_N3: &str = "vc_palutena_special_n01_sm4sh";
 pub const VOICE_S2: &str = "vc_palutena_special_s02";
 pub const VOICE_S3: &str = "vc_palutena_special_s04";
 pub const VOICE_HI2: &str = "vc_palutena_special_h03";

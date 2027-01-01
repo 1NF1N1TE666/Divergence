@@ -30,6 +30,7 @@ unsafe extern "C" fn special_s4_main(fighter: &mut L2CFighterCommon) -> L2CValue
 }
 
 pub fn install(agent: &mut Agent) {
+    agent.status(End, *FIGHTER_STATUS_KIND_SPECIAL_LW, fighters::common::general_statuses::exploding_end);
     agent.status(Main, *FIGHTER_ROY_STATUS_KIND_SPECIAL_S2, special_s2_main);
     agent.status(Main, *FIGHTER_ROY_STATUS_KIND_SPECIAL_S3, special_s3_main);
     agent.status(Main, *FIGHTER_ROY_STATUS_KIND_SPECIAL_S4, special_s4_main);

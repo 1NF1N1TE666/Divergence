@@ -5,36 +5,6 @@
     <struct index="1">
       <int hash="special_hi_stop_y_">10</int>
       <float hash="special_hi_warp_stick_">0.5</float>
-      <float hash="special_hi_warp_spd_add_">4.83</float>
-      <float hash="special_hi_warp_spd_multi_">0</float>
-      <int hash="special_hi_move_time_">18</int>
-      <int hash="special_hi_warp2_angle_">35</int>
-      <float hash="special_hi_warp_second_">1.4</float>
-      <int hash="special_hi_warp_angle_">57</int>
-      <float hash="special_hi_warp_xmax_">0.6</float>
-      <float hash="special_hi_fall_x_mul_value_">0.4</float>
-      <float hash="special_hi_landing_frame_">24</float>
-      <int hash="special_hi_guide_show_frame">0</int>
-      <int hash="special_hi_guide_after_frame">3</int>
-    </struct>
-    <struct index="2">
-      <int hash="special_hi_stop_y_">10</int>
-      <float hash="special_hi_warp_stick_">0.5</float>
-      <float hash="special_hi_warp_spd_add_">18.63</float>
-      <float hash="special_hi_warp_spd_multi_">0</float>
-      <int hash="special_hi_move_time_">4</int>
-      <int hash="special_hi_warp2_angle_">181</int>
-      <float hash="special_hi_warp_second_">1.0</float>
-      <int hash="special_hi_warp_angle_">57</int>
-      <float hash="special_hi_warp_xmax_">1.013</float>
-      <float hash="special_hi_fall_x_mul_value_">0.567</float>
-      <float hash="special_hi_landing_frame_">20</float>
-      <int hash="special_hi_guide_show_frame">0</int>
-      <int hash="special_hi_guide_after_frame">3</int>
-    </struct>
-    <struct index="3">
-      <int hash="special_hi_stop_y_">10</int>
-      <float hash="special_hi_warp_stick_">0.5</float>
       <float hash="special_hi_warp_spd_add_">10.86</float>
       <float hash="special_hi_warp_spd_multi_">0</float>
       <int hash="special_hi_move_time_">10</int>
@@ -47,6 +17,8 @@
       <int hash="special_hi_guide_show_frame">0</int>
       <int hash="special_hi_guide_after_frame">3</int>
     </struct>
+    <hash40 index="2">dummy</hash40>
+    <hash40 index="3">dummy</hash40>
   </list>
   <list hash="param_special_n">
     <hash40 index="0">dummy</hash40>

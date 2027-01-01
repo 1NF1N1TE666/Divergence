@@ -13,6 +13,7 @@ pub mod item_params;
 pub mod jumps;
 pub mod lua_bind_hook;
 pub mod momentum_transfer;
+pub mod reflected_hits;
 pub mod transition;
 pub mod turbo;
 
@@ -76,6 +77,7 @@ pub fn install() {
     jumps::install();
     lua_bind_hook::install();
     momentum_transfer::install();
+    reflected_hits::install();
     transition::install();
     turbo::install();
 

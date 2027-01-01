@@ -41,7 +41,7 @@
       <float hash="special_n_start_air_speed_y">0</float>
       <float hash="0x233339e16c">0.78</float>
       <int hash="special_n_start_enable_attack_frame">9</int>
-      <int hash="special_n_start_auto_attack_frame">10</int>
+      <int hash="special_n_start_auto_attack_frame">35</int>
       <float hash="special_n_add_attack_power">13</float>
       <int hash="special_n_homing_start_frame">2</int>
       <float hash="special_n_homing_speed">4.93</float>

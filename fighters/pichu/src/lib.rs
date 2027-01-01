@@ -45,9 +45,7 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Thunder Shock", special: Special::Neutral, number: 3, statuses: None },
     Custom { name: "Shocking Skull Bash", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Heavy Skull Bash", special: Special::Side, number: 3, statuses: None },
-    Custom { name: "High-Capacity Agility", special: Special::Up, number: 2, statuses: None },
-    Custom { name: "Single-Shot Agility", special: Special::Up, number: 3, statuses: None },
-    Custom { name: "Agility Feet", special: Special::Up, number: 4, statuses: None },
+    Custom { name: "Agility Feet", special: Special::Up, number: 2, statuses: None },
     Custom { name: "Thunder Burst", special: Special::Down, number: 2, statuses: None },
     Custom { name: "Distant Thunder", special: Special::Down, number: 3, statuses: None },
 ];

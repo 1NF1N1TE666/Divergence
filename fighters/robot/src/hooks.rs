@@ -69,7 +69,7 @@ pub fn install() {
         kind: *ITEM_KIND_ROBOTGYRO,
         owner: *FIGHTER_KIND_ROBOT,
         special: Special::Down,
-        clones: ["robotgyro_fire", "robotgyro_slip"],
+        clones: &["robotgyro_fire", "robotgyro_slip"],
         fighter: 0xa48,
         list: 0x158,
         row_size: 0x38,

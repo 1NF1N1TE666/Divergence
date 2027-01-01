@@ -326,6 +326,13 @@ pub unsafe fn sub_is_dive(fighter: &mut L2CFighterCommon) -> L2CValue {
     true.into()
 }
 
+// the counters' Exploding custom hides the fighter: its status shows them again when it ends, also if a hit ends it
+pub unsafe extern "C" fn exploding_end(fighter: &mut L2CFighterCommon) -> L2CValue {
+    VisibilityModule::set_whole(fighter.module_accessor, true);
+    let status = StatusModule::status_kind(fighter.module_accessor);
+    smashline::original_status(End, fighter, status)(fighter)
+}
+
 // installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {

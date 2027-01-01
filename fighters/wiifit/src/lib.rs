@@ -45,6 +45,10 @@ use config::{Custom, Special};
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Enriched Sun Salutation", special: Special::Neutral, number: 2, statuses: None },
     Custom { name: "Sweeping Sun Salutation", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Snaring Sun Salutation", special: Special::Neutral, number: 4, statuses: None },
+    Custom { name: "Piercing Sun Salutation", special: Special::Neutral, number: 5, statuses: None },
+    Custom { name: "Dense Sun Salutation", special: Special::Neutral, number: 6, statuses: None },
+    Custom { name: "Melee Sun Salutation", special: Special::Neutral, number: 7, statuses: None },
     Custom { name: "Huge Header", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Weighted Header", special: Special::Side, number: 3, statuses: None },
     Custom { name: "Jumbo Hoop", special: Special::Up, number: 2, statuses: None },

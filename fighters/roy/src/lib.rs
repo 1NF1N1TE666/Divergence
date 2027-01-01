@@ -42,6 +42,14 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Furious Flare Blade", special: Special::Neutral, number: 3, statuses: None },
     Custom { name: "Effortless Double-Edge Dance", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Heavy Double-Edge Dance", special: Special::Side, number: 3, statuses: None },
+    Custom { name: "Exploding Counter", special: Special::Down, number: 2, statuses: None },
+    Custom { name: "Ambush Counter", special: Special::Down, number: 3, statuses: None },
+    Custom { name: "Paralyzing Counter", special: Special::Down, number: 4, statuses: None },
+    Custom { name: "Smash Counter", special: Special::Down, number: 5, statuses: None },
+    Custom { name: "Compact Counter", special: Special::Down, number: 6, statuses: None },
+    Custom { name: "Dash Counter", special: Special::Down, number: 7, statuses: None },
+    Custom { name: "Easy Counter", special: Special::Down, number: 8, statuses: None },
+    Custom { name: "Iai Counter", special: Special::Down, number: 9, statuses: None },
 ];
 
 pub fn install() {

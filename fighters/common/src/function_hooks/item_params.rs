@@ -1,5 +1,5 @@
 // claude code: item customs. some fighters' items (Wii Fit Trainer's ball, Toon Link's bombs) are Dionysus clones of the
-// vanilla item for customs 2 and 3. the game spawns them its own way: only the kind it asks for is swapped, so a clone
+// vanilla item for their customs. the game spawns them its own way: only the kind it asks for is swapped, so a clone
 // is still the same item with a name of its own. the clone tells which custom an item is, whoever holds it later.
 // these items read their numbers from a vl.prc list that always answers with row 0. while such an item's own code
 // runs, the list is pointed at its custom's row, so its numbers come from the usual vl.prcxml rows. without Dionysus
@@ -14,8 +14,8 @@ pub struct ItemRows {
     pub kind: i32,
     pub owner: i32,
     pub special: Special,
-    // the clones' names, for customs 2 and 3
-    pub clones: [&'static str; 2],
+    // the clones' names, for customs 2, 3 and on
+    pub clones: &'static [&'static str],
     // the fighter's params in FighterParamAccessor2, the list in those, and the size of one row (0 = the item has no list)
     pub fighter: usize,
     pub list: usize,
@@ -28,7 +28,7 @@ pub struct ItemRows {
 }
 
 // every registered item, and its clones' kinds if Dionysus took them
-static mut ITEMS: Vec<(ItemRows, Option<[i32; 2]>)> = Vec::new();
+static mut ITEMS: Vec<(ItemRows, Option<Vec<i32>>)> = Vec::new();
 
 // the row of the item being made. it only becomes a clone once it is built
 static mut SPAWN_ROW: usize = 0;
@@ -38,11 +38,11 @@ static mut ROW_IS_SET: bool = false;
 
 // adds an item and its clones, from its fighter's install
 pub fn register(item: ItemRows) {
-    let clones = item.clones.map(|name| dionysus_api::allocate_item(&ItemCloneRegistration::new(0, item.kind, name, name)));
+    let clones: Result<Vec<i32>, _> = item.clones.iter().map(|name| dionysus_api::allocate_item(&ItemCloneRegistration::new(0, item.kind, name, name))).collect();
     let kinds = match clones {
-        [Ok(second), Ok(third)] => Some([second, third]),
-        refused => {
-            println!("[Divergence] item clones {:?} refused: {:?}", item.clones, refused);
+        Ok(kinds) => Some(kinds),
+        Err(error) => {
+            println!("[Divergence] item clones {:?} refused: {:?}", item.clones, error);
             None
         }
     };

@@ -25,7 +25,7 @@
       <int hash="critical_1_on_1">1</int>
       <int hash="critical_bg_only_frame">30</int>
       <float hash="ganon_punch_angle">45</float>
-      <float hash="ganon_punch_accel">0.637</float>
+      <float hash="ganon_punch_accel">0.8</float>
       <float hash="0x1a2355de81">0.5</float>
     </struct>
     <struct index="3">
@@ -39,6 +39,19 @@
       <int hash="critical_bg_only_frame">30</int>
       <float hash="ganon_punch_angle">45</float>
       <float hash="ganon_punch_accel">2.254</float>
+      <float hash="0x1a2355de81">0.5</float>
+    </struct>
+    <struct index="4">
+      <int hash="critical_frame">40</int>
+      <int hash="critical_slow_rate">4</int>
+      <float hash="critical_zoom_rate">4</float>
+      <int hash="critical_zoom_in_frame">3</int>
+      <float hash="critical_camera_offset_x">0</float>
+      <float hash="critical_camera_offset_y">0</float>
+      <int hash="critical_1_on_1">1</int>
+      <int hash="critical_bg_only_frame">30</int>
+      <float hash="ganon_punch_angle">45</float>
+      <float hash="ganon_punch_accel">0.473</float>
       <float hash="0x1a2355de81">0.5</float>
     </struct>
   </list>
@@ -139,16 +152,24 @@
       <float hash="ganon_kick_speed_coeff">1</float>
     </struct>
     <struct index="2">
-      <float hash="ganon_kick_hit_reduct_coef">0.92</float>
+      <float hash="ganon_kick_hit_reduct_coef">0.95</float>
       <int hash="ganon_kick_hit_reduct_count">4</int>
-      <float hash="0x1c6a5104ff">1.026</float>
-      <float hash="0x207b183de1">0.846</float>
+      <float hash="0x1c6a5104ff">1</float>
+      <float hash="0x207b183de1">0.85</float>
       <float hash="0x24e417e3a1">0.5</float>
       <float hash="ganon_kick_speed_coeff">1</float>
     </struct>
     <struct index="3">
       <float hash="ganon_kick_hit_reduct_coef">0.9375</float>
       <int hash="ganon_kick_hit_reduct_count">0</int>
+      <float hash="0x1c6a5104ff">1.053</float>
+      <float hash="0x207b183de1">0.842</float>
+      <float hash="0x24e417e3a1">0.5</float>
+      <float hash="ganon_kick_speed_coeff">1</float>
+    </struct>
+    <struct index="4">
+      <float hash="ganon_kick_hit_reduct_coef">0.89</float>
+      <int hash="ganon_kick_hit_reduct_count">4</int>
       <float hash="0x1c6a5104ff">1.053</float>
       <float hash="0x207b183de1">0.842</float>
       <float hash="0x24e417e3a1">0.5</float>

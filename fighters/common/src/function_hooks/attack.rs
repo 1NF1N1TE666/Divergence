@@ -114,6 +114,7 @@ unsafe fn attack_module_set_attack(module: u64, id: i32, group: i32, data: &mut 
     if !item_params::item_attack(boma, data) {
         return;
     }
+    reflected_hits::rewrite(boma, data);
     let angle = modes::rand_angle::rand_angle(data.vector);
     if angle != data.vector {
         data.vector = angle;

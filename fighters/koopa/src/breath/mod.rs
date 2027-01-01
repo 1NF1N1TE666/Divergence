@@ -34,7 +34,7 @@ unsafe extern "C" fn fireball_end(weapon: &mut L2CWeaponCommon) {
 }
 
 pub fn install() {
-    article_clones::register(*FIGHTER_KIND_KOOPA, "koopa", *WEAPON_KIND_KOOPA_BREATH, Special::Neutral, &[(2, "breath_c2"), (3, "breath_c3"), (4, "breath_c4"), (5, "breath_c5")]);
+    article_clones::register(*FIGHTER_KIND_KOOPA, "koopa", *WEAPON_KIND_KOOPA_BREATH, Special::Neutral, &[(2, "breath_c2"), (3, "breath_c3")]);
 
     let agent = &mut config::agent("koopa_breath_c2");
     acmd::install_c2(agent);
@@ -44,14 +44,5 @@ pub fn install() {
 
     let agent = &mut config::agent("koopa_breath_c3");
     acmd::install_c3(agent);
-    agent.install();
-
-    let agent = &mut config::agent("koopa_breath_c4");
-    acmd::install_c4(agent);
-    agent.install();
-
-    let agent = &mut config::agent("koopa_breath_c5");
-    acmd::install_c5(agent);
-    agent.on_line(Main, fireball_end);
     agent.install();
 }

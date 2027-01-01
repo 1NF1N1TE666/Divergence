@@ -23,7 +23,7 @@ pub fn install() {
         kind: *ITEM_KIND_PEACHDAIKON,
         owner: *FIGHTER_KIND_PEACH,
         special: Special::Down,
-        clones: ["peachdaikon_light", "peachdaikon_heavy"],
+        clones: &["peachdaikon_light", "peachdaikon_heavy"],
         fighter: 0x348,
         list: 0x158,
         row_size: 0x60,

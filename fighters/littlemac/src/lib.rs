@@ -40,22 +40,14 @@ use config::{Custom, Edit, Param, Special};
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Flaming Straight Lunge", special: Special::Neutral, number: 2, statuses: None },
     Custom { name: "Stunning Straight Lunge", special: Special::Neutral, number: 3, statuses: None },
-    Custom { name: "Shadow Strike", special: Special::Neutral, number: 4, statuses: None },
-    Custom { name: "Shadow Dash", special: Special::Neutral, number: 5, statuses: None },
-    Custom { name: "Close Combat", special: Special::Neutral, number: 6, statuses: None },
-    Custom { name: "Unyielding Blade", special: Special::Neutral, number: 7, statuses: None },
-    Custom { name: "Relentless Straight Lunge", special: Special::Neutral, number: 8, statuses: None },
-    Custom { name: "Raging Straight Lunge", special: Special::Neutral, number: 9, statuses: Some(status::raging) },
-    Custom { name: "Floating Straight Lunge", special: Special::Neutral, number: 10, statuses: None },
-    Custom { name: "Quick Straight Lunge", special: Special::Neutral, number: 11, statuses: None },
-    Custom { name: "Shocking Straight Lunge", special: Special::Neutral, number: 12, statuses: None },
-    Custom { name: "Heavy Straight Lunge", special: Special::Neutral, number: 13, statuses: None },
     Custom { name: "Grounding Blow", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Guard Breaker", special: Special::Side, number: 3, statuses: None },
     Custom { name: "Tornado Uppercut", special: Special::Up, number: 2, statuses: None },
     Custom { name: "Rising Smash", special: Special::Up, number: 3, statuses: None },
     Custom { name: "Compact Counter", special: Special::Down, number: 2, statuses: None },
     Custom { name: "Dash Counter", special: Special::Down, number: 3, statuses: None },
+    Custom { name: "Exploding Counter", special: Special::Down, number: 4, statuses: None },
+    Custom { name: "Ambush Counter", special: Special::Down, number: 5, statuses: None },
 ];
 
 const EDITS: &[Edit] = &[

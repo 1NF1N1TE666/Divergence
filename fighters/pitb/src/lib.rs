@@ -48,8 +48,6 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Quickshock Arm", special: Special::Side, number: 3, statuses: None },
     Custom { name: "Striking Flight", special: Special::Up, number: 2, statuses: None },
     Custom { name: "Breezy Flight", special: Special::Up, number: 3, statuses: None },
-    Custom { name: "Power of Flight Plus", special: Special::Up, number: 4, statuses: None },
-    Custom { name: "Power of Flight Attack", special: Special::Up, number: 5, statuses: None },
     Custom { name: "Impact Orbitars", special: Special::Down, number: 2, statuses: None },
     Custom { name: "Amplifying Orbitars", special: Special::Down, number: 3, statuses: None },
 ];

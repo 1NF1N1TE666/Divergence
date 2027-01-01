@@ -166,7 +166,7 @@
       <float hash="initial_speed_y">0.6</float>
       <float hash="fall_accel_y">0.02</float>
       <float hash="fall_max_speed_y">3</float>
-      <float hash="hp">18</float>
+      <float hash="hp">5</float>
       <float hash="initial_smash_speed_x">2.4</float>
       <float hash="initial_smash_speed_y">0.8</float>
       <float hash="dec_speed_x">0.005</float>

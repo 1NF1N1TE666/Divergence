@@ -44,6 +44,10 @@ use config::{Custom, Edit, Special};
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Snaring Aura Sphere", special: Special::Neutral, number: 2, statuses: None },
     Custom { name: "Piercing Aura Sphere", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Dense Aura Sphere", special: Special::Neutral, number: 4, statuses: None },
+    Custom { name: "Melee Aura Sphere", special: Special::Neutral, number: 5, statuses: None },
+    Custom { name: "Enriched Aura Sphere", special: Special::Neutral, number: 6, statuses: None },
+    Custom { name: "Sweeping Aura Sphere", special: Special::Neutral, number: 7, statuses: None },
     Custom { name: "Advancing Force Palm", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Long-Distance Force Palm", special: Special::Side, number: 3, statuses: None },
     Custom { name: "Ride the Wind", special: Special::Up, number: 2, statuses: None },

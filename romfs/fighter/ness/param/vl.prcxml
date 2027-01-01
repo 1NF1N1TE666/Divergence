@@ -21,7 +21,7 @@
   <list hash="param_pkflash">
     <hash40 index="0">dummy</hash40>
     <struct index="1">
-      <float hash="accel_y">-0.027</float>
+      <float hash="accel_y">-0.038</float>
       <float hash="speed">0</float>
       <float hash="accel_x">0.01</float>
       <float hash="speed_max_x">0.34</float>

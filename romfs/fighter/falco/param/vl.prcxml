@@ -21,6 +21,13 @@
       <float hash="blaster_shoot_y">1</float>
       <float hash="blaster_air_shoot_x">6</float>
       <float hash="blaster_air_shoot_y">1</float>
+      <float hash="blaster_shoot_speed">2.629</float>
+    </struct>
+    <struct index="4">
+      <float hash="blaster_shoot_x">6</float>
+      <float hash="blaster_shoot_y">1</float>
+      <float hash="blaster_air_shoot_x">6</float>
+      <float hash="blaster_air_shoot_y">1</float>
       <float hash="blaster_shoot_speed">1.446</float>
     </struct>
   </list>
@@ -41,6 +48,13 @@
       <float hash="scale_mul">20</float>
     </struct>
     <struct index="3">
+      <int hash="life">42</int>
+      <float hash="brake">0.0273</float>
+      <int hash="is_penetration">0</int>
+      <float hash="scale_max">4</float>
+      <float hash="scale_mul">13</float>
+    </struct>
+    <struct index="4">
       <int hash="life">54</int>
       <float hash="brake">0</float>
       <int hash="is_penetration">0</int>
@@ -129,7 +143,7 @@
       <float hash="fire_start_x_mul">0.008</float>
       <float hash="fire_accel_x">0.005</float>
       <int hash="fire_stop_y_frame">5</int>
-      <float hash="fire_accel_y">0.001</float>
+      <float hash="fire_accel_y">0.01</float>
       <float hash="fire_rot_start_frame">30</float>
       <float hash="fire_rot_end_frame">41</float>
       <int hash="fire_rush_frame">6</int>
@@ -141,7 +155,7 @@
       <float hash="fire_crush_x_mul">0.3</float>
       <float hash="crush_bound_brake_x">0.045</float>
       <float hash="crush_bound_speed_y">2.5</float>
-      <float hash="crush_bound_gravity">0.225</float>
+      <float hash="crush_bound_gravity">0.025</float>
       <float hash="fire_fall_x_mul">0.8</float>
       <int hash="fire_landing_frame">27</int>
     </struct>
@@ -166,6 +180,26 @@
       <int hash="fire_landing_frame">18</int>
     </struct>
     <struct index="3">
+      <float hash="fire_start_x_mul">1.25</float>
+      <float hash="fire_accel_x">0.01</float>
+      <int hash="fire_stop_y_frame">8</int>
+      <float hash="fire_accel_y">0.1067</float>
+      <float hash="fire_rot_start_frame">30</float>
+      <float hash="fire_rot_end_frame">41</float>
+      <int hash="fire_rush_frame">17</int>
+      <float hash="fire_rush_speed">5.084</float>
+      <int hash="fire_rush_brake_frame">0</int>
+      <float hash="fire_rush_brake">0.217</float>
+      <int hash="fire_rush_xlu_frame">16</int>
+      <float hash="fire_crush_angle">40</float>
+      <float hash="fire_crush_x_mul">0.8</float>
+      <float hash="crush_bound_brake_x">0.05</float>
+      <float hash="crush_bound_speed_y">3</float>
+      <float hash="crush_bound_gravity">0.3</float>
+      <float hash="fire_fall_x_mul">0.8</float>
+      <int hash="fire_landing_frame">36</int>
+    </struct>
+    <struct index="4">
       <float hash="fire_start_x_mul">1</float>
       <float hash="fire_accel_x">0.02</float>
       <int hash="fire_stop_y_frame">19</int>

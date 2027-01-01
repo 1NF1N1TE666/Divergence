@@ -54,8 +54,6 @@ const CUSTOMS: &[Custom] = &[
     Custom { name: "Timed Egg Throw", special: Special::Up, number: 3, statuses: None },
     Custom { name: "Star Bomb", special: Special::Down, number: 2, statuses: None },
     Custom { name: "Crushing Bomb", special: Special::Down, number: 3, statuses: None },
-    Custom { name: "Turbulent Bomb", special: Special::Down, number: 4, statuses: None },
-    Custom { name: "Slip Bomb", special: Special::Down, number: 5, statuses: None },
 ];
 
 const CUSTOM_LISTS: &[(&str, Special)] = &[

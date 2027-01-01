@@ -77,8 +77,9 @@ unsafe fn add_made_article(article: i32) {
     *table.add(1) = rows.len();
 }
 
-// adds an article's clones, by custom number, from its install
-pub fn register(owner: i32, fighter: &str, article: i32, special: Special, clones: &[(u8, &str)]) {
+// adds an article's clones, by custom number, from its install, and gives their numbers and weapon kinds
+pub fn register(owner: i32, fighter: &str, article: i32, special: Special, clones: &[(u8, &str)]) -> Vec<(u8, i32)> {
+    let mut kinds = Vec::new();
     unsafe { add_made_article(article); }
     for (number, name) in clones {
         let kind = match dionysus_api::clone_article(fighter, article, fighter, name) {
@@ -96,7 +97,9 @@ pub fn register(owner: i32, fighter: &str, article: i32, special: Special, clone
         unsafe {
             CLONES.push(ArticleClone { owner, article, special, number: *number, kind });
         }
+        kinds.push((*number, kind));
     }
+    kinds
 }
 
 // makes a clone with a row of its own, for one custom number, and gives its weapon kind and its generate id (-1 if refused)

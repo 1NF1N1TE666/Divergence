@@ -493,7 +493,7 @@ unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
         let energy = KineticModule::get_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_MOTION) as *mut app::FighterKineticEnergyMotion;
         lua_bind::FighterKineticEnergyMotion::set_angle_whole(energy, -28.0, 1);
         push_speed(agent, 0.3, 0.6);
-        ATTACK(agent, 0, 0, Hash40::new("top"), 5.0, 40, 110, 0, 80, 9.4, 0.0, 6.5, 0.0, None, None, None, 2.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 3, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_SAMUS_SCREW, *ATTACK_REGION_BODY);
+        ATTACK(agent, 0, 0, Hash40::new("top"), 5.0, 40, 116, 0, 76, 9.4, 0.0, 6.5, 0.0, None, None, None, 2.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 3, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_SAMUS_SCREW, *ATTACK_REGION_BODY);
     }
     frame(lua_state, 12.0);
     if is_excute(agent) {
@@ -575,7 +575,7 @@ unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     frame(lua_state, 5.0);
     if is_excute(agent) {
         notify_event_msc_cmd!(agent, Hash40::new_raw(0x2127e37c07), *GROUND_CLIFF_CHECK_KIND_ALWAYS);
-        ATTACK(agent, 0, 0, Hash40::new("top"), 2.0, 92, 20, 0, 150, 5.0, 0.0, 6.0, 5.0, Some(0.0), Some(6.0), Some(-1.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, true, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_rush"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_SAMUS_SCREW, *ATTACK_REGION_BODY);
+        ATTACK(agent, 0, 0, Hash40::new("top"), 2.0, 92, 32, 0, 144, 5.0, 0.0, 6.0, 5.0, Some(0.0), Some(6.0), Some(-1.0), 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, true, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_rush"), *ATTACK_SOUND_LEVEL_S, *COLLISION_SOUND_ATTR_SAMUS_SCREW, *ATTACK_REGION_BODY);
     }
     frame(lua_state, 6.0);
     if is_excute(agent) {
@@ -583,7 +583,7 @@ unsafe extern "C" fn game_specialhi_c3(agent: &mut L2CAgentBase) {
     }
     frame(lua_state, 15.0);
     if is_excute(agent) {
-        ATTACK(agent, 0, 0, Hash40::new("top"), 9.0, 70, 100, 0, 90, 13.5, 0.0, 6.5, 0.0, None, None, None, 2.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 3, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_SAMUS_SCREW, *ATTACK_REGION_BODY);
+        ATTACK(agent, 0, 0, Hash40::new("top"), 9.0, 70, 105, 0, 86, 13.5, 0.0, 6.5, 0.0, None, None, None, 2.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 3, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_SAMUS_SCREW, *ATTACK_REGION_BODY);
     }
     frame(lua_state, 18.0);
     if is_excute(agent) {
@@ -844,17 +844,389 @@ unsafe extern "C" fn game_specialairlw_c3(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn game_specialnstart_c4(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    FT_MOTION_RATE(agent, 1.231);
+    frame(lua_state, 14.0);
+    FT_MOTION_RATE(agent, 1.0);
+    if is_excute(agent) {
+        ArticleModule::generate_article_enable(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, false, -1);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_BULLET_DISP);
+    }
+}
+
+unsafe extern "C" fn game_specialnfire_c4(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    FT_MOTION_RATE(agent, 2.5);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 1.621);
+    frame(lua_state, 32.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn game_specialairnfire_c4(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    FT_MOTION_RATE(agent, 2.0);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 1.4);
+    frame(lua_state, 33.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn game_specialnfiremax_c4(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    FT_MOTION_RATE(agent, 2.5);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 1.644);
+    frame(lua_state, 48.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn game_specialairnfiremax_c4(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    FT_MOTION_RATE(agent, 2.0);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 1.4);
+    frame(lua_state, 33.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn game_specialnstart_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    FT_MOTION_RATE(agent, 0.769);
+    frame(lua_state, 14.0);
+    FT_MOTION_RATE(agent, 1.0);
+    if is_excute(agent) {
+        ArticleModule::generate_article_enable(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, false, -1);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_BULLET_DISP);
+    }
+}
+
+unsafe extern "C" fn game_specialnfire_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 0.897);
+    frame(lua_state, 32.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn game_specialairnfire_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 0.867);
+    frame(lua_state, 33.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn game_specialnfiremax_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 0.889);
+    frame(lua_state, 48.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn game_specialairnfiremax_c5(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 0.867);
+    frame(lua_state, 33.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn game_specialnstart_c6(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    FT_MOTION_RATE(agent, 1.154);
+    frame(lua_state, 14.0);
+    FT_MOTION_RATE(agent, 1.0);
+    if is_excute(agent) {
+        ArticleModule::generate_article_enable(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, false, -1);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_BULLET_DISP);
+    }
+}
+
+unsafe extern "C" fn game_specialnfire_c6(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 1.138);
+    frame(lua_state, 32.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn game_specialairnfire_c6(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 1.133);
+    frame(lua_state, 33.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn game_specialnfiremax_c6(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 1.133);
+    frame(lua_state, 48.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn effect_specialnfiremax_c6(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("samus_cshot_shot"), Hash40::new("top"), 4, 6, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_hit_magic"), Hash40::new("top"), 0, 10.7, 7.4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        FLASH(agent, 1, 0.753, 1, 0.706);
+    }
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        FLASH_FRM(agent, 10, 0.314, 0.314, 0.314, 0);
+    }
+    frame(lua_state, 15.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+}
+
+unsafe extern "C" fn game_specialairnfiremax_c6(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 1.133);
+    frame(lua_state, 33.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn effect_specialairnfiremax_c6(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("samus_cshot_shot"), Hash40::new("top"), 4, 3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        FLASH(agent, 1, 0.753, 1, 0.706);
+    }
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_hit_magic"), Hash40::new("top"), 0, 10.7, 7.4, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        FLASH_FRM(agent, 10, 0.314, 0.314, 0.314, 0);
+    }
+    frame(lua_state, 15.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+}
+
+unsafe extern "C" fn game_specialnstart_c7(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    FT_MOTION_RATE(agent, 1.154);
+    frame(lua_state, 14.0);
+    FT_MOTION_RATE(agent, 1.0);
+    if is_excute(agent) {
+        ArticleModule::generate_article_enable(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, false, -1);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_BULLET_DISP);
+    }
+}
+
+unsafe extern "C" fn game_specialnfire_c7(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 1.172);
+    frame(lua_state, 32.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn game_specialairnfire_c7(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 1.167);
+    frame(lua_state, 33.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn game_specialnfiremax_c7(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 1.156);
+    frame(lua_state, 48.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn effect_specialnfiremax_c7(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("samus_cshot_shot"), Hash40::new("top"), 4, 6, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    }
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 10.7, 7.4, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 4.0);
+    if is_excute(agent) {
+        LANDING_EFFECT(agent, Hash40::new("sys_h_smoke_b"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        FLASH(agent, 1, 0.753, 1, 0.706);
+    }
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        FLASH_FRM(agent, 10, 0.314, 0.314, 0.314, 0);
+    }
+    frame(lua_state, 15.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+}
+
+unsafe extern "C" fn game_specialairnfiremax_c7(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 1.0);
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        ArticleModule::shoot_exist(boma, *FIGHTER_SAMUS_GENERATE_ARTICLE_CSHOT, ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL), false);
+        WorkModule::on_flag(boma, *FIGHTER_SAMUS_STATUS_SPECIAL_N_FLAG_SHOOT);
+    }
+    FT_MOTION_RATE(agent, 1.167);
+    frame(lua_state, 33.0);
+    FT_MOTION_RATE(agent, 1.0);
+}
+
+unsafe extern "C" fn effect_specialairnfiremax_c7(agent: &mut L2CAgentBase) {
+    let boma = agent.boma();
+    let lua_state = agent.lua_state_agent;
+    frame(lua_state, 3.0);
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("samus_cshot_shot"), Hash40::new("top"), 4, 3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+        FLASH(agent, 1, 0.753, 1, 0.706);
+    }
+    if is_excute(agent) {
+        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 10.7, 7.4, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+    }
+    frame(lua_state, 5.0);
+    if is_excute(agent) {
+        FLASH_FRM(agent, 10, 0.314, 0.314, 0.314, 0);
+    }
+    frame(lua_state, 15.0);
+    if is_excute(agent) {
+        COL_NORMAL(agent);
+    }
+}
+
 pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnstart", 3 => game_specialnstart_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnstart", 3 => game_specialnstart_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnfire", 2 => game_specialnfire_c2, 3 => game_specialnfire_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnfire", 2 => game_specialairnfire_c2, 3 => game_specialnfire_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnfiremax", 2 => game_specialnfiremax_c2, 3 => game_specialnfiremax_c3);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnfiremax", 2 => game_specialairnfiremax_c2, 3 => game_specialnfiremax_c3);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnstart", 3 => game_specialnstart_c3, 4 => game_specialnstart_c4, 5 => game_specialnstart_c5, 6 => game_specialnstart_c6, 7 => game_specialnstart_c7);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnstart", 3 => game_specialnstart_c3, 4 => game_specialnstart_c4, 5 => game_specialnstart_c5, 6 => game_specialnstart_c6, 7 => game_specialnstart_c7);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnfire", 2 => game_specialnfire_c2, 3 => game_specialnfire_c3, 4 => game_specialnfire_c4, 5 => game_specialnfire_c5, 6 => game_specialnfire_c6, 7 => game_specialnfire_c7);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnfire", 2 => game_specialairnfire_c2, 3 => game_specialnfire_c3, 4 => game_specialairnfire_c4, 5 => game_specialairnfire_c5, 6 => game_specialairnfire_c6, 7 => game_specialairnfire_c7);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnfiremax", 2 => game_specialnfiremax_c2, 3 => game_specialnfiremax_c3, 4 => game_specialnfiremax_c4, 5 => game_specialnfiremax_c5, 6 => game_specialnfiremax_c6, 7 => game_specialnfiremax_c7);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnfiremax", 2 => game_specialairnfiremax_c2, 3 => game_specialnfiremax_c3, 4 => game_specialairnfiremax_c4, 5 => game_specialairnfiremax_c5, 6 => game_specialairnfiremax_c6, 7 => game_specialairnfiremax_c7);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialnfire", 3 => effect_specialnfire_c3);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialairnfire", 3 => effect_specialairnfire_c3);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnfiremax", 3 => effect_specialnfiremax_c3);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnfiremax", 3 => effect_specialairnfiremax_c3);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialnfiremax", 3 => effect_specialnfiremax_c3, 6 => effect_specialnfiremax_c6, 7 => effect_specialnfiremax_c7);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnfiremax", 3 => effect_specialairnfiremax_c3, 6 => effect_specialairnfiremax_c6, 7 => effect_specialairnfiremax_c7);
     config::custom_acmd!(agent, Special::Neutral, "sound_specialnfire", 3 => sound_specialnfire_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "sound_specialairnfire", 3 => sound_specialnfire_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "sound_specialnfiremax", 3 => sound_specialnfire_c3, _ => acmd_stub);

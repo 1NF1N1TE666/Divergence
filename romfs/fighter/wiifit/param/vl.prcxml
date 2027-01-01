@@ -14,7 +14,30 @@
       <float hash="0x19260c9ff8">3</float>
       <float hash="0x1b44a04660">1</float>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="3">
+      <float hash="0x0ee8002a07">0.3</float>
+      <float hash="0x10e3407e56">4</float>
+      <float hash="0x19260c9ff8">2</float>
+      <float hash="0x1b44a04660">1</float>
+    </struct>
+    <struct index="4">
+      <float hash="0x0ee8002a07">0.3</float>
+      <float hash="0x10e3407e56">4</float>
+      <float hash="0x19260c9ff8">2</float>
+      <float hash="0x1b44a04660">1</float>
+    </struct>
+    <struct index="5">
+      <float hash="0x0ee8002a07">0.3</float>
+      <float hash="0x10e3407e56">4</float>
+      <float hash="0x19260c9ff8">2</float>
+      <float hash="0x1b44a04660">1</float>
+    </struct>
+    <struct index="6">
+      <float hash="0x0ee8002a07">0.3</float>
+      <float hash="0x10e3407e56">4</float>
+      <float hash="0x19260c9ff8">2</float>
+      <float hash="0x1b44a04660">1</float>
+    </struct>
   </list>
   <list hash="param_sunbullet">
     <hash40 index="0">dummy</hash40>
@@ -38,7 +61,46 @@
       <int hash="dec_scale_frame">4</int>
       <int hash="is_penetration">1</int>
     </struct>
-    <hash40 index="3">dummy</hash40>
+    <struct index="3">
+      <float hash="speed_min">0.75</float>
+      <float hash="speed_max">0.2</float>
+      <float hash="scale_min">0.629</float>
+      <float hash="scale_max">0.828</float>
+      <float hash="radius">7.5</float>
+      <int hash="life">175</int>
+      <int hash="dec_scale_frame">4</int>
+      <int hash="is_penetration">1</int>
+    </struct>
+    <struct index="4">
+      <float hash="speed_min">3.15</float>
+      <float hash="speed_max">3.8</float>
+      <float hash="scale_min">0.3</float>
+      <float hash="scale_max">0.5874</float>
+      <float hash="radius">7.5</float>
+      <int hash="life">58</int>
+      <int hash="dec_scale_frame">4</int>
+      <int hash="is_penetration">1</int>
+    </struct>
+    <struct index="5">
+      <float hash="speed_min">0.6656</float>
+      <float hash="speed_max">0.1561</float>
+      <float hash="scale_min">0.3</float>
+      <float hash="scale_max">1.14</float>
+      <float hash="radius">7.5</float>
+      <int hash="life">120</int>
+      <int hash="dec_scale_frame">4</int>
+      <int hash="is_penetration">0</int>
+    </struct>
+    <struct index="6">
+      <float hash="speed_min">0.01</float>
+      <float hash="speed_max">0.01</float>
+      <float hash="scale_min">0.3</float>
+      <float hash="scale_max">0.95</float>
+      <float hash="radius">7.5</float>
+      <int hash="life">4</int>
+      <int hash="dec_scale_frame">4</int>
+      <int hash="is_penetration">0</int>
+    </struct>
   </list>
   <list hash="param_special_s">
     <hash40 index="0">dummy</hash40>
@@ -61,6 +123,33 @@
       <int hash="heading_ball_max">1</int>
     </struct>
     <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="heading_init_speed_y">0.4</float>
+      <float hash="heading_gravity">0.06</float>
+      <float hash="heading_jump_init_speed_y">1.2</float>
+      <int hash="0x24df8311a5">4</int>
+      <int hash="heading_special_landing_frame">9</int>
+      <int hash="heading_cancel_landing_frame">15</int>
+      <int hash="heading_ball_max">1</int>
+    </struct>
+    <struct index="5">
+      <float hash="heading_init_speed_y">0.4</float>
+      <float hash="heading_gravity">0.06</float>
+      <float hash="heading_jump_init_speed_y">1.2</float>
+      <int hash="0x24df8311a5">4</int>
+      <int hash="heading_special_landing_frame">9</int>
+      <int hash="heading_cancel_landing_frame">15</int>
+      <int hash="heading_ball_max">1</int>
+    </struct>
+    <struct index="6">
+      <float hash="heading_init_speed_y">0.4</float>
+      <float hash="heading_gravity">0.06</float>
+      <float hash="heading_jump_init_speed_y">1.2</float>
+      <int hash="0x24df8311a5">4</int>
+      <int hash="heading_special_landing_frame">9</int>
+      <int hash="heading_cancel_landing_frame">15</int>
+      <int hash="heading_ball_max">1</int>
+    </struct>
   </list>
   <list hash="param_wiifitball">
     <hash40 index="0">dummy</hash40>
@@ -205,6 +294,66 @@
       <float hash="hulahoop_jump_max_speed_y">3</float>
     </struct>
     <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="hulahoop_start_x_rate">0.5</float>
+      <float hash="hulahoop_start_y_rate">0.5</float>
+      <int hash="hulahoop_jump_frame">45</int>
+      <float hash="hulahoop_jump_y_speed">0.88</float>
+      <float hash="hulahoop_jump_stick_x_speed_rate">0.3</float>
+      <float hash="hulahoop_jump_stick_max_speed_x">0.7</float>
+      <float hash="hulahoop_jump_stick_max_speed_y_rate">0.9</float>
+      <int hash="hulahoop_jump_restart_end_frame">32</int>
+      <float hash="hulahoop_jump_restart_add_speed_y">0.25</float>
+      <float hash="hulahoop_jump_restart_add_motion_rate">30</float>
+      <int hash="hulahoop_jump_restart_add_motion_rate_frame">21</int>
+      <int hash="hulahoop_jump_restart_prohibition_frame">17</int>
+      <float hash="0x1d57d7b043">0.04</float>
+      <float hash="hulahoop_end_landing_frame">30</float>
+      <float hash="hulahoop_jump_stick_x_inclination_rate">10</float>
+      <float hash="hulahoop_start_stick_x">0.3</float>
+      <int hash="hulahoop_jump_restart_start_frame">1</int>
+      <float hash="hulahoop_jump_max_speed_y">3</float>
+    </struct>
+    <struct index="5">
+      <float hash="hulahoop_start_x_rate">0.5</float>
+      <float hash="hulahoop_start_y_rate">0.5</float>
+      <int hash="hulahoop_jump_frame">45</int>
+      <float hash="hulahoop_jump_y_speed">0.88</float>
+      <float hash="hulahoop_jump_stick_x_speed_rate">0.3</float>
+      <float hash="hulahoop_jump_stick_max_speed_x">0.7</float>
+      <float hash="hulahoop_jump_stick_max_speed_y_rate">0.9</float>
+      <int hash="hulahoop_jump_restart_end_frame">32</int>
+      <float hash="hulahoop_jump_restart_add_speed_y">0.25</float>
+      <float hash="hulahoop_jump_restart_add_motion_rate">30</float>
+      <int hash="hulahoop_jump_restart_add_motion_rate_frame">21</int>
+      <int hash="hulahoop_jump_restart_prohibition_frame">17</int>
+      <float hash="0x1d57d7b043">0.04</float>
+      <float hash="hulahoop_end_landing_frame">30</float>
+      <float hash="hulahoop_jump_stick_x_inclination_rate">10</float>
+      <float hash="hulahoop_start_stick_x">0.3</float>
+      <int hash="hulahoop_jump_restart_start_frame">1</int>
+      <float hash="hulahoop_jump_max_speed_y">3</float>
+    </struct>
+    <struct index="6">
+      <float hash="hulahoop_start_x_rate">0.5</float>
+      <float hash="hulahoop_start_y_rate">0.5</float>
+      <int hash="hulahoop_jump_frame">45</int>
+      <float hash="hulahoop_jump_y_speed">0.88</float>
+      <float hash="hulahoop_jump_stick_x_speed_rate">0.3</float>
+      <float hash="hulahoop_jump_stick_max_speed_x">0.7</float>
+      <float hash="hulahoop_jump_stick_max_speed_y_rate">0.9</float>
+      <int hash="hulahoop_jump_restart_end_frame">32</int>
+      <float hash="hulahoop_jump_restart_add_speed_y">0.25</float>
+      <float hash="hulahoop_jump_restart_add_motion_rate">30</float>
+      <int hash="hulahoop_jump_restart_add_motion_rate_frame">21</int>
+      <int hash="hulahoop_jump_restart_prohibition_frame">17</int>
+      <float hash="0x1d57d7b043">0.04</float>
+      <float hash="hulahoop_end_landing_frame">30</float>
+      <float hash="hulahoop_jump_stick_x_inclination_rate">10</float>
+      <float hash="hulahoop_start_stick_x">0.3</float>
+      <int hash="hulahoop_jump_restart_start_frame">1</int>
+      <float hash="hulahoop_jump_max_speed_y">3</float>
+    </struct>
   </list>
   <list hash="param_hulahoop">
     <hash40 index="0">dummy</hash40>
@@ -329,5 +478,107 @@
       <float hash="0x1f2070f5cd">1</float>
     </struct>
     <hash40 index="3">dummy</hash40>
+    <struct index="4">
+      <float hash="breathing_init_speed_x_rate">0.5</float>
+      <int hash="breathing_init_speed_y_zero_frame">4</int>
+      <float hash="breathing_init_gravity">0.02</float>
+      <int hash="0x2070570626">20</int>
+      <int hash="0x21011c971a">600</int>
+      <float hash="0x1e3f471698">1</float>
+      <int hash="0x207da48fff">432</int>
+      <float hash="0x1d19c540e7">1.2</float>
+      <float hash="0x1d67331740">0.9</float>
+      <float hash="0x2569c72486">1</float>
+      <float hash="0x1b87f2d11b">1.17</float>
+      <float hash="0x20bf99af3d">1.1</float>
+      <float hash="0x1fb66c763a">1.1</float>
+      <float hash="0x222f497375">1.1</float>
+      <float hash="0x219af274ea">1.17</float>
+      <float hash="0x21a7925d5a">1.17</float>
+      <int hash="0x256f89db4b">32</int>
+      <int hash="0x21a6281763">38</int>
+      <float hash="0x1e6ebeadc5">2</float>
+      <int hash="0x202e02971b">732</int>
+      <float hash="0x1d3e7e27d6">1.25</float>
+      <float hash="0x1d40887071">0.9</float>
+      <float hash="0x256d5d15ac">1</float>
+      <float hash="0x1bc7bda96d">1.2</float>
+      <float hash="0x20ec3fb7d9">1.13</float>
+      <float hash="0x1fa3e7a2c8">1.13</float>
+      <float hash="0x2206378e6d">1.13</float>
+      <float hash="0x213dc6f493">1.2</float>
+      <float hash="0x2100a6dd23">1.2</float>
+      <int hash="0x256b13ea61">10</int>
+      <int hash="breathing_waza_restore_frame">2400</int>
+      <float hash="0x1f2070f5cd">0.7</float>
+    </struct>
+    <struct index="5">
+      <float hash="breathing_init_speed_x_rate">0.5</float>
+      <int hash="breathing_init_speed_y_zero_frame">4</int>
+      <float hash="breathing_init_gravity">0.02</float>
+      <int hash="0x2070570626">20</int>
+      <int hash="0x21011c971a">600</int>
+      <float hash="0x1e3f471698">1</float>
+      <int hash="0x207da48fff">432</int>
+      <float hash="0x1d19c540e7">1.2</float>
+      <float hash="0x1d67331740">0.9</float>
+      <float hash="0x2569c72486">1</float>
+      <float hash="0x1b87f2d11b">1.17</float>
+      <float hash="0x20bf99af3d">1.1</float>
+      <float hash="0x1fb66c763a">1.1</float>
+      <float hash="0x222f497375">1.1</float>
+      <float hash="0x219af274ea">1.17</float>
+      <float hash="0x21a7925d5a">1.17</float>
+      <int hash="0x256f89db4b">32</int>
+      <int hash="0x21a6281763">38</int>
+      <float hash="0x1e6ebeadc5">2</float>
+      <int hash="0x202e02971b">732</int>
+      <float hash="0x1d3e7e27d6">1.25</float>
+      <float hash="0x1d40887071">0.9</float>
+      <float hash="0x256d5d15ac">1</float>
+      <float hash="0x1bc7bda96d">1.2</float>
+      <float hash="0x20ec3fb7d9">1.13</float>
+      <float hash="0x1fa3e7a2c8">1.13</float>
+      <float hash="0x2206378e6d">1.13</float>
+      <float hash="0x213dc6f493">1.2</float>
+      <float hash="0x2100a6dd23">1.2</float>
+      <int hash="0x256b13ea61">10</int>
+      <int hash="breathing_waza_restore_frame">2400</int>
+      <float hash="0x1f2070f5cd">0.7</float>
+    </struct>
+    <struct index="6">
+      <float hash="breathing_init_speed_x_rate">0.5</float>
+      <int hash="breathing_init_speed_y_zero_frame">4</int>
+      <float hash="breathing_init_gravity">0.02</float>
+      <int hash="0x2070570626">20</int>
+      <int hash="0x21011c971a">600</int>
+      <float hash="0x1e3f471698">1</float>
+      <int hash="0x207da48fff">432</int>
+      <float hash="0x1d19c540e7">1.2</float>
+      <float hash="0x1d67331740">0.9</float>
+      <float hash="0x2569c72486">1</float>
+      <float hash="0x1b87f2d11b">1.17</float>
+      <float hash="0x20bf99af3d">1.1</float>
+      <float hash="0x1fb66c763a">1.1</float>
+      <float hash="0x222f497375">1.1</float>
+      <float hash="0x219af274ea">1.17</float>
+      <float hash="0x21a7925d5a">1.17</float>
+      <int hash="0x256f89db4b">32</int>
+      <int hash="0x21a6281763">38</int>
+      <float hash="0x1e6ebeadc5">2</float>
+      <int hash="0x202e02971b">732</int>
+      <float hash="0x1d3e7e27d6">1.25</float>
+      <float hash="0x1d40887071">0.9</float>
+      <float hash="0x256d5d15ac">1</float>
+      <float hash="0x1bc7bda96d">1.2</float>
+      <float hash="0x20ec3fb7d9">1.13</float>
+      <float hash="0x1fa3e7a2c8">1.13</float>
+      <float hash="0x2206378e6d">1.13</float>
+      <float hash="0x213dc6f493">1.2</float>
+      <float hash="0x2100a6dd23">1.2</float>
+      <int hash="0x256b13ea61">10</int>
+      <int hash="breathing_waza_restore_frame">2400</int>
+      <float hash="0x1f2070f5cd">0.7</float>
+    </struct>
   </list>
 </struct>

@@ -46,6 +46,10 @@ use config::{Custom, Special};
 const CUSTOMS: &[Custom] = &[
     Custom { name: "Dense Charge Shot", special: Special::Neutral, number: 2, statuses: None },
     Custom { name: "Melee Charge Shot", special: Special::Neutral, number: 3, statuses: None },
+    Custom { name: "Snaring Charge Shot", special: Special::Neutral, number: 4, statuses: None },
+    Custom { name: "Piercing Charge Shot", special: Special::Neutral, number: 5, statuses: None },
+    Custom { name: "Enriched Charge Shot", special: Special::Neutral, number: 6, statuses: None },
+    Custom { name: "Sweeping Charge Shot", special: Special::Neutral, number: 7, statuses: None },
     Custom { name: "Relentless Missile", special: Special::Side, number: 2, statuses: None },
     Custom { name: "Turbo Missile", special: Special::Side, number: 3, statuses: None },
     Custom { name: "Screw Rush", special: Special::Up, number: 2, statuses: None },
