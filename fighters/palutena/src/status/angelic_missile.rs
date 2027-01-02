@@ -10,20 +10,6 @@ pub unsafe fn angelic_missile(fighter: &mut L2CFighterCommon) {
     config::own_status(fighter, Special::Side, *FIGHTER_STATUS_KIND_SPECIAL_S, side_special_pre as *const (), missile_main as *const (), missile_end as *const ());
 }
 
-const START: i32 = 27;
-const FLIGHT: i32 = 26;
-const FLIGHT_RATE: f32 = 1.0 / 0.7;
-const SPEED_X: f32 = 2.6;
-const SPEED_Y: f32 = 0.6;
-const FLIGHT_BRAKE: f32 = 0.02;
-const FLIGHT_GRAVITY: f32 = 0.024;
-const FLIGHT_FALL: f32 = 1.1;
-const END_MUL_X: f32 = 0.7;
-const END_MUL_Y: f32 = 0.8;
-const END_AIR_BRAKE: f32 = 0.02;
-const END_GROUND_BRAKE: f32 = 0.09;
-const END_GRAVITY: f32 = 0.04;
-
 // the move's phases
 const PHASE_START: i32 = 0;
 const PHASE_FLIGHT: i32 = 1;
@@ -37,10 +23,10 @@ unsafe fn set_motion(fighter: &mut L2CFighterCommon, inherit: bool, vx: f32, vy:
     let phase = phase(fighter);
     let (motion, rate) = match (phase, ground) {
         (PHASE_START, true) => ("special_s2_start", 1.0),
-        (PHASE_FLIGHT, true) => ("special_s2", FLIGHT_RATE),
+        (PHASE_FLIGHT, true) => ("special_s2", VarModule::get_float(fighter.battle_object, vars::palutena::tuning::FLIGHT_RATE)),
         (PHASE_END, true) => ("special_s2_end", 1.0),
         (PHASE_START, false) => ("special_air_s2_start", 1.0),
-        (PHASE_FLIGHT, false) => ("special_air_s2", FLIGHT_RATE),
+        (PHASE_FLIGHT, false) => ("special_air_s2", VarModule::get_float(fighter.battle_object, vars::palutena::tuning::FLIGHT_RATE)),
         _ => ("special_air_s2_end", 1.0)
     };
     let correct = match (phase, ground) {
@@ -54,10 +40,10 @@ unsafe fn set_motion(fighter: &mut L2CFighterCommon, inherit: bool, vx: f32, vy:
         PHASE_START => {
             KineticModule::change_kinetic(boma, if ground {*FIGHTER_KINETIC_TYPE_MOTION} else {*FIGHTER_KINETIC_TYPE_MOTION_AIR});
         }
-        PHASE_FLIGHT => stop_energy(fighter, vx, vy, FLIGHT_BRAKE, FLIGHT_GRAVITY, FLIGHT_FALL),
+        PHASE_FLIGHT => stop_energy(fighter, vx, vy, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::FLIGHT_BRAKE), VarModule::get_float(fighter.battle_object, vars::palutena::tuning::FLIGHT_GRAVITY), VarModule::get_float(fighter.battle_object, vars::palutena::tuning::FLIGHT_FALL)),
         _ => {
             let fall = WorkModule::get_param_float(boma, hash40("air_speed_y_stable"), 0);
-            stop_energy(fighter, vx, vy, if ground {END_GROUND_BRAKE} else {END_AIR_BRAKE}, END_GRAVITY, fall);
+            stop_energy(fighter, vx, vy, if ground {VarModule::get_float(fighter.battle_object, vars::palutena::tuning::END_GROUND_BRAKE)} else {VarModule::get_float(fighter.battle_object, vars::palutena::tuning::END_AIR_BRAKE)}, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::END_GRAVITY), fall);
         }
     }
 }
@@ -102,9 +88,9 @@ unsafe extern "C" fn missile_main_loop(fighter: &mut L2CFighterCommon) -> L2CVal
             if t == 24 {
                 macros::PLAY_SE(fighter, Hash40::new("se_palutena_special_s2_01"));
             }
-            if t >= START {
+            if t >= VarModule::get_int(fighter.battle_object, vars::palutena::tuning::ANGELIC_MISSILE_START) {
                 set_phase(fighter, PHASE_FLIGHT);
-                set_motion(fighter, false, SPEED_X * lr, if ground {0.0} else {SPEED_Y});
+                set_motion(fighter, false, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::SPEED_X) * lr, if ground {0.0} else {VarModule::get_float(fighter.battle_object, vars::palutena::tuning::SPEED_Y)});
                 macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_gliderjump_red"), Hash40::new("hip"), 0, 0, 0, 0, 90, 0, 1.3, true);
                 macros::EFFECT(fighter, Hash40::new("sys_h_smoke_a"), Hash40::new("top"), 0, 6, -5, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
                 macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_damage_fire_fly"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 0.8, true);
@@ -125,7 +111,7 @@ unsafe extern "C" fn missile_main_loop(fighter: &mut L2CFighterCommon) -> L2CVal
                 macros::ATTACK(fighter, 0, 0, Hash40::new("top"), 13.0, 34, 82, 0, 55, 5.2, 0.0, 7.5, 2.5, None, None, None, 1.3, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_BODY);
             }
             let wall = GroundModule::is_touch(boma, (if lr > 0.0 {*GROUND_TOUCH_FLAG_RIGHT} else {*GROUND_TOUCH_FLAG_LEFT}) as u32);
-            if t >= FLIGHT || wall {
+            if t >= VarModule::get_int(fighter.battle_object, vars::palutena::tuning::FLIGHT) || wall {
                 // flight over: hitboxes and flight effects off
                 AttackModule::clear_all(fighter.module_accessor);
                 for effect in ["palutena_gliderjump_red", "sys_damage_fire_fly", "sys_flyroll_smoke", "sys_attack_speedline"] {
@@ -134,7 +120,7 @@ unsafe extern "C" fn missile_main_loop(fighter: &mut L2CFighterCommon) -> L2CVal
                 macros::EFFECT(fighter, Hash40::new("sys_bound_smoke"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
                 let (vx, vy) = speed(fighter);
                 set_phase(fighter, PHASE_END);
-                set_motion(fighter, false, if wall {0.0} else {vx * END_MUL_X}, if ground {0.0} else {vy * END_MUL_Y});
+                set_motion(fighter, false, if wall {0.0} else {vx * VarModule::get_float(fighter.battle_object, vars::palutena::tuning::ANGELIC_MISSILE_END_MUL_X)}, if ground {0.0} else {vy * VarModule::get_float(fighter.battle_object, vars::palutena::tuning::ANGELIC_MISSILE_END_MUL_Y)});
             }
         }
         _ => {

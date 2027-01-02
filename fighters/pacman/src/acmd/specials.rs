@@ -100,49 +100,6 @@ unsafe extern "C" fn sound_specialsloop_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialairsstart_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 1.0);
-    FT_MOTION_RATE(agent, 3.0);
-    frame(lua_state, 4.0);
-    FT_MOTION_RATE(agent, 1.0);
-    frame(lua_state, 5.0);
-    if is_excute(agent) {
-        ArticleModule::generate_article(boma, *FIGHTER_PACMAN_GENERATE_ARTICLE_ESA, false, -1);
-    }
-}
-
-unsafe extern "C" fn game_specialairsreturn_c3(agent: &mut L2CAgentBase) {
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 5.0);
-    FT_MOTION_RATE(agent, 1.3);
-    frame(lua_state, 25.0);
-    FT_MOTION_RATE(agent, 1.0);
-}
-
-unsafe extern "C" fn sound_specialairsloop_c2(agent: &mut L2CAgentBase) {
-    let lua_state = agent.lua_state_agent;
-    loop {
-        frame(lua_state, 7.0);
-        if is_excute(agent) {
-            PLAY_SE(agent, Hash40::new("se_pacman_special_s01"));
-        }
-        wait(lua_state, 6.0);
-    }
-}
-
-unsafe extern "C" fn sound_specialairsloop_c3(agent: &mut L2CAgentBase) {
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 1.0);
-    loop {
-        if is_excute(agent) {
-            PLAY_SE(agent, Hash40::new("se_pacman_special_s01"));
-        }
-        wait(lua_state, 27.0);
-    }
-}
-
 unsafe extern "C" fn effect_specialsloop_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     loop {
@@ -310,41 +267,6 @@ unsafe extern "C" fn game_specialhistart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialairhistart_c2(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if !WorkModule::is_flag(boma, *FIGHTER_PACMAN_INSTANCE_WORK_ID_FLAG_SPECIAL_HI_TRAMPOLINE_JUMP) {
-        if is_excute(agent) {
-            ArticleModule::generate_article(boma, *FIGHTER_PACMAN_GENERATE_ARTICLE_TRAMPOLINE, false, -1);
-        }
-    }
-    frame(lua_state, 2.0);
-    FT_MOTION_RATE(agent, 5.0);
-    if ArticleModule::is_exist(boma, *FIGHTER_PACMAN_GENERATE_ARTICLE_TRAMPOLINE) {
-        ArticleModule::set_rate(boma, *FIGHTER_PACMAN_GENERATE_ARTICLE_TRAMPOLINE, 0.2);
-    }
-    frame(lua_state, 3.0);
-    FT_MOTION_RATE(agent, 1.0);
-    if ArticleModule::is_exist(boma, *FIGHTER_PACMAN_GENERATE_ARTICLE_TRAMPOLINE) {
-        ArticleModule::set_rate(boma, *FIGHTER_PACMAN_GENERATE_ARTICLE_TRAMPOLINE, 1.0);
-    }
-}
-
-unsafe extern "C" fn game_specialairhistart_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if !WorkModule::is_flag(boma, *FIGHTER_PACMAN_INSTANCE_WORK_ID_FLAG_SPECIAL_HI_TRAMPOLINE_JUMP) {
-        if is_excute(agent) {
-            ArticleModule::generate_article(boma, *FIGHTER_PACMAN_GENERATE_ARTICLE_TRAMPOLINE, false, -1);
-        }
-    }
-    frame(lua_state, 2.0);
-    FT_MOTION_RATE(agent, 2.0);
-    if ArticleModule::is_exist(boma, *FIGHTER_PACMAN_GENERATE_ARTICLE_TRAMPOLINE) {
-        ArticleModule::set_rate(boma, *FIGHTER_PACMAN_GENERATE_ARTICLE_TRAMPOLINE, 0.5);
-    }
-}
-
 unsafe extern "C" fn effect_specialhistart_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -439,9 +361,9 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "game_specialsstart", 3 => game_specialsstart_c3);
     config::custom_acmd!(agent, Special::Side, "game_specialsreturn", 3 => game_specialsreturn_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Side, "sound_specialsloop", 2 => sound_specialsloop_c2, 3 => sound_specialsloop_c3);
-    config::custom_acmd!(agent, Special::Side, "game_specialairsstart", 3 => game_specialairsstart_c3);
-    config::custom_acmd!(agent, Special::Side, "game_specialairsreturn", 3 => game_specialairsreturn_c3, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Side, "sound_specialairsloop", 2 => sound_specialairsloop_c2, 3 => sound_specialairsloop_c3);
+    config::custom_acmd!(agent, Special::Side, "game_specialairsstart", 3 => game_specialsstart_c3);
+    config::custom_acmd!(agent, Special::Side, "game_specialairsreturn", 3 => game_specialsreturn_c3, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Side, "sound_specialairsloop", 2 => sound_specialsloop_c2, 3 => sound_specialsloop_c3);
     config::custom_acmd!(agent, Special::Side, "effect_specialsloop", 3 => effect_specialsloop_c3);
     config::custom_acmd!(agent, Special::Side, "effect_specialairsloop", 3 => effect_specialairsloop_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Side, "game_specialsmove", 2 => game_specialsmove_c2, 3 => game_specialsmove_c3);
@@ -449,7 +371,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "sound_specialsmove", 2 => sound_specialsmove_c2, 3 => sound_specialsmove_c3);
     config::custom_acmd!(agent, Special::Side, "game_specialsdash", 2 => game_specialsdash_c2, 3 => game_specialsdash_c3);
     config::custom_acmd!(agent, Special::Up, "game_specialhistart", 2 => game_specialhistart_c2, 3 => game_specialhistart_c3);
-    config::custom_acmd!(agent, Special::Up, "game_specialairhistart", 2 => game_specialairhistart_c2, 3 => game_specialairhistart_c3);
+    config::custom_acmd!(agent, Special::Up, "game_specialairhistart", 2 => game_specialhistart_c2, 3 => game_specialhistart_c3);
     config::custom_acmd!(agent, Special::Up, "effect_specialhistart", 2 => effect_specialhistart_c2);
     config::custom_acmd!(agent, Special::Up, "game_specialairhiloop", 2 => game_specialairhiloop_c2, 3 => game_specialairhiloop_c3);
     config::custom_acmd!(agent, Special::Up, "effect_specialairhiloop", 2 => effect_specialairhiloop_c2);

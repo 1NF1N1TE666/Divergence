@@ -16,8 +16,8 @@
   <int hash="hit_stop_delay_flick">1</int>
   <int hash="hit_stop_delay_flick_frame">1</int>
   <float hash="hit_stop_delay_flick_mul">3</float>
-  <float hash="hit_stop_delay_auto_mul">1</float>
-  <float hash="hit_stop_delay_guard_mul">1</float>
+  <float hash="hit_stop_delay_auto_mul">0.333</float>
+  <float hash="hit_stop_delay_guard_mul">0.333</float>
   <float hash="squat_damage_reaction_mul">1</float>
   <float hash="damage_reaction_mul_max">1</float>
   <float hash="0x2373146726">1</float>

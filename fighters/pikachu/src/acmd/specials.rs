@@ -102,11 +102,11 @@ unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialsstart_c3(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialsstart_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.7);
 }
 
-unsafe extern "C" fn game_specialsend_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialsend_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -270,7 +270,7 @@ unsafe extern "C" fn effect_specialairsend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialsweak_c3(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn effect_specialsweak_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 2, 6.5, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
     }
@@ -385,7 +385,7 @@ unsafe extern "C" fn effect_specialairhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_speciallw_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_speciallw_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.2);
 }
 
@@ -418,7 +418,7 @@ unsafe extern "C" fn game_specialairlwhit_c2(agent: &mut L2CAgentBase) {
     thunder_burst(agent, 2.66667);
 }
 
-unsafe extern "C" fn game_speciallw_c3(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_speciallw_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 20.0);
@@ -507,7 +507,7 @@ unsafe extern "C" fn sound_speciallw_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn expression_speciallwhit_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn expression_speciallwhit_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     if is_excute(agent) {
         ControlModule::set_rumble(boma, Hash40::new("rbkind_attackll"), 0, false, 0x50000000);

@@ -80,18 +80,20 @@ unsafe extern "C" fn game_vanish_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("reflet_gigafire_c2");
     agent.acmd("game_rise", game_rise_c2, Priority::High);
     agent.acmd("effect_rise", effect_rise_c2, Priority::High);
     agent.acmd("sound_rise", sound_rise_c2, Priority::High);
     agent.acmd("game_burn", acmd_stub, Priority::High);
     agent.acmd("game_vanish", game_vanish_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("reflet_gigafire_c3");
     agent.acmd("game_shoot0", game_shoot0_c3, Priority::High);
     agent.acmd("game_rise", game_rise_c3, Priority::High);
     agent.acmd("effect_rise", effect_rise_c3, Priority::High);
     agent.acmd("game_burn", game_burn_c3, Priority::High);
     agent.acmd("game_vanish", game_vanish_c2, Priority::High);
+    agent.install();
 }

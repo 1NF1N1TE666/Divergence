@@ -247,7 +247,8 @@ unsafe extern "C" fn game_scale_c3(agent: &mut L2CAgentBase) {
     set_scale(agent, 1.6);
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("murabito_tree_c2");
     agent.acmd("game_appear", game_appear_c2, Priority::High);
     agent.acmd("game_damage", game_damage_c2, Priority::High);
     agent.acmd("game_fallen", game_fallen_c2, Priority::High);
@@ -255,9 +256,9 @@ pub fn install_c2(agent: &mut Agent) {
     agent.acmd("effect_fallen", effect_fallen_c2, Priority::High);
     agent.acmd("game_bound", game_bound_c2, Priority::High);
     agent.acmd("effect_fallendestruct", effect_fallendestruct_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("murabito_tree_c3");
     agent.acmd("game_appear", game_appear_c3, Priority::High);
     agent.acmd("sound_appear", sound_appear_c3, Priority::High);
     agent.acmd("game_damage", game_scale_c3, Priority::High);
@@ -272,4 +273,5 @@ pub fn install_c3(agent: &mut Agent) {
     agent.acmd("game_damagedestruct", game_scale_c3, Priority::High);
     agent.acmd("effect_damagedestruct", effect_damagedestruct_c3, Priority::High);
     agent.acmd("game_fallendestruct", game_scale_c3, Priority::High);
+    agent.install();
 }

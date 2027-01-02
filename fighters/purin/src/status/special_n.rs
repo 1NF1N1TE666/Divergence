@@ -15,7 +15,6 @@ use globals::*;
 // speed, each frame at 1-2% by speed (damage). A new status starts a new hit list, so after a pass-through
 // the box stays off for REHIT frames (box_off), the same gap as the box's own rehit rate.
 
-pub const REHIT: i32 = 3;
 
 #[derive(Clone, Copy)]
 struct Roll {
@@ -63,7 +62,7 @@ unsafe extern "C" fn relentless_hit_end_pre(fighter: &mut L2CFighterCommon) -> L
         gravity: energy_speed(boma, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY).1,
         frame: MotionModule::frame(boma)
     };
-    BOX_OFF[entry(boma)] = REHIT;
+    BOX_OFF[entry(boma)] = VarModule::get_int(fighter.battle_object, vars::purin::tuning::REHIT);
     StatusModule::set_status_kind_interrupt(boma, prev);
     1.into()
 }

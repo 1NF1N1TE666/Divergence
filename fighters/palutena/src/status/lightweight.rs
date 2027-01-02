@@ -11,18 +11,6 @@ pub unsafe fn lightweight(fighter: &mut L2CFighterCommon) {
     config::own_status(fighter, Special::Down, *FIGHTER_STATUS_KIND_SPECIAL_LW, down_special_pre as *const (), light_main as *const (), light_end as *const ());
 }
 
-// buff: 720 frames (row 19), counted from the pose's first frame, plus the 35-frame pose itself (SSBWiki measured 755)
-const BUFF: i32 = 720 + 35;
-const SLOW: i32 = 300;
-const COOLDOWN: i32 = 300;
-// the anim frame Sm4sh's start effect plays on: the buff starts there
-const START_FRAME: f32 = 2.0;
-// startup: speed x0.8 both ways (rows 20, 21)
-const START_MUL_X: f32 = 0.8;
-const START_MUL_Y: f32 = 0.8;
-// row 17; row 18 (knockback taken) is 1.0, so reaction is left alone
-const DAMAGE_MUL: f32 = 1.1;
-
 // rows 23-41 on her own attributes. Row 31 (unlabelled, 1.3) is read as double jump height and rows 38-39
 // (unlabelled, 1.3) as air acceleration: GUESSED from their place next to the jump and air rows. Rows 40-41 (1.3)
 // are not known and not applied. Fast fall (row 34, 1.5) is left to Divergence's rule: fall speed x2
@@ -71,7 +59,7 @@ unsafe extern "C" fn light_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     // pose motion and speeds for the situation. inherit: keep the frame and speeds (walked off or landed mid-pose)
     start_pose(fighter, "special_lw2", "special_air_lw2", false);
     let (vx, vy) = speed(fighter);
-    let (vx, vy) = (vx * START_MUL_X, vy * START_MUL_Y);
+    let (vx, vy) = (vx * VarModule::get_float(fighter.battle_object, vars::palutena::tuning::LIGHTWEIGHT_START_MUL_X), vy * VarModule::get_float(fighter.battle_object, vars::palutena::tuning::LIGHTWEIGHT_START_MUL_Y));
     own_physics(fighter, vx, vy);
     fighter.sub_shift_status_main(L2CValue::Ptr(light_main_loop as *const () as _))
 }
@@ -85,10 +73,10 @@ unsafe extern "C" fn light_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
         let (vx, vy) = speed(fighter);
         own_physics(fighter, vx, vy);
     }
-    if !VarModule::is_flag(fighter.battle_object, vars::palutena::status::LIGHTWEIGHT_STARTED) && MotionModule::frame(boma) >= START_FRAME {
+    if !VarModule::is_flag(fighter.battle_object, vars::palutena::status::LIGHTWEIGHT_STARTED) && MotionModule::frame(boma) >= VarModule::get_float(fighter.battle_object, vars::palutena::tuning::START_FRAME) {
         VarModule::on_flag(fighter.battle_object, vars::palutena::status::LIGHTWEIGHT_STARTED);
-        VarModule::set_int(fighter.battle_object, vars::palutena::instance::LIGHTWEIGHT_BUFF, BUFF);
-        DamageModule::set_damage_mul(boma, DAMAGE_MUL);
+        VarModule::set_int(fighter.battle_object, vars::palutena::instance::LIGHTWEIGHT_BUFF, VarModule::get_int(fighter.battle_object, vars::palutena::tuning::BUFF));
+        DamageModule::set_damage_mul(boma, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::DAMAGE_MUL));
     }
     if MotionModule::is_end(boma) {
         wait_or_fall(fighter);
@@ -102,11 +90,6 @@ unsafe extern "C" fn light_end(fighter: &mut L2CFighterCommon) -> L2CValue {
     macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_wand_light_trace"), false, false);
     0.into()
 }
-
-// Sm4sh's twinkle loop during the buff (LightweightTwinkle): a star every few frames, closer together while she moves
-const STAR_MOVING: i32 = 4;
-const STAR_STILL: i32 = 16;
-const STAR_SPEED: f32 = 0.3;
 
 // every frame: counts down the buff, slowdown and cooldown
 pub unsafe extern "C" fn timers(fighter: &mut L2CFighterCommon) {
@@ -122,7 +105,7 @@ pub unsafe extern "C" fn timers(fighter: &mut L2CFighterCommon) {
     }
     if buff > 0 {
         let (vx, vy) = speed(fighter);
-        let every = if vx.abs() + vy.abs() > STAR_SPEED {STAR_MOVING} else {STAR_STILL};
+        let every = if vx.abs() + vy.abs() > VarModule::get_float(fighter.battle_object, vars::palutena::tuning::STAR_SPEED) {VarModule::get_int(fighter.battle_object, vars::palutena::tuning::STAR_MOVING)} else {VarModule::get_int(fighter.battle_object, vars::palutena::tuning::STAR_STILL)};
         if buff % every == 0 {
             // one star near her body, two gold to one blue, put in the world so she leaves it behind
             let (effect, scale) = if (buff / every) % 3 == 0 {("palutena_escape_twinkle", 0.8)} else {("palutena_star_gold", 0.9)};
@@ -132,14 +115,14 @@ pub unsafe extern "C" fn timers(fighter: &mut L2CFighterCommon) {
             EffectModule::req(boma, Hash40::new(effect), &Vector3f{x: pos.x + x, y: pos.y + y, z: pos.z}, &Vector3f{x: 0.0, y: 0.0, z: 0.0}, scale, 0, -1, false, 0);
         }
         VarModule::dec_int(fighter.battle_object, vars::palutena::instance::LIGHTWEIGHT_BUFF);
-        DamageModule::set_damage_mul(boma, if buff > 1 {DAMAGE_MUL} else {1.0});
+        DamageModule::set_damage_mul(boma, if buff > 1 {VarModule::get_float(fighter.battle_object, vars::palutena::tuning::DAMAGE_MUL)} else {1.0});
         if buff == 1 {
-            VarModule::set_int(fighter.battle_object, vars::palutena::instance::LIGHTWEIGHT_SLOW, SLOW);
+            VarModule::set_int(fighter.battle_object, vars::palutena::instance::LIGHTWEIGHT_SLOW, VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SLOW));
         }
     } else if slow > 0 {
         VarModule::dec_int(fighter.battle_object, vars::palutena::instance::LIGHTWEIGHT_SLOW);
         if slow == 1 {
-            VarModule::set_int(fighter.battle_object, vars::palutena::instance::LIGHTWEIGHT_COOLDOWN, COOLDOWN);
+            VarModule::set_int(fighter.battle_object, vars::palutena::instance::LIGHTWEIGHT_COOLDOWN, VarModule::get_int(fighter.battle_object, vars::palutena::tuning::LIGHTWEIGHT_COOLDOWN));
         }
     } else {
         VarModule::dec_int(fighter.battle_object, vars::palutena::instance::LIGHTWEIGHT_COOLDOWN);

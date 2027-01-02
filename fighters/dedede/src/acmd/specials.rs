@@ -1153,18 +1153,6 @@ unsafe extern "C" fn game_speciallwstart_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_speciallwstart_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    FT_MOTION_RATE(agent, 1.2);
-    if is_excute(agent) {
-        ArticleModule::generate_article(boma, *FIGHTER_DEDEDE_GENERATE_ARTICLE_JETHAMMER, false, -1);
-    }
-    if is_excute(agent) && ArticleModule::is_exist(boma, *FIGHTER_DEDEDE_GENERATE_ARTICLE_JETHAMMER) {
-        ArticleModule::set_rate(boma, *FIGHTER_DEDEDE_GENERATE_ARTICLE_JETHAMMER, 0.83333);
-    }
-}
-
 unsafe extern "C" fn game_speciallwhold_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1492,8 +1480,8 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "game_specialairlw", 2 => game_specialairlw_c2, 3 => game_specialairlw_c3);
     config::custom_acmd!(agent, Special::Down, "game_speciallwmax", 2 => game_speciallwmax_c2, 3 => game_speciallwmax_c3);
     config::custom_acmd!(agent, Special::Down, "game_specialairlwmax", 2 => game_specialairlwmax_c2, 3 => game_specialairlwmax_c3);
-    config::custom_acmd!(agent, Special::Down, "game_speciallwstart", 2 => game_speciallwstart_c2, 3 => game_speciallwstart_c3);
-    config::custom_acmd!(agent, Special::Down, "game_specialairlwstart", 2 => game_speciallwstart_c2, 3 => game_speciallwstart_c3);
+    config::custom_acmd!(agent, Special::Down, "game_speciallwstart", 2 => game_speciallwstart_c2, 3 => game_speciallwstart_c2);
+    config::custom_acmd!(agent, Special::Down, "game_specialairlwstart", 2 => game_speciallwstart_c2, 3 => game_speciallwstart_c2);
     config::custom_acmd!(agent, Special::Down, "game_speciallwhold", 2 => game_speciallwhold_c2, 3 => game_speciallwhold_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Down, "game_speciallwholdmax", 2 => game_speciallwhold_c2, 3 => game_speciallwholdmax_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Down, "game_speciallwwalk", 2 => game_speciallwhold_c2, 3 => game_speciallwjumpsquat_c3, _ => acmd_stub);

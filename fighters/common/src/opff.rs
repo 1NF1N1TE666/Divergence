@@ -95,18 +95,52 @@ pub unsafe extern "C" fn attack_air_fastfall_hitfall(fighter: &mut L2CFighterCom
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_sys_line_system_control_fighter)]
 pub unsafe fn sys_line_system_control_fighter_hook(fighter: &mut L2CFighterCommon) -> L2CValue {
     VarModule::set_int(fighter.battle_object, vars::common::instance::STATUS_REQUESTS_THIS_FRAME, 0);
+    // claude code: no wall jump in hitlag, dealt or taken, or WALL_JUMP_LOCK_FRAMES after it. counts one over, as it goes down
+    // before the frame's own checks (opff.rs, ahead of the status' main)
+    let left = if general_statuses::is_hitlag(fighter.boma()) {
+        VarModule::get_int(fighter.battle_object, vars::common::tuning::WALL_JUMP_LOCK_FRAMES) + 1
+    } else {
+        (VarModule::get_int(fighter.battle_object, vars::common::instance::WALL_JUMP_LOCK) - 1).max(0)
+    };
+    VarModule::set_int(fighter.battle_object, vars::common::instance::WALL_JUMP_LOCK, left);
+    // claude code: a foe hit in the air by a bury is buried where the launch lands, before the landing can bounce them. vanilla's
+    // BURY does the rest, and damage_frame times it
+    if VarModule::is_flag(fighter.battle_object, vars::common::instance::AIR_BURY)
+    && fighter.is_situation(*SITUATION_KIND_GROUND)
+    && !StopModule::is_stop(fighter.module_accessor)
+    && (general_statuses::damage::hit_statuses().contains(&fighter.status()) || general_statuses::damage::is_bounce_status(fighter.status())) {
+        VarModule::off_flag(fighter.battle_object, vars::common::instance::AIR_BURY);
+        StatusModule::change_status_force(fighter.module_accessor, *FIGHTER_STATUS_KIND_BURY, false);
+        return 0.into();
+    }
     let ret = original!()(fighter);
     stick_flick_counters(fighter);
-    general_statuses::super_jump::down_flick_counter(fighter);
-    general_statuses::shield::parry_reward(fighter);
-    general_statuses::damage::bounce_collision(fighter);
-    general_statuses::damage::ground_meteor_rebound(fighter);
-    general_statuses::damage::record_launch_speed(fighter);
-    general_statuses::down::forced_down(fighter);
-    general_statuses::sdi_reset(fighter);
-    general_statuses::shield::shield_respawn(fighter);
-    general_statuses::shield::inner_shield(fighter);
-    general_statuses::slide_off::slide_off_ground_globals(fighter);
+    // claude code: frames since the last grounded down flick, read like a fast fall (common `dive_cont_value` and
+    // `dive_flick_frame_value`). runs every frame from sys_line_system_control_fighter (opff.rs), after the flick counters
+    let dive_cont_value = fighter.get_param_float("common", "dive_cont_value");
+    if fighter.is_situation(*SITUATION_KIND_GROUND)
+    && fighter.left_stick_y() <= dive_cont_value
+    && fighter.prev_left_stick_y() > dive_cont_value
+    && VarModule::get_int(fighter.battle_object, vars::common::instance::LEFT_STICK_FLICK_Y) < fighter.get_param_int("common", "dive_flick_frame_value") {
+        VarModule::set_int(fighter.battle_object, vars::common::instance::DOWN_FLICK_FRAME, 0);
+    } else if VarModule::get_int(fighter.battle_object, vars::common::instance::DOWN_FLICK_FRAME) < general_statuses::air::SPENT {
+        VarModule::inc_int(fighter.battle_object, vars::common::instance::DOWN_FLICK_FRAME);
+    }
+    general_statuses::shield::shield_frame(fighter);
+    general_statuses::damage::damage_frame(fighter);
+    // claude code: held SDI's counters start over with each hitlag or bounce freeze. runs every frame from
+    // sys_line_system_control_fighter (opff.rs)
+    if !StopModule::is_stop(fighter.module_accessor)
+    && !general_statuses::damage::is_bounce_freeze(fighter) {
+        VarModule::set_int(fighter.battle_object, vars::common::instance::SDI_COUNT, 0);
+        VarModule::set_int(fighter.battle_object, vars::common::instance::SDI_WAIT, 0);
+    }
+    // claude code: a slid-off move's scripts read the situation from the global table too, so it says
+    // ground there as well (is_slide_off_air)
+    if general_statuses::slide_off::is_slide_off_air(fighter.boma()) {
+        fighter.global_table[globals::SITUATION_KIND].assign(&L2CValue::I32(*SITUATION_KIND_GROUND));
+        fighter.global_table[globals::PREV_SITUATION_KIND].assign(&L2CValue::I32(*SITUATION_KIND_GROUND));
+    }
     ret
 }
 
@@ -129,28 +163,28 @@ pub fn install() {
         .on_line(Main, pass_statuses)
         .on_line(Main, platform_cancel)
         .on_line(Main, general_statuses::grab::grab_hold)
-        .on_line(Main, function_hooks::turbo::arm_rotor_turbo)
-        .on_line(Main, general_statuses::walk_dash_run_turn::step_dash_window)
+        .on_line(Main, function_hooks::requests::arm_rotor_turbo)
+        .on_line(Main, general_statuses::ground::step_dash_window)
         .on_line(Main, general_statuses::shield::parry_window)
-        .on_line(Main, general_statuses::walljump::wall_jump_count_reset)
-        .on_line(Main, general_statuses::walljump::wall_jump_anytime)
-        .on_line(Main, general_statuses::special_lock::no_special_fall)
-        .on_line(Main, general_statuses::air_specials::command_b_reverse)
-        .on_line(Main, general_statuses::air_specials::special_fastfall)
+        .on_line(Main, general_statuses::air::wall_jump_count_reset)
+        .on_line(Main, general_statuses::air::wall_jump_anytime)
+        .on_line(Main, general_statuses::specials::no_special_fall)
+        .on_line(Main, general_statuses::specials::command_b_reverse)
+        .on_line(Main, general_statuses::specials::special_fastfall)
         .on_line(Main, general_statuses::damage::non_tumble_di)
         .on_line(Main, general_statuses::damage::drift_di)
         .on_line(Main, general_statuses::damage::hitstun_z_drop)
         .on_line(Main, attack_air_fastfall_hitfall)
         .on_line(Main, general_statuses::damage::inescapable_reset)
-        .on_line(Main, general_statuses::slam_throw::offstage_meteor_reset)
-        .on_line(Main, general_statuses::landing::sjr_jump_refund)
+        .on_line(Main, general_statuses::grab::offstage_meteor_reset)
+        .on_line(Main, general_statuses::ground::sjr_jump_refund)
         .on_line(Main, modes::aura::aura_fighter_frame)
         .on_line(Main, mode_inputs::mode_input_frame)
         .on_line(Main, modes::monado_arts::monado_fighter_frame)
         .on_line(Main, modes::float::float_fighter_frame)
-        .on_line(Main, modes::rand_stats::rand_stats_fighter_frame)
-        .on_line(Main, modes::witch_time::witch_fighter_frame)
-        .on_line(Main, modes::crit::crit_fighter_frame)
-        .on_line(Main, modes::turbo::turbo_fighter_frame)
+        .on_line(Main, modes::rand::rand_stats_fighter_frame)
+        .on_line(Main, modes::on_hit::witch_fighter_frame)
+        .on_line(Main, modes::on_hit::crit_fighter_frame)
+        .on_line(Main, modes::on_hit::turbo_fighter_frame)
         .install();
 }

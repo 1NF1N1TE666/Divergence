@@ -1,8 +1,8 @@
 // Bowser Jr.'s Mechakoopa and cannonball for his customs. a Mechakoopa is an item anyone can grab: customs 2 and 3 make
-// Dionysus clones of it (item_params.rs), so it stays the custom it was made as. its code always reads row 0 of
+// Dionysus clones of it (clones.rs), so it stays the custom it was made as. its code always reads row 0 of
 // param_mechakoopa (vl.prc), so the hooks here move that list to the clone's row while its own code runs
 use super::*;
-use fighters::common::function_hooks::item_params::{self, ItemRows};
+use fighters::common::function_hooks::clones::{self, ItemRows};
 use skyline::hooks::A64HookFunction;
 
 // Big Mechakoopa's size
@@ -80,7 +80,7 @@ unsafe fn mechakoopa_spawn(object: *const usize, fighter: *mut BattleObjectModul
 // its gravity and falling speed
 #[skyline::hook(offset = 0x1661570)]
 unsafe fn mechakoopa_fall(handler: u64, mechakoopa: *mut BattleObject, key: i32, value: *mut f32) -> u64 {
-    item_params::with_item_row((*mechakoopa).module_accessor, || original!()(handler, mechakoopa, key, value))
+    clones::with_item_row((*mechakoopa).module_accessor, || original!()(handler, mechakoopa, key, value))
 }
 
 // its lua answer to a hit, outside its statuses, in lua2cpp_item: (offset, its first instruction, so another game
@@ -90,7 +90,7 @@ const NOTIFY: (usize, u32) = (0x6f0290, 0xd101c3ff);
 static mut ORIGINAL_NOTIFY: Option<Notify> = None;
 
 unsafe extern "C" fn mechakoopa_notify(mechakoopa: &mut L2CAgentBase, a: u64, b: u64, c: u64) -> L2CValue {
-    item_params::with_item_row(mechakoopa.module_accessor, || ORIGINAL_NOTIFY.unwrap()(mechakoopa, a, b, c))
+    clones::with_item_row(mechakoopa.module_accessor, || ORIGINAL_NOTIFY.unwrap()(mechakoopa, a, b, c))
 }
 
 // hooks it once the item nro loads
@@ -117,7 +117,7 @@ unsafe fn cannonball_hit(vtable: u64, ball: *mut BattleObject, log: u32) -> u64 
 }
 
 pub fn install() {
-    item_params::register(ItemRows {
+    clones::register_item(ItemRows {
         kind: *ITEM_KIND_MECHAKOOPA,
         owner: *FIGHTER_KIND_KOOPAJR,
         special: Special::Down,

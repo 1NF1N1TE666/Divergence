@@ -1,8 +1,8 @@
-// Isabelle's balloon article: Extreme Balloon Trip's clone (article_clones.rs) and its bursts
+// Isabelle's balloon article: Extreme Balloon Trip's clone (clones.rs) and its bursts
 
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::article_clones;
+use fighters::common::function_hooks::clones;
 
 mod acmd;
 
@@ -48,7 +48,7 @@ pub unsafe fn lead_burst(boma: *mut BattleObjectModuleAccessor) -> bool {
 }
 
 pub fn install() {
-    article_clones::register(*FIGHTER_KIND_SHIZUE, "shizue", *WEAPON_KIND_SHIZUE_BALLOON, Special::Up, &[(2, "balloon_c2")]);
+    clones::register(*FIGHTER_KIND_SHIZUE, "shizue", *WEAPON_KIND_SHIZUE_BALLOON, Special::Up, &[(2, "balloon_c2")]);
 
     let agent = &mut config::agent("shizue_balloon_c2");
     acmd::install_c2(agent);

@@ -275,23 +275,6 @@ unsafe extern "C" fn game_specialnstart_c7(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialnshoot_c7(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if is_excute(agent) {
-        CORRECT(agent, *GROUND_CORRECT_KIND_GROUND_CLIFF_STOP);
-    }
-    frame(lua_state, 1.0);
-    FT_MOTION_RATE(agent, 0.6);
-    frame(lua_state, 6.0);
-    if is_excute(agent) {
-        ArticleModule::shoot(boma, *FIGHTER_MEWTWO_GENERATE_ARTICLE_SHADOWBALL, ArticleOperationTarget(*ARTICLE_OPE_TARGET_LAST), false);
-    }
-    FT_MOTION_RATE(agent, 1.167);
-    frame(lua_state, 30.0);
-    FT_MOTION_RATE(agent, 1.0);
-}
-
 unsafe extern "C" fn effect_specialnshoot_c7(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -329,8 +312,8 @@ unsafe extern "C" fn effect_specialairnshoot_c7(agent: &mut L2CAgentBase) {
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_specialnstart", 2 => game_specialnstart_c2, 3 => game_specialnstart_c3, 5 => game_specialnstart_c5, 6 => game_specialnstart_c6, 7 => game_specialnstart_c7);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairnstart", 2 => game_specialnstart_c2, 3 => game_specialnstart_c3, 5 => game_specialnstart_c5, 6 => game_specialnstart_c6, 7 => game_specialnstart_c7);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnshoot", 2 => game_specialnshoot_c2, 3 => game_specialnshoot_c3, 4 => game_specialnshoot_c4, 5 => game_specialnshoot_c5, 6 => game_specialnshoot_c6, 7 => game_specialnshoot_c7);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnshoot", 2 => game_specialairnshoot_c2, 3 => game_specialnshoot_c3, 4 => game_specialairnshoot_c4, 5 => game_specialairnshoot_c5, 6 => game_specialnshoot_c6, 7 => game_specialnshoot_c7);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnshoot", 2 => game_specialnshoot_c2, 3 => game_specialnshoot_c3, 4 => game_specialnshoot_c4, 5 => game_specialnshoot_c5, 6 => game_specialnshoot_c6, 7 => game_specialnshoot_c6);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnshoot", 2 => game_specialairnshoot_c2, 3 => game_specialnshoot_c3, 4 => game_specialairnshoot_c4, 5 => game_specialairnshoot_c5, 6 => game_specialnshoot_c6, 7 => game_specialnshoot_c6);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialnshoot", 5 => effect_specialnshoot_c5, 6 => effect_specialnshoot_c6, 7 => effect_specialnshoot_c7);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialairnshoot", 5 => effect_specialairnshoot_c5, 6 => effect_specialairnshoot_c6, 7 => effect_specialairnshoot_c7);
 }

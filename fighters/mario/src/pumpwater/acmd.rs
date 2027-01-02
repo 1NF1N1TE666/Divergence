@@ -28,11 +28,13 @@ unsafe extern "C" fn effect_clash_scalding(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_scalding(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("mario_pumpwater_scalding");
     agent.acmd("game_regular", game_regular_scalding, Priority::High);
     agent.acmd("effect_clash", effect_clash_scalding, Priority::High);
-}
+    agent.install();
 
-pub fn install_pressure(agent: &mut Agent) {
+    let agent = &mut config::agent("mario_pumpwater_pressure");
     agent.acmd("game_regular", game_regular_pressure, Priority::High);
+    agent.install();
 }

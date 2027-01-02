@@ -2,13 +2,13 @@
 
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::article_clones;
+use fighters::common::function_hooks::clones;
 
 mod acmd;
 
 // installs this file's scripts
 pub fn install() {
-    article_clones::register(*FIGHTER_KIND_GEKKOUGA, "gekkouga", *WEAPON_KIND_GEKKOUGA_SHURIKEN, Special::Neutral, &[(2, "shuriken_c2"), (3, "shuriken_c3")]);
+    clones::register(*FIGHTER_KIND_GEKKOUGA, "gekkouga", *WEAPON_KIND_GEKKOUGA_SHURIKEN, Special::Neutral, &[(2, "shuriken_c2"), (3, "shuriken_c3")]);
 
     let agent = &mut config::agent("gekkouga_shuriken_c2");
     acmd::install_c2(agent);

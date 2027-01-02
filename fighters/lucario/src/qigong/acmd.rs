@@ -52,12 +52,14 @@ unsafe extern "C" fn effect_shoot_distant(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_advancing(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("lucario_qigong_advancing");
     agent.acmd("game_shoot", game_shoot_advancing, Priority::High);
     agent.acmd("effect_shoot", effect_shoot_advancing, Priority::High);
-}
+    agent.install();
 
-pub fn install_distant(agent: &mut Agent) {
+    let agent = &mut config::agent("lucario_qigong_distant");
     agent.acmd("game_shoot", game_shoot_distant, Priority::High);
     agent.acmd("effect_shoot", effect_shoot_distant, Priority::High);
+    agent.install();
 }

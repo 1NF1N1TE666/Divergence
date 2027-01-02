@@ -1,6 +1,6 @@
 use super::*;
 use globals::*;
-use crate::fighters::common::modes::witch_time::is_min_witch;
+use crate::fighters::common::modes::on_hit::is_min_witch;
 
 unsafe extern "C" fn bayonetta_frame(fighter: &mut L2CFighterCommon) {
     let boma = fighter.boma();

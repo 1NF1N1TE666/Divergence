@@ -1,9 +1,9 @@
 // Young Link's bombs for his customs. a bomb is an item anyone can grab: each custom pulls out a Dionysus clone of it
-// (item_params.rs), so a bomb stays the custom it was pulled out as. its code always reads row 0 of
+// (clones.rs), so a bomb stays the custom it was pulled out as. its code always reads row 0 of
 // param_linkbomb (vl.prc), so the hooks here move that list to the clone's row while a bomb's own code runs.
 // its size and throw speed are read by code it shares with Toon Link's bomb, hooked in his hooks.rs
 use super::*;
-use fighters::common::function_hooks::item_params::{self, ItemRows};
+use fighters::common::function_hooks::clones::{self, ItemRows};
 use skyline::hooks::A64HookFunction;
 
 // what the explosion does for customs 2 to 5: damage of each hit, then the last hit's angle, knockback growth,
@@ -54,12 +54,12 @@ static mut ORIGINAL_NOTIFY: Option<BombNotify> = None;
 static mut ORIGINALS: [Option<BombClosure>; 6] = [None; 6];
 
 unsafe extern "C" fn bomb_notify(bomb: &mut L2CAgentBase, a: u64, b: u64, c: u64) -> L2CValue {
-    item_params::with_item_row(bomb.module_accessor, || ORIGINAL_NOTIFY.unwrap()(bomb, a, b, c))
+    clones::with_item_row(bomb.module_accessor, || ORIGINAL_NOTIFY.unwrap()(bomb, a, b, c))
 }
 
 unsafe extern "C" fn bomb_closure<const INDEX: usize>(closure: *const *mut L2CAgentBase, a: u64, b: u64, c: u64) -> L2CValue {
     let bomb = &*(*closure.add(1));
-    item_params::with_item_row(bomb.module_accessor, || ORIGINALS[INDEX].unwrap()(closure, a, b, c))
+    clones::with_item_row(bomb.module_accessor, || ORIGINALS[INDEX].unwrap()(closure, a, b, c))
 }
 
 // hooks them once the item nro loads
@@ -82,7 +82,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
 }
 
 pub fn install() {
-    item_params::register(ItemRows {
+    clones::register_item(ItemRows {
         kind: *ITEM_KIND_YOUNGLINKBOMB,
         owner: *FIGHTER_KIND_YOUNGLINK,
         special: Special::Down,

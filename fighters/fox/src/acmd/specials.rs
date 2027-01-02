@@ -228,7 +228,7 @@ unsafe extern "C" fn effect_specialsend_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn sound_specialsend_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn sound_specialsend_c2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 9.0);
     if is_excute(agent) {
         PLAY_SE(agent, Hash40::new("se_common_bomb_l"));
@@ -439,13 +439,13 @@ unsafe extern "C" fn effect_specialhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialhibound_c3(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn effect_specialhibound_c3(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_landing_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
 }
 
-unsafe extern "C" fn effect_specialhinone(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn effect_specialhinone(agent: &mut L2CAgentBase) {
 }
 
 unsafe extern "C" fn game_speciallwstart_c2(agent: &mut L2CAgentBase) {
@@ -629,15 +629,6 @@ unsafe extern "C" fn game_specialnstart_c4(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialnloop_c4(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    frame(agent.lua_state_agent, 4.0);
-    if is_excute(agent) {
-        ArticleModule::generate_article(boma, *FIGHTER_FOX_GENERATE_ARTICLE_BLASTER_BULLET, false, -1);
-        ArticleModule::change_motion(boma, *FIGHTER_FOX_GENERATE_ARTICLE_BLASTER, Hash40::new("loop"), false, -1.0);
-    }
-}
-
 unsafe extern "C" fn effect_specialnloop_c4(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 4.0);
     if is_excute(agent) {
@@ -719,7 +710,7 @@ unsafe extern "C" fn game_specialsstart_c4(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.49);
 }
 
-unsafe extern "C" fn game_specialairsstart_c4(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialairsstart_c4(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 0.5);
 }
 
@@ -999,7 +990,7 @@ unsafe extern "C" fn effect_specials_c5(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialairs_c5(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn effect_specialairs_c5(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 0, 5, 0, 0, 0, 0, 1, true);
         EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 7, 10, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
@@ -1468,8 +1459,8 @@ unsafe extern "C" fn effect_specialhifall_c2(agent: &mut L2CAgentBase) {
 }
 
 pub fn install(agent: &mut Agent) {
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnloop", 2 => game_specialnloop_c2, 3 => game_specialnloop_c3, 4 => game_specialnloop_c4, 5 => game_specialnloop_c5);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnloop", 2 => game_specialnloop_c2, 3 => game_specialairnloop_c3, 4 => game_specialnloop_c4, 5 => game_specialnloop_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnloop", 2 => game_specialnloop_c2, 3 => game_specialnloop_c3, 4 => game_specialnloop_c2, 5 => game_specialnloop_c5);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnloop", 2 => game_specialnloop_c2, 3 => game_specialairnloop_c3, 4 => game_specialnloop_c2, 5 => game_specialnloop_c5);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialnloop", 2 => effect_specialnloop_c2, 3 => effect_specialnloop_c3, 4 => effect_specialnloop_c4, 5 => effect_specialnloop_c5);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialairnloop", 2 => effect_specialairnloop_c2, 3 => effect_specialairnloop_c3, 4 => effect_specialairnloop_c4, 5 => effect_specialairnloop_c5);
     config::custom_acmd!(agent, Special::Neutral, "game_specialnend", 3 => game_specialnend_c3, 4 => game_specialnend_c4, 5 => game_specialnend_c5);

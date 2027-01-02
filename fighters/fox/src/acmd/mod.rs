@@ -4,7 +4,7 @@ mod ground;
 mod tilts;
 mod smashes;
 mod aerials;
-mod specials;
+pub mod specials;
 mod throws;
 mod other;
 

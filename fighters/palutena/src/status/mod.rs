@@ -193,7 +193,3 @@ pub unsafe fn set_gravity(fighter: &mut L2CFighterCommon, accel: f32, limit: f32
     sv_kinetic_energy!(set_limit_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_GRAVITY, limit);
 }
 
-// a fresh press of attack this frame
-pub unsafe fn attack_pressed(fighter: &mut L2CFighterCommon) -> bool {
-    fighter.global_table[PAD_FLAG].get_i32() & *FIGHTER_PAD_FLAG_ATTACK_TRIGGER != 0
-}

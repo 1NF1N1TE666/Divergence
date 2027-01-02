@@ -141,13 +141,6 @@ unsafe extern "C" fn game_specialnend_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn effect_specialnopen_c3(agent: &mut L2CAgentBase) {
-    if is_excute(agent) {
-        FOOT_EFFECT(agent, Hash40::new("sys_turn_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, false);
-        EFFECT_FOLLOW(agent, Hash40::new("wario_kamitsuki_open"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, false);
-    }
-}
-
 unsafe extern "C" fn effect_specialnopenwait_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 15.0);
@@ -699,88 +692,6 @@ unsafe extern "C" fn effect_speciallwmr_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialairlwmr_c2(agent: &mut L2CAgentBase) {
-    let lua_state = agent.lua_state_agent;
-    if is_excute(agent) {
-        FOOT_EFFECT(agent, Hash40::new("null"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
-    }
-    frame(lua_state, 10.0);
-    if get_value_float(lua_state, *SO_VAR_FLOAT_LR) < 0.0 {
-        if is_excute(agent) {
-            EFFECT(agent, Hash40::new("wario_ppe_m_grey"), Hash40::new("top"), 0, 0, 0, 0, 90, 0, 1.6, 0, 0, 0, 0, 0, 0, false);
-            LAST_EFFECT_SET_COLOR(agent, 1.0, 0.6, 0.9);
-        }
-    } else {
-        if is_excute(agent) {
-            EFFECT(agent, Hash40::new("wario_ppe_m_grey"), Hash40::new("top"), 0, 0, 0, 0, -90, 0, 1.6, 0, 0, 0, 0, 0, 0, false);
-            LAST_EFFECT_SET_COLOR(agent, 1.0, 0.6, 0.9);
-        }
-    }
-    if is_excute(agent) {
-        FLASH(agent, 1, 1, 1, 0.745);
-    }
-    frame(lua_state, 9.0);
-    if is_excute(agent) {
-        FLASH(agent, 1, 0.502, 0, 0.314);
-    }
-    frame(lua_state, 14.0);
-    if is_excute(agent) {
-        FLASH_FRM(agent, 27, 1, 0, 0, 0);
-    }
-    frame(lua_state, 32.0);
-    if is_excute(agent) {
-        FOOT_EFFECT(agent, Hash40::new("null"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
-    }
-    frame(lua_state, 41.0);
-    if is_excute(agent) {
-        COL_NORMAL(agent);
-    }
-}
-
-unsafe extern "C" fn effect_specialairlwmr_c3(agent: &mut L2CAgentBase) {
-    let lua_state = agent.lua_state_agent;
-    if is_excute(agent) {
-        FOOT_EFFECT(agent, Hash40::new("null"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
-    }
-    frame(lua_state, 9.0);
-    if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_attack_impact"), Hash40::new("top"), 0, 7, -5, 0, 0, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
-    }
-    frame(lua_state, 10.0);
-    if get_value_float(lua_state, *SO_VAR_FLOAT_LR) < 0.0 {
-        if is_excute(agent) {
-            EFFECT(agent, Hash40::new("wario_ppe_m"), Hash40::new("top"), 0, 0, 0, 0, 90, 0, 1.5, 0, 0, 0, 0, 0, 0, false);
-            LAST_EFFECT_SET_RATE(agent, 2.0);
-            LAST_EFFECT_SET_ALPHA(agent, 0.6);
-        }
-    } else {
-        if is_excute(agent) {
-            EFFECT(agent, Hash40::new("wario_ppe_m"), Hash40::new("top"), 0, 0, 0, 0, -90, 0, 1.5, 0, 0, 0, 0, 0, 0, false);
-            LAST_EFFECT_SET_RATE(agent, 2.0);
-            LAST_EFFECT_SET_ALPHA(agent, 0.6);
-        }
-    }
-    if is_excute(agent) {
-        FLASH(agent, 1, 1, 1, 0.745);
-    }
-    frame(lua_state, 9.0);
-    if is_excute(agent) {
-        FLASH(agent, 1, 0.502, 0, 0.314);
-    }
-    frame(lua_state, 14.0);
-    if is_excute(agent) {
-        FLASH_FRM(agent, 27, 1, 0, 0, 0);
-    }
-    frame(lua_state, 32.0);
-    if is_excute(agent) {
-        FOOT_EFFECT(agent, Hash40::new("null"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
-    }
-    frame(lua_state, 41.0);
-    if is_excute(agent) {
-        COL_NORMAL(agent);
-    }
-}
-
 unsafe extern "C" fn effect_speciallwlr_c2(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 4.0);
@@ -984,8 +895,8 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_specialairnopenwait", 2 => game_specialnopenwait_c2, 3 => game_specialnopenwait_c3);
     config::custom_acmd!(agent, Special::Neutral, "game_specialnbiteend", 2 => game_specialnbiteend_c2);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairnbiteend", 2 => game_specialnbiteend_c2);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnopen", 2 => effect_specialnopen_c2, 3 => effect_specialnopen_c3);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnopen", 2 => effect_specialnopen_c2, 3 => effect_specialnopen_c3);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialnopen", 2 => effect_specialnopen_c2, 3 => effect_specialnopen_c2);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnopen", 2 => effect_specialnopen_c2, 3 => effect_specialnopen_c2);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialnopenwait", 2 => effect_specialnopenwait_c2, 3 => effect_specialnopenwait_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialairnopenwait", 2 => effect_specialnopenwait_c2, 3 => effect_specialnopenwait_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "sound_specialnopen", 2 => sound_specialnopen_c2);
@@ -1013,7 +924,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "effect_speciallwsr", 2 => effect_speciallwsr_c2, 3 => effect_speciallwsr_c3);
     config::custom_acmd!(agent, Special::Down, "effect_specialairlwsr", 2 => effect_specialairlwsr_c2, 3 => effect_specialairlwsr_c3);
     config::custom_acmd!(agent, Special::Down, "effect_speciallwmr", 2 => effect_speciallwmr_c2, 3 => effect_speciallwmr_c3);
-    config::custom_acmd!(agent, Special::Down, "effect_specialairlwmr", 2 => effect_specialairlwmr_c2, 3 => effect_specialairlwmr_c3);
+    config::custom_acmd!(agent, Special::Down, "effect_specialairlwmr", 2 => effect_speciallwmr_c2, 3 => effect_speciallwmr_c3);
     config::custom_acmd!(agent, Special::Down, "effect_speciallwlr", 2 => effect_speciallwlr_c2, 3 => effect_speciallwlr_c3);
     config::custom_acmd!(agent, Special::Down, "effect_specialairlwlr", 2 => effect_speciallwlr_c2, 3 => effect_speciallwlr_c3);
     config::custom_acmd!(agent, Special::Down, "effect_speciallwflyr", 2 => effect_speciallwflyr_c2, 3 => effect_speciallwflyr_c3);

@@ -1,14 +1,14 @@
 // Header's soccer ball for its customs, and the color of Sweeping Sun Salutation's sun. the ball is an item, not an article: customs 2 and 3 use Dionysus clones of it
-// (item_params.rs). its code always reads row 0 of param_wiifitball (vl.prc) with no owner, so the hooks here move that
+// (clones.rs). its code always reads row 0 of param_wiifitball (vl.prc) with no owner, so the hooks here move that
 // list to the clone's row while the ball's own code runs, and every number comes from the usual vl.prcxml rows
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::item_params::{self, ItemRows};
+use fighters::common::function_hooks::clones::{self, ItemRows};
 use skyline::hooks::A64HookFunction;
 
 // runs a piece of this fighter's code with the ball's list at their custom's row
 unsafe fn with_ball_row<T>(fighter: *mut BattleObjectModuleAccessor, run: impl FnOnce() -> T) -> T {
-    item_params::with_row(*ITEM_KIND_WIIFITBALL, config::custom_number(fighter, Special::Side) as usize - 1, run)
+    clones::with_row(*ITEM_KIND_WIIFITBALL, config::custom_number(fighter, Special::Side) as usize - 1, run)
 }
 
 // the ball's spawn: its place, speed and scale
@@ -36,13 +36,13 @@ unsafe fn wiifit_heading_hit(vtable: u64, fighter: *mut BattleObject, event: u64
 // native reads of the ball's gravity, fall speed, bounces
 #[skyline::hook(offset = 0x16784a0)]
 unsafe fn wiifitball_param(handler: u64, ball: *mut BattleObject, key: i32, value: *mut f32) -> u64 {
-    item_params::with_item_row((*ball).module_accessor, || original!()(handler, ball, key, value))
+    clones::with_item_row((*ball).module_accessor, || original!()(handler, ball, key, value))
 }
 
 // the ball bouncing off a fighter or the stage: the life it loses
 #[skyline::hook(offset = 0x1678620)]
 unsafe fn wiifitball_bounce(handler: u64, ball: *mut BattleObject, speed: u64, kind: i32) -> u64 {
-    item_params::with_item_row((*ball).module_accessor, || original!()(handler, ball, speed, kind))
+    clones::with_item_row((*ball).module_accessor, || original!()(handler, ball, speed, kind))
 }
 
 // the ball's own lua answers to being hit, bouncing and being told to act, in lua2cpp_item: (offset, its first
@@ -52,7 +52,7 @@ const NOTIFIES: [(usize, u32); 4] = [(0x871780, 0xd100c3ff), (0x8717e0, 0xd10183
 static mut ORIGINALS: [Option<BallNotify>; 4] = [None; 4];
 
 unsafe extern "C" fn ball_notify<const INDEX: usize>(ball: &mut L2CAgentBase, a: u64, b: u64, c: u64) -> L2CValue {
-    item_params::with_item_row(ball.module_accessor, || ORIGINALS[INDEX].unwrap()(ball, a, b, c))
+    clones::with_item_row(ball.module_accessor, || ORIGINALS[INDEX].unwrap()(ball, a, b, c))
 }
 
 // hooks them once the item nro loads
@@ -72,7 +72,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
 }
 
 pub fn install() {
-    item_params::register(ItemRows {
+    clones::register_item(ItemRows {
         kind: *ITEM_KIND_WIIFITBALL,
         owner: *FIGHTER_KIND_WIIFIT,
         special: Special::Side,

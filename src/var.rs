@@ -74,11 +74,23 @@ impl VarModule {
     /// # Returns
     /// A blank `VarModule` instance
     pub(crate) fn new() -> Self {
-        Self {
+        let mut module = Self {
             int: [vec![0; 0x200], vec![0; 0x200]],
             int64: [vec![0; 0x200], vec![0; 0x200]],
             float: [vec![0.0; 0x200], vec![0.0; 0x200]],
             flag: [vec![false; 0x200], vec![false; 0x200]]
+        };
+        module.load_tuning();
+        module
+    }
+
+    // claude code: Divergence's tuning numbers (consts.rs TUNING_INTS, TUNING_FLOATS), in every new module and after an instance reset
+    fn load_tuning(&mut self) {
+        for (id, value) in crate::consts::TUNING_INTS {
+            self.int[0][*id as usize] = *value;
+        }
+        for (id, value) in crate::consts::TUNING_FLOATS {
+            self.float[0][*id as usize] = *value;
         }
     }
 
@@ -120,6 +132,9 @@ impl VarModule {
         }
         if mask & Self::RESET_STATUS_FLAG != 0 {
             module.flag[1].fill(false);
+        }
+        if mask & (Self::RESET_INSTANCE_INT | Self::RESET_INSTANCE_FLOAT) != 0 {
+            module.load_tuning();
         }
     }
 

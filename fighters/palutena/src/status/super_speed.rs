@@ -10,29 +10,13 @@ pub unsafe fn super_speed(fighter: &mut L2CFighterCommon) {
     config::own_status(fighter, Special::Side, *FIGHTER_STATUS_KIND_SPECIAL_S, side_special_pre as *const (), speed_main as *const (), speed_end as *const ());
 }
 
-const START: i32 = 11;
-const TIMER: i32 = 60;
-const COOLDOWN: i32 = 230;
-const GROUND_ACCEL: f32 = 0.14;
-const GROUND_MAX: f32 = 3.2;
-const AIR_MIN: f32 = 0.5;
-const AIR_ACCEL: f32 = 0.12;
-const AIR_MAX: f32 = 3.8;
-const AIR_SPEED_Y: f32 = 0.15;
-const AIR_GRAVITY: f32 = 0.15;
-const AIR_FALL: f32 = 2.2;
-const END_MUL_X: f32 = 0.5;
-const END_MUL_Y: f32 = 0.2;
-const ARMOR: f32 = 20.0;
-const FULL_POWER: i32 = 42;
-
 // ground: stops at ledges (wiki); air: STOP energy for x, Sm4sh's gravity for the downward arc
 unsafe fn set_physics(fighter: &mut L2CFighterCommon, vy: f32) {
     let boma = fighter.module_accessor;
     let ground = grounded(fighter);
     GroundModule::correct(boma, GroundCorrectKind(if ground {*GROUND_CORRECT_KIND_GROUND_CLIFF_STOP} else {*GROUND_CORRECT_KIND_AIR}));
     let vx = VarModule::get_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED) * PostureModule::lr(boma);
-    stop_energy(fighter, vx, vy, 0.0, AIR_GRAVITY, AIR_FALL);
+    stop_energy(fighter, vx, vy, 0.0, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::AIR_GRAVITY), VarModule::get_float(fighter.battle_object, vars::palutena::tuning::AIR_FALL));
 }
 
 // run over: hitboxes and run effects off
@@ -53,11 +37,11 @@ unsafe extern "C" fn speed_main(fighter: &mut L2CFighterCommon) -> L2CValue {
         wait_or_fall(fighter);
         return 0.into();
     }
-    VarModule::set_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED, if ground {0.0} else {AIR_MIN});
-    VarModule::set_int(fighter.battle_object, vars::palutena::instance::SUPER_SPEED_COOLDOWN, COOLDOWN);
+    VarModule::set_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED, if ground {0.0} else {VarModule::get_float(fighter.battle_object, vars::palutena::tuning::AIR_MIN)});
+    VarModule::set_int(fighter.battle_object, vars::palutena::instance::SUPER_SPEED_COOLDOWN, VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_COOLDOWN));
     MotionModule::change_motion(boma, Hash40::new("special_s3_start"), 0.0, 1.0, false, 0.0, false, false);
-    set_physics(fighter, if ground {0.0} else {AIR_SPEED_Y});
-    DamageModule::set_no_reaction_mode_status(boma, DamageNoReactionMode { _address: *DAMAGE_NO_REACTION_MODE_REACTION_VALUE as u8 }, ARMOR, -1.0, -1);
+    set_physics(fighter, if ground {0.0} else {VarModule::get_float(fighter.battle_object, vars::palutena::tuning::AIR_SPEED_Y)});
+    DamageModule::set_no_reaction_mode_status(boma, DamageNoReactionMode { _address: *DAMAGE_NO_REACTION_MODE_REACTION_VALUE as u8 }, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::ARMOR), -1.0, -1);
     macros::EFFECT(fighter, Hash40::new("sys_smash_flash"), Hash40::new("stick"), 0, 8.5, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
     macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_wand_light_trace"), Hash40::new("stick"), 0, 8.65, 0, 0, 0, 0, 1, true);
     EffectModule::enable_sync_init_pos_last(boma);
@@ -113,7 +97,7 @@ unsafe extern "C" fn speed_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
         set_physics(fighter, if ground {0.0} else {vy});
     }
     let t = count_frame(fighter);
-    if t >= START + TIMER || (t > START && ControlModule::check_button_trigger(boma, *CONTROL_PAD_BUTTON_SPECIAL)) {
+    if t >= VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_START) + VarModule::get_int(fighter.battle_object, vars::palutena::tuning::TIMER) || (t > VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_START) && ControlModule::check_button_trigger(boma, *CONTROL_PAD_BUTTON_SPECIAL)) {
         // run over: wait or fall, keeping the run's speed
         {
             let boma = fighter.module_accessor;
@@ -122,46 +106,49 @@ unsafe extern "C" fn speed_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
             macros::EFFECT(fighter, Hash40::new("sys_smash_flash_s"), Hash40::new("top"), 0, 10, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
             if grounded(fighter) {
                 macros::FOOT_EFFECT(fighter, Hash40::new("sys_turn_smoke"), Hash40::new("top"), 0, 0, 4, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
-                sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_STOP, vx * END_MUL_X, 0.0);
+                let super_speed_end_mul_x = VarModule::get_float(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_END_MUL_X);
+                sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_STOP, vx * super_speed_end_mul_x, 0.0);
                 fighter.change_status(FIGHTER_STATUS_KIND_RUN_BRAKE.into(), false.into());
             } else {
                 macros::EFFECT(fighter, Hash40::new("sys_bound_smoke"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, true);
                 KineticModule::change_kinetic(boma, *FIGHTER_KINETIC_TYPE_FALL);
-                sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, vx * END_MUL_X, 0.0);
-                sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_GRAVITY, vy * END_MUL_Y);
+                let super_speed_end_mul_x = VarModule::get_float(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_END_MUL_X);
+                sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_CONTROL, vx * super_speed_end_mul_x, 0.0);
+                let super_speed_end_mul_y = VarModule::get_float(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_END_MUL_Y);
+                sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_GRAVITY, vy * super_speed_end_mul_y);
                 fighter.change_status(FIGHTER_STATUS_KIND_FALL.into(), false.into());
             }
         }
         return 0.into();
     }
-    if t > START && cancel(fighter) {
+    if t > VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_START) && cancel(fighter) {
         return 0.into();
     }
-    if t == START {
+    if t == VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_START) {
         MotionModule::change_motion(boma, Hash40::new("special_s3"), 0.0, 1.0, false, 0.0, false, false);
     }
-    let (accel, max) = if ground {(GROUND_ACCEL, GROUND_MAX)} else {(AIR_ACCEL, AIR_MAX)};
+    let (accel, max) = if ground {(VarModule::get_float(fighter.battle_object, vars::palutena::tuning::GROUND_ACCEL), VarModule::get_float(fighter.battle_object, vars::palutena::tuning::GROUND_MAX))} else {(VarModule::get_float(fighter.battle_object, vars::palutena::tuning::AIR_ACCEL), VarModule::get_float(fighter.battle_object, vars::palutena::tuning::AIR_MAX))};
     let speed_x = (VarModule::get_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED) + accel).min(max);
     VarModule::set_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED, speed_x);
     sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_STOP, speed_x * PostureModule::lr(boma), 0.0);
-    if t > START {
+    if t > VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_START) {
         // wiki: 1% at the start to 11%, knockback rising with it; full after Sm4sh's 42 frames (sheet row 28)
-        let power = (t - START).min(FULL_POWER) as f32 / FULL_POWER as f32;
+        let power = (t - VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_START)).min(VarModule::get_int(fighter.battle_object, vars::palutena::tuning::FULL_POWER)) as f32 / VarModule::get_int(fighter.battle_object, vars::palutena::tuning::FULL_POWER) as f32;
         let damage = 1.0 + 10.0 * power;
         macros::ATTACK(fighter, 0, 0, Hash40::new("top"), damage, 45, 60, 0, 30, 5.0, 0.0, 9.0, 2.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_BODY);
     }
     // claude code: run trail = white-blue speed lines (Sm4sh screenshot: light streaks behind her). The blue hip/top glows
     // read as blue circles. sys_attack_speedline lives 4 frames: respawned every 4
-    if t >= START && (t - START) % 4 == 0 {
+    if t >= VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_START) && (t - VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_START)) % 4 == 0 {
         macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 9, -5, 0, 180, 0, 1.3, true);
         macros::LAST_EFFECT_SET_COLOR(fighter, 0.35, 0.7, 1.0);
     }
-    if t > START && (t - START) % 4 == 2 {
+    if t > VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_START) && (t - VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_START)) % 4 == 2 {
         macros::EFFECT_FOLLOW(fighter, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 5, -4, 0, 180, 0, 1.0, true);
         macros::LAST_EFFECT_SET_COLOR(fighter, 0.35, 0.7, 1.0);
     }
     // claude code: run start burst (cloud behind her) and the body trail: the wand trace moved from the wand to her hip
-    if t == START {
+    if t == VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_START) {
         macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_wand_light_trace"), false, false);
         macros::EFFECT(fighter, Hash40::new("sys_h_smoke_a"), Hash40::new("top"), 0, 6, -5, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
         macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_wand_light_trace"), Hash40::new("hip"), 0, 0, 0, 0, 0, 0, 1.6, true);
@@ -169,10 +156,10 @@ unsafe extern "C" fn speed_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
         macros::EFFECT_FOLLOW_ALPHA(fighter, Hash40::new("palutena_backlight"), Hash40::new("top"), 1, 21, -2, 0, -80, 0, 1, true, 0.7);
     }
     // claude code: ground dust behind her feet (Sm4sh screenshot: a puff at the start, dust in her wake)
-    if ground && t == START {
+    if ground && t == VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_START) {
         macros::FOOT_EFFECT(fighter, Hash40::new("sys_dash_smoke"), Hash40::new("top"), 0, 0, -4, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
-    if ground && t > START && (t - START) % 8 == 0 {
+    if ground && t > VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_START) && (t - VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SUPER_SPEED_START)) % 8 == 0 {
         macros::FOOT_EFFECT(fighter, Hash40::new("sys_run_smoke"), Hash40::new("top"), 0, 0, -6, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
     0.into()

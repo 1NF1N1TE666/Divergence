@@ -20,27 +20,6 @@ pub unsafe fn perma_tool(boma: *mut BattleObjectModuleAccessor) -> Option<(&'sta
     ].iter().copied().find(|(edit, _)| config::has_edit(boma, edit))
 }
 
-unsafe fn perma_materials(boma: &mut BattleObjectModuleAccessor) {
-    if !config::has_live_edit(boma, "perma_materials") {
-        return;
-    }
-    let max = |boma: &mut BattleObjectModuleAccessor, param: u64| WorkModule::get_param_int(boma, hash40("param_private"), param);
-    let normal = max(boma, hash40("material_normal_max")) / 4;
-    for (material, amount) in [
-        (*FIGHTER_PICKEL_MATERIAL_KIND_GRADE_1, normal),
-        (*FIGHTER_PICKEL_MATERIAL_KIND_WOOD, normal),
-        (*FIGHTER_PICKEL_MATERIAL_KIND_STONE, normal),
-        (*FIGHTER_PICKEL_MATERIAL_KIND_IRON, normal),
-        (*FIGHTER_PICKEL_MATERIAL_KIND_GOLD, max(boma, hash40("material_gold_max"))),
-        (*FIGHTER_PICKEL_MATERIAL_KIND_RED_STONE, max(boma, hash40("material_red_stone_max"))),
-        (*FIGHTER_PICKEL_MATERIAL_KIND_DIAMOND, max(boma, hash40("material_diamond_max"))),
-    ].iter().copied() {
-        if boma.get_int(*FIGHTER_PICKEL_INSTANCE_WORK_ID_INT_MATERIAL_NUM_GRADE_1 + material) != amount {
-            set_material_num(boma, material, amount);
-        }
-    }
-}
-
 unsafe extern "C" fn pickel_frame(fighter: &mut L2CFighterCommon) {
     let boma = fighter.boma();
     if let Some((edit, material)) = perma_tool(boma) {
@@ -57,7 +36,27 @@ unsafe extern "C" fn pickel_frame(fighter: &mut L2CFighterCommon) {
             }
         }
     }
-    perma_materials(fighter.boma());
+    'perma_materials: {
+        let boma: &mut BattleObjectModuleAccessor = fighter.boma();
+        if !config::has_live_edit(boma, "perma_materials") {
+            break 'perma_materials;
+        }
+        let max = |boma: &mut BattleObjectModuleAccessor, param: u64| WorkModule::get_param_int(boma, hash40("param_private"), param);
+        let normal = max(boma, hash40("material_normal_max")) / 4;
+        for (material, amount) in [
+            (*FIGHTER_PICKEL_MATERIAL_KIND_GRADE_1, normal),
+            (*FIGHTER_PICKEL_MATERIAL_KIND_WOOD, normal),
+            (*FIGHTER_PICKEL_MATERIAL_KIND_STONE, normal),
+            (*FIGHTER_PICKEL_MATERIAL_KIND_IRON, normal),
+            (*FIGHTER_PICKEL_MATERIAL_KIND_GOLD, max(boma, hash40("material_gold_max"))),
+            (*FIGHTER_PICKEL_MATERIAL_KIND_RED_STONE, max(boma, hash40("material_red_stone_max"))),
+            (*FIGHTER_PICKEL_MATERIAL_KIND_DIAMOND, max(boma, hash40("material_diamond_max"))),
+        ].iter().copied() {
+            if boma.get_int(*FIGHTER_PICKEL_INSTANCE_WORK_ID_INT_MATERIAL_NUM_GRADE_1 + material) != amount {
+                set_material_num(boma, material, amount);
+            }
+        }
+    }
     let boma = fighter.boma();
     if !hooks::has_no_materials(boma) || !config::is_in_play(boma) {
         return;

@@ -36,7 +36,7 @@ use crate::{
 };
 use smashline::*;
 use config::{Custom, Special};
-use fighters::common::function_hooks::reflected_hits::{self, ReflectedHit};
+use fighters::common::function_hooks::clones::{self, ReflectedHit};
 
 // the counters of Greninja, Ike, Little Mac and Marth
 const CUSTOMS: &[Custom] = &[
@@ -53,7 +53,7 @@ const CUSTOMS: &[Custom] = &[
 pub fn install() {
     config::register_customs(*FIGHTER_KIND_KROOL, "krool", CUSTOMS);
     // Paralyzing Gut Check's own blow, for the projectiles it reflects
-    reflected_hits::register(ReflectedHit {
+    clones::register_reflect(ReflectedHit {
         owner: *FIGHTER_KIND_KROOL,
         special: Special::Down,
         number: 4,

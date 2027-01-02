@@ -252,30 +252,32 @@ unsafe extern "C" fn game_attack_c9(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c3(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("edge_flash_c3");
     agent.acmd("game_attack", game_attack_c3, Priority::High);
-}
+    agent.install();
 
-pub fn install_c4(agent: &mut Agent) {
+    let agent = &mut config::agent("edge_flash_c4");
     agent.acmd("game_attack", game_attack_c4, Priority::High);
-}
+    agent.install();
 
-pub fn install_c5(agent: &mut Agent) {
+    let agent = &mut config::agent("edge_flash_c5");
     agent.acmd("game_attack", game_attack_c5, Priority::High);
-}
+    agent.install();
 
-pub fn install_c6(agent: &mut Agent) {
+    let agent = &mut config::agent("edge_flash_c6");
     agent.acmd("game_attack", game_attack_c6, Priority::High);
-}
+    agent.install();
 
-pub fn install_c7(agent: &mut Agent) {
+    let agent = &mut config::agent("edge_flash_c7");
     agent.acmd("game_attack", game_attack_c7, Priority::High);
-}
+    agent.install();
 
-pub fn install_c8(agent: &mut Agent) {
+    let agent = &mut config::agent("edge_flash_c8");
     agent.acmd("game_attack", game_attack_c8, Priority::High);
-}
+    agent.install();
 
-pub fn install_c9(agent: &mut Agent) {
+    let agent = &mut config::agent("edge_flash_c9");
     agent.acmd("game_attack", game_attack_c9, Priority::High);
+    agent.install();
 }

@@ -67,9 +67,9 @@ pub struct Modes {
     pub float: Option<FloatEffect>,
     // floats don't run out of time, Peach's and Daisy's own too
     pub float_perma: bool,
-    // claude code: every non-autolink knockback angle rolled to another (function_hooks/attack.rs, modes)
+    // claude code: every non-autolink knockback angle rolled to another (function_hooks/hits.rs, modes)
     pub rand_angle: bool,
-    // claude code: every fighter-owned hitbox gets a random collision attribute (function_hooks/attack.rs, modes)
+    // claude code: every fighter-owned hitbox gets a random collision attribute (function_hooks/hits.rs, modes)
     pub rand_eff: bool,
     // claude code: damage a fighter's hitboxes deal heals that fighter by as much (fighters/common/src/modes)
     pub vampirism: bool,

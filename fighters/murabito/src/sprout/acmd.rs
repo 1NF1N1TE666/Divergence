@@ -14,8 +14,13 @@ unsafe extern "C" fn game_trip_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+
+
+pub fn install() {
+    let agent = &mut config::agent("murabito_sprout_c2");
+
     agent.acmd("game_appear", game_appear_c2, Priority::High);
     agent.acmd("game_wait", game_trip_c2, Priority::High);
     agent.acmd("game_grow", game_trip_c2, Priority::High);
+    agent.install();
 }

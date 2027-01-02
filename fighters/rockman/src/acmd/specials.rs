@@ -366,82 +366,6 @@ unsafe extern "C" fn effect_specialairn_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialnturn_c2(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 13.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW_ALPHA(agent, Hash40::new("rockman_leafshield_arc"), Hash40::new("top"), -1, 10, 2.5, 0, -60, -105, 0.87, false, 0.05);
-        LAST_EFFECT_SET_RATE(agent, 1.7);
-    }
-    frame(lua_state, 16.0);
-    if is_excute(agent) {
-        if !WorkModule::is_flag(boma, *FIGHTER_ROCKMAN_STATUS_SPECIAL_N_WORK_ID_FLAG_ALREADY_EXIST_METALBLADE) {
-            LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_h"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
-        }
-    }
-}
-
-unsafe extern "C" fn effect_specialairnturn_c2(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 13.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW_ALPHA(agent, Hash40::new("rockman_leafshield_arc"), Hash40::new("top"), -1, 8, 1, 0, -70, -105, 0.85, false, 0.05);
-        LAST_EFFECT_SET_RATE(agent, 2);
-    }
-}
-
-unsafe extern "C" fn effect_specialnturn_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 6.0);
-    if is_excute(agent) {
-        if !WorkModule::is_flag(boma, *FIGHTER_ROCKMAN_STATUS_SPECIAL_N_WORK_ID_FLAG_ALREADY_EXIST_METALBLADE) {
-            EFFECT_FOLLOW(agent, Hash40::new("rockman_metalblade_start"), Hash40::new("handl"), 0, 0, 0, 0, -0.00001, 0, 1.14, true);
-        }
-    }
-    frame(lua_state, 8.0);
-    if is_excute(agent) {
-        if !WorkModule::is_flag(boma, *FIGHTER_ROCKMAN_STATUS_SPECIAL_N_WORK_ID_FLAG_ALREADY_EXIST_METALBLADE) {
-            EFFECT(agent, Hash40::new("sys_smash_flash_s"), Hash40::new("havel"), 0, -2, 4, 0, -0.00001, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
-        }
-    }
-    frame(lua_state, 13.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW_ALPHA(agent, Hash40::new("rockman_leafshield_arc"), Hash40::new("top"), -1, 10, 2.5, 0, -60, -105, 0.87, false, 0.05);
-        LAST_EFFECT_SET_RATE(agent, 1.7);
-    }
-    frame(lua_state, 16.0);
-    if is_excute(agent) {
-        if !WorkModule::is_flag(boma, *FIGHTER_ROCKMAN_STATUS_SPECIAL_N_WORK_ID_FLAG_ALREADY_EXIST_METALBLADE) {
-            LANDING_EFFECT(agent, Hash40::new("sys_action_smoke_h"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
-        }
-    }
-}
-
-unsafe extern "C" fn effect_specialairnturn_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 6.0);
-    if is_excute(agent) {
-        if !WorkModule::is_flag(boma, *FIGHTER_ROCKMAN_STATUS_SPECIAL_N_WORK_ID_FLAG_ALREADY_EXIST_METALBLADE) {
-            EFFECT_FOLLOW(agent, Hash40::new("rockman_metalblade_start"), Hash40::new("handl"), 0, 0, 0, 0, -0.00001, 0, 1.14, true);
-        }
-    }
-    frame(lua_state, 8.0);
-    if is_excute(agent) {
-        if !WorkModule::is_flag(boma, *FIGHTER_ROCKMAN_STATUS_SPECIAL_N_WORK_ID_FLAG_ALREADY_EXIST_METALBLADE) {
-            EFFECT(agent, Hash40::new("sys_smash_flash_s"), Hash40::new("havel"), 0, -2, 4, 0, -0.00001, 0, 1.5, 0, 0, 0, 0, 0, 0, true);
-        }
-    }
-    frame(lua_state, 13.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW_ALPHA(agent, Hash40::new("rockman_leafshield_arc"), Hash40::new("top"), -1, 8, 1, 0, -70, -105, 0.85, false, 0.05);
-        LAST_EFFECT_SET_RATE(agent, 2);
-    }
-}
-
 unsafe extern "C" fn sound_specialn_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -703,8 +627,8 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_specialairnturn", 2 => game_specialnturn_c2, 3 => game_specialnturn_c3);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialn", 2 => effect_specialn_c2, 3 => effect_specialn_c3);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialairn", 2 => effect_specialairn_c2, 3 => effect_specialairn_c3);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialnturn", 2 => effect_specialnturn_c2, 3 => effect_specialnturn_c3);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnturn", 2 => effect_specialairnturn_c2, 3 => effect_specialairnturn_c3);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialnturn", 2 => effect_specialn_c2, 3 => effect_specialn_c3);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnturn", 2 => effect_specialairn_c2, 3 => effect_specialairn_c3);
     config::custom_acmd!(agent, Special::Neutral, "sound_specialn", 2 => sound_specialn_c2, 3 => sound_specialn_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "sound_specialairn", 2 => sound_specialn_c2, 3 => sound_specialn_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "sound_specialnturn", 2 => sound_specialnturn_c2, 3 => sound_specialnturn_c3, _ => acmd_stub);

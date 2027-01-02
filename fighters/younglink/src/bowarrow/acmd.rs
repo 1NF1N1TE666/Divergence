@@ -169,64 +169,6 @@ unsafe extern "C" fn effect_stick_c4(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_stick_c5(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("younglink_arrow_trace"), true, true);
-        EFFECT_OFF_KIND(agent, Hash40::new("younglink_arrow"), true, true);
-        EFFECT(agent, Hash40::new("younglink_arrow_hit"), Hash40::new("top"), 0, -0.3, -1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
-    }
-    frame(lua_state, 17.0);
-    if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_erace_smoke"), Hash40::new("top"), 0, 0, -7, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, true);
-    }
-}
-
-unsafe extern "C" fn effect_hitstick_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("younglink_arrow_trace"), true, true);
-        EFFECT_OFF_KIND(agent, Hash40::new("younglink_arrow"), true, true);
-        EFFECT(agent, Hash40::new("younglink_arrow_hit"), Hash40::new("top"), 0, -0.3, -1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
-    }
-    frame(lua_state, 17.0);
-    if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_erace_smoke"), Hash40::new("top"), 0, 0, -7, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, true);
-    }
-}
-
-unsafe extern "C" fn effect_hitstick_c4(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("younglink_arrow_trace"), true, true);
-        EFFECT_OFF_KIND(agent, Hash40::new("younglink_arrow"), true, true);
-        EFFECT_OFF_KIND(agent, Hash40::new("younglink_arrow_blaze"), false, false);
-        EFFECT(agent, Hash40::new("younglink_arrow_hit"), Hash40::new("top"), 0, -0.3, -1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
-        EFFECT(agent, Hash40::new("younglink_arrow_blaze"), Hash40::new("top"), 0, 0, -4, 0, 0, 0, 0.95, 0, 0, 0, 0, 0, 0, true);
-    }
-    frame(lua_state, 37.0);
-    if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_erace_smoke"), Hash40::new("top"), 0, 0, -7, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, true);
-    }
-}
-
-unsafe extern "C" fn effect_hitstick_c5(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("younglink_arrow_trace"), true, true);
-        EFFECT_OFF_KIND(agent, Hash40::new("younglink_arrow"), true, true);
-        EFFECT(agent, Hash40::new("younglink_arrow_hit"), Hash40::new("top"), 0, -0.3, -1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
-    }
-    frame(lua_state, 17.0);
-    if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_erace_smoke"), Hash40::new("top"), 0, 0, -7, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, true);
-    }
-}
-
 unsafe extern "C" fn sound_stick_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -236,31 +178,33 @@ unsafe extern "C" fn sound_stick_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("younglink_bowarrow_c2");
     agent.acmd("game_fly", game_fly_c2, Priority::High);
     agent.acmd("game_stick", game_stick_c2, Priority::High);
     agent.acmd("effect_fly", effect_fly_c2, Priority::High);
     agent.acmd("effect_stick", effect_stick_c2, Priority::High);
     agent.acmd("sound_stick", sound_stick_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("younglink_bowarrow_c3");
     agent.acmd("game_fly", game_fly_c3, Priority::High);
     agent.acmd("effect_fly", effect_fly_c3, Priority::High);
     agent.acmd("effect_stick", effect_stick_c3, Priority::High);
-    agent.acmd("effect_hitstick", effect_hitstick_c3, Priority::High);
-}
+    agent.acmd("effect_hitstick", effect_stick_c3, Priority::High);
+    agent.install();
 
-pub fn install_c4(agent: &mut Agent) {
+    let agent = &mut config::agent("younglink_bowarrow_c4");
     agent.acmd("game_fly", game_fly_c4, Priority::High);
     agent.acmd("effect_fly", effect_fly_c4, Priority::High);
     agent.acmd("effect_stick", effect_stick_c4, Priority::High);
-    agent.acmd("effect_hitstick", effect_hitstick_c4, Priority::High);
-}
+    agent.acmd("effect_hitstick", effect_stick_c4, Priority::High);
+    agent.install();
 
-pub fn install_c5(agent: &mut Agent) {
+    let agent = &mut config::agent("younglink_bowarrow_c5");
     agent.acmd("game_fly", game_fly_c5, Priority::High);
     agent.acmd("effect_fly", effect_fly_c5, Priority::High);
-    agent.acmd("effect_stick", effect_stick_c5, Priority::High);
-    agent.acmd("effect_hitstick", effect_hitstick_c5, Priority::High);
+    agent.acmd("effect_stick", effect_stick_c3, Priority::High);
+    agent.acmd("effect_hitstick", effect_stick_c3, Priority::High);
+    agent.install();
 }

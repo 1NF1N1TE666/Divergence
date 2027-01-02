@@ -23,10 +23,12 @@ unsafe extern "C" fn effect_shoot_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("szerosuit_whip");
     config::custom_acmd!(agent, Special::Side, "game_specials", 2 => game_specials_c2);
     config::custom_acmd!(agent, Special::Side, "game_specialairs", 2 => game_specials_c2);
     config::custom_acmd!(agent, Special::Side, "effect_specials", 2 => acmd_stub);
     config::custom_acmd!(agent, Special::Side, "effect_specialairs", 2 => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "effect_shoot", 3 => effect_shoot_c3);
+    agent.install();
 }

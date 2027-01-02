@@ -36,7 +36,8 @@ unsafe extern "C" fn effect_specialnhit_mighty(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_mighty(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("captain_falconpunch_mighty");
     agent.acmd("effect_specialn", effect_specialn_mighty, Priority::High);
     agent.acmd("effect_specialnhit", effect_specialnhit_mighty, Priority::High);
     agent.acmd("effect_specialnturn", effect_specialn_mighty, Priority::High);
@@ -45,4 +46,5 @@ pub fn install_mighty(agent: &mut Agent) {
     agent.acmd("effect_specialairnhit", effect_specialnhit_mighty, Priority::High);
     agent.acmd("effect_specialairnturn", effect_specialn_mighty, Priority::High);
     agent.acmd("effect_specialairnturnhit", effect_specialnhit_mighty, Priority::High);
+    agent.install();
 }

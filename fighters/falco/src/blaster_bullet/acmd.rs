@@ -146,22 +146,24 @@ unsafe extern "C" fn effect_fly_charge(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_explosive(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("falco_blaster_bullet_explosive");
     agent.acmd("game_fly", game_fly_explosive, Priority::High);
     agent.acmd("effect_fly", effect_fly_explosive, Priority::High);
     agent.acmd("sound_fly", sound_fly_explosive, Priority::High);
-}
+    agent.install();
 
-pub fn install_burst(agent: &mut Agent) {
+    let agent = &mut config::agent("falco_blaster_bullet_burst");
     agent.acmd("game_fly", game_fly_burst, Priority::High);
     agent.acmd("effect_fly", effect_fly_burst, Priority::High);
-}
+    agent.install();
 
-pub fn install_impact(agent: &mut Agent) {
+    let agent = &mut config::agent("falco_blaster_bullet_impact");
     agent.acmd("game_fly", game_fly_impact, Priority::High);
-}
+    agent.install();
 
-pub fn install_charge(agent: &mut Agent) {
+    let agent = &mut config::agent("falco_blaster_bullet_charge");
     agent.acmd("game_fly", game_fly_charge, Priority::High);
     agent.acmd("effect_fly", effect_fly_charge, Priority::High);
+    agent.install();
 }

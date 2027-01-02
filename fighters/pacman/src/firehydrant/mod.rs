@@ -2,7 +2,7 @@
 
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::article_clones;
+use fighters::common::function_hooks::clones;
 
 mod acmd;
 
@@ -13,7 +13,7 @@ unsafe extern "C" fn onfire_no_splash(weapon: &mut L2CWeaponCommon) {
 
 // installs this file's scripts
 pub fn install() {
-    article_clones::register(*FIGHTER_KIND_PACMAN, "pacman", *WEAPON_KIND_PACMAN_FIREHYDRANT, Special::Down, &[(2, "firehydrant_onfire"), (3, "firehydrant_dire")]);
+    clones::register(*FIGHTER_KIND_PACMAN, "pacman", *WEAPON_KIND_PACMAN_FIREHYDRANT, Special::Down, &[(2, "firehydrant_onfire"), (3, "firehydrant_dire")]);
 
     let agent = &mut config::agent("pacman_firehydrant_onfire");
     acmd::install_c2(agent);

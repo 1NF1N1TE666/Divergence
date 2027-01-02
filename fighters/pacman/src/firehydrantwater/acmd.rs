@@ -69,45 +69,18 @@ unsafe extern "C" fn effect_shoot_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_shootup_c2(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if is_excute(agent) {
-        WorkModule::set_int(boma, 6, *WEAPON_PACMAN_FIREHYDRANT_WATER_INSTANCE_WORK_ID_INT_HIT_EFFECT_FRAME);
-        EFFECT_FOLLOW(agent, Hash40::new("pacman_fireplug_stream"), Hash40::new("top"), 0, 0, 5, 0, 0, 0, 0.8, true);
-    }
-    frame(lua_state, 3.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("pacman_fireplug_stream"), Hash40::new("top"), 0, 0, 9, 0, 0, 0, 0.9, true);
-    }
-    frame(lua_state, 5.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("pacman_fireplug_stream"), Hash40::new("top"), 0, 0, 13, 0, 0, 0, 1.0, true);
-    }
-    frame(lua_state, 8.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("pacman_fireplug_stream"), Hash40::new("top"), 0, 0, 18, 0, 0, 0, 1.1, true);
-    }
-    frame(lua_state, 11.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("pacman_fireplug_stream"), Hash40::new("top"), 0, 0, 23, 0, 0, 0, 1.2, true);
-    }
-    frame(lua_state, 14.0);
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("pacman_fireplug_flame"), false, true);
-    }
-}
-
 unsafe extern "C" fn effect_hit_c2(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT(agent, Hash40::new("sys_damage_fire"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("pacman_firehydrantwater_flames");
     agent.acmd("game_shoot", game_shoot_c2, Priority::High);
     agent.acmd("game_shootup", game_shootup_c2, Priority::High);
     agent.acmd("effect_shoot", effect_shoot_c2, Priority::High);
-    agent.acmd("effect_shootup", effect_shootup_c2, Priority::High);
+    agent.acmd("effect_shootup", effect_shoot_c2, Priority::High);
     agent.acmd("effect_hit", effect_hit_c2, Priority::High);
+    agent.install();
 }

@@ -258,7 +258,7 @@ unsafe extern "C" fn sound_specialn_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialnhit_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn effect_specialnhit_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 2.0);
@@ -292,7 +292,7 @@ unsafe extern "C" fn effect_specialnhit_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialnturn_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn effect_specialnturn_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 14.0);
@@ -343,31 +343,31 @@ unsafe extern "C" fn sound_specialnhit_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialsstart_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialsstart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 0.55);
 }
 
-unsafe extern "C" fn game_specialairsstart_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialairsstart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 0.37);
 }
 
-unsafe extern "C" fn game_specialsstart_c3(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialsstart_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 0.67);
 }
 
-unsafe extern "C" fn game_specialairsstart_c3(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialairsstart_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 0.4);
 }
 
-unsafe extern "C" fn game_specialsjump_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialsjump_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -387,7 +387,7 @@ unsafe extern "C" fn game_specialsjump_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialsjump_c3(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialsjump_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 0.8);
@@ -409,7 +409,7 @@ unsafe extern "C" fn game_specialsjump_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialshitend_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialshitend_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -429,7 +429,7 @@ unsafe extern "C" fn game_specialshitend_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialshitend_c3(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialshitend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -441,7 +441,7 @@ unsafe extern "C" fn game_specialshitend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialsend_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialsend_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 1.2);
@@ -449,7 +449,7 @@ unsafe extern "C" fn game_specialsend_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialairsend_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialairsend_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     FT_MOTION_RATE(agent, 1.5);
@@ -464,7 +464,7 @@ unsafe extern "C" fn game_specialairsend_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialairsend_c3(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_specialairsend_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
@@ -561,7 +561,7 @@ unsafe extern "C" fn effect_specialshitend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialsend_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn effect_specialsend_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 2.0);
@@ -646,7 +646,7 @@ unsafe extern "C" fn game_specialairhiend_c3(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.6);
 }
 
-unsafe extern "C" fn effect_specialhistart_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn effect_specialhistart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 5.0);
@@ -675,7 +675,7 @@ unsafe extern "C" fn effect_specialhistart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialhiopen_c3(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn effect_specialhiopen_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 12.0);

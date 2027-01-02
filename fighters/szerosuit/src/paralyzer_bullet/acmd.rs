@@ -164,17 +164,18 @@ unsafe extern "C" fn effect_shoottame_c3(agent: &mut L2CAgentBase) {
     effect_net(agent, [1.2, 1.7, 2.3], 1.3);
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("szerosuit_paralyzer_bullet_c2");
     agent.acmd("game_shoot", game_shoot_c2, Priority::High);
     agent.acmd("game_shoottame", game_shoot_c2, Priority::High);
     agent.acmd("effect_shoot", effect_shoot_c2, Priority::High);
     agent.acmd("effect_shoottame", effect_shoottame_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("szerosuit_paralyzer_bullet_c3");
     agent.acmd("game_shoot", game_shoot_c3, Priority::High);
     agent.acmd("game_shoottame", game_shoot_c3, Priority::High);
     agent.acmd("effect_shoot", effect_shoot_c3, Priority::High);
     agent.acmd("effect_shoottame", effect_shoottame_c3, Priority::High);
+    agent.install();
 }
-

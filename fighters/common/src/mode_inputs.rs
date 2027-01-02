@@ -5,11 +5,6 @@ use crate::mode_input::{self, ModeInput};
 use modes::monado_arts::monado_input;
 use vars::common::instance::{INPUT_B_SPENT, INPUT_HELD, INPUT_HISTORY, INPUT_HISTORY_NEXT, INPUT_LEFT, INPUT_OPEN};
 
-// a motion's buttons may come this many frames before the stick gets there
-const EARLY_BUTTON_FRAME: i32 = 3;
-// a move one of the buttons started this recently is taken back when the input opens the menu
-const UNDO_MOVE_FRAME: i32 = 3;
-
 // true while the menu is open
 pub unsafe fn is_open(boma: &mut BattleObjectModuleAccessor) -> bool {
     VarModule::get_int(boma.object(), INPUT_OPEN) != 0
@@ -101,18 +96,13 @@ unsafe fn past_stick(object: *mut BattleObject, age: usize) -> i32 {
     VarModule::get_int(object, INPUT_HISTORY + ((next + mode_input::HISTORY - 1 - age) % mode_input::HISTORY) as i32)
 }
 
-// the air statuses lock_moves covers
-unsafe fn lock_air_statuses() -> [i32; 4] {
-    [*FIGHTER_STATUS_KIND_JUMP, *FIGHTER_STATUS_KIND_JUMP_AERIAL, *FIGHTER_STATUS_KIND_FALL, *FIGHTER_STATUS_KIND_FALL_AERIAL]
-}
-
 // while the menu is open in shield, they can't roll, dodge, jump or up-B out, so the stick only points its menu.
 // only touched in shield: a status the fighter leaves shield for sets its own transitions
 // in the air (jump or fall) the same goes for air dodge, specials and the double jump
 unsafe fn lock_moves(boma: &mut BattleObjectModuleAccessor, lock: bool) {
     let groups = if boma.is_status_one_of(&[*FIGHTER_STATUS_KIND_GUARD_ON, *FIGHTER_STATUS_KIND_GUARD]) {
         [*FIGHTER_STATUS_TRANSITION_GROUP_CHK_GROUND_ESCAPE, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_GROUND_JUMP, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_GROUND_SPECIAL]
-    } else if boma.is_status_one_of(&lock_air_statuses()) {
+    } else if boma.is_status_one_of(&([*FIGHTER_STATUS_KIND_JUMP, *FIGHTER_STATUS_KIND_JUMP_AERIAL, *FIGHTER_STATUS_KIND_FALL, *FIGHTER_STATUS_KIND_FALL_AERIAL])) {
         [*FIGHTER_STATUS_TRANSITION_GROUP_CHK_AIR_ESCAPE, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_AIR_JUMP_AERIAL, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_AIR_SPECIAL]
     } else {
         return;
@@ -185,7 +175,7 @@ pub unsafe extern "C" fn mode_input_frame(fighter: &mut L2CFighterCommon) {
             false
         } else {
             if input.has_motion() {
-                held <= EARLY_BUTTON_FRAME && input.motion_done(&|age| past_stick(object, age))
+                held <= VarModule::get_int(fighter.battle_object, vars::common::tuning::EARLY_BUTTON_FRAME) && input.motion_done(&|age| past_stick(object, age))
             } else {
                 if !input.has(mode_input::SPECIAL) {
                     true
@@ -213,7 +203,7 @@ pub unsafe extern "C" fn mode_input_frame(fighter: &mut L2CFighterCommon) {
     if input != ModeInput::DEFAULT {
         // takes back a move one of the buttons started just before the others came. air specials, air dodges and
         // double jumps go on: those are used up once they start
-        if boma.status_frame() <= UNDO_MOVE_FRAME && !StopModule::is_stop(boma) {
+        if boma.status_frame() <= VarModule::get_int(fighter.battle_object, vars::common::tuning::UNDO_MOVE_FRAME) && !StopModule::is_stop(boma) {
             let is_ground = boma.is_situation(*SITUATION_KIND_GROUND);
             let is_attack = input.has(mode_input::ATTACK) && boma.is_status_one_of(&[
                 *FIGHTER_STATUS_KIND_ATTACK,

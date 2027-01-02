@@ -45,12 +45,14 @@ unsafe extern "C" fn effect_bang_freeze(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_rising(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("ness_pkflash_rising");
     agent.acmd("game_bang", game_bang_rising, Priority::High);
     agent.acmd("effect_bang", effect_bang_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_freeze(agent: &mut Agent) {
+    let agent = &mut config::agent("ness_pkflash_freeze");
     agent.acmd("game_bang", game_bang_freeze, Priority::High);
     agent.acmd("effect_bang", effect_bang_freeze, Priority::High);
+    agent.install();
 }

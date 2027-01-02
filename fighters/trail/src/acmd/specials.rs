@@ -1298,31 +1298,6 @@ unsafe extern "C" fn game_speciallwstart_c9(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn effect_speciallwstart_c9(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 8.0);
-    if is_excute(agent) {
-        EFFECT(agent, Hash40::new("trail_counter_flash"), Hash40::new("top"), 0, 9, 6, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
-        FLASH(agent, 1, 1, 1, 0.75);
-    }
-    wait(lua_state, 1.0);
-    for _ in 0..2 {
-        if is_excute(agent) {
-            FLASH(agent, 0.7, 0.7, 0.7, 0.5);
-        }
-        wait(lua_state, 2.0);
-        if is_excute(agent) {
-            FLASH(agent, 0.196, 0.235, 1, 0.31);
-        }
-        wait(lua_state, 2.0);
-        if is_excute(agent) {
-            COL_NORMAL(agent);
-        }
-        wait(lua_state, 2.0);
-    }
-}
-
 unsafe extern "C" fn game_speciallw_c9(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1489,10 +1464,10 @@ unsafe extern "C" fn effect_specialairlw_c9(agent: &mut L2CAgentBase) {
 
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "game_speciallwstart", 2 => game_speciallwstart_c2, 3 => game_speciallwstart_c3, 4 => game_speciallwstart_c4, 5 => game_speciallwstart_c5, 6 => game_speciallwstart_c6, 7 => game_speciallwstart_c7, 8 => game_speciallwstart_c8, 9 => game_speciallwstart_c9);
-    config::custom_acmd!(agent, Special::Down, "effect_speciallwstart", 2 => effect_speciallwstart_c2, 3 => effect_speciallwstart_c3, 4 => effect_speciallwstart_c4, 5 => effect_speciallwstart_c5, 6 => effect_speciallwstart_c6, 7 => effect_speciallwstart_c7, 8 => effect_speciallwstart_c8, 9 => effect_speciallwstart_c9);
+    config::custom_acmd!(agent, Special::Down, "effect_speciallwstart", 2 => effect_speciallwstart_c2, 3 => effect_speciallwstart_c3, 4 => effect_speciallwstart_c4, 5 => effect_speciallwstart_c5, 6 => effect_speciallwstart_c6, 7 => effect_speciallwstart_c7, 8 => effect_speciallwstart_c8, 9 => effect_speciallwstart_c7);
     config::custom_acmd!(agent, Special::Down, "sound_speciallwstart", 2 => sound_speciallwstart_c2, 4 => sound_speciallwstart_c4);
     config::custom_acmd!(agent, Special::Down, "game_specialairlwstart", 2 => game_specialairlwstart_c2, 3 => game_speciallwstart_c3, 4 => game_speciallwstart_c4, 5 => game_speciallwstart_c5, 6 => game_speciallwstart_c6, 7 => game_speciallwstart_c7, 8 => game_speciallwstart_c8, 9 => game_speciallwstart_c9);
-    config::custom_acmd!(agent, Special::Down, "effect_specialairlwstart", 2 => effect_speciallwstart_c2, 3 => effect_speciallwstart_c3, 4 => effect_speciallwstart_c4, 5 => effect_speciallwstart_c5, 6 => effect_speciallwstart_c6, 7 => effect_speciallwstart_c7, 8 => effect_speciallwstart_c8, 9 => effect_speciallwstart_c9);
+    config::custom_acmd!(agent, Special::Down, "effect_specialairlwstart", 2 => effect_speciallwstart_c2, 3 => effect_speciallwstart_c3, 4 => effect_speciallwstart_c4, 5 => effect_speciallwstart_c5, 6 => effect_speciallwstart_c6, 7 => effect_speciallwstart_c7, 8 => effect_speciallwstart_c8, 9 => effect_speciallwstart_c7);
     config::custom_acmd!(agent, Special::Down, "sound_specialairlwstart", 2 => sound_specialairlwstart_c2, 4 => sound_speciallwstart_c4);
     config::custom_acmd!(agent, Special::Down, "game_speciallw", 3 => game_speciallw_c3, 4 => game_speciallw_c4, 5 => game_speciallw_c5, 6 => game_speciallw_c6, 7 => game_speciallw_c7, 8 => game_speciallw_c8, 9 => game_speciallw_c9);
     config::custom_acmd!(agent, Special::Down, "effect_speciallw", 3 => effect_speciallw_c3, 4 => effect_speciallw_c4, 5 => effect_speciallw_c5, 6 => effect_speciallw_c6, 7 => effect_speciallw_c7, 9 => effect_speciallw_c9);

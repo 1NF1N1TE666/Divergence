@@ -30,12 +30,14 @@ unsafe extern "C" fn game_moveground_c5(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_phase(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("falco_illusion_phase");
     agent.acmd("game_moveair", game_move_phase, Priority::High);
     agent.acmd("game_moveground", game_move_phase, Priority::High);
-}
+    agent.install();
 
-pub fn install_c5(agent: &mut Agent) {
+    let agent = &mut config::agent("falco_illusion_c5");
     agent.acmd("game_moveair", game_moveair_c5, Priority::High);
     agent.acmd("game_moveground", game_moveground_c5, Priority::High);
+    agent.install();
 }

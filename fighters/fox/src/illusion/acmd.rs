@@ -25,12 +25,14 @@ unsafe extern "C" fn game_moveground_c3(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn game_move_phase(agent: &mut L2CAgentBase) {
 }
 
-pub fn install_c3(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("fox_illusion_c3");
     agent.acmd("game_moveair", game_moveair_c3, Priority::High);
     agent.acmd("game_moveground", game_moveground_c3, Priority::High);
-}
+    agent.install();
 
-pub fn install_phase(agent: &mut Agent) {
+    let agent = &mut config::agent("fox_illusion_phase");
     agent.acmd("game_moveair", game_move_phase, Priority::High);
     agent.acmd("game_moveground", game_move_phase, Priority::High);
+    agent.install();
 }

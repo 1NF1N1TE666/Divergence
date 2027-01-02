@@ -38,7 +38,7 @@ use crate::{
 };
 use smashline::*;
 use config::{Custom, Edit, Param, Special, Stance};
-use fighters::common::function_hooks::reflected_hits::{self, ReflectedHit};
+use fighters::common::function_hooks::clones::{self, ReflectedHit};
 
 // the counters of Greninja, Ike, Little Mac and Marth
 const CUSTOMS: &[Custom] = &[
@@ -82,7 +82,7 @@ pub fn install() {
     config::stance_params(*FIGHTER_KIND_JACK, STANCES);
     config::register_edits("jack", EDITS);
     // Paralyzing Guard's own blow, for the projectiles it reflects
-    reflected_hits::register(ReflectedHit {
+    clones::register_reflect(ReflectedHit {
         owner: *FIGHTER_KIND_JACK,
         special: Special::Down,
         number: 4,

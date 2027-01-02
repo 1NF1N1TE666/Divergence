@@ -40,13 +40,15 @@ unsafe extern "C" fn effect_move_rolling(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_lasting(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("ness_pkthunder_lasting");
     agent.acmd("game_move", game_move_lasting, Priority::High);
     agent.acmd("game_movechild", game_movechild_lasting, Priority::High);
     agent.acmd("effect_move", effect_move_lasting, Priority::High);
-}
+    agent.install();
 
-pub fn install_rolling(agent: &mut Agent) {
+    let agent = &mut config::agent("ness_pkthunder_rolling");
     agent.acmd("game_move", game_move_rolling, Priority::High);
     agent.acmd("effect_move", effect_move_rolling, Priority::High);
+    agent.install();
 }

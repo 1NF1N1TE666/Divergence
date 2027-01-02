@@ -72,14 +72,16 @@ unsafe extern "C" fn sound_homing_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("samus_missile_c2");
     agent.acmd("game_homing", game_homing_c2, Priority::High);
     agent.acmd("effect_homing", effect_homing_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("samus_missile_c3");
     agent.acmd("game_homing", game_homing_c3, Priority::High);
     agent.acmd("game_hburst", game_hburst_c3, Priority::High);
     agent.acmd("effect_homing", effect_homing_c3, Priority::High);
     agent.acmd("sound_homing", sound_homing_c3, Priority::High);
+    agent.install();
 }

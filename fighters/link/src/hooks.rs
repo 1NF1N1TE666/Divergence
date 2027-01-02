@@ -1,9 +1,9 @@
 // Link's Remote Bomb for his customs. a bomb is an item anyone can grab: each custom pulls out a Dionysus clone of it
-// (item_params.rs), so a bomb stays the custom it was pulled out as. its lua reads row 0 of param_linkbomb (vl.prc),
+// (clones.rs), so a bomb stays the custom it was pulled out as. its lua reads row 0 of param_linkbomb (vl.prc),
 // so that list is moved while the bomb's own code runs. three native readers it shares with Toon Link's bomb
 // get their row pointer moved instead
 use super::*;
-use fighters::common::function_hooks::item_params::{self, ItemRows};
+use fighters::common::function_hooks::clones::{self, ItemRows};
 use skyline::hooks::{A64HookFunction, InlineCtx};
 
 const ROW_SIZE: usize = 0x48;
@@ -41,7 +41,7 @@ unsafe fn bomb_attack(bomb: &mut BattleObjectModuleAccessor, row: usize, data: &
 
 // moves the row pointer in x8 to the bomb's custom. anything but Link's bomb keeps its own
 unsafe fn move_row(ctx: &mut InlineCtx, bomb: *mut BattleObject, row: usize) {
-    if (*bomb).kind as i32 == *ITEM_KIND_LINKBOMB && !item_params::row_is_set() {
+    if (*bomb).kind as i32 == *ITEM_KIND_LINKBOMB && !clones::row_is_set() {
         ctx.registers[8].set_x(ctx.registers[8].x() + (row * ROW_SIZE) as u64);
     }
 }
@@ -60,14 +60,14 @@ unsafe fn linkbomb_spawn_size(ctx: &mut InlineCtx) {
 #[skyline::hook(offset = 0xc2c6f8, inline)]
 unsafe fn linkbomb_size(ctx: &mut InlineCtx) {
     let bomb = ctx.registers[0].x() as *mut BattleObject;
-    move_row(ctx, bomb, item_params::item_row((*bomb).module_accessor));
+    move_row(ctx, bomb, clones::item_row((*bomb).module_accessor));
 }
 
 // the bomb's throw speed. x1 = the bomb
 #[skyline::hook(offset = 0x165f01c, inline)]
 unsafe fn linkbomb_throw_speed(ctx: &mut InlineCtx) {
     let bomb = ctx.registers[1].x() as *mut BattleObject;
-    move_row(ctx, bomb, item_params::item_row((*bomb).module_accessor));
+    move_row(ctx, bomb, clones::item_row((*bomb).module_accessor));
 }
 
 // the bomb's own lua outside its statuses, in lua2cpp_item: (offset, its first instruction, so another game version's
@@ -83,12 +83,12 @@ static mut ORIGINAL_NOTIFY: Option<BombNotify> = None;
 static mut ORIGINALS: [Option<BombClosure>; 6] = [None; 6];
 
 unsafe extern "C" fn linkbomb_notify(bomb: &mut L2CAgentBase, a: u64, b: u64, c: u64) -> L2CValue {
-    item_params::with_item_row(bomb.module_accessor, || ORIGINAL_NOTIFY.unwrap()(bomb, a, b, c))
+    clones::with_item_row(bomb.module_accessor, || ORIGINAL_NOTIFY.unwrap()(bomb, a, b, c))
 }
 
 unsafe extern "C" fn linkbomb_closure<const INDEX: usize>(closure: *const *mut L2CAgentBase, a: u64, b: u64, c: u64) -> L2CValue {
     let bomb = &*(*closure.add(1));
-    item_params::with_item_row(bomb.module_accessor, || ORIGINALS[INDEX].unwrap()(closure, a, b, c))
+    clones::with_item_row(bomb.module_accessor, || ORIGINALS[INDEX].unwrap()(closure, a, b, c))
 }
 
 // hooks them once the item nro loads
@@ -111,7 +111,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
 }
 
 pub fn install() {
-    item_params::register(ItemRows {
+    clones::register_item(ItemRows {
         kind: *ITEM_KIND_LINKBOMB,
         owner: *FIGHTER_KIND_LINK,
         special: Special::Down,

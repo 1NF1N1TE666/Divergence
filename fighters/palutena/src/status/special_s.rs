@@ -58,27 +58,25 @@ const MOVE_FRAME: u64 = hash40("move_frame");
 const MOVE_SPEED: u64 = hash40("move_speed");
 const ATTACK_MUL: u64 = hash40("attack_mul");
 
-// Sm4sh's board (vl group 22 and 23 on 1NF1N1TE's sheet; Ultimate's rows hold the same fields): it lives 60
-// frames (Ultimate's Counter board 45), slides forward at 0.4 for its first 36 frames (Ultimate's stays put),
-// and reflects at x1.17 (Ultimate 1.4). Durability 50 and the rest match
-unsafe fn barrier_params(boma: *mut BattleObjectModuleAccessor, _owner: *mut BattleObjectModuleAccessor, param_type: u64, param_hash: u64) -> Option<Param> {
-    let value = match (param_type, param_hash) {
-        (PARAM_REFLECTIONBOARD, LIFE) => Param::Float(60.0),
-        (PARAM_REFLECTIONBOARD, MOVE_FRAME) => Param::Int(36),
-        (PARAM_REFLECTIONBOARD, MOVE_SPEED) => Param::Float(0.4),
-        (PARAM_REFLECTOR, ATTACK_MUL) => Param::Float(1.17),
-        _ => return None
-    };
-    if utility::get_category(&mut *boma) == *BATTLE_OBJECT_CATEGORY_WEAPON && is_barrier_board(boma) {
-        Some(value)
-    } else {
-        None
-    }
-}
-
 // one override per fighter kind: the barrier board's params, then Lightweight's stats
 unsafe fn palutena_params(boma: *mut BattleObjectModuleAccessor, owner: *mut BattleObjectModuleAccessor, param_type: u64, param_hash: u64) -> Option<Param> {
-    barrier_params(boma, owner, param_type, param_hash).or_else(|| super::lightweight::params(boma, owner, param_type, param_hash))
+    // Sm4sh's board (vl group 22 and 23 on 1NF1N1TE's sheet; Ultimate's rows hold the same fields): it lives 60
+    // frames (Ultimate's Counter board 45), slides forward at 0.4 for its first 36 frames (Ultimate's stays put),
+    // and reflects at x1.17 (Ultimate 1.4). Durability 50 and the rest match
+    'barrier_params: {
+        let value = match (param_type, param_hash) {
+            (PARAM_REFLECTIONBOARD, LIFE) => Param::Float(60.0),
+            (PARAM_REFLECTIONBOARD, MOVE_FRAME) => Param::Int(36),
+            (PARAM_REFLECTIONBOARD, MOVE_SPEED) => Param::Float(0.4),
+            (PARAM_REFLECTOR, ATTACK_MUL) => Param::Float(1.17),
+            _ => break 'barrier_params None
+        };
+        if utility::get_category(&mut *boma) == *BATTLE_OBJECT_CATEGORY_WEAPON && is_barrier_board(boma) {
+            Some(value)
+        } else {
+            None
+        }
+    }.or_else(|| super::lightweight::params(boma, owner, param_type, param_hash))
 }
 
 // installs this file's hooks

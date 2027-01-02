@@ -7,11 +7,7 @@ use super::*;
 // stick not up, the time running out, landing, or any status but a jump, fall or aerial ends it; aerials keep it
 // going. one float per airtime: landing gives it back, a hit doesn't. gravity is off while it lasts, like her float's
 // own energies.
-// a super jump's down flick (general_statuses/super_jump.rs) doesn't float: down has to be pressed again
-const FLOAT_FRAMES: i32 = 150;
-// a float this close to the ground starts this high above it, both her own
-const FLOAT_GROUND_REACH: f32 = 6.0;
-const FLOAT_GROUND_Y: f32 = 1.5;
+// a super jump's down flick (general_statuses/air.rs) doesn't float: down has to be pressed again
 // her levitation effects (effect_fuwafuwa: peach_levitation / daisy_levitation), by FloatEffect, as merged into
 // ef_common.eff
 const FLOAT_EFFECTS: [&str; 2] = ["sys_peach_levitation", "sys_daisy_levitation"];
@@ -90,14 +86,14 @@ pub unsafe extern "C" fn float_fighter_frame(fighter: &mut L2CFighterCommon) {
             let object: *mut BattleObject = boma.object();
             VarModule::on_flag(object, vars::common::instance::FLOAT_ON);
             VarModule::on_flag(object, vars::common::instance::FLOAT_USED);
-            VarModule::set_int(object, vars::common::instance::FLOAT_FRAME, FLOAT_FRAMES);
+            VarModule::set_int(object, vars::common::instance::FLOAT_FRAME, VarModule::get_int(fighter.battle_object, vars::common::tuning::FLOAT_FRAMES));
             // a float started as a jump leaves the ground is set just above it, so it doesn't land at once
             if boma.is_status(*FIGHTER_STATUS_KIND_JUMP) && boma.status_frame() <= 1 {
                 let mut pos = *PostureModule::pos(boma);
                 let start = Vector2f::new(pos.x, pos.y);
-                let ray = Vector2f::new(0.0, -FLOAT_GROUND_REACH);
+                let ray = Vector2f::new(0.0, -VarModule::get_float(fighter.battle_object, vars::common::tuning::FLOAT_GROUND_REACH));
                 if let Some((floor, _)) = ray_hit(boma, &start, &ray) {
-                    pos.y = pos.y.max(floor.y + FLOAT_GROUND_Y);
+                    pos.y = pos.y.max(floor.y + VarModule::get_float(fighter.battle_object, vars::common::tuning::FLOAT_GROUND_Y));
                     PostureModule::set_pos(boma, &pos);
                 }
             }

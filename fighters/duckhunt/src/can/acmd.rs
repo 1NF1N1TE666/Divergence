@@ -48,19 +48,16 @@ unsafe extern "C" fn game_fly_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
 }
 
-unsafe extern "C" fn game_max_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-}
-
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("duckhunt_can_c2");
     agent.acmd("game_explode", game_explode_c2, Priority::High);
     agent.acmd("effect_explode", effect_explode_c2, Priority::High);
     agent.acmd("game_fly", game_fly_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("duckhunt_can_c3");
     agent.acmd("game_explode", game_explode_c3, Priority::High);
     agent.acmd("game_fly", game_fly_c3, Priority::High);
-    agent.acmd("game_max", game_max_c3, Priority::High);
+    agent.acmd("game_max", game_fly_c3, Priority::High);
+    agent.install();
 }

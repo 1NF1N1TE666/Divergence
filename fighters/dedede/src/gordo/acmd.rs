@@ -75,13 +75,14 @@ unsafe extern "C" fn effect_specialsthrow_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("dedede_gordo_c2");
     agent.acmd("game_specialsattack", game_specialsattack_c2, Priority::High);
     agent.acmd("game_specialsthrow", game_specialsattack_c2, Priority::High);
     agent.acmd("game_specialsshot", game_specialsshot_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("dedede_gordo_c3");
     agent.acmd("game_specialsattack", game_specialsattack_c3, Priority::High);
     agent.acmd("game_specialsthrow", game_specialsattack_c3, Priority::High);
     agent.acmd("game_specialsshot", game_specialsshot_c3, Priority::High);
@@ -94,4 +95,5 @@ pub fn install_c3(agent: &mut Agent) {
     agent.acmd("effect_specialsshot", effect_specialsstart_c3, Priority::High);
     agent.acmd("effect_specialsthrow", effect_specialsthrow_c3, Priority::High);
     agent.acmd("effect_specialswallstop", effect_specialsthrow_c3, Priority::High);
+    agent.install();
 }

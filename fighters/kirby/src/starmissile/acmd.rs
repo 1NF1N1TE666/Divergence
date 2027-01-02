@@ -11,6 +11,8 @@ unsafe extern "C" fn game_fly_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c3(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("kirby_starmissile_c3");
     agent.acmd("game_fly", game_fly_c3, Priority::High);
+    agent.install();
 }

@@ -11,18 +11,6 @@ unsafe fn push_speed(agent: &mut L2CAgentBase, x: f32, y: f32) {
     sv_kinetic_energy!(set_speed, agent, FIGHTER_KINETIC_ENERGY_ID_STOP, x, y);
 }
 
-unsafe fn giant_hammer(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    WorkModule::set_float(boma, 1.5, *FIGHTER_KIRBY_STATUS_SPECIAL_S_WORK_FLOAT_HAMMER_SCALE);
-    ArticleModule::generate_article(boma, *FIGHTER_KIRBY_GENERATE_ARTICLE_HAMMER, false, -1);
-    if !ArticleModule::is_exist(boma, *FIGHTER_KIRBY_GENERATE_ARTICLE_HAMMER) {
-        return;
-    }
-    let article = ArticleModule::get_article(boma, *FIGHTER_KIRBY_GENERATE_ARTICLE_HAMMER);
-    let hammer = sv_battle_object::module_accessor(lua_bind::Article::get_battle_object_id(article) as u32);
-    ModelModule::set_scale(hammer, 1.5);
-}
-
 unsafe extern "C" fn game_specialsstart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -40,7 +28,17 @@ unsafe extern "C" fn game_specialsstart_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     if is_excute(agent) {
-        giant_hammer(agent);
+        'giant_hammer: {
+            let boma = agent.boma();
+            WorkModule::set_float(boma, 1.5, *FIGHTER_KIRBY_STATUS_SPECIAL_S_WORK_FLOAT_HAMMER_SCALE);
+            ArticleModule::generate_article(boma, *FIGHTER_KIRBY_GENERATE_ARTICLE_HAMMER, false, -1);
+            if !ArticleModule::is_exist(boma, *FIGHTER_KIRBY_GENERATE_ARTICLE_HAMMER) {
+                break 'giant_hammer;
+            }
+            let article = ArticleModule::get_article(boma, *FIGHTER_KIRBY_GENERATE_ARTICLE_HAMMER);
+            let hammer = sv_battle_object::module_accessor(lua_bind::Article::get_battle_object_id(article) as u32);
+            ModelModule::set_scale(hammer, 1.5);
+        }
     }
     frame(lua_state, 1.0);
     FT_MOTION_RATE(agent, 4.0);
@@ -1130,18 +1128,6 @@ unsafe extern "C" fn expression_specialnloop_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn expression_specialnloop_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    loop {
-        if is_excute(agent) {
-            slope!(agent, *MA_MSC_CMD_SLOPE_SLOPE, *SLOPE_STATUS_LR);
-            ControlModule::set_rumble(boma, Hash40::new("rbkind_elecattack"), 0, true, 0x50000000);
-        }
-        smash::app::sv_animcmd::wait_loop_sync_mot(lua_state);
-    }
-}
-
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "game_specialsstart", 2 => game_specialsstart_c2, 3 => game_specialsstart_c3);
     config::custom_acmd!(agent, Special::Side, "game_specialairsstart", 2 => game_specialsstart_c2, 3 => game_specialsstart_c3);
@@ -1200,6 +1186,6 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_specialndrink", 3 => game_specialndrink_c3);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialairnloop", 2 => effect_specialairnloop_c2, 3 => effect_specialairnloop_c3);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialnloop", 2 => effect_specialnloop_c2, 3 => effect_specialnloop_c3);
-    config::custom_acmd!(agent, Special::Neutral, "expression_specialnloop", 2 => expression_specialnloop_c2, 3 => expression_specialnloop_c3);
-    config::custom_acmd!(agent, Special::Neutral, "expression_specialairnloop", 2 => expression_specialnloop_c2, 3 => expression_specialnloop_c3);
+    config::custom_acmd!(agent, Special::Neutral, "expression_specialnloop", 2 => expression_specialnloop_c2, 3 => expression_specialnloop_c2);
+    config::custom_acmd!(agent, Special::Neutral, "expression_specialairnloop", 2 => expression_specialnloop_c2, 3 => expression_specialnloop_c2);
 }

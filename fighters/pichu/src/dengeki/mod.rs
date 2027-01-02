@@ -1,8 +1,8 @@
-// Pichu's ground Thunder Jolt article: its custom clones (article_clones.rs), Thunder Shock's end and Thunder Wave's bounce
+// Pichu's ground Thunder Jolt article: its custom clones (clones.rs), Thunder Shock's end and Thunder Wave's bounce
 
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::article_clones;
+use fighters::common::function_hooks::clones;
 
 mod acmd;
 
@@ -56,7 +56,7 @@ unsafe extern "C" fn thunder_wave_bounce(weapon: &mut L2CWeaponCommon) {
 }
 
 pub fn install() {
-    article_clones::register(*FIGHTER_KIND_PICHU, "pichu", *WEAPON_KIND_PICHU_DENGEKI, Special::Neutral, &[(2, "dengeki_c2"), (3, "dengeki_c3")]);
+    clones::register(*FIGHTER_KIND_PICHU, "pichu", *WEAPON_KIND_PICHU_DENGEKI, Special::Neutral, &[(2, "dengeki_c2"), (3, "dengeki_c3")]);
 
     let agent = &mut config::agent("pichu_dengeki_c2");
     acmd::install_c2(agent);

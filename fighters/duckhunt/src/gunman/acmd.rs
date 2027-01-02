@@ -230,61 +230,6 @@ unsafe extern "C" fn effect_readyr_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn sound_readyr_c2(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if WorkModule::get_int64(boma, *WEAPON_DUCKHUNT_GUNMAN_INSTANCE_WORK_ID_KIND) == 0 {
-        frame(lua_state, 3.0);
-        if is_excute(agent) {
-            PLAY_SE(agent, Hash40::new("se_duckhunt_special_l02"));
-        }
-        frame(lua_state, 11.0);
-        if is_excute(agent) {
-            PLAY_STATUS(agent, Hash40::new("se_duckhunt_special_l09"));
-        }
-    }
-    if WorkModule::get_int64(boma, *WEAPON_DUCKHUNT_GUNMAN_INSTANCE_WORK_ID_KIND) == 1 {
-        frame(lua_state, 3.0);
-        if is_excute(agent) {
-            PLAY_SE(agent, Hash40::new("se_duckhunt_special_l02"));
-        }
-        frame(lua_state, 14.0);
-        if is_excute(agent) {
-            PLAY_STATUS(agent, Hash40::new("se_duckhunt_special_l09"));
-        }
-    }
-    if WorkModule::get_int64(boma, *WEAPON_DUCKHUNT_GUNMAN_INSTANCE_WORK_ID_KIND) == 2 {
-        frame(lua_state, 3.0);
-        if is_excute(agent) {
-            PLAY_SE(agent, Hash40::new("se_duckhunt_special_l02"));
-        }
-        frame(lua_state, 7.0);
-        if is_excute(agent) {
-            PLAY_STATUS(agent, Hash40::new("se_duckhunt_special_l09"));
-        }
-    }
-    if WorkModule::get_int64(boma, *WEAPON_DUCKHUNT_GUNMAN_INSTANCE_WORK_ID_KIND) == 3 {
-        frame(lua_state, 3.0);
-        if is_excute(agent) {
-            PLAY_SE(agent, Hash40::new("se_duckhunt_special_l02"));
-        }
-        frame(lua_state, 9.0);
-        if is_excute(agent) {
-            PLAY_STATUS(agent, Hash40::new("se_duckhunt_special_l09"));
-        }
-    }
-    if WorkModule::get_int64(boma, *WEAPON_DUCKHUNT_GUNMAN_INSTANCE_WORK_ID_KIND) == 4 {
-        frame(lua_state, 3.0);
-        if is_excute(agent) {
-            PLAY_SE(agent, Hash40::new("se_duckhunt_special_l02"));
-        }
-        frame(lua_state, 3.0);
-        if is_excute(agent) {
-            PLAY_STATUS(agent, Hash40::new("se_duckhunt_special_l09"));
-        }
-    }
-}
-
 unsafe extern "C" fn effect_readyr_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -325,61 +270,6 @@ unsafe extern "C" fn effect_readyr_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn sound_readyr_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if WorkModule::get_int64(boma, *WEAPON_DUCKHUNT_GUNMAN_INSTANCE_WORK_ID_KIND) == 0 {
-        frame(lua_state, 3.0);
-        if is_excute(agent) {
-            PLAY_SE(agent, Hash40::new("se_duckhunt_special_l02"));
-        }
-        frame(lua_state, 293.0);
-        if is_excute(agent) {
-            PLAY_STATUS(agent, Hash40::new("se_duckhunt_special_l09"));
-        }
-    }
-    if WorkModule::get_int64(boma, *WEAPON_DUCKHUNT_GUNMAN_INSTANCE_WORK_ID_KIND) == 1 {
-        frame(lua_state, 3.0);
-        if is_excute(agent) {
-            PLAY_SE(agent, Hash40::new("se_duckhunt_special_l02"));
-        }
-        frame(lua_state, 353.0);
-        if is_excute(agent) {
-            PLAY_STATUS(agent, Hash40::new("se_duckhunt_special_l09"));
-        }
-    }
-    if WorkModule::get_int64(boma, *WEAPON_DUCKHUNT_GUNMAN_INSTANCE_WORK_ID_KIND) == 2 {
-        frame(lua_state, 3.0);
-        if is_excute(agent) {
-            PLAY_SE(agent, Hash40::new("se_duckhunt_special_l02"));
-        }
-        frame(lua_state, 233.0);
-        if is_excute(agent) {
-            PLAY_STATUS(agent, Hash40::new("se_duckhunt_special_l09"));
-        }
-    }
-    if WorkModule::get_int64(boma, *WEAPON_DUCKHUNT_GUNMAN_INSTANCE_WORK_ID_KIND) == 3 {
-        frame(lua_state, 3.0);
-        if is_excute(agent) {
-            PLAY_SE(agent, Hash40::new("se_duckhunt_special_l02"));
-        }
-        frame(lua_state, 263.0);
-        if is_excute(agent) {
-            PLAY_STATUS(agent, Hash40::new("se_duckhunt_special_l09"));
-        }
-    }
-    if WorkModule::get_int64(boma, *WEAPON_DUCKHUNT_GUNMAN_INSTANCE_WORK_ID_KIND) == 4 {
-        frame(lua_state, 3.0);
-        if is_excute(agent) {
-            PLAY_SE(agent, Hash40::new("se_duckhunt_special_l02"));
-        }
-        frame(lua_state, 173.0);
-        if is_excute(agent) {
-            PLAY_STATUS(agent, Hash40::new("se_duckhunt_special_l09"));
-        }
-    }
-}
-
 unsafe extern "C" fn game_readyl_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -388,18 +278,20 @@ unsafe extern "C" fn game_readyl_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("duckhunt_gunman_c2");
     agent.acmd("effect_readyl", effect_readyl_c2, Priority::High);
     agent.acmd("sound_readyl", sound_readyl_c2, Priority::High);
     agent.acmd("effect_readyr", effect_readyr_c2, Priority::High);
-    agent.acmd("sound_readyr", sound_readyr_c2, Priority::High);
-}
+    agent.acmd("sound_readyr", sound_readyl_c2, Priority::High);
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("duckhunt_gunman_c3");
     agent.acmd("effect_readyl", effect_readyl_c3, Priority::High);
     agent.acmd("sound_readyl", sound_readyl_c3, Priority::High);
     agent.acmd("effect_readyr", effect_readyr_c3, Priority::High);
-    agent.acmd("sound_readyr", sound_readyr_c3, Priority::High);
+    agent.acmd("sound_readyr", sound_readyl_c3, Priority::High);
     agent.acmd("game_readyl", game_readyl_c3, Priority::High);
     agent.acmd("game_readyr", game_readyl_c3, Priority::High);
+    agent.install();
 }

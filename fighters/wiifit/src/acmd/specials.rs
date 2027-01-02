@@ -393,34 +393,6 @@ unsafe extern "C" fn game_specialairnshoot_c4(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialnshootmax_c4(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 1.0);
-    FT_MOTION_RATE(agent, 2.333);
-    frame(lua_state, 4.0);
-    if is_excute(agent) {
-        ArticleModule::shoot_exist(boma, *FIGHTER_WIIFIT_GENERATE_ARTICLE_SUNBULLET, ArticleOperationTarget(*ARTICLE_OPE_TARGET_LAST), false);
-    }
-    FT_MOTION_RATE(agent, 1.611);
-    frame(lua_state, 40.0);
-    FT_MOTION_RATE(agent, 1.0);
-}
-
-unsafe extern "C" fn game_specialairnshootmax_c4(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 1.0);
-    FT_MOTION_RATE(agent, 1.667);
-    frame(lua_state, 4.0);
-    if is_excute(agent) {
-        ArticleModule::shoot_exist(boma, *FIGHTER_WIIFIT_GENERATE_ARTICLE_SUNBULLET, ArticleOperationTarget(*ARTICLE_OPE_TARGET_LAST), false);
-    }
-    FT_MOTION_RATE(agent, 1.417);
-    frame(lua_state, 40.0);
-    FT_MOTION_RATE(agent, 1.0);
-}
-
 unsafe extern "C" fn game_specialn_c5(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -438,19 +410,6 @@ unsafe extern "C" fn game_specialnhold_c5(agent: &mut L2CAgentBase) {
 }
 
 unsafe extern "C" fn game_specialnshoot_c5(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 1.0);
-    frame(lua_state, 4.0);
-    if is_excute(agent) {
-        ArticleModule::shoot_exist(boma, *FIGHTER_WIIFIT_GENERATE_ARTICLE_SUNBULLET, ArticleOperationTarget(*ARTICLE_OPE_TARGET_LAST), false);
-    }
-    FT_MOTION_RATE(agent, 0.889);
-    frame(lua_state, 40.0);
-    FT_MOTION_RATE(agent, 1.0);
-}
-
-unsafe extern "C" fn game_specialnshootmax_c5(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -675,21 +634,6 @@ unsafe extern "C" fn game_specialairnshootmax_c7(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn effect_specialairnshootmax_c7(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 4.0);
-    if is_excute(agent) {
-        let charge = WorkModule::get_float(boma, *FIGHTER_WIIFIT_INSTANCE_WORK_ID_FLOAT_SPECIAL_N_CHARGE_LEVEL_RATIO).clamp(0.0, 1.0);
-        EFFECT(agent, Hash40::new("wiifit_taiyo_hit"), Hash40::new("top"), 0, 9.0, 9.0, 0, 0, 0, 0.6 + 0.7 * charge, 0, 0, 0, 0, 0, 0, true);
-        EFFECT_FOLLOW(agent, Hash40::new("wiifit_melee_cone"), Hash40::new("top"), 0, 9.0, 13.0 + 8.0 * charge, 0, 0, 0, 0.35 + 0.55 * charge, true);
-    }
-    frame(lua_state, 13.0);
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("wiifit_melee_cone"), false, true);
-    }
-}
-
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_specialn", 2 => game_specialn_c2, 3 => game_specialn_c3, 4 => game_specialn_c4, 5 => game_specialn_c5, 7 => game_specialn_c7, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairn", 2 => game_specialn_c2, 3 => game_specialn_c3, 4 => game_specialn_c4, 5 => game_specialn_c5, 7 => game_specialn_c7, _ => acmd_stub);
@@ -697,10 +641,10 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_specialairnhold", 2 => game_specialnhold_c2, 3 => game_specialnhold_c3, 4 => game_specialnhold_c4, 5 => game_specialnhold_c5, 6 => game_specialnhold_c6, 7 => game_specialnhold_c7);
     config::custom_acmd!(agent, Special::Neutral, "game_specialnshoot", 2 => game_specialnshoot_c2, 3 => game_specialnshoot_c3, 4 => game_specialnshoot_c4, 5 => game_specialnshoot_c5, 6 => game_specialnshoot_c6, 7 => game_specialnshoot_c7);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairnshoot", 2 => game_specialnshoot_c2, 3 => game_specialnshoot_c3, 4 => game_specialairnshoot_c4, 5 => game_specialnshoot_c5, 6 => game_specialairnshoot_c6, 7 => game_specialairnshoot_c7);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialnshootmax", 2 => game_specialnshoot_c2, 3 => game_specialnshoot_c3, 4 => game_specialnshootmax_c4, 5 => game_specialnshootmax_c5, 6 => game_specialnshootmax_c6, 7 => game_specialnshootmax_c7);
-    config::custom_acmd!(agent, Special::Neutral, "game_specialairnshootmax", 2 => game_specialnshoot_c2, 3 => game_specialnshoot_c3, 4 => game_specialairnshootmax_c4, 5 => game_specialnshootmax_c5, 6 => game_specialairnshootmax_c6, 7 => game_specialairnshootmax_c7);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialnshootmax", 2 => game_specialnshoot_c2, 3 => game_specialnshoot_c3, 4 => game_specialnshoot_c4, 5 => game_specialnshoot_c5, 6 => game_specialnshootmax_c6, 7 => game_specialnshootmax_c7);
+    config::custom_acmd!(agent, Special::Neutral, "game_specialairnshootmax", 2 => game_specialnshoot_c2, 3 => game_specialnshoot_c3, 4 => game_specialairnshoot_c4, 5 => game_specialnshoot_c5, 6 => game_specialairnshootmax_c6, 7 => game_specialairnshootmax_c7);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialnshootmax", 2 => effect_specialnshootmax_c2, 3 => effect_specialnshootmax_c3, 7 => effect_specialnshootmax_c7);
-    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnshootmax", 2 => effect_specialairnshootmax_c2, 3 => effect_specialairnshootmax_c3, 7 => effect_specialairnshootmax_c7, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Neutral, "effect_specialairnshootmax", 2 => effect_specialairnshootmax_c2, 3 => effect_specialairnshootmax_c3, 7 => effect_specialairnshoot_c7, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialnshoot", 7 => effect_specialnshoot_c7);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialairnshoot", 7 => effect_specialairnshoot_c7, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Side, "effect_specialsjump", 3 => effect_specialsjump_c3);

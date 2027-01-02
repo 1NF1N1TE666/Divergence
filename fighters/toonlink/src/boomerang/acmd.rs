@@ -195,30 +195,32 @@ unsafe extern "C" fn effect_haved_c5(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("toonlink_boomerang_c2");
     agent.acmd("game_fly", game_fly_c2, Priority::High);
     agent.acmd("game_turn", game_turn_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("toonlink_boomerang_c3");
     agent.acmd("game_fly", game_fly_c3, Priority::High);
     agent.acmd("game_turn", game_turn_c3, Priority::High);
     agent.acmd("effect_fly", effect_fly_c3, Priority::High);
     agent.acmd("effect_turn", effect_turn_c3, Priority::High);
-}
+    agent.install();
 
-pub fn install_c4(agent: &mut Agent) {
+    let agent = &mut config::agent("toonlink_boomerang_c4");
     agent.acmd("game_fly", game_fly_c4, Priority::High);
     agent.acmd("game_turn", game_turn_c4, Priority::High);
     agent.acmd("effect_fly", effect_fly_c4, Priority::High);
     agent.acmd("effect_turn", effect_turn_c4, Priority::High);
     agent.acmd("effect_haved", effect_haved_c4, Priority::High);
-}
+    agent.install();
 
-pub fn install_c5(agent: &mut Agent) {
+    let agent = &mut config::agent("toonlink_boomerang_c5");
     agent.acmd("game_fly", game_fly_c5, Priority::High);
     agent.acmd("game_turn", game_turn_c5, Priority::High);
     agent.acmd("effect_fly", effect_fly_c5, Priority::High);
     agent.acmd("effect_turn", effect_turn_c5, Priority::High);
     agent.acmd("effect_haved", effect_haved_c5, Priority::High);
+    agent.install();
 }

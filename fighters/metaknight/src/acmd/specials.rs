@@ -448,17 +448,6 @@ unsafe extern "C" fn effect_specialairsend_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialairsfinish_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 2.0);
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("metaknight_drilllush_yellow"), false, false);
-        EFFECT_OFF_KIND(agent, Hash40::new("metaknight_drilllush_end"), false, false);
-        EFFECT_OFF_KIND(agent, Hash40::new("metaknight_sword"), false, false);
-    }
-}
-
 unsafe extern "C" fn game_specialhi_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -2044,7 +2033,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "effect_specialsdrill", 2 => effect_specialsdrill_c2, 3 => effect_specialsdrill_c3);
     config::custom_acmd!(agent, Special::Side, "effect_specialsend", 3 => effect_specialsend_c3);
     config::custom_acmd!(agent, Special::Side, "effect_specialairsend", 3 => effect_specialairsend_c3);
-    config::custom_acmd!(agent, Special::Side, "effect_specialairsfinish", 3 => effect_specialairsfinish_c3);
+    config::custom_acmd!(agent, Special::Side, "effect_specialairsfinish", 3 => effect_specialairsend_c3);
     config::custom_acmd!(agent, Special::Up, "game_specialhi", 2 => game_specialhi_c2, 3 => game_specialhi_c3);
     config::custom_acmd!(agent, Special::Up, "game_specialhiloop", 2 => game_specialhiloop_c2, 3 => game_specialhiloop_c3);
     config::custom_acmd!(agent, Special::Up, "game_specialairhistart", 2 => game_specialairhistart_c2, _ => acmd_stub);

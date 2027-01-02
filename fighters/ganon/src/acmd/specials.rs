@@ -2880,28 +2880,6 @@ unsafe extern "C" fn effect_specialairn_dash(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn sound_specialairn_dash(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 10.0);
-    if is_excute(agent) {
-        PLAY_SE(agent, Hash40::new("vc_ganon_special_n01"));
-    }
-    frame(lua_state, 12.0);
-    if is_excute(agent) {
-        PLAY_SE(agent, Hash40::new("se_ganon_special_n01"));
-    }
-    wait(lua_state, 48.0);
-    wait(lua_state, 10.0);
-    if is_excute(agent) {
-        PLAY_SE(agent, Hash40::new("se_ganon_special_n02"));
-    }
-    frame(lua_state, 70.0);
-    if is_excute(agent) {
-        PLAY_SE(agent, Hash40::new("se_ganon_special_s01"));
-    }
-}
-
 unsafe extern "C" fn effect_specialairnturn_dash(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -2960,26 +2938,6 @@ unsafe extern "C" fn effect_specialairnturn_dash(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 13, 5, 0, 0, 0, 1.3, true);
         LAST_EFFECT_SET_COLOR(agent, 0.6, 0.1, 1.0);
-    }
-}
-
-unsafe extern "C" fn sound_specialairnturn_dash(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 2.0);
-    if is_excute(agent) {
-        STOP_SE(agent, Hash40::new("se_ganon_special_n01"));
-        PLAY_SE(agent, Hash40::new("se_ganon_special_n01"));
-    }
-    wait(lua_state, 48.0);
-    wait(lua_state, 20.0);
-    if is_excute(agent) {
-        STOP_SE(agent, Hash40::new("se_ganon_special_n02"));
-        PLAY_SE(agent, Hash40::new("se_ganon_special_n02"));
-    }
-    frame(lua_state, 70.0);
-    if is_excute(agent) {
-        PLAY_SE(agent, Hash40::new("se_ganon_special_s01"));
     }
 }
 
@@ -3432,116 +3390,6 @@ unsafe extern "C" fn effect_specialhi_explosive(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_specialairhi_strike(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
-        LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
-    }
-    frame(lua_state, 13.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("ganon_raijin_hold"), Hash40::new("armr"), 2, 0, 0, 0, 0, 0, 0.7, true);
-        EffectModule::enable_sync_init_pos_last(boma);
-    }
-    frame(lua_state, 15.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_counter_flash"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 0.35, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.9, 0.4, 1.6);
-    }
-    for _ in 0..3 {
-        if is_excute(agent) {
-            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 5, 4, 90, 0, 0, 0.7, true);
-            LAST_EFFECT_SET_COLOR(agent, 0.6, 0.1, 1.0);
-            FLASH(agent, 0.8, 0.392, 1, 0.392);
-        }
-        wait(lua_state, 1.0);
-        if is_excute(agent) {
-            FLASH(agent, 0.314, 0, 0.706, 0.353);
-        }
-        wait(lua_state, 1.0);
-        if is_excute(agent) {
-            COL_NORMAL(agent);
-        }
-        wait(lua_state, 1.0);
-    }
-    frame(lua_state, 24.0);
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("sys_attack_speedline"), false, true);
-    }
-    frame(lua_state, 30.0);
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("sys_counter_flash"), false, true);
-    }
-    frame(lua_state, 34.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("ganon_attack_elec"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.3, true);
-    }
-    frame(lua_state, 42.0);
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("ganon_raijin_hold"), false, true);
-    }
-}
-
-unsafe extern "C" fn effect_specialairhi_explosive(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_crown"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
-        EFFECT_FOLLOW(agent, Hash40::new("ganon_majinken_hold"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 0.7, true);
-        LAST_EFFECT_SET_RATE(agent, 0.5);
-    }
-    for _ in 0..4 {
-        if is_excute(agent) {
-            FLASH(agent, 0.8, 0.392, 1, 0.392);
-        }
-        wait(lua_state, 1.0);
-        if is_excute(agent) {
-            FLASH(agent, 0.314, 0, 0.706, 0.353);
-        }
-        wait(lua_state, 1.0);
-        if is_excute(agent) {
-            COL_NORMAL(agent);
-        }
-        wait(lua_state, 1.0);
-    }
-    frame(lua_state, 12.0);
-    if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
-        FOOT_EFFECT(agent, Hash40::new("sys_dash_smoke"), Hash40::new("top"), -6, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
-    }
-    frame(lua_state, 13.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("ganon_raijin_hold"), Hash40::new("armr"), 2, 0, 0, 0, 0, 0, 1, true);
-        EffectModule::enable_sync_init_pos_last(boma);
-    }
-    for _ in 0..3 {
-        if is_excute(agent) {
-            FLASH(agent, 0.8, 0.392, 1, 0.392);
-        }
-        wait(lua_state, 1.0);
-        if is_excute(agent) {
-            FLASH(agent, 0.314, 0, 0.706, 0.353);
-        }
-        wait(lua_state, 1.0);
-        if is_excute(agent) {
-            COL_NORMAL(agent);
-        }
-        wait(lua_state, 1.0);
-    }
-    frame(lua_state, 31.0);
-    for _ in 0..4 {
-        if is_excute(agent) {
-            EFFECT(agent, Hash40::new("ganon_attack_elec"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 0, 0, true);
-        }
-        wait(lua_state, 2.0);
-    }
-    frame(lua_state, 42.0);
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("ganon_raijin_hold"), false, true);
-    }
-}
-
 unsafe extern "C" fn effect_specialhithrow_explosive(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -3579,32 +3427,6 @@ unsafe extern "C" fn effect_specialhithrow_explosive(agent: &mut L2CAgentBase) {
 }
 
 unsafe extern "C" fn sound_specialhi_strike(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 1.0);
-    if is_excute(agent) {
-        PLAY_SE(agent, Hash40::new("se_ganon_special_h05"));
-    }
-    frame(lua_state, 8.0);
-    if is_excute(agent) {
-        PLAY_SE(agent, Hash40::new("vc_ganon_special_h01"));
-    }
-    frame(lua_state, 13.0);
-    if is_excute(agent) {
-        STOP_SE(agent, Hash40::new("se_ganon_special_h05"));
-        PLAY_SE(agent, Hash40::new("se_ganon_special_h01"));
-    }
-    wait(lua_state, 13.0);
-    if is_excute(agent) {
-        PLAY_SE(agent, Hash40::new("se_ganon_special_h02"));
-    }
-    frame(lua_state, 30.0);
-    if is_excute(agent) {
-        PLAY_SE(agent, Hash40::new("se_common_swing_06"));
-    }
-}
-
-unsafe extern "C" fn sound_specialairhi_strike(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 1.0);
@@ -4520,11 +4342,11 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "expression_specialnturn", 2 => expression_specialnturn_blade, 3 => expression_specialnturn_thrust);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairn", 2 => game_specialairn_blade, 3 => game_specialairn_thrust, 4 => game_specialairn_dash, 5 => game_specialairn_mighty);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialairn", 2 => effect_specialairn_blade, 3 => effect_specialairn_thrust, 4 => effect_specialairn_dash, 5 => effect_specialairn_mighty);
-    config::custom_acmd!(agent, Special::Neutral, "sound_specialairn", 2 => sound_specialn_blade, 3 => sound_specialn_blade, 4 => sound_specialairn_dash);
+    config::custom_acmd!(agent, Special::Neutral, "sound_specialairn", 2 => sound_specialn_blade, 3 => sound_specialn_blade, 4 => sound_specialn_dash);
     config::custom_acmd!(agent, Special::Neutral, "expression_specialairn", 2 => expression_specialairn_blade, 3 => expression_specialairn_thrust);
     config::custom_acmd!(agent, Special::Neutral, "game_specialairnturn", 2 => game_specialairnturn_blade, 3 => game_specialairnturn_thrust, 4 => game_specialairnturn_dash, 5 => game_specialairnturn_mighty);
     config::custom_acmd!(agent, Special::Neutral, "effect_specialairnturn", 2 => effect_specialairnturn_blade, 3 => effect_specialairnturn_thrust, 4 => effect_specialairnturn_dash, 5 => effect_specialairnturn_mighty);
-    config::custom_acmd!(agent, Special::Neutral, "sound_specialairnturn", 2 => sound_specialnturn_blade, 3 => sound_specialnturn_blade, 4 => sound_specialairnturn_dash);
+    config::custom_acmd!(agent, Special::Neutral, "sound_specialairnturn", 2 => sound_specialnturn_blade, 3 => sound_specialnturn_blade, 4 => sound_specialnturn_dash);
     config::custom_acmd!(agent, Special::Neutral, "expression_specialairnturn", 2 => expression_specialairnturn_blade, 3 => expression_specialairnturn_thrust);
     config::custom_acmd!(agent, Special::Side, "game_specialsstart", 2 => game_specialsstart_wave, 3 => game_specialsstart_chain, 4 => game_specialsstart_windup);
     config::custom_acmd!(agent, Special::Side, "game_specialairsstart", 2 => game_specialairsstart_wave, 3 => game_specialairsstart_chain, 4 => game_specialairsstart_windup);
@@ -4541,9 +4363,9 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Up, "game_specialhicatch", 3 => game_specialhicatch_vault, 5 => game_specialhicatch_explosive);
     config::custom_acmd!(agent, Special::Up, "game_specialhithrow", 3 => game_specialhithrow_vault, 5 => game_specialhithrow_explosive);
     config::custom_acmd!(agent, Special::Up, "effect_specialhi", 2 => effect_specialhi_fists, 3 => effect_specialhi_vault, 4 => effect_specialhi_strike, 5 => effect_specialhi_explosive);
-    config::custom_acmd!(agent, Special::Up, "effect_specialairhi", 2 => effect_specialhi_fists, 3 => effect_specialhi_vault, 4 => effect_specialairhi_strike, 5 => effect_specialairhi_explosive);
+    config::custom_acmd!(agent, Special::Up, "effect_specialairhi", 2 => effect_specialhi_fists, 3 => effect_specialhi_vault, 4 => effect_specialhi_strike, 5 => effect_specialhi_explosive);
     config::custom_acmd!(agent, Special::Up, "sound_specialhi", 2 => sound_specialhi_fists, 3 => sound_specialhi_vault, 4 => sound_specialhi_strike);
-    config::custom_acmd!(agent, Special::Up, "sound_specialairhi", 2 => sound_specialhi_fists, 3 => sound_specialhi_vault, 4 => sound_specialairhi_strike);
+    config::custom_acmd!(agent, Special::Up, "sound_specialairhi", 2 => sound_specialhi_fists, 3 => sound_specialhi_vault, 4 => sound_specialhi_strike);
     config::custom_acmd!(agent, Special::Up, "expression_specialhi", 2 => expression_specialhi_fists);
     config::custom_acmd!(agent, Special::Up, "expression_specialairhi", 2 => expression_specialairhi_fists);
     config::custom_acmd!(agent, Special::Up, "effect_specialhithrow", 5 => effect_specialhithrow_explosive);

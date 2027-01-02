@@ -903,6 +903,7 @@ unsafe extern "C" fn effect_speciallwr_c2(agent: &mut L2CAgentBase) {
 unsafe fn relentless_box(agent: &mut L2CAgentBase, y: f32, size: f32) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
+    let rehit = VarModule::get_int(agent.battle_object, vars::purin::tuning::REHIT);
     if is_excute(agent) {
         JostleModule::set_status(boma, false);
     }
@@ -911,7 +912,7 @@ unsafe fn relentless_box(agent: &mut L2CAgentBase, y: f32, size: f32) {
             if special_n::box_off(boma) {
                 AttackModule::clear(boma, 1, false);
             } else {
-                ATTACK(agent, 1, 0, Hash40::new("top"), special_n::damage(boma), 30, 0, 0, 30, size, 0.0, y, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, special_n::REHIT, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_NO_FLOOR, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_BODY);
+                ATTACK(agent, 1, 0, Hash40::new("top"), special_n::damage(boma), 30, 0, 0, 30, size, 0.0, y, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, rehit, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_NO_FLOOR, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_BODY);
                 AttackModule::set_attack_keep_rumble(boma, 1, true);
             }
         }

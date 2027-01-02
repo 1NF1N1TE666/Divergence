@@ -9,17 +9,12 @@ pub unsafe fn celestial_firework(fighter: &mut L2CFighterCommon) {
     config::own_status(fighter, Special::Down, *FIGHTER_STATUS_KIND_SPECIAL_LW, down_special_pre as *const (), firework_main as *const (), firework_end as *const ());
 }
 
-// x0.7 across (row 46), x0.6 up and down (row 47), then +0.6 up in the air (row 48)
-const START_MUL_X: f32 = 0.7;
-const START_MUL_Y: f32 = 0.6;
-const START_ADD_Y: f32 = 0.6;
-
 // status main: pose for the situation, then the loop
 unsafe extern "C" fn firework_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     // pose motion and speeds for the situation (Lightweight's pose). inherit: keep the frame and speeds (walked off or landed mid-pose)
     start_pose(fighter, "special_lw3", "special_air_lw3", false);
     let (vx, vy) = speed(fighter);
-    let (vx, vy) = (vx * START_MUL_X, vy * START_MUL_Y + START_ADD_Y);
+    let (vx, vy) = (vx * VarModule::get_float(fighter.battle_object, vars::palutena::tuning::CELESTIAL_FIREWORK_START_MUL_X), vy * VarModule::get_float(fighter.battle_object, vars::palutena::tuning::CELESTIAL_FIREWORK_START_MUL_Y) + VarModule::get_float(fighter.battle_object, vars::palutena::tuning::START_ADD_Y));
     own_physics(fighter, vx, vy);
     fighter.sub_shift_status_main(L2CValue::Ptr(firework_main_loop as *const () as _))
 }

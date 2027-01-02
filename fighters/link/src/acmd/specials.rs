@@ -388,7 +388,7 @@ unsafe extern "C" fn sound_specialairhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_speciallw_c2(agent: &mut L2CAgentBase) {
+pub unsafe extern "C" fn game_speciallw_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
     frame(lua_state, 0.0);

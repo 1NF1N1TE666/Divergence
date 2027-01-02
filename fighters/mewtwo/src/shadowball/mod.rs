@@ -2,7 +2,7 @@
 
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::article_clones;
+use fighters::common::function_hooks::clones;
 
 mod acmd;
 
@@ -26,34 +26,12 @@ unsafe extern "C" fn piercing_on_attack(vtable: u64, weapon: *mut u8, collision:
 
 // installs this file's scripts
 pub fn install() {
-    let kinds = article_clones::register(*FIGHTER_KIND_MEWTWO, "mewtwo", *WEAPON_KIND_MEWTWO_SHADOWBALL, Special::Neutral, &[(2, "shadowball_c2"), (3, "shadowball_c3"), (4, "shadowball_c4"), (5, "shadowball_c5"), (6, "shadowball_c6"), (7, "shadowball_c7")]);
+    let kinds = clones::register(*FIGHTER_KIND_MEWTWO, "mewtwo", *WEAPON_KIND_MEWTWO_SHADOWBALL, Special::Neutral, &[(2, "shadowball_c2"), (3, "shadowball_c3"), (4, "shadowball_c4"), (5, "shadowball_c5"), (6, "shadowball_c6"), (7, "shadowball_c7")]);
     for (number, kind) in kinds {
         if kind >= 0 && [2, 3, 7].contains(&number) {
             smashline::replace_weapon_vtable(kind, smashline::WeaponVtableSlot::WeaponOnAttackMask, piercing_on_attack as *const () as usize);
         }
     }
 
-    let agent = &mut config::agent("mewtwo_shadowball_c2");
-    acmd::install_c2(agent);
-    agent.install();
-
-    let agent = &mut config::agent("mewtwo_shadowball_c3");
-    acmd::install_c3(agent);
-    agent.install();
-
-    let agent = &mut config::agent("mewtwo_shadowball_c4");
-    acmd::install_c4(agent);
-    agent.install();
-
-    let agent = &mut config::agent("mewtwo_shadowball_c5");
-    acmd::install_c5(agent);
-    agent.install();
-
-    let agent = &mut config::agent("mewtwo_shadowball_c6");
-    acmd::install_c6(agent);
-    agent.install();
-
-    let agent = &mut config::agent("mewtwo_shadowball_c7");
-    acmd::install_c7(agent);
-    agent.install();
+    acmd::install();
 }

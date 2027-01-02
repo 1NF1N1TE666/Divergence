@@ -29,8 +29,6 @@ const ART_NAMES: [&str; ART_COUNT] = ["jump", "speed", "shield", "buster", "smas
 // param_special_n row 0, in seconds
 const ACTIVE_TIME: [f32; ART_COUNT] = [6.0, 8.0, 6.0, 10.0, 8.0];
 const UNAVAILABLE_TIME: [f32; ART_COUNT] = [18.0, 16.0, 18.0, 14.0, 16.0];
-const CIRCLE_MENU_FRAME: i32 = 10;
-const CIRCLE_MENU_STICK_VALUE: f32 = 0.6;
 // the art colours, vl.prc list 0x1e8ee78282 (one RGB per art)
 const ART_COLOR: [(f32, f32, f32); ART_COUNT] = [(0.1, 1.0, 0.1), (0.0, 0.62, 1.0), (1.0, 0.9, 0.0), (0.4, 0.0, 1.0), (1.0, 0.0, 0.0)];
 
@@ -84,11 +82,6 @@ const ART_PARAMS: [&[(u64, f32)]; ART_COUNT] = [
     &[],
     &[],
 ];
-// Shield's shield_endure_mul and shield_endure_regen_mul, on the common shield size and regen
-const SHIELD_ENDURE_MUL: f32 = 2.0;
-const SHIELD_ENDURE_REGEN_MUL: f32 = 2.0;
-// Jump's jump_special_hi_height_mul
-const SPECIAL_HI_HEIGHT_MUL: f32 = 1.5;
 
 // the art glow: the aura on Shulk's body, his shulk_monadarts_<art>_ef sets added to the common bank as sys_monadarts_<art>_ef
 const GLOW_EFFECT: [&str; ART_COUNT] = ["sys_monadarts_jump_ef", "sys_monadarts_speed_ef", "sys_monadarts_shield_ef", "sys_monadarts_buster_ef", "sys_monadarts_smash_ef"];
@@ -115,8 +108,6 @@ const WHEEL_CENTER: &str = "sys_monadarts_center";
 const WHEEL_SECTOR: [&str; ART_COUNT] = ["sys_monadarts_jump", "sys_monadarts_speed", "sys_monadarts_shield", "sys_monadarts_buster", "sys_monadarts_smash"];
 const WHEEL_SYMBOL: [&str; ART_COUNT] = ["sys_monadarts_jump_symbol", "sys_monadarts_speed_symbol", "sys_monadarts_shield_symbol", "sys_monadarts_buster_symbol", "sys_monadarts_smash_symbol"];
 const WHEEL_IMPOSSIBLE: [&str; ART_COUNT] = ["sys_monadarts_jump_impossible", "sys_monadarts_speed_impossible", "sys_monadarts_shield_impossible", "sys_monadarts_buster_impossible", "sys_monadarts_smash_impossible"];
-// circle_menu_zoom_frame: the wheel opens out over this many frames
-const WHEEL_ZOOM_FRAME: i32 = 8;
 // the cooldown gauge under an art's wheel symbol while it's on cooldown (main 0x116acb0 spawns it, 0x1169600 fills it,
 // 0x116d930 places it): shulk_monadarts_gauge, never ending, tinted with the art's colour (vl.prc list 0x1e8ee78282,
 // probably the table 0x116acb0 reads)
@@ -127,18 +118,9 @@ const WHEEL_GAUGE: &str = "sys_monadarts_gauge";
 // LAST_EFFECT_SET_OFFSET_TO_CAMERA_FLAT calls): it draws the symbols 20 units toward the camera, so they
 // sit in front of the fighter. alpha: the pointed art 1.0, the others 0x2c77cb82dc (0.8), _impossible ones
 // 0x2ee50a33d4 (0.55), all from vl.prc param_special_n
-const WHEEL_CAMERA_OFFSET: f32 = 20.0;
-const WHEEL_ALPHA_OTHER: f32 = 0.8;
-const WHEEL_ALPHA_IMPOSSIBLE: f32 = 0.55;
 // symbol spots (main 0x1168dd0), x the fighter's scale: x = spot.0 * zoom, y = 13 + spot.1 * zoom, from
 // the fighter's position. the pointed art's symbol is full size (zoom), the others half
 const WHEEL_SPOT: [(f32, f32); ART_COUNT] = [(-13.0, 2.0), (-10.0, -10.0), (10.0, -10.0), (13.0, 2.0), (0.0, 12.0)];
-const WHEEL_HEIGHT: f32 = 13.0;
-// the pointed art's effect on top: Shulk's tick (main 0x11651e0) spawns it, then EffectModule vtable +0x360
-// (set_offset_to_camera_flat by kind) with -3.0
-const WHEEL_TOP_CAMERA_OFFSET: f32 = -3.0;
-// the pointed art's effect over its symbol: a little nearer the camera than the symbols (WHEEL_CAMERA_OFFSET)
-const WHEEL_POINTED_CAMERA_OFFSET: f32 = 22.0;
 // how Shulk's wheel stays up (main 0x11651e0, the per-frame loop while the wheel is open). every wheel set
 // is a one-shot (its emitters end after 10-60 frames), so the tick holds each one still by writing its
 // EffectManager entry: +0x260 is the effect's time scale (the field EffectModule::set_slow_rate_mul,
@@ -149,14 +131,8 @@ const WHEEL_POINTED_CAMERA_OFFSET: f32 = 22.0;
 // - an _impossible symbol: scale 0.00001 once the pointed art's effect is past frame 44 and the art's
 //   symbol counter past 10
 // - the pointed art's effect on top: plays its first 44 frames, then scale 0.00001
-const WHEEL_SYMBOL_SKIP: f32 = 44.0;
-const WHEEL_HOLD_RATE: f32 = 0.00001;
-const WHEEL_HOLD_FRAME: i32 = 44;
-// the art effect's ending frame (0x2d in Shulk's decide branch)
-const WHEEL_FINISH_FRAME: i32 = 45;
-const WHEEL_IMPOSSIBLE_HOLD_FRAME: i32 = 10;
 
-// lib::Singleton<lib::EffectManager>::instance_, exported by main (linked like collision.rs's
+// lib::Singleton<lib::EffectManager>::instance_, exported by main (linked like movement.rs's
 // BattleObjectSlow)
 extern "C" {
     #[link_name = "_ZN3lib9SingletonINS_13EffectManagerEE9instance_E"]
@@ -229,12 +205,11 @@ pub unsafe fn monado_rebuilds_jumps(boma: &mut BattleObjectModuleAccessor) -> bo
 pub unsafe fn monado_common_param(boma: &mut BattleObjectModuleAccessor, param_hash: u64, value: f32) -> f32 {
     const SHIELD_MAX: u64 = hash40("shield_max");
     const SHIELD_REGEN: u64 = hash40("shield_recovery1");
-    let mul = match param_hash {
-        SHIELD_MAX => SHIELD_ENDURE_MUL,
-        SHIELD_REGEN => SHIELD_ENDURE_REGEN_MUL,
-        _ => return value
-    };
-    if is_monado_fighter(boma) && active_art(boma) == Some(SHIELD) { value * mul } else { value }
+    if ![SHIELD_MAX, SHIELD_REGEN].contains(&param_hash) || !is_monado_fighter(boma) || active_art(boma) != Some(SHIELD) {
+        return value;
+    }
+    let mul = if param_hash == SHIELD_MAX { vars::common::tuning::SHIELD_ENDURE_MUL } else { vars::common::tuning::SHIELD_ENDURE_REGEN_MUL };
+    value * VarModule::get_float(boma.object(), mul)
 }
 
 // the player's HUD card (studies/monado-hud.md). a missing Dionysus or layout only logs
@@ -269,9 +244,6 @@ unsafe fn hud_hide_art(boma: &mut BattleObjectModuleAccessor) {
     }
 }
 
-// the game's own effect size for each fighter (fighter_param's effect_scale), next to Shulk's, since the glows
-// are made for his body
-const SHULK_EFFECT_SCALE: f32 = 1.05;
 // the part each art's glow goes on, as on Shulk (main 0x116cf10 on): feet, torso, sword (hands without one, buster_blades), hands
 const GLOW_PART: [i32; ART_COUNT] = [model::BODY_FEET, model::BODY_FEET, model::BODY_WAIST, model::BODY_HANDS, model::BODY_HANDS];
 
@@ -319,11 +291,11 @@ unsafe fn keep_glow(boma: &mut BattleObjectModuleAccessor, art: usize) {
         let effect = if art == BUSTER { BUSTER_BODY_EFFECT } else { GLOW_EFFECT[art] };
         let (joints, pos) = model::body_spot(boma, GLOW_PART[art]);
         let scale = WorkModule::get_param_float(boma, hash40("effect_scale"), 0);
-        let size = if scale > 0.0 { scale / SHULK_EFFECT_SCALE } else { 1.0 };
+        let size = if scale > 0.0 { scale / VarModule::get_float(boma.object(), vars::common::tuning::SHULK_EFFECT_SCALE) } else { 1.0 };
         glows = joints.map(|joint| if joint != 0 { Some((effect, joint, pos, Vector3f::zero(), size)) } else { None });
     }
     // what Aura multiplies the arts' body effects by, the same as the aura on the hands. 1.0 without aura mode, or for Lucario
-    let aura = if aura::is_aura_on() && aura::is_aura_fighter(boma) { aura::aura_effect_size(aura::fighter_aura(boma)) } else { 1.0 };
+    let aura = if aura::is_aura_on() && aura::is_aura_fighter(boma) { aura::aura_effect_size(boma.object(), aura::fighter_aura(boma)) } else { 1.0 };
     for (id, glow) in GLOW_HANDLES.iter().copied().zip(glows) {
         let Some((effect, joint, pos, rot, size)) = glow else { continue };
         let size = size * aura;
@@ -348,9 +320,9 @@ unsafe fn start_art(boma: &mut BattleObjectModuleAccessor, art: usize) {
     // Shulk's activation flash (effect_specialn<art>): sys_equip_end on both feet, scale 0.4, the art's colour
     let (r, g, b) = ART_COLOR[art];
     let scale = WorkModule::get_param_float(boma, hash40("effect_scale"), 0);
-    let glow_size = if scale > 0.0 { scale / SHULK_EFFECT_SCALE } else { 1.0 };
+    let glow_size = if scale > 0.0 { scale / VarModule::get_float(boma.object(), vars::common::tuning::SHULK_EFFECT_SCALE) } else { 1.0 };
     // what Aura multiplies the arts' body effects by, the same as the aura on the hands. 1.0 without aura mode, or for Lucario
-    let size = 0.4 * glow_size * (if aura::is_aura_on() && aura::is_aura_fighter(boma) { aura::aura_effect_size(aura::fighter_aura(boma)) } else { 1.0 });
+    let size = 0.4 * glow_size * (if aura::is_aura_on() && aura::is_aura_fighter(boma) { aura::aura_effect_size(boma.object(), aura::fighter_aura(boma)) } else { 1.0 });
     let (joints, pos) = model::body_spot(boma, model::BODY_FEET);
     for joint in joints.iter().copied().filter(|joint| *joint != 0) {
         let handle = follow_effect(boma, "sys_equip_end", Hash40::new_raw(joint), &pos, &Vector3f::zero(), size);
@@ -373,47 +345,6 @@ unsafe fn effect_on_top(boma: &mut BattleObjectModuleAccessor, effect: &str) -> 
     follow_effect(boma, effect, Hash40::new("top"), &Vector3f::new(x, y, z), &Vector3f::zero(), 1.0)
 }
 
-// an art's cooldown gauge, each frame the wheel is open. Shulk spawns it once the wheel is past frame 2,
-// camera offset 20 like the symbols, hidden until placed; it sits under the symbol at the symbol's scale
-// (y - 5 x scale - 2.5 x zoom) and fills through texture 1's UV offset (-fill, 0), fill = 1 - cooldown
-// left / cooldown. it goes when the cooldown ends
-unsafe fn wheel_gauge(boma: &mut BattleObjectModuleAccessor, art: usize, pos: &Vector3f, scale: f32, zoom: f32, open: i32) {
-    let object = boma.object();
-    let id = vars::common::instance::MONADO_GAUGE_JUMP + art as i32;
-    // frames left on art `art`'s cooldown
-    let left = VarModule::get_int(boma.object(), vars::common::instance::MONADO_COOLDOWN_JUMP + art as i32);
-    let mut gauge = VarModule::get_int(object, id) as u32;
-    if left == 0 {
-        if gauge != 0 {
-            EffectModule::kill(boma, gauge, false, false);
-            VarModule::set_int(object, id, 0);
-        }
-        return;
-    }
-    if gauge == 0 || !EffectModule::is_exist_effect(boma, gauge) {
-        if open <= 2 {
-            return;
-        }
-        gauge = EffectModule::req(boma, Hash40::new(WHEEL_GAUGE), &Vector3f::zero(), &Vector3f::zero(), 1.0, 0, -1, false, 0) as u32;
-        VarModule::set_int(object, id, gauge as i32);
-        if gauge == 0 {
-            return;
-        }
-        offset_to_camera(boma, WHEEL_GAUGE, WHEEL_CAMERA_OFFSET);
-        let (r, g, b) = ART_COLOR[art];
-        EffectModule::set_rgb(boma, gauge, r, g, b);
-        EffectModule::set_visible(boma, gauge, false);
-    }
-    EffectModule::set_scale(boma, gauge, &Vector3f::new(scale, scale, 1.0));
-    EffectModule::set_pos(boma, gauge, &Vector3f::new(pos.x, pos.y - 5.0 * scale - 2.5 * zoom, pos.z));
-    EffectModule::set_custom_uv_offset(boma, gauge, &Vector2f::new(-1.0, 0.0), 0);
-    EffectModule::set_visible(boma, gauge, true);
-    let total = (UNAVAILABLE_TIME[art] * 60.0).max(1.0);
-    let fill = 1.0 - left as f32 / total;
-    EffectModule::set_custom_uv_offset(boma, gauge, &Vector2f::new(0.0, 0.0), 0);
-    EffectModule::set_custom_uv_offset(boma, gauge, &Vector2f::new(-fill, 0.0), 1);
-}
-
 // EffectModule vtable +0x360 (set_offset_to_camera_flat by kind, see WHEEL_CAMERA_OFFSET): every effect of
 // that kind this fighter owns draws `offset` units toward the camera (field +0x278 of each effect)
 unsafe fn offset_to_camera(boma: &mut BattleObjectModuleAccessor, effect: &str, offset: f32) {
@@ -434,7 +365,8 @@ unsafe fn wheel_point(boma: &mut BattleObjectModuleAccessor, art: usize) {
     let effect = if can_pick(boma, art) { WHEEL_SECTOR[art] } else { WHEEL_IMPOSSIBLE[art] };
     // placed on the pointed symbol each frame: it sits over the pointed art on the wheel, not over the head
     let handle = EffectModule::req(boma, Hash40::new(effect), &Vector3f::zero(), &Vector3f::zero(), 1.0, 0, -1, false, 0) as u32;
-    offset_to_camera(boma, effect, WHEEL_POINTED_CAMERA_OFFSET);
+    let wheel_pointed_camera_offset = VarModule::get_float(boma.object(), vars::common::tuning::WHEEL_POINTED_CAMERA_OFFSET);
+    offset_to_camera(boma, effect, wheel_pointed_camera_offset);
     VarModule::set_int(boma.object(), vars::common::instance::MONADO_SECTOR_EFFECT, handle as i32);
     VarModule::set_int(boma.object(), vars::common::instance::MONADO_SECTOR_FRAME, 0);
 }
@@ -458,9 +390,6 @@ unsafe fn end_art(boma: &mut BattleObjectModuleAccessor, timeout: bool) {
     hud_hide_art(boma);
 }
 
-// Shulk's neutral_frame: a tapped art starts this long after the last tap
-const TAP_WAIT_FRAME: i32 = 30;
-
 // the art decided (wheel let go, or a tap's wait over): Shulk's flag 0x200000e7 branch in 0x11651e0 sets the
 // art effect's time scale to 45 - its age for one update, so it jumps to its ending at once, stop flag off;
 // the next frame (flag 0x200000e8) puts it back to 1.0
@@ -470,7 +399,7 @@ unsafe fn finish_art_effect(boma: &mut BattleObjectModuleAccessor) {
     if sector == 0 {
         return;
     }
-    let skip = WHEEL_FINISH_FRAME - VarModule::get_int(object, vars::common::instance::MONADO_SECTOR_FRAME);
+    let skip = VarModule::get_int(boma.object(), vars::common::tuning::WHEEL_FINISH_FRAME) - VarModule::get_int(object, vars::common::instance::MONADO_SECTOR_FRAME);
     set_effect_time_scale(sector, skip.max(1) as f32);
     // the effect's stop flag (EffectManager entry +0x2d2)
     if let Some(entry) = effect_entry(sector) {
@@ -488,24 +417,6 @@ unsafe fn next_art(boma: &mut BattleObjectModuleAccessor) -> Option<usize> {
     (1..=ART_COUNT)
         .map(|step| (last as usize + step - 1) % ART_COUNT)
         .find(|art| can_pick(boma, *art))
-}
-
-// the wheel's sectors (main 0x11651e0), by the stick's angle in degrees: jump from 125 round to -160,
-// speed -160 to -90, shield -90 to -20, buster -20 to 55, smash 55 to 125. one that can't be picked is none
-unsafe fn wheel_art(boma: &mut BattleObjectModuleAccessor) -> Option<usize> {
-    let (x, y) = (boma.stick_x(), boma.stick_y());
-    if (x * x + y * y).sqrt() < CIRCLE_MENU_STICK_VALUE {
-        return None;
-    }
-    let angle = y.atan2(x).to_degrees();
-    let art = match angle {
-        a if (-160.0..-90.0).contains(&a) => SPEED,
-        a if (-90.0..-20.0).contains(&a) => SHIELD,
-        a if (-20.0..55.0).contains(&a) => BUSTER,
-        a if (55.0..125.0).contains(&a) => SMASH,
-        _ => JUMP
-    };
-    if can_pick(boma, art) { Some(art) } else { None }
 }
 
 // closes an open pick: menu and wheel flags off, moves given back, wheel gone
@@ -549,7 +460,7 @@ unsafe fn monado_menu(boma: &mut BattleObjectModuleAccessor) {
     if mode_inputs::is_held(boma) {
         let frame = VarModule::get_int(object, vars::common::instance::MONADO_MENU_FRAME) + 1;
         VarModule::set_int(object, vars::common::instance::MONADO_MENU_FRAME, frame);
-        if frame < CIRCLE_MENU_FRAME {
+        if frame < VarModule::get_int(boma.object(), vars::common::tuning::CIRCLE_MENU_FRAME) {
             return;
         }
         if !VarModule::is_flag(object, vars::common::instance::MONADO_WHEEL) {
@@ -558,7 +469,24 @@ unsafe fn monado_menu(boma: &mut BattleObjectModuleAccessor) {
             VarModule::set_int(object, vars::common::instance::MONADO_PENDING, 0);
             kill_kept(boma, vars::common::instance::MONADO_SECTOR_EFFECT);
         }
-        let select = wheel_art(boma).map_or(0, |art| art as i32 + 1);
+        // the wheel's sectors (main 0x11651e0), by the stick's angle in degrees: jump from 125 round to -160,
+        // speed -160 to -90, shield -90 to -20, buster -20 to 55, smash 55 to 125. one that can't be picked is none
+        let wheel_art = 'wheel_art: {
+            let (x, y) = (boma.stick_x(), boma.stick_y());
+            if (x * x + y * y).sqrt() < VarModule::get_float(boma.object(), vars::common::tuning::CIRCLE_MENU_STICK_VALUE) {
+                break 'wheel_art None;
+            }
+            let angle = y.atan2(x).to_degrees();
+            let art = match angle {
+                a if (-160.0..-90.0).contains(&a) => SPEED,
+                a if (-90.0..-20.0).contains(&a) => SHIELD,
+                a if (-20.0..55.0).contains(&a) => BUSTER,
+                a if (55.0..125.0).contains(&a) => SMASH,
+                _ => JUMP
+            };
+            if can_pick(boma, art) { Some(art) } else { None }
+        };
+        let select = wheel_art.map_or(0, |art| art as i32 + 1);
         if select != VarModule::get_int(object, vars::common::instance::MONADO_SELECT) {
             VarModule::set_int(object, vars::common::instance::MONADO_SELECT, select);
             if select == 0 {
@@ -576,7 +504,7 @@ unsafe fn monado_menu(boma: &mut BattleObjectModuleAccessor) {
             let object = boma.object();
             VarModule::inc_int(object, vars::common::instance::MONADO_WHEEL_FRAME);
             let open = VarModule::get_int(object, vars::common::instance::MONADO_WHEEL_FRAME);
-            let zoom = open.min(WHEEL_ZOOM_FRAME) as f32 / WHEEL_ZOOM_FRAME as f32;
+            let zoom = open.min(VarModule::get_int(boma.object(), vars::common::tuning::WHEEL_ZOOM_FRAME)) as f32 / VarModule::get_int(boma.object(), vars::common::tuning::WHEEL_ZOOM_FRAME) as f32;
             let size = PostureModule::scale(boma);
             keep_effect(boma, vars::common::instance::MONADO_CENTER_EFFECT, WHEEL_CENTER, Hash40::new("bust"), &Vector3f::zero(), &Vector3f::zero(), 1.0);
             let pointed = VarModule::get_int(object, vars::common::instance::MONADO_SELECT) - 1;
@@ -586,8 +514,8 @@ unsafe fn monado_menu(boma: &mut BattleObjectModuleAccessor) {
                 let sector = VarModule::get_int(object, vars::common::instance::MONADO_SECTOR_EFFECT) as u32;
                 if sector == 0 || !EffectModule::is_exist_effect(boma, sector) {
                     wheel_point(boma, pointed as usize);
-                } else if VarModule::get_int(object, vars::common::instance::MONADO_SECTOR_FRAME) > WHEEL_HOLD_FRAME {
-                    set_effect_time_scale(sector, WHEEL_HOLD_RATE);
+                } else if VarModule::get_int(object, vars::common::instance::MONADO_SECTOR_FRAME) > VarModule::get_int(boma.object(), vars::common::tuning::WHEEL_HOLD_FRAME) {
+                    set_effect_time_scale(sector, VarModule::get_float(boma.object(), vars::common::tuning::WHEEL_HOLD_RATE));
                 }
             }
             for art in 0..ART_COUNT {
@@ -595,7 +523,7 @@ unsafe fn monado_menu(boma: &mut BattleObjectModuleAccessor) {
                 let (spot_x, spot_y) = WHEEL_SPOT[art];
                 let pos = Vector3f::new(
                     PostureModule::pos_x(boma) + spot_x * zoom * size,
-                    PostureModule::pos_y(boma) + (WHEEL_HEIGHT + spot_y * zoom) * size,
+                    PostureModule::pos_y(boma) + (VarModule::get_float(boma.object(), vars::common::tuning::WHEEL_HEIGHT) + spot_y * zoom) * size,
                     PostureModule::pos_z(boma),
                 );
                 let scale = if is_pointed { zoom } else { zoom * 0.5 } * size;
@@ -615,7 +543,8 @@ unsafe fn monado_menu(boma: &mut BattleObjectModuleAccessor) {
                     if handle == 0 || !EffectModule::is_exist_effect(boma, handle) {
                         let effect = if ready { WHEEL_SYMBOL[art] } else { WHEEL_IMPOSSIBLE[art] };
                         handle = EffectModule::req(boma, Hash40::new(effect), &pos, &Vector3f::zero(), scale, 0, -1, false, 0) as u32;
-                        offset_to_camera(boma, effect, WHEEL_CAMERA_OFFSET);
+                        let wheel_camera_offset = VarModule::get_float(boma.object(), vars::common::tuning::WHEEL_CAMERA_OFFSET);
+                        offset_to_camera(boma, effect, wheel_camera_offset);
                         VarModule::set_int(object, id, if ready { handle as i32 } else { -(handle as i32) });
                         // Shulk zeroes the art's counter when he spawns its symbol (main 0x116b490), not its _impossible
                         if ready {
@@ -626,14 +555,14 @@ unsafe fn monado_menu(boma: &mut BattleObjectModuleAccessor) {
                     let frame = VarModule::get_int(object, frame_id);
                     VarModule::set_int(object, frame_id, frame + 1);
                     if handle != 0 {
-                        EffectModule::set_alpha(boma, handle, if is_pointed { 1.0 } else if ready { WHEEL_ALPHA_OTHER } else { WHEEL_ALPHA_IMPOSSIBLE });
+                        EffectModule::set_alpha(boma, handle, if is_pointed { 1.0 } else if ready { VarModule::get_float(boma.object(), vars::common::tuning::WHEEL_ALPHA_OTHER) } else { VarModule::get_float(boma.object(), vars::common::tuning::WHEEL_ALPHA_IMPOSSIBLE) });
                         EffectModule::set_pos(boma, handle, &pos);
                         EffectModule::set_scale(boma, handle, &Vector3f::new(scale, scale, 1.0));
                         if ready {
                             if frame == 0 {
-                                set_effect_time_scale(handle, WHEEL_SYMBOL_SKIP);
+                                set_effect_time_scale(handle, VarModule::get_float(boma.object(), vars::common::tuning::WHEEL_SYMBOL_SKIP));
                             } else if frame > 0 {
-                                set_effect_time_scale(handle, WHEEL_HOLD_RATE);
+                                set_effect_time_scale(handle, VarModule::get_float(boma.object(), vars::common::tuning::WHEEL_HOLD_RATE));
                             }
                             if frame > 1 {
                                 // the effect's stop flag (EffectManager entry +0x2d2)
@@ -641,9 +570,9 @@ unsafe fn monado_menu(boma: &mut BattleObjectModuleAccessor) {
                                     *entry.add(0x2d2) = 1;
                                 }
                             }
-                        } else if frame > WHEEL_IMPOSSIBLE_HOLD_FRAME
-                        && VarModule::get_int(object, vars::common::instance::MONADO_SECTOR_FRAME) > WHEEL_HOLD_FRAME {
-                            set_effect_time_scale(handle, WHEEL_HOLD_RATE);
+                        } else if frame > VarModule::get_int(boma.object(), vars::common::tuning::WHEEL_IMPOSSIBLE_HOLD_FRAME)
+                        && VarModule::get_int(object, vars::common::instance::MONADO_SECTOR_FRAME) > VarModule::get_int(boma.object(), vars::common::tuning::WHEEL_HOLD_FRAME) {
+                            set_effect_time_scale(handle, VarModule::get_float(boma.object(), vars::common::tuning::WHEEL_HOLD_RATE));
                         }
                     }
                 }
@@ -654,7 +583,48 @@ unsafe fn monado_menu(boma: &mut BattleObjectModuleAccessor) {
                         EffectModule::set_scale(boma, sector, &Vector3f::new(scale, scale, 1.0));
                     }
                 }
-                wheel_gauge(boma, art, &pos, scale, zoom, open);
+                // an art's cooldown gauge, each frame the wheel is open. Shulk spawns it once the wheel is past frame 2,
+                // camera offset 20 like the symbols, hidden until placed; it sits under the symbol at the symbol's scale
+                // (y - 5 x scale - 2.5 x zoom) and fills through texture 1's UV offset (-fill, 0), fill = 1 - cooldown
+                // left / cooldown. it goes when the cooldown ends
+                'wheel_gauge: {
+                    let pos: &Vector3f = &pos;
+                    let object = boma.object();
+                    let id = vars::common::instance::MONADO_GAUGE_JUMP + art as i32;
+                    // frames left on art `art`'s cooldown
+                    let left = VarModule::get_int(boma.object(), vars::common::instance::MONADO_COOLDOWN_JUMP + art as i32);
+                    let mut gauge = VarModule::get_int(object, id) as u32;
+                    if left == 0 {
+                        if gauge != 0 {
+                            EffectModule::kill(boma, gauge, false, false);
+                            VarModule::set_int(object, id, 0);
+                        }
+                        break 'wheel_gauge;
+                    }
+                    if gauge == 0 || !EffectModule::is_exist_effect(boma, gauge) {
+                        if open <= 2 {
+                            break 'wheel_gauge;
+                        }
+                        gauge = EffectModule::req(boma, Hash40::new(WHEEL_GAUGE), &Vector3f::zero(), &Vector3f::zero(), 1.0, 0, -1, false, 0) as u32;
+                        VarModule::set_int(object, id, gauge as i32);
+                        if gauge == 0 {
+                            break 'wheel_gauge;
+                        }
+                        let wheel_camera_offset = VarModule::get_float(boma.object(), vars::common::tuning::WHEEL_CAMERA_OFFSET);
+                        offset_to_camera(boma, WHEEL_GAUGE, wheel_camera_offset);
+                        let (r, g, b) = ART_COLOR[art];
+                        EffectModule::set_rgb(boma, gauge, r, g, b);
+                        EffectModule::set_visible(boma, gauge, false);
+                    }
+                    EffectModule::set_scale(boma, gauge, &Vector3f::new(scale, scale, 1.0));
+                    EffectModule::set_pos(boma, gauge, &Vector3f::new(pos.x, pos.y - 5.0 * scale - 2.5 * zoom, pos.z));
+                    EffectModule::set_custom_uv_offset(boma, gauge, &Vector2f::new(-1.0, 0.0), 0);
+                    EffectModule::set_visible(boma, gauge, true);
+                    let total = (UNAVAILABLE_TIME[art] * 60.0).max(1.0);
+                    let fill = 1.0 - left as f32 / total;
+                    EffectModule::set_custom_uv_offset(boma, gauge, &Vector2f::new(0.0, 0.0), 0);
+                    EffectModule::set_custom_uv_offset(boma, gauge, &Vector2f::new(-fill, 0.0), 1);
+                }
             }
         }
         return;
@@ -673,11 +643,12 @@ unsafe fn monado_menu(boma: &mut BattleObjectModuleAccessor) {
                 play_sound(boma, if is_first { OPEN_SOUND } else { PICK_SOUND[art] });
                 kill_kept(boma, vars::common::instance::MONADO_SECTOR_EFFECT);
                 let handle = effect_on_top(boma, WHEEL_SECTOR[art]);
-                offset_to_camera(boma, WHEEL_SECTOR[art], WHEEL_TOP_CAMERA_OFFSET);
+                let wheel_top_camera_offset = VarModule::get_float(boma.object(), vars::common::tuning::WHEEL_TOP_CAMERA_OFFSET);
+                offset_to_camera(boma, WHEEL_SECTOR[art], wheel_top_camera_offset);
                 VarModule::set_int(object, vars::common::instance::MONADO_SECTOR_EFFECT, handle as i32);
                 VarModule::set_int(object, vars::common::instance::MONADO_SECTOR_FRAME, 0);
                 VarModule::set_int(object, vars::common::instance::MONADO_PENDING, art as i32 + 1);
-                VarModule::set_int(object, vars::common::instance::MONADO_PENDING_FRAME, TAP_WAIT_FRAME);
+                VarModule::set_int(object, vars::common::instance::MONADO_PENDING_FRAME, VarModule::get_int(boma.object(), vars::common::tuning::TAP_WAIT_FRAME));
             }
         }
         return;
@@ -752,9 +723,6 @@ pub unsafe extern "C" fn monado_fighter_frame(fighter: &mut L2CFighterCommon) {
     // them as they are this frame). it only moves once it has been in the way a while, so a flash or a flare doesn't shake it, and
     // later still when somewhere nearer its own place opens up
     {
-        const COVERED_FRAMES: i32 = 15;
-        const NEARER_FRAMES: i32 = 60;
-        const SPEED: f32 = 4.0;
         let object = boma.object();
         let entry = WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID);
         let mut goal = VarModule::get_float(object, vars::common::instance::MONADO_RAISE_GOAL);
@@ -768,7 +736,7 @@ pub unsafe extern "C" fn monado_fighter_frame(fighter: &mut L2CFighterCommon) {
             } else {
                 0
             };
-            if frames >= COVERED_FRAMES || frames <= -NEARER_FRAMES {
+            if frames >= VarModule::get_int(fighter.battle_object, vars::common::tuning::COVERED_FRAMES) || frames <= -VarModule::get_int(fighter.battle_object, vars::common::tuning::NEARER_FRAMES) {
                 frames = 0;
                 goal = best;
                 VarModule::set_float(object, vars::common::instance::MONADO_RAISE_GOAL, goal);
@@ -779,7 +747,7 @@ pub unsafe extern "C" fn monado_fighter_frame(fighter: &mut L2CFighterCommon) {
             if now != goal {
                 // puts the HUD this many card units up from its own place, by the frame of anim raise: frame 0 is the lowest it goes, and each
                 // frame is one unit up (studies/monado-hud.md, build.py RAISE_RANGE)
-                let height = now + (goal - now).clamp(-SPEED, SPEED);
+                let height = now + (goal - now).clamp(-VarModule::get_float(fighter.battle_object, vars::common::tuning::SPEED), VarModule::get_float(fighter.battle_object, vars::common::tuning::SPEED));
                 VarModule::set_float(boma.object(), vars::common::instance::MONADO_RAISE, height);
                 monado_hud(boma, dionysus_api::HudAction::Frame("raise", height - crate::hud_gauges::ARTS_LOWEST));
             }
@@ -843,7 +811,7 @@ pub unsafe extern "C" fn monado_fighter_frame(fighter: &mut L2CFighterCommon) {
         let (_, gravity_y) = energy_speed(boma, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
         let y = motion_y + stop_y + gravity_y;
         if y > 0.0 {
-            let push = Vector3f::new(0.0, y * (SPECIAL_HI_HEIGHT_MUL - 1.0), 0.0);
+            let push = Vector3f::new(0.0, y * (VarModule::get_float(fighter.battle_object, vars::common::tuning::SPECIAL_HI_HEIGHT_MUL) - 1.0), 0.0);
             KineticModule::add_speed_outside(boma, *KINETIC_OUTSIDE_ENERGY_TYPE_WIND_NO_ADDITION, &push);
         }
     }

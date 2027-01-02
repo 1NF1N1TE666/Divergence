@@ -26,10 +26,12 @@ unsafe extern "C" fn game_move_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("duckhunt_gunmanbullet_c2");
     agent.acmd("game_move", game_move_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("duckhunt_gunmanbullet_c3");
     agent.acmd("game_move", game_move_c3, Priority::High);
+    agent.install();
 }

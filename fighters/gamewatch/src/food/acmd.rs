@@ -64,16 +64,18 @@ unsafe extern "C" fn game_steak_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("gamewatch_food_c2");
     agent.acmd("game_fish", game_fish_c2, Priority::High);
     agent.acmd("game_friedprawns", game_friedprawns_c2, Priority::High);
     agent.acmd("game_sausage", game_sausage_c2, Priority::High);
     agent.acmd("game_steak", game_steak_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("gamewatch_food_c3");
     agent.acmd("game_fish", game_fish_c3, Priority::High);
     agent.acmd("game_friedprawns", game_friedprawns_c3, Priority::High);
     agent.acmd("game_sausage", game_sausage_c3, Priority::High);
     agent.acmd("game_steak", game_steak_c3, Priority::High);
+    agent.install();
 }

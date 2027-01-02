@@ -91,7 +91,8 @@ unsafe extern "C" fn effect_pillar_burst(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_bonfire(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("ness_pkfire_bonfire");
     agent.acmd("game_shoot", game_shoot_weak, Priority::High);
     agent.acmd("game_shootair", game_shoot_weak, Priority::High);
     agent.acmd("game_pillar", game_pillar_bonfire, Priority::High);
@@ -100,9 +101,9 @@ pub fn install_bonfire(agent: &mut Agent) {
     agent.acmd("effect_shootair", effect_shoot_bonfire, Priority::High);
     agent.acmd("effect_pillar", effect_pillar_bonfire, Priority::High);
     agent.acmd("effect_pillarair", effect_pillar_bonfire, Priority::High);
-}
+    agent.install();
 
-pub fn install_burst(agent: &mut Agent) {
+    let agent = &mut config::agent("ness_pkfire_burst");
     agent.acmd("game_shoot", game_shoot_weak, Priority::High);
     agent.acmd("game_shootair", game_shoot_weak, Priority::High);
     agent.acmd("game_pillar", game_pillar_burst, Priority::High);
@@ -111,4 +112,5 @@ pub fn install_burst(agent: &mut Agent) {
     agent.acmd("effect_shootair", effect_shoot_burst, Priority::High);
     agent.acmd("effect_pillar", effect_pillar_burst, Priority::High);
     agent.acmd("effect_pillarair", effect_pillar_burst, Priority::High);
+    agent.install();
 }

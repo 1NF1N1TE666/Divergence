@@ -14,9 +14,11 @@ unsafe extern "C" fn effect_specialsmax_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c3(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("kirby_hammer_c3");
     agent.acmd("effect_specials", effect_specials_c3, Priority::High);
     agent.acmd("effect_specialairs", effect_specials_c3, Priority::High);
     agent.acmd("effect_specialsmax", effect_specialsmax_c3, Priority::High);
     agent.acmd("effect_specialairsmax", effect_specialsmax_c3, Priority::High);
+    agent.install();
 }

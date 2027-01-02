@@ -548,7 +548,8 @@ unsafe extern "C" fn effect_splwcomp_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("pikmin_pikmin");
     config::custom_acmd!(agent, Special::Side, "game_spsthrown", 2 => game_spsthrown_c2, 3 => game_spsthrown_c3);
     config::custom_acmd!(agent, Special::Side, "game_spsgrabattack", 2 => game_spsgrabattack_c2);
     config::custom_acmd!(agent, Special::Down, "game_splwrespond", 2 => game_splwrespond_c2, _ => acmd_stub);
@@ -583,4 +584,5 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "game_spntakenoutstart_v", 3 => game_spntakenoutstart_v_c3);
     config::custom_acmd!(agent, Special::Down, "effect_splwcomp_v", 2 => effect_splwcomp_c2, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Side, "effect_spsthrown_v", 2 => effect_spsthrown_v_c2, 3 => effect_spsthrown_v_c3);
+    agent.install();
 }

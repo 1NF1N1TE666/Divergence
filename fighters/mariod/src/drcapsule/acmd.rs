@@ -28,10 +28,12 @@ unsafe extern "C" fn game_regular_mega(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_fast(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("mariod_drcapsule_fast");
     agent.acmd("game_regular", game_regular_fast, Priority::High);
-}
+    agent.install();
 
-pub fn install_mega(agent: &mut Agent) {
+    let agent = &mut config::agent("mariod_drcapsule_mega");
     agent.acmd("game_regular", game_regular_mega, Priority::High);
+    agent.install();
 }

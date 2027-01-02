@@ -602,21 +602,6 @@ unsafe extern "C" fn sound_speciallwcounter_c4(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_speciallwstart_c4(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 1.0);
-    FT_MOTION_RATE(agent, 1.5);
-    if is_excute(agent) {
-        FighterAreaModuleImpl::enable_fix_jostle_area(boma, 4.0, 3.8);
-    }
-    frame(lua_state, 3.0);
-    if is_excute(agent) {
-        WorkModule::on_flag(boma, *FIGHTER_JACK_STATUS_SPECIAL_LW_FLAG_GUARD_START);
-    }
-    FT_MOTION_RATE(agent, 1.0);
-}
-
 unsafe extern "C" fn game_speciallwend_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -893,21 +878,6 @@ unsafe extern "C" fn effect_speciallwcounter_c5(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         LANDING_EFFECT(agent, Hash40::new("sys_down_smoke"), Hash40::new("top"), 9.96, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
     }
-}
-
-unsafe extern "C" fn game_speciallwstart_c5(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 1.0);
-    FT_MOTION_RATE(agent, 1.5);
-    if is_excute(agent) {
-        FighterAreaModuleImpl::enable_fix_jostle_area(boma, 4.0, 3.8);
-    }
-    frame(lua_state, 3.0);
-    if is_excute(agent) {
-        WorkModule::on_flag(boma, *FIGHTER_JACK_STATUS_SPECIAL_LW_FLAG_GUARD_START);
-    }
-    FT_MOTION_RATE(agent, 1.0);
 }
 
 unsafe extern "C" fn game_speciallwend_c5(agent: &mut L2CAgentBase) {
@@ -1615,19 +1585,6 @@ unsafe extern "C" fn game_speciallwcounter_c8(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_speciallwstart_c8(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 1.0);
-    if is_excute(agent) {
-        FighterAreaModuleImpl::enable_fix_jostle_area(boma, 4.0, 3.8);
-    }
-    frame(lua_state, 3.0);
-    if is_excute(agent) {
-        WorkModule::on_flag(boma, *FIGHTER_JACK_STATUS_SPECIAL_LW_FLAG_GUARD_START);
-    }
-}
-
 unsafe extern "C" fn game_speciallwend_c8(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1799,21 +1756,6 @@ unsafe extern "C" fn effect_speciallwcounter_c9(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_speciallwstart_c9(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 1.0);
-    FT_MOTION_RATE(agent, 0.5);
-    if is_excute(agent) {
-        FighterAreaModuleImpl::enable_fix_jostle_area(boma, 4.0, 3.8);
-    }
-    frame(lua_state, 3.0);
-    if is_excute(agent) {
-        WorkModule::on_flag(boma, *FIGHTER_JACK_STATUS_SPECIAL_LW_FLAG_GUARD_START);
-    }
-    FT_MOTION_RATE(agent, 1.0);
-}
-
 unsafe extern "C" fn game_speciallwend_c9(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1983,7 +1925,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "game_speciallw", 2 => game_speciallw_c2, 3 => game_speciallw_c3, 4 => game_speciallw_c4, 5 => game_speciallw_c5, 6 => game_speciallw_c6, 7 => game_speciallw_c7, 8 => game_speciallw_c8, 9 => game_speciallw_c9);
     config::custom_acmd!(agent, Special::Down, "effect_speciallw", 2 => effect_speciallw_c2, 3 => effect_speciallw_c3, 4 => effect_speciallw_c4, 5 => effect_speciallw_c5, 6 => effect_speciallw_c6, 7 => effect_speciallw_c7, 8 => effect_speciallw_c8, 9 => effect_speciallw_c9);
     config::custom_acmd!(agent, Special::Down, "sound_speciallw", 2 => sound_speciallw_c2, 4 => sound_speciallw_c4);
-    config::custom_acmd!(agent, Special::Down, "game_speciallwstart", 2 => game_speciallwstart_c2, 3 => game_speciallwstart_c3, 4 => game_speciallwstart_c4, 5 => game_speciallwstart_c5, 6 => game_speciallwstart_c6, 7 => game_speciallwstart_c7, 8 => game_speciallwstart_c8, 9 => game_speciallwstart_c9);
+    config::custom_acmd!(agent, Special::Down, "game_speciallwstart", 2 => game_speciallwstart_c2, 3 => game_speciallwstart_c3, 4 => game_speciallwstart_c3, 5 => game_speciallwstart_c3, 6 => game_speciallwstart_c6, 7 => game_speciallwstart_c7, 8 => game_speciallwstart_c6, 9 => game_speciallwstart_c7);
     config::custom_acmd!(agent, Special::Down, "game_speciallwloop", 2 => game_speciallwstart_c2);
     config::custom_acmd!(agent, Special::Down, "game_speciallwend", 2 => game_speciallwend_c2, 3 => game_speciallwend_c3, 4 => game_speciallwend_c4, 5 => game_speciallwend_c5, 6 => game_speciallwend_c6, 7 => game_speciallwend_c7, 8 => game_speciallwend_c8, 9 => game_speciallwend_c9);
     config::custom_acmd!(agent, Special::Down, "effect_speciallwend", 2 => effect_speciallwend_c2, _ => acmd_stub);
@@ -1991,7 +1933,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "game_specialairlw", 2 => game_specialairlw_c2, 3 => game_speciallw_c3, 4 => game_speciallw_c4, 5 => game_speciallw_c5, 6 => game_speciallw_c6, 7 => game_speciallw_c7, 8 => game_speciallw_c8, 9 => game_speciallw_c9);
     config::custom_acmd!(agent, Special::Down, "effect_specialairlw", 2 => effect_speciallw_c2, 3 => effect_speciallw_c3, 4 => effect_speciallw_c4, 5 => effect_speciallw_c5, 6 => effect_speciallw_c6, 7 => effect_speciallw_c7, 8 => effect_speciallw_c8, 9 => effect_speciallw_c9);
     config::custom_acmd!(agent, Special::Down, "sound_specialairlw", 2 => sound_speciallw_c2, 4 => sound_speciallw_c4);
-    config::custom_acmd!(agent, Special::Down, "game_specialairlwstart", 2 => game_speciallwstart_c2, 3 => game_speciallwstart_c3, 4 => game_speciallwstart_c4, 5 => game_speciallwstart_c5, 6 => game_speciallwstart_c6, 7 => game_speciallwstart_c7, 8 => game_speciallwstart_c8, 9 => game_speciallwstart_c9);
+    config::custom_acmd!(agent, Special::Down, "game_specialairlwstart", 2 => game_speciallwstart_c2, 3 => game_speciallwstart_c3, 4 => game_speciallwstart_c3, 5 => game_speciallwstart_c3, 6 => game_speciallwstart_c6, 7 => game_speciallwstart_c7, 8 => game_speciallwstart_c6, 9 => game_speciallwstart_c7);
     config::custom_acmd!(agent, Special::Down, "game_specialairlwloop", 2 => game_speciallwstart_c2);
     config::custom_acmd!(agent, Special::Down, "game_specialairlwend", 2 => game_specialairlwend_c2, 3 => game_speciallwend_c3, 4 => game_speciallwend_c4, 5 => game_speciallwend_c5, 6 => game_speciallwend_c6, 7 => game_speciallwend_c7, 8 => game_speciallwend_c8, 9 => game_speciallwend_c9);
     config::custom_acmd!(agent, Special::Down, "effect_specialairlwend", 2 => effect_speciallwend_c2, _ => acmd_stub);

@@ -76,7 +76,7 @@ pub unsafe fn name_of(boma: *mut BattleObjectModuleAccessor) -> Option<&'static 
         .map(|(variant, _)| variant.identity())
 }
 
-// for the ATTACK hook (function_hooks/attack.rs), which has the arguments off the stack already. it runs
+// for the ATTACK hook (function_hooks/hits.rs), which has the arguments off the stack already. it runs
 // before Divergence's universal changes, so a variant's hitboxes still get them
 pub unsafe fn rewrite_attack(boma: *mut BattleObjectModuleAccessor, params: &mut Vec<L2CValue>) {
     if let Some(rewrite) = VARIANTS.iter()

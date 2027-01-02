@@ -1,8 +1,8 @@
-// Diddy's peanuts and bananas for his customs. customs 2 and 3 throw Dionysus clones of these items (item_params.rs), so
+// Diddy's peanuts and bananas for his customs. customs 2 and 3 throw Dionysus clones of these items (clones.rs), so
 // one stays the custom it was thrown as whoever holds it later. the peanut's size is row 0 of param_diddypeanuts
 // (vl.prc), so its reader is moved to the clone's row. a banana has no list, only its hitboxes change
 use super::*;
-use fighters::common::function_hooks::item_params::{self, ItemRows};
+use fighters::common::function_hooks::clones::{self, ItemRows};
 use smash_rs::app::{AttackData, CollisionSoundAttr};
 
 // a custom banana's hit: damage, angle, knockback growth, base knockback, hitlag
@@ -57,11 +57,11 @@ unsafe fn banana_attack(banana: &mut BattleObjectModuleAccessor, row: usize, dat
 // the peanut's size, for each number of the item it scales
 #[skyline::hook(offset = 0x165c2e0)]
 unsafe fn peanut_params(handler: u64, peanut: *mut BattleObject, key: i32, value: *mut f32) -> u64 {
-    item_params::with_item_row((*peanut).module_accessor, || original!()(handler, peanut, key, value))
+    clones::with_item_row((*peanut).module_accessor, || original!()(handler, peanut, key, value))
 }
 
 pub fn install() {
-    item_params::register(ItemRows {
+    clones::register_item(ItemRows {
         kind: *ITEM_KIND_DIDDYPEANUTS,
         owner: *FIGHTER_KIND_DIDDY,
         special: Special::Neutral,
@@ -72,7 +72,7 @@ pub fn install() {
         attack: Some(peanut_attack),
         update: None
     });
-    item_params::register(ItemRows {
+    clones::register_item(ItemRows {
         kind: *ITEM_KIND_BANANA,
         owner: *FIGHTER_KIND_DIDDY,
         special: Special::Down,

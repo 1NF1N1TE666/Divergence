@@ -1,5 +1,5 @@
 // Bayonetta's statuses. her smash charges have their own pre scripts, which skip the common ones
-// general_statuses/attackx4.rs hooks, so they are blocked here
+// general_statuses/ground.rs hooks, so they are blocked here
 use super::*;
 use globals::*;
 

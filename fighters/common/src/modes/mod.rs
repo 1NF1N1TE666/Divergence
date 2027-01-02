@@ -4,16 +4,11 @@
 use super::*;
 
 pub mod aura;
-pub mod crit;
+pub mod on_hit;
 pub mod float;
 pub mod model;
 pub mod monado_arts;
-pub mod rand_angle;
-pub mod rand_eff;
-pub mod rand_stats;
-pub mod turbo;
-pub mod vampirism;
-pub mod witch_time;
+pub mod rand;
 
 // true on the results screen. its fighters run their frames too, and the modes are only for the match
 unsafe fn is_results_screen() -> bool {
@@ -49,7 +44,7 @@ pub unsafe fn is_out(boma: &mut BattleObjectModuleAccessor) -> bool {
 }
 
 // true while a fighter is in shield, or a hit is on it
-unsafe fn is_shielding(boma: &mut BattleObjectModuleAccessor) -> bool {
+pub unsafe fn is_shielding(boma: &mut BattleObjectModuleAccessor) -> bool {
     boma.is_status_one_of(&[*FIGHTER_STATUS_KIND_GUARD_ON, *FIGHTER_STATUS_KIND_GUARD, *FIGHTER_STATUS_KIND_GUARD_DAMAGE])
 }
 
@@ -95,23 +90,23 @@ unsafe fn kill_kept(boma: &mut BattleObjectModuleAccessor, id: i32) {
 
 // whether a mode changes jump heights, or gravity with them, so the jump speeds need working out again
 pub unsafe fn rebuilds_jumps(boma: &mut BattleObjectModuleAccessor) -> bool {
-    monado_arts::monado_rebuilds_jumps(boma) || rand_stats::rand_stats_rebuilds_jumps(boma)
+    monado_arts::monado_rebuilds_jumps(boma) || rand::rand_stats_rebuilds_jumps(boma)
 }
 
 // a hit landed: Witch Time notes it, vampirism heals, and a crit shows
 #[skyline::hook(offset = 0x67a7b0)]
 unsafe extern "C" fn collision_hit_hook(manager: u64, attacker_id: u32, foe_id: u32, damage: f32, kind: i32, meteor: bool) -> u64 {
-    if witch_time::is_witch_on() {
-        witch_time::witch_hit(attacker_id, foe_id, damage);
+    if on_hit::is_witch_on() {
+        on_hit::witch_hit(attacker_id, foe_id, damage);
     }
-    if vampirism::is_vampirism_on() {
-        vampirism::vampirism_hit(attacker_id, foe_id, damage);
+    if on_hit::is_vampirism_on() {
+        on_hit::vampirism_hit(attacker_id, foe_id, damage);
     }
     let result = original!()(manager, attacker_id, foe_id, damage, kind, meteor);
-    if crit::is_crit_on() {
+    if on_hit::is_crit_on() {
         if let Some(foe) = active_fighter(foe_id) {
             if VarModule::has_var_module(foe.object()) {
-                crit::crit_show(foe);
+                on_hit::crit_show(foe);
             }
         }
     }
@@ -133,10 +128,9 @@ unsafe extern "C" fn match_setup_hook_divergence(scene: u64) -> u64 {
 pub fn install() {
     aura::install();
     monado_arts::install();
-    witch_time::install();
-    crit::install();
+    on_hit::install();
     float::install();
-    rand_stats::install();
+    rand::install();
     skyline::install_hooks!(
         match_setup_hook_divergence,
         collision_hit_hook

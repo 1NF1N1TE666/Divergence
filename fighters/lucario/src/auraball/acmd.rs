@@ -43,15 +43,7 @@ unsafe extern "C" fn effect_shoot_piercing(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_snaring(agent: &mut Agent) {
-    agent.acmd("game_shoot", game_shoot_snaring, Priority::High);
-    agent.acmd("effect_shoot", effect_shoot_snaring, Priority::High);
-}
 
-pub fn install_piercing(agent: &mut Agent) {
-    agent.acmd("game_shoot", game_shoot_piercing, Priority::High);
-    agent.acmd("effect_shoot", effect_shoot_piercing, Priority::High);
-}
 
 unsafe extern "C" fn game_shoot_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -180,22 +172,34 @@ unsafe extern "C" fn game_shoot_c7(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c4(agent: &mut Agent) {
-    agent.acmd("game_shoot", game_shoot_c4, Priority::High);
-}
+pub fn install() {
+    let agent = &mut config::agent("lucario_auraball_snaring");
+    agent.acmd("game_shoot", game_shoot_snaring, Priority::High);
+    agent.acmd("effect_shoot", effect_shoot_snaring, Priority::High);
+    agent.install();
 
-pub fn install_c5(agent: &mut Agent) {
+    let agent = &mut config::agent("lucario_auraball_piercing");
+    agent.acmd("game_shoot", game_shoot_piercing, Priority::High);
+    agent.acmd("effect_shoot", effect_shoot_piercing, Priority::High);
+    agent.install();
+
+    let agent = &mut config::agent("lucario_auraball_c4");
+    agent.acmd("game_shoot", game_shoot_c4, Priority::High);
+    agent.install();
+
+    let agent = &mut config::agent("lucario_auraball_c5");
     agent.acmd("game_shoot", game_shoot_c5, Priority::High);
     agent.acmd("effect_shoot", effect_shoot_c5, Priority::High);
     agent.acmd("sound_shoot", sound_shoot_c5, Priority::High);
-}
+    agent.install();
 
-pub fn install_c6(agent: &mut Agent) {
+    let agent = &mut config::agent("lucario_auraball_c6");
     agent.acmd("game_shoot", game_shoot_c6, Priority::High);
     agent.acmd("effect_shoot", effect_shoot_c6, Priority::High);
     agent.acmd("effect_charge", effect_charge_c6, Priority::High);
-}
+    agent.install();
 
-pub fn install_c7(agent: &mut Agent) {
+    let agent = &mut config::agent("lucario_auraball_c7");
     agent.acmd("game_shoot", game_shoot_c7, Priority::High);
+    agent.install();
 }

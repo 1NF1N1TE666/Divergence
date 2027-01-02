@@ -71,13 +71,21 @@ unsafe extern "C" fn sound_regular_orb(agent: &mut L2CAgentBase) {
     config::vanilla_acmd(agent, "sound_regular");
 }
 
-pub fn install_fast(agent: &mut Agent) {
+
+
+
+
+pub fn install() {
+    let agent = &mut config::agent("mario_fireball_fast");
+
     agent.acmd("game_regular", game_regular_fast, Priority::High);
     agent.acmd("effect_regular", effect_regular_fast, Priority::High);
-}
+    agent.install();
 
-pub fn install_orb(agent: &mut Agent) {
+    let agent = &mut config::agent("mario_fireball_orb");
+
     agent.acmd("game_regular", game_regular_orb, Priority::High);
     agent.acmd("effect_regular", effect_regular_orb, Priority::High);
     agent.acmd("sound_regular", sound_regular_orb, Priority::High);
+    agent.install();
 }

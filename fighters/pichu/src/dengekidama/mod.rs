@@ -2,7 +2,7 @@
 
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::article_clones;
+use fighters::common::function_hooks::clones;
 
 mod acmd;
 
@@ -30,7 +30,7 @@ unsafe extern "C" fn thunder_shock_main_loop(weapon: &mut L2CWeaponCommon) -> L2
 
 // installs this file's scripts and status
 pub fn install() {
-    article_clones::register(*FIGHTER_KIND_PICHU, "pichu", *WEAPON_KIND_PICHU_DENGEKIDAMA, Special::Neutral, &[(2, "dengekidama_c2"), (3, "dengekidama_c3")]);
+    clones::register(*FIGHTER_KIND_PICHU, "pichu", *WEAPON_KIND_PICHU_DENGEKIDAMA, Special::Neutral, &[(2, "dengekidama_c2"), (3, "dengekidama_c3")]);
 
     let agent = &mut config::agent("pichu_dengekidama_c2");
     acmd::install_c2(agent);

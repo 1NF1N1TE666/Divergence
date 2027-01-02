@@ -127,16 +127,17 @@ unsafe extern "C" fn effect_specialsride_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("wario_wariobike_speeding");
     agent.acmd("game_specialsdrive", game_specialsdrive_c2, Priority::High);
     agent.acmd("game_specialswheeliestart", game_specialswheeliestart_c2, Priority::High);
     agent.acmd("game_specialswheelie", game_specialswheelie_c2, Priority::High);
     agent.acmd("game_specialswheelieend", game_specialswheelieend_c2, Priority::High);
     agent.acmd("effect_specialsdrive", effect_specialsdrive_c2, Priority::High);
     agent.acmd("effect_specialairsdrive", effect_specialsdrive_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("wario_wariobike_burying");
     agent.acmd("game_specialsdrive", game_specialsdrive_c3, Priority::High);
     agent.acmd("game_specialswheeliestart", game_specialswheeliestart_c3, Priority::High);
     agent.acmd("game_specialswheelie", game_specialswheelie_c3, Priority::High);
@@ -147,4 +148,5 @@ pub fn install_c3(agent: &mut Agent) {
     agent.acmd("effect_specialairsdrive", effect_specialsdrive_c3, Priority::High);
     agent.acmd("effect_specialsride", effect_specialsride_c3, Priority::High);
     agent.acmd("effect_specialairsride", effect_specialsride_c3, Priority::High);
+    agent.install();
 }

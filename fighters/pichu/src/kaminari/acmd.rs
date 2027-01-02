@@ -15,6 +15,8 @@ unsafe extern "C" fn game_regular_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c3(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("pichu_kaminari_c3");
     agent.acmd("game_regular", game_regular_c3, Priority::High);
+    agent.install();
 }

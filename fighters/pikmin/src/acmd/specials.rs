@@ -181,29 +181,6 @@ unsafe fn jump_streak(agent: &mut L2CAgentBase, x: f32, y: f32, z: f32, scale: f
     LAST_EFFECT_SET_COLOR(agent, 0.3, 0.7, 1.0);
 }
 
-unsafe extern "C" fn effect_specialairhi_c2(agent: &mut L2CAgentBase) {
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 3.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("pikmin_jet_line"), Hash40::new("top"), 0, 0, -2.5, 90, 0, 0, 1.0, true);
-        EFFECT_FOLLOW(agent, Hash40::new("pikmin_jet_line"), Hash40::new("top"), 0, 1, 2.5, 90, 0, 0, 0.7, true);
-        EFFECT_FOLLOW(agent, Hash40::new("pikmin_wind"), Hash40::new("top"), 0, 0, 0, 90, 0, 0, 1.0, true);
-        LAST_EFFECT_SET_COLOR(agent, 0.45, 0.8, 1.0);
-    }
-    loop {
-        if is_excute(agent) {
-            jump_streak(agent, -1.5, 0.0, -3.5, 0.8);
-            jump_streak(agent, 1.0, 1.0, 2.5, 0.65);
-        }
-        wait(lua_state, 2.0);
-        if is_excute(agent) {
-            jump_streak(agent, 1.5, 0.0, -1.5, 0.8);
-            jump_streak(agent, -1.0, 1.0, 3.0, 0.55);
-        }
-        wait(lua_state, 2.0);
-    }
-}
-
 unsafe extern "C" fn effect_specialairlw_c3(agent: &mut L2CAgentBase) {
     let lua_state = agent.lua_state_agent;
     config::vanilla_acmd(agent, "effect_specialairlw");
@@ -337,7 +314,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Neutral, "expression_specialnstart", 3 => expression_specialnstart_c3);
     config::custom_acmd!(agent, Special::Up, "game_specialairhiend", 2 => game_specialairhiend_c2, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Side, "game_specials", 3 => game_specialairs_c3);
-    config::custom_acmd!(agent, Special::Up, "effect_specialairhi", 2 => effect_specialairhi_c2, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Up, "effect_specialairhi", 2 => effect_specialhi_c2, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Down, "effect_specialairlw", 2 => effect_specialairlw_c2, 3 => effect_specialairlw_c3);
     config::custom_acmd!(agent, Special::Up, "effect_specialairhiend", 2 => effect_specialairhiend_c2, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Up, "effect_specialhi", 2 => effect_specialhi_c2, _ => acmd_stub);

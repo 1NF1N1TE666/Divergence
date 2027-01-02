@@ -88,17 +88,19 @@ unsafe extern "C" fn sound_shoot_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("koopajr_cannonball_c2");
     agent.acmd("game_shoot", game_shoot_c2, Priority::High);
     agent.acmd("game_hop", game_hop_c2, Priority::High);
     agent.acmd("effect_bound", effect_bound_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("koopajr_cannonball_c3");
     agent.acmd("game_shoot", game_shoot_c3, Priority::High);
     agent.acmd("game_hop", game_hop_c3, Priority::High);
     agent.acmd("effect_shoot", effect_shoot_c3, Priority::High);
     agent.acmd("effect_bound", effect_bound_c3, Priority::High);
     agent.acmd("sound_hop", effect_bound_c3, Priority::High);
     agent.acmd("sound_shoot", sound_shoot_c3, Priority::High);
+    agent.install();
 }

@@ -1,9 +1,9 @@
 // Pac-Man's customs outside his scripts. the fruits are items anyone can catch: customs 2 and 3 throw Dionysus clones
-// of them (item_params.rs), so a fruit stays the custom it was thrown as. each fruit's code reads row 0 of its own list
+// of them (clones.rs), so a fruit stays the custom it was thrown as. each fruit's code reads row 0 of its own list
 // (vl.prc), so the hooks here move that list to the clone's row
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::item_params::{self, ItemRows};
+use fighters::common::function_hooks::clones::{self, ItemRows};
 use skyline::hooks::InlineCtx;
 
 // a fruit's hit: damage, angle, knockback growth, base knockback, size, hitlag, sdi, frames between rehits (0 = one hit)
@@ -53,7 +53,7 @@ macro_rules! fruit_params {
     ($($name:ident = $offset:expr),*) => {
         $(#[skyline::hook(offset = $offset)]
         unsafe fn $name(handler: u64, fruit: *mut BattleObject, key: i32, value: *mut f32) -> u64 {
-            item_params::with_item_row((*fruit).module_accessor, || original!()(handler, fruit, key, value))
+            clones::with_item_row((*fruit).module_accessor, || original!()(handler, fruit, key, value))
         })*
     };
 }
@@ -67,7 +67,7 @@ macro_rules! fruit_frame {
     ($($name:ident = $offset:expr),*) => {
         $(#[skyline::hook(offset = $offset)]
         unsafe fn $name(handler: u64, fruit: *mut BattleObject, a: u64, b: u64) -> u64 {
-            item_params::with_item_row((*fruit).module_accessor, || original!()(handler, fruit, a, b))
+            clones::with_item_row((*fruit).module_accessor, || original!()(handler, fruit, a, b))
         })*
     };
 }
@@ -78,7 +78,7 @@ macro_rules! fruit_throw {
     ($($name:ident = $offset:expr),*) => {
         $(#[skyline::hook(offset = $offset)]
         unsafe fn $name(handler: u64, fruit: *mut BattleObjectModuleAccessor, a: u64, b: u64, c: u64, d: u64, e: u64, f: u64) -> u64 {
-            item_params::with_item_row(fruit, || original!()(handler, fruit, a, b, c, d, e, f))
+            clones::with_item_row(fruit, || original!()(handler, fruit, a, b, c, d, e, f))
         })*
     };
 }
@@ -105,7 +105,7 @@ unsafe fn hydrant_shot(ctx: &mut InlineCtx) {
 
 pub fn install() {
     for (kind, list, row_size, clones, _) in FRUITS {
-        item_params::register(ItemRows {
+        clones::register_item(ItemRows {
             kind: *kind,
             owner: *FIGHTER_KIND_PACMAN,
             special: Special::Neutral,

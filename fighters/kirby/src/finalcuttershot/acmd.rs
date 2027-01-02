@@ -24,7 +24,9 @@ unsafe extern "C" fn effect_finalcutterregular_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("kirby_finalcuttershot_c2");
     agent.acmd("game_finalcutterregular", game_finalcutterregular_c2, Priority::High);
     agent.acmd("effect_finalcutterregular", effect_finalcutterregular_c2, Priority::High);
+    agent.install();
 }

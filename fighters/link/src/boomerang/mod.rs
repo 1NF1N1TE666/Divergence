@@ -2,7 +2,7 @@
 
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::article_clones;
+use fighters::common::function_hooks::clones;
 use config::Param;
 
 mod acmd;
@@ -30,21 +30,7 @@ unsafe fn gale_params(_boma: *mut BattleObjectModuleAccessor, owner: *mut Battle
 // installs this file's scripts and params
 pub fn install() {
     config::register_param_override(*FIGHTER_KIND_LINK, gale_params);
-    article_clones::register(*FIGHTER_KIND_LINK, "link", *WEAPON_KIND_LINK_BOOMERANG, Special::Side, &[(1, "boomerang_c1"), (3, "boomerang_c3"), (4, "boomerang_c4"), (5, "boomerang_c5")]);
+    clones::register(*FIGHTER_KIND_LINK, "link", *WEAPON_KIND_LINK_BOOMERANG, Special::Side, &[(1, "boomerang_c1"), (3, "boomerang_c3"), (4, "boomerang_c4"), (5, "boomerang_c5")]);
 
-    let agent = &mut config::agent("link_boomerang_c1");
-    acmd::install_c1(agent);
-    agent.install();
-
-    let agent = &mut config::agent("link_boomerang_c3");
-    acmd::install_c3(agent);
-    agent.install();
-
-    let agent = &mut config::agent("link_boomerang_c4");
-    acmd::install_c4(agent);
-    agent.install();
-
-    let agent = &mut config::agent("link_boomerang_c5");
-    acmd::install_c5(agent);
-    agent.install();
+    acmd::install();
 }

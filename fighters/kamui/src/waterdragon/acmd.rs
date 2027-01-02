@@ -305,51 +305,53 @@ unsafe extern "C" fn game_speciallwhit_c9(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c3(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("kamui_waterdragon_c3");
     agent.acmd("game_speciallwhit", game_speciallwhit_c3, Priority::High);
     agent.acmd("game_specialairlwhit", game_speciallwhit_c3, Priority::High);
     agent.acmd("game_speciallwhitturn", game_speciallwhit_c3, Priority::High);
     agent.acmd("game_specialairlwhitturn", game_speciallwhit_c3, Priority::High);
-}
+    agent.install();
 
-pub fn install_c4(agent: &mut Agent) {
+    let agent = &mut config::agent("kamui_waterdragon_c4");
     agent.acmd("game_speciallwhit", game_speciallwhit_c4, Priority::High);
     agent.acmd("game_specialairlwhit", game_speciallwhit_c4, Priority::High);
     agent.acmd("game_speciallwhitturn", game_speciallwhit_c4, Priority::High);
     agent.acmd("game_specialairlwhitturn", game_speciallwhit_c4, Priority::High);
-}
+    agent.install();
 
-pub fn install_c5(agent: &mut Agent) {
+    let agent = &mut config::agent("kamui_waterdragon_c5");
     agent.acmd("game_speciallwhit", game_speciallwhit_c5, Priority::High);
     agent.acmd("game_specialairlwhit", game_speciallwhit_c5, Priority::High);
     agent.acmd("game_speciallwhitturn", game_speciallwhit_c5, Priority::High);
     agent.acmd("game_specialairlwhitturn", game_speciallwhit_c5, Priority::High);
-}
+    agent.install();
 
-pub fn install_c6(agent: &mut Agent) {
+    let agent = &mut config::agent("kamui_waterdragon_c6");
     agent.acmd("game_speciallwhit", game_speciallwhit_c6, Priority::High);
     agent.acmd("game_specialairlwhit", game_speciallwhit_c6, Priority::High);
     agent.acmd("game_speciallwhitturn", game_speciallwhit_c6, Priority::High);
     agent.acmd("game_specialairlwhitturn", game_speciallwhit_c6, Priority::High);
-}
+    agent.install();
 
-pub fn install_c7(agent: &mut Agent) {
+    let agent = &mut config::agent("kamui_waterdragon_c7");
     agent.acmd("game_speciallwhit", game_speciallwhit_c7, Priority::High);
     agent.acmd("game_specialairlwhit", game_speciallwhit_c7, Priority::High);
     agent.acmd("game_speciallwhitturn", game_speciallwhit_c7, Priority::High);
     agent.acmd("game_specialairlwhitturn", game_speciallwhit_c7, Priority::High);
-}
+    agent.install();
 
-pub fn install_c8(agent: &mut Agent) {
+    let agent = &mut config::agent("kamui_waterdragon_c8");
     agent.acmd("game_speciallwhit", game_speciallwhit_c8, Priority::High);
     agent.acmd("game_specialairlwhit", game_speciallwhit_c8, Priority::High);
     agent.acmd("game_speciallwhitturn", game_speciallwhit_c8, Priority::High);
     agent.acmd("game_specialairlwhitturn", game_speciallwhit_c8, Priority::High);
-}
+    agent.install();
 
-pub fn install_c9(agent: &mut Agent) {
+    let agent = &mut config::agent("kamui_waterdragon_c9");
     agent.acmd("game_speciallwhit", game_speciallwhit_c9, Priority::High);
     agent.acmd("game_specialairlwhit", game_speciallwhit_c9, Priority::High);
     agent.acmd("game_speciallwhitturn", game_speciallwhit_c9, Priority::High);
     agent.acmd("game_specialairlwhitturn", game_speciallwhit_c9, Priority::High);
+    agent.install();
 }

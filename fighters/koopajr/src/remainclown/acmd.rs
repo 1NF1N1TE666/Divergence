@@ -168,7 +168,8 @@ unsafe extern "C" fn sound_specialhiburst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("koopajr_remainclown_c2");
     agent.acmd("game_specialairhiclownfall", game_specialairhiclownfall_c2, Priority::High);
     agent.acmd("game_specialhiclownfall", game_specialhiclownfall_c2, Priority::High);
     agent.acmd("game_specialhiburst", game_specialhiburst_c2, Priority::High);
@@ -176,12 +177,13 @@ pub fn install_c2(agent: &mut Agent) {
     agent.acmd("effect_specialhiclownfall", effect_specialhiclownfall_c2, Priority::High);
     agent.acmd("effect_specialhiburst", effect_specialhiburst_c2, Priority::High);
     agent.acmd("sound_specialairhiclownfall", sound_specialairhiclownfall_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("koopajr_remainclown_c3");
     agent.acmd("game_specialhiburst", game_specialhiburst_c3, Priority::High);
     agent.acmd("effect_specialairhiclownfall", effect_specialairhiclownfall_c3, Priority::High);
     agent.acmd("effect_specialhiclownfall", effect_specialairhiclownfall_c3, Priority::High);
     agent.acmd("effect_specialhiburst", effect_specialhiburst_c3, Priority::High);
     agent.acmd("sound_specialhiburst", sound_specialhiburst_c3, Priority::High);
+    agent.install();
 }

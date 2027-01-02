@@ -1,24 +1,14 @@
 // function hooks: game functions Divergence replaces or patches for every fighter
 use super::*;
 
-pub mod article_clones;
-pub mod attack;
-pub mod clatter;
-pub mod collision;
-pub mod damage;
-pub mod effects;
-pub mod energy;
+pub mod clones;
+pub mod hits;
+pub mod movement;
 pub mod get_param;
-pub mod item_params;
-pub mod jumps;
-pub mod lua_bind_hook;
-pub mod momentum_transfer;
-pub mod reflected_hits;
-pub mod transition;
-pub mod turbo;
+pub mod requests;
 
 // claude code: air correction, with gravity and a fall speed applied (like HDR's air-continuing dash
-// attacks). used by slid-off moves (lua_bind_hook.rs)
+// attacks). used by slid-off moves (requests.rs)
 pub unsafe fn air_physics(boma: &mut BattleObjectModuleAccessor, speed_y: f32, fall_speed: f32) {
     GroundModule::correct(boma, GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
     let air_accel_y = boma.get_param_float("air_accel_y", "");
@@ -65,21 +55,11 @@ pub unsafe fn is_cpu(boma: &mut BattleObjectModuleAccessor) -> bool {
 
 // installs every function hook
 pub fn install() {
-    attack::install();
-    clatter::install();
-    collision::install();
-    damage::install();
-    effects::install();
-    energy::install();
+    hits::install();
+    movement::install();
+    clones::install();
     get_param::install();
-    article_clones::install();
-    item_params::install();
-    jumps::install();
-    lua_bind_hook::install();
-    momentum_transfer::install();
-    reflected_hits::install();
-    transition::install();
-    turbo::install();
+    requests::install();
 
     unsafe {
         // hdr: HDR's binary patches (fighters/common/src/function_hooks/mod.rs)

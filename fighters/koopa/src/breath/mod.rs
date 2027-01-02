@@ -1,8 +1,8 @@
-// Bowser's flames article: its custom clones (article_clones.rs), and Fire Shot's and Fireball Cannon's flight
+// Bowser's flames article: its custom clones (clones.rs), and Fire Shot's and Fireball Cannon's flight
 
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::article_clones;
+use fighters::common::function_hooks::clones;
 
 mod acmd;
 
@@ -34,7 +34,7 @@ unsafe extern "C" fn fireball_end(weapon: &mut L2CWeaponCommon) {
 }
 
 pub fn install() {
-    article_clones::register(*FIGHTER_KIND_KOOPA, "koopa", *WEAPON_KIND_KOOPA_BREATH, Special::Neutral, &[(2, "breath_c2"), (3, "breath_c3")]);
+    clones::register(*FIGHTER_KIND_KOOPA, "koopa", *WEAPON_KIND_KOOPA_BREATH, Special::Neutral, &[(2, "breath_c2"), (3, "breath_c3")]);
 
     let agent = &mut config::agent("koopa_breath_c2");
     acmd::install_c2(agent);

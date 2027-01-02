@@ -218,7 +218,8 @@ unsafe extern "C" fn sound_lodgedburst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("murabito_clayrocket_c2");
     agent.acmd("game_fly", game_fly_c2, Priority::High);
     agent.acmd("effect_fly", effect_fly_c2, Priority::High);
     agent.acmd("effect_fall", effect_fall_c2, Priority::High);
@@ -227,9 +228,9 @@ pub fn install_c2(agent: &mut Agent) {
     agent.acmd("effect_burst", effect_burst_c2, Priority::High);
     agent.acmd("game_lodgedburst", game_lodgedburst_c2, Priority::High);
     agent.acmd("effect_lodgedburst", effect_burst_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("murabito_clayrocket_c3");
     agent.acmd("game_fly", game_fly_c3, Priority::High);
     agent.acmd("effect_fly", effect_fly_c3, Priority::High);
     agent.acmd("sound_fly", sound_fly_c3, Priority::High);
@@ -243,4 +244,5 @@ pub fn install_c3(agent: &mut Agent) {
     agent.acmd("game_lodgedburst", game_lodgedburst_c3, Priority::High);
     agent.acmd("effect_lodgedburst", effect_burst_c3, Priority::High);
     agent.acmd("sound_lodgedburst", sound_lodgedburst_c3, Priority::High);
+    agent.install();
 }

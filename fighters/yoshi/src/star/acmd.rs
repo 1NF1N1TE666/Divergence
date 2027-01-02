@@ -44,13 +44,15 @@ unsafe extern "C" fn game_move_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("yoshi_star_c2");
     agent.acmd("game_move", game_move_c2, Priority::High);
     agent.acmd("effect_move", effect_move_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("yoshi_star_c3");
     agent.acmd("game_move", game_move_c3, Priority::High);
     agent.acmd("effect_move", acmd_stub, Priority::High);
     agent.acmd("sound_move", acmd_stub, Priority::High);
+    agent.install();
 }

@@ -1,5 +1,8 @@
-// ground movement statuses: walk, dash, run and turn, mostly HDR's
+// ground movement: walks, dashes, runs, turns, landings, smash attack and item inputs
 use super::*;
+use globals::*;
+
+// ground movement statuses: walk, dash, run and turn, mostly HDR's
 
 // hdr: based on HDR's version (fighters/common/src/general_statuses/dash.rs)
 pub fn wm_param_to_int(boma: *mut app::BattleObjectModuleAccessor, param_cat: u64, param: u64, what: i32) {
@@ -921,6 +924,137 @@ unsafe fn status_end_turn(fighter: &mut L2CFighterCommon) -> L2CValue {
     0.into()
 }
 
+// landing: Second Jump Recovery out of LANDING and LANDING_LIGHT, shorter LANDING_FALL_SPECIAL lag
+
+// claude code: Second Jump Recovery. a jump input on any frame of LANDING or LANDING_LIGHT is a free double jump, and nothing
+// else cancels that lag. the jump count starts at 1 (multijumpers' FLY picks its motion from it, 0 is a T-pose) and
+// sjr_jump_refund gives the jump back. runs at the top of both main loops. true = status changed
+unsafe fn second_jump_recovery(fighter: &mut L2CFighterCommon) -> bool {
+    if !fighter.is_situation(*SITUATION_KIND_GROUND)
+    || !fighter.boma().is_cat_flag(Cat1::JumpButton)
+    || fighter.get_jump_count_max() < 2 {
+        return false;
+    }
+    let boma = fighter.module_accessor;
+    StatusModule::set_situation_kind(boma, SituationKind(*SITUATION_KIND_AIR), true);
+    GroundModule::correct(boma, GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
+    fighter.global_table[globals::SITUATION_KIND] = (*SITUATION_KIND_AIR).into();
+    fighter.set_int(1, *FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
+    VarModule::on_flag(fighter.battle_object, vars::common::instance::SJR_JUMP_REFUND);
+    // the game's air jump check sends multijumpers to FLY; JUMP_AERIAL if it says no
+    WorkModule::enable_transition_term_group(boma, *FIGHTER_STATUS_TRANSITION_GROUP_CHK_AIR_JUMP_AERIAL);
+    for term in [
+        *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_JUMP_AERIAL,
+        *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_JUMP_AERIAL_BUTTON,
+        *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_FLY,
+        *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_FLY_BUTTON
+    ] {
+        WorkModule::enable_transition_term(boma, term);
+    }
+    if !fighter.sub_transition_group_check_air_jump_aerial().get_bool() {
+        fighter.change_status(FIGHTER_STATUS_KIND_JUMP_AERIAL.into(), true.into());
+    }
+    true
+}
+
+// claude code: once the SJR double jump is running, the jump it used comes back. runs every frame (opff)
+pub unsafe extern "C" fn sjr_jump_refund(fighter: &mut L2CFighterCommon) {
+    if !VarModule::is_flag(fighter.battle_object, vars::common::instance::SJR_JUMP_REFUND)
+    || StatusModule::is_changing(fighter.module_accessor) {
+        return;
+    }
+    if fighter.is_status_one_of(&[*FIGHTER_STATUS_KIND_JUMP_AERIAL, *FIGHTER_STATUS_KIND_FLY])
+    && fighter.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT) > 1 {
+        fighter.dec_int(*FIGHTER_INSTANCE_WORK_ID_INT_JUMP_COUNT);
+    }
+    VarModule::off_flag(fighter.battle_object, vars::common::instance::SJR_JUMP_REFUND);
+}
+
+// LANDING main loop body, SJR first; a fighter back in the air falls instead. LANDING's registered main is a
+// bind_address_call copy that calls this directly, never status_Landing_Main, so the check lives here. other statuses
+// that borrow this body get no SJR
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_Landing_MainSub)]
+unsafe fn status_Landing_MainSub(fighter: &mut L2CFighterCommon) -> L2CValue {
+    if fighter.is_status(*FIGHTER_STATUS_KIND_LANDING)
+    && second_jump_recovery(fighter) {
+        return 1.into();
+    }
+    if fighter.global_table[globals::SITUATION_KIND] == SITUATION_KIND_AIR {
+        fighter.change_status(FIGHTER_STATUS_KIND_FALL.into(), false.into());
+        return 1.into();
+    }
+    call_original!(fighter)
+}
+
+// LANDING_LIGHT main loop, SJR first
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_LandingLight_Main)]
+unsafe fn status_LandingLight_Main(fighter: &mut L2CFighterCommon) -> L2CValue {
+    if second_jump_recovery(fighter) {
+        return 0.into();
+    }
+    call_original!(fighter)
+}
+
+// claude code: LANDING_FALL_SPECIAL's lag is divided by 1.5. the special's own value is put back after, so it's never cut twice;
+// 0 means the motion at its own length, which plays 1.5 times as fast
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_sub_landing_fall_special_init)]
+unsafe fn sub_landing_fall_special_init(fighter: &mut L2CFighterCommon, motion: L2CValue) {
+    let lag = fighter.get_float(*FIGHTER_INSTANCE_WORK_ID_FLOAT_LANDING_FRAME);
+    fighter.set_float(lag / 1.5, *FIGHTER_INSTANCE_WORK_ID_FLOAT_LANDING_FRAME);
+    call_original!(fighter, motion);
+    fighter.set_float(lag, *FIGHTER_INSTANCE_WORK_ID_FLOAT_LANDING_FRAME);
+    if lag == 0.0 {
+        MotionModule::set_rate(fighter.module_accessor, 1.5);
+    }
+}
+
+// claude code: no smash attack charging (Smash 64): forward smash skips its hold status
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_pre_AttackS4Hold)]
+unsafe fn status_pre_AttackS4Hold(fighter: &mut L2CFighterCommon) -> L2CValue {
+    fighter.boma().set_status_kind_interrupt(*FIGHTER_STATUS_KIND_ATTACK_S4);
+    1.into()
+}
+
+// claude code: the same for up smash
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_pre_AttackHi4Hold)]
+unsafe fn status_pre_AttackHi4Hold(fighter: &mut L2CFighterCommon) -> L2CValue {
+    fighter.boma().set_status_kind_interrupt(*FIGHTER_STATUS_KIND_ATTACK_HI4);
+    1.into()
+}
+
+// claude code: the same for down smash
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_pre_AttackLw4Hold)]
+unsafe fn status_pre_AttackLw4Hold(fighter: &mut L2CFighterCommon) -> L2CValue {
+    fighter.boma().set_status_kind_interrupt(*FIGHTER_STATUS_KIND_ATTACK_LW4);
+    1.into()
+}
+
+// claude code: the same for a held item's smash swing
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_pre_ItemSwingS4Hold)]
+unsafe fn status_pre_ItemSwingS4Hold(fighter: &mut L2CFighterCommon) -> L2CValue {
+    fighter.boma().set_status_kind_interrupt(*FIGHTER_STATUS_KIND_ITEM_SWING_S4);
+    1.into()
+}
+
+// item hooks: grounded Z-drop for every non-heavy item
+
+// claude code: the grab button on the ground drops any non-heavy held item straight down. Ultimate only lets a
+// few items drop there (most fighter items throw instead). The drop happens before the item group's own checks,
+// and the grab command is cleared so the same press can't grab next frame
+#[skyline::hook(replace = L2CFighterCommon_sub_transition_group_check_ground_item)]
+unsafe fn sub_transition_group_check_ground_item(fighter: &mut L2CFighterCommon) -> L2CValue {
+    let boma = fighter.boma();
+    if fighter.global_table[SITUATION_KIND].get_i32() == *SITUATION_KIND_GROUND
+    && boma.is_cat_flag(Cat1::Catch)
+    && ItemModule::is_have_item(boma, 0)
+    && ItemModule::get_have_item_size(boma, 0) != *ITEM_SIZE_HEAVY as u64 {
+        ItemModule::drop_item(boma, 0.0, 0.0, 0);
+        ControlModule::clear_command(boma, true);
+        return true.into();
+    }
+    original!()(fighter)
+}
+
 // installs the status hooks once the common nro loads
 fn nro_hook(info: &skyline::nro::NroInfo) {
     if info.name == "common" {
@@ -940,7 +1074,15 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
             status_turnrunbrake_main,
             status_pre_turncommon,
             status_turn_main,
-            status_end_turn
+            status_end_turn,
+            status_Landing_MainSub,
+            status_LandingLight_Main,
+            sub_landing_fall_special_init,
+            status_pre_AttackS4Hold,
+            status_pre_AttackHi4Hold,
+            status_pre_AttackLw4Hold,
+            status_pre_ItemSwingS4Hold,
+            sub_transition_group_check_ground_item
         );
     }
 }

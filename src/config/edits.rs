@@ -40,36 +40,31 @@ pub fn register_edits(fighter: &'static str, edits: &'static [Edit]) {
     }
 }
 
-// the names a fighter's edits can be under: its own, and its CSS entry's for the Pokemon and the Aegis
-unsafe fn edit_agents(owner: *mut BattleObjectModuleAccessor) -> [u64; 2] {
-    let own = (*owner).object().agent_kind_hash.hash;
-    let kind = utility::get_kind(&mut *owner);
-    if kind == *FIGHTER_KIND_NANA {
-        // Nana goes by Popo's name and slots, as in agent() (movesets.rs)
-        [smash::hash40("fighter_kind_popo"); 2]
-    } else if [*FIGHTER_KIND_PZENIGAME, *FIGHTER_KIND_PFUSHIGISOU, *FIGHTER_KIND_PLIZARDON].contains(&kind) {
-        [own, smash::hash40("fighter_kind_ptrainer")]
-    } else if [*FIGHTER_KIND_EFLAME, *FIGHTER_KIND_ELIGHT].contains(&kind) {
-        [own, smash::hash40("fighter_kind_element")]
-    } else {
-        [own; 2]
-    }
-}
-
-// the edits registered for this fighter: a clone's by its variant's name, anyone else's by edit_agents
-unsafe fn registered_edits(owner: *mut BattleObjectModuleAccessor) -> impl Iterator<Item = &'static RegisteredEdits> {
-    let is_clone = is_clone(owner);
-    let variant = if is_clone { crate::fighters::common::divergent_variants::name_of(owner) } else { None };
-    let agents = edit_agents(owner);
-    EDITS.iter().filter(move |registered| {
-        if is_clone { variant.map_or(false, |variant| registered.fighter == variant) } else { agents.contains(&registered.agent) }
-    })
-}
-
 // the registered edits on this fighter's slot
 unsafe fn slot_edits(owner: *mut BattleObjectModuleAccessor) -> impl Iterator<Item = &'static Edit> {
     let slot = (*owner).get_int(*FIGHTER_INSTANCE_WORK_ID_INT_COLOR) as usize;
-    registered_edits(owner)
+    // the edits registered for this fighter: a clone's by its variant's name, anyone else's by edit_agents
+    {
+        let is_clone = is_clone(owner);
+        let variant = if is_clone { crate::fighters::common::divergent_variants::name_of(owner) } else { None };
+        let agents = {
+            let own = (*owner).object().agent_kind_hash.hash;
+            let kind = utility::get_kind(&mut *owner);
+            if kind == *FIGHTER_KIND_NANA {
+                // Nana goes by Popo's name and slots, as in agent() (movesets.rs)
+                [smash::hash40("fighter_kind_popo"); 2]
+            } else if [*FIGHTER_KIND_PZENIGAME, *FIGHTER_KIND_PFUSHIGISOU, *FIGHTER_KIND_PLIZARDON].contains(&kind) {
+                [own, smash::hash40("fighter_kind_ptrainer")]
+            } else if [*FIGHTER_KIND_EFLAME, *FIGHTER_KIND_ELIGHT].contains(&kind) {
+                [own, smash::hash40("fighter_kind_element")]
+            } else {
+                [own; 2]
+            }
+        };
+        EDITS.iter().filter(move |registered| {
+            if is_clone { variant.map_or(false, |variant| registered.fighter == variant) } else { agents.contains(&registered.agent) }
+        })
+    }
         .filter(move |registered| !is_marked(registered.fighter, slot))
         .flat_map(move |registered| {
             config().edit_slots.iter()

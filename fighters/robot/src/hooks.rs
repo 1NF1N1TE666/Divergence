@@ -1,8 +1,8 @@
-// R.O.B.'s gyro and reflector for the customs. customs 2 and 3 fire Dionysus clones of the gyro (item_params.rs), which read
+// R.O.B.'s gyro and reflector for the customs. customs 2 and 3 fire Dionysus clones of the gyro (clones.rs), which read
 // their own row of param_itemgyro (vl.prc). its hitboxes are in the item's script, the same for every row, so those
 // change here. the reflector is made once with R.O.B., from row 0 of reflector_armspin, so Reflector Arm reshapes it
 use super::*;
-use fighters::common::function_hooks::item_params::{self, ItemRows};
+use fighters::common::function_hooks::clones::{self, ItemRows};
 use smash_rs::app::{AttackData, CollisionSoundAttr};
 
 // a reflector's shape as the game stores it: two points from a bone, and a size
@@ -60,12 +60,12 @@ unsafe fn gyro_update(gyro: &mut BattleObjectModuleAccessor, row: usize) {
 // the gyro's speed and bounces
 #[skyline::hook(offset = 0x166fa30)]
 unsafe fn gyro_params(handler: u64, gyro: *mut BattleObject, key: i32, value: *mut f32) -> u64 {
-    item_params::with_item_row((*gyro).module_accessor, || original!()(handler, gyro, key, value))
+    clones::with_item_row((*gyro).module_accessor, || original!()(handler, gyro, key, value))
 }
 
 // makes the clones
 pub fn install() {
-    item_params::register(ItemRows {
+    clones::register_item(ItemRows {
         kind: *ITEM_KIND_ROBOTGYRO,
         owner: *FIGHTER_KIND_ROBOT,
         special: Special::Down,

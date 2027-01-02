@@ -1,9 +1,9 @@
-// Mega Man's Crash Bomber article. Danger Wrap is a Dionysus clone of it (article_clones.rs): it sticks and goes off like
+// Mega Man's Crash Bomber article. Danger Wrap is a Dionysus clone of it (clones.rs): it sticks and goes off like
 // the bomb does, but floats up, and goes off where its flight ends
 
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::article_clones;
+use fighters::common::function_hooks::clones;
 
 mod acmd;
 
@@ -33,7 +33,7 @@ unsafe extern "C" fn fly_loop(weapon: &mut L2CWeaponCommon) -> L2CValue {
 
 // makes the clone and installs its scripts and status
 pub fn install() {
-    article_clones::register(*FIGHTER_KIND_ROCKMAN, "rockman", *WEAPON_KIND_ROCKMAN_CRASHBOMB, Special::Side, &[(3, "dangerwrap")]);
+    clones::register(*FIGHTER_KIND_ROCKMAN, "rockman", *WEAPON_KIND_ROCKMAN_CRASHBOMB, Special::Side, &[(3, "dangerwrap")]);
 
     let agent = &mut config::agent("rockman_dangerwrap");
     acmd::install(agent);

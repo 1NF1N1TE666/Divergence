@@ -1,6 +1,6 @@
 // Bayonetta's Witch Time params, for her min_witch_time edit and the witch_time mode's min option
 use super::*;
-use crate::fighters::common::modes::witch_time::is_min_witch;
+use crate::fighters::common::modes::on_hit::is_min_witch;
 
 const PARAM_SPECIAL_LW: u64 = smash::hash40("param_special_lw");
 const RECOVER: u64 = smash::hash40("recover_slow_frame");

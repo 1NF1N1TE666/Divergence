@@ -3,7 +3,7 @@ use super::*;
 // claude code: aura mode, Lucario's Aura for everyone but Lucario, who keeps his own. worked out the way the game works out
 // his: from percent, times Stock Aura, held between 0.6x and 1.8x (his vl.prc's param_aurapower, copied here since other
 // fighters can't read it). stamina matches use damage taken. it multiplies:
-// - damage: every hitbox of theirs and their articles' (function_hooks/attack.rs), and power a status sets later (set_power_hook)
+// - damage: every hitbox of theirs and their articles' (function_hooks/hits.rs), and power a status sets later (set_power_hook)
 // - projectiles: their size, from the first hitbox on (scale_projectile)
 // - weapons that are part of the model: the bone they're on, read from the model itself (read_body)
 // - articles: pinned to the fighter, or around for long like Luma, by their fighter's Aura every frame (size_article)
@@ -14,34 +14,6 @@ use super::*;
 pub unsafe fn is_aura_on() -> bool {
     config::modes().aura.is_some() && !is_results_screen()
 }
-
-// param_aurapower: 0.66x at 0%, 1x at 65%, 1.67x at 190%, straight lines between, flat past the ends
-const MIN_AURAPOWER: f32 = 0.66;
-
-const MAX_AURAPOWER: f32 = 1.67;
-const BASIS_DAMAGE: f32 = 65.0;
-const MAX_DAMAGE: f32 = 190.0;
-
-// Stock Aura, 4+ players at rank +2 / -2 (handi_max / handi_min). per rank and per half-player-count
-// that's 0.085 off when ahead and 0.2 on when behind
-const HANDI_MAX: f32 = 0.66;
-
-const HANDI_MIN: f32 = 1.8;
-
-// the whole multiplier's floor and cap
-const BOTTOM: f32 = 0.6;
-
-const CAP: f32 = 1.8;
-
-// Stock Aura eases to a new value over 375 frames per half-player-count (750 at 4+ players)
-const STOCK_EASE_FRAMES: f32 = 375.0;
-
-// param_aurascale: the hand effects' size, 0.4 at 0.6x Aura up to 1.2 at 1.35x
-const MIN_SCALE: f32 = 0.4;
-
-const MIN_SCALE_AURA: f32 = 0.6;
-const MAX_SCALE: f32 = 1.2;
-const MAX_SCALE_AURA: f32 = 1.35;
 
 // Lucario's own hand aura, his P_LucarioHadou set in the common bank (ef_common.eff), so every fighter has it loaded
 const AURA_EFFECT: &str = "sys_lucario_hadou";
@@ -55,16 +27,16 @@ const NOT_PROJECTILES: [i32; 1] = [0x1EC]; // JACK_DOYLE
 // the one value a fighter's Aura is held at, None when it goes by percent and stocks: by Lucario's edit, or the mode's option
 pub unsafe fn fixed_aurapower(boma: *mut BattleObjectModuleAccessor) -> Option<f32> {
     let is_min = config::has_edit(boma, "min_aura") || config::modes().aura == Some(config::Level::Min);
-    if is_min { Some(MIN_AURAPOWER) } else { None }
+    if is_min { Some(VarModule::get_float((*boma).object(), vars::common::tuning::MIN_AURAPOWER)) } else { None }
 }
 
 // the percent half of the multiplier
-fn percent_aura(percent: f32) -> f32 {
-    let percent = percent.clamp(0.0, MAX_DAMAGE);
-    if percent <= BASIS_DAMAGE {
-        1.0 + (percent - BASIS_DAMAGE) * (1.0 - MIN_AURAPOWER) / BASIS_DAMAGE
+fn percent_aura(object: *mut BattleObject, percent: f32) -> f32 {
+    let percent = percent.clamp(0.0, VarModule::get_float(object, vars::common::tuning::MAX_DAMAGE));
+    if percent <= VarModule::get_float(object, vars::common::tuning::BASIS_DAMAGE) {
+        1.0 + (percent - VarModule::get_float(object, vars::common::tuning::BASIS_DAMAGE)) * (1.0 - VarModule::get_float(object, vars::common::tuning::MIN_AURAPOWER)) / VarModule::get_float(object, vars::common::tuning::BASIS_DAMAGE)
     } else {
-        1.0 + (percent - BASIS_DAMAGE) * (MAX_AURAPOWER - 1.0) / (MAX_DAMAGE - BASIS_DAMAGE)
+        1.0 + (percent - VarModule::get_float(object, vars::common::tuning::BASIS_DAMAGE)) * (VarModule::get_float(object, vars::common::tuning::MAX_AURAPOWER) - 1.0) / (VarModule::get_float(object, vars::common::tuning::MAX_DAMAGE) - VarModule::get_float(object, vars::common::tuning::BASIS_DAMAGE))
     }
 }
 
@@ -86,7 +58,7 @@ unsafe fn update_stock_aura(boma: &mut BattleObjectModuleAccessor) -> f32 {
     // none, and CPUs aren't counted against), rank is how many stocks they're ahead of last place plus how
     // many they're behind first place, held to -2..2. time and coin matches have no stocks to compare, so
     // they get none here
-    let none = (1.0, STOCK_EASE_FRAMES);
+    let none = (1.0, VarModule::get_float(boma.object(), vars::common::tuning::STOCK_EASE_FRAMES));
     let manager = function_hooks::fighter_manager();
     let (target, frames) = if manager.is_null() || function_hooks::is_cpu(boma) {
         none
@@ -119,11 +91,11 @@ unsafe fn update_stock_aura(boma: &mut BattleObjectModuleAccessor) -> f32 {
                 let rank = ((own - fewest).max(0) + (own - most).min(0)).clamp(-2, 2) as f32;
                 let half_players = players.min(4) as f32 / 2.0;
                 let target = if rank > 0.0 {
-                    1.0 - (1.0 - HANDI_MAX) / 4.0 * rank * half_players
+                    1.0 - (1.0 - VarModule::get_float(boma.object(), vars::common::tuning::HANDI_MAX)) / 4.0 * rank * half_players
                 } else {
-                    1.0 - (HANDI_MIN - 1.0) / 4.0 * rank * half_players
+                    1.0 - (VarModule::get_float(boma.object(), vars::common::tuning::HANDI_MIN) - 1.0) / 4.0 * rank * half_players
                 };
-                (target, STOCK_EASE_FRAMES * half_players)
+                (target, VarModule::get_float(boma.object(), vars::common::tuning::STOCK_EASE_FRAMES) * half_players)
             }
         }
     };
@@ -143,7 +115,7 @@ pub unsafe fn fighter_aura(boma: &mut BattleObjectModuleAccessor) -> f32 {
         return 1.0;
     }
     let aura = VarModule::get_float(boma.object(), vars::common::instance::AURA_POWER);
-    if aura > 0.0 { aura } else { fixed_aurapower(boma).unwrap_or_else(|| percent_aura(DamageModule::damage(boma, 0))) }
+    if aura > 0.0 { aura } else { fixed_aurapower(boma).unwrap_or_else(|| percent_aura(boma.object(), DamageModule::damage(boma, 0))) }
 }
 
 // the fighter a weapon belongs to (the founder, past any weapons that made it), if it's an aura fighter
@@ -176,7 +148,7 @@ unsafe fn weapon_aura(boma: &mut BattleObjectModuleAccessor) -> f32 {
     }
 }
 
-// what a hitbox's damage gets multiplied by (attack.rs)
+// what a hitbox's damage gets multiplied by (hits.rs)
 pub unsafe fn power_mul(boma: &mut BattleObjectModuleAccessor) -> f32 {
     if boma.is_fighter() {
         fighter_aura(boma)
@@ -187,7 +159,7 @@ pub unsafe fn power_mul(boma: &mut BattleObjectModuleAccessor) -> f32 {
     }
 }
 
-// called as a weapon puts out a hitbox (attack.rs): the first time, its size takes its Aura. the scale
+// called as a weapon puts out a hitbox (hits.rs): the first time, its size takes its Aura. the scale
 // is set back to itself, and the set_scale hook (below) does the multiplying. not while it's pinned to its
 // fighter, where it has their Aura already (size_article)
 pub unsafe fn scale_projectile(boma: &mut BattleObjectModuleAccessor) {
@@ -265,39 +237,6 @@ unsafe fn pinned_owner(boma: &mut BattleObjectModuleAccessor) -> Option<&'static
     Some(owner)
 }
 
-// claude code: the size an article's own animation gives a bone this frame (0.01 hides a prop), from its pose: the game's joint_local_tra
-// (0x49c780) reads the same entry, where the size comes after the place and rotation. None if it has no motion
-unsafe fn animated_size(boma: &mut BattleObjectModuleAccessor, joint: u64) -> Option<[f32; 3]> {
-    const MOTION_MODULE: usize = 0x4f70900;
-    const POSE_ENTRY: usize = 0x2c;
-    const POSE_SIZE: usize = 0x1c;
-    // one of an object's functions, by its place in the vtable
-    unsafe fn method(object: usize, place: usize) -> usize {
-        *((*(object as *const usize) + place) as *const usize)
-    }
-    let text = skyline::hooks::getRegionAddress(skyline::hooks::Region::Text) as usize;
-    let motion = *((boma as *mut BattleObjectModuleAccessor as usize + 0x88) as *const usize);
-    if motion == 0 || *(motion as *const usize) != text + MOTION_MODULE || *((motion + 0x10) as *const usize) == 0 {
-        return None;
-    }
-    // brings the pose up to date
-    let mut place = Vector3f::zero();
-    MotionModule::joint_local_tra(boma, Hash40::new_raw(joint), false, &mut place);
-
-    let find_joint: extern "C" fn(usize, u64, u32) -> u32 = std::mem::transmute(method(motion, 0x648));
-    let index = find_joint(motion, joint, 0) as usize;
-    let skeleton = *((*((motion + 0x10) as *const usize) + 0x10) as *const usize);
-    let get_pose: extern "C" fn(usize, u32) -> usize = std::mem::transmute(method(skeleton, 0x38));
-    let pose = get_pose(skeleton, 0);
-    let get_holder: extern "C" fn(usize) -> usize = std::mem::transmute(method(pose, 0x18));
-    let buffer = **((get_holder(pose) + 8) as *const *const usize);
-    let get_entries: extern "C" fn(usize) -> usize = std::mem::transmute(method(pose, 0x58));
-    let entries = get_entries(pose);
-    let finish: extern "C" fn(usize) = std::mem::transmute(method(buffer, 0x10));
-    finish(buffer);
-    Some(*((entries + index * POSE_ENTRY + POSE_SIZE) as *const [f32; 3]))
-}
-
 // how many bones a fighter can have articles pinned to at once
 const HELD_SLOTS: i32 = 3;
 
@@ -315,26 +254,6 @@ unsafe fn held_joints(boma: &mut BattleObjectModuleAccessor) -> Vec<u64> {
 // claude code: the articles out: object id, and true once it has been seen active. a status line only runs on an article that has
 // statuses, and Inkling's brush, blaster and slosher and many of the Animal Crossing props have none, so their fighter sizes them
 static mut ARTICLES: Vec<(u32, bool)> = Vec::new();
-
-// sizes every article of one fighter, and forgets the ones gone
-unsafe fn size_articles(owner: &mut BattleObjectModuleAccessor) {
-    let owner_id = owner.battle_object_id;
-    let mut articles = Vec::new();
-    for (id, was_active) in ARTICLES.iter().copied() {
-        if !sv_battle_object::is_active(id) {
-            if !was_active {
-                articles.push((id, false));
-            }
-            continue;
-        }
-        articles.push((id, true));
-        let boma = &mut *sv_battle_object::module_accessor(id);
-        if boma.get_int(*WEAPON_INSTANCE_WORK_ID_INT_ACTIVATE_FOUNDER_ID) as u32 == owner_id {
-            size_article(boma);
-        }
-    }
-    ARTICLES = articles;
-}
 
 // an article with statuses sizes itself too, after its own status, so its pose is this frame's
 unsafe extern "C" fn aura_article_frame(weapon: &mut L2CWeaponCommon) {
@@ -422,7 +341,39 @@ unsafe fn size_article(boma: &mut BattleObjectModuleAccessor) {
         }
         let own_joint = LinkModule::get_model_constraint_joint(boma);
         // with no motion, nothing resizes it
-        let animated = animated_size(boma, own_joint).unwrap_or([1.0; 3]);
+        // claude code: the size an article's own animation gives a bone this frame (0.01 hides a prop), from its pose: the game's joint_local_tra
+        // (0x49c780) reads the same entry, where the size comes after the place and rotation. None if it has no motion
+        let animated_size = 'animated_size: {
+            const MOTION_MODULE: usize = 0x4f70900;
+            const POSE_ENTRY: usize = 0x2c;
+            const POSE_SIZE: usize = 0x1c;
+            // one of an object's functions, by its place in the vtable
+            unsafe fn method(object: usize, place: usize) -> usize {
+                *((*(object as *const usize) + place) as *const usize)
+            }
+            let text = skyline::hooks::getRegionAddress(skyline::hooks::Region::Text) as usize;
+            let motion = *((boma as *mut BattleObjectModuleAccessor as usize + 0x88) as *const usize);
+            if motion == 0 || *(motion as *const usize) != text + MOTION_MODULE || *((motion + 0x10) as *const usize) == 0 {
+                break 'animated_size None;
+            }
+            // brings the pose up to date
+            let mut place = Vector3f::zero();
+            MotionModule::joint_local_tra(boma, Hash40::new_raw(own_joint), false, &mut place);
+
+            let find_joint: extern "C" fn(usize, u64, u32) -> u32 = std::mem::transmute(method(motion, 0x648));
+            let index = find_joint(motion, own_joint, 0) as usize;
+            let skeleton = *((*((motion + 0x10) as *const usize) + 0x10) as *const usize);
+            let get_pose: extern "C" fn(usize, u32) -> usize = std::mem::transmute(method(skeleton, 0x38));
+            let pose = get_pose(skeleton, 0);
+            let get_holder: extern "C" fn(usize) -> usize = std::mem::transmute(method(pose, 0x18));
+            let buffer = **((get_holder(pose) + 8) as *const *const usize);
+            let get_entries: extern "C" fn(usize) -> usize = std::mem::transmute(method(pose, 0x58));
+            let entries = get_entries(pose);
+            let finish: extern "C" fn(usize) = std::mem::transmute(method(buffer, 0x10));
+            finish(buffer);
+            Some(*((entries + index * POSE_ENTRY + POSE_SIZE) as *const [f32; 3]))
+        };
+        let animated = animated_size.unwrap_or([1.0; 3]);
         let own = PostureModule::scale(boma) * ModelModule::scale(boma);
         for (size, animated) in size.iter_mut().zip(animated) {
             *size *= own * animated;
@@ -493,7 +444,6 @@ fn grow_out(point: [f32; 3], center: [f32; 3], arm: f32, aura: f32) -> [f32; 3] 
 // - anywhere else its bone can't say: most swings are on top, like kicks. so only one the game marks as a weapon's
 //   (is_marked), out from the chest, past the arm that holds the weapon
 unsafe fn weapon_growth(boma: &mut BattleObjectModuleAccessor, bone: u64, is_marked: bool) -> Option<([f32; 3], f32)> {
-    const GRIP_REACH: f32 = 3.0;
     let model = model::body_model(boma);
     let held = held_joints(boma);
     if model.weapon_tree.contains(&bone) || (held.contains(&bone) && bone != hash40("top")) {
@@ -503,7 +453,7 @@ unsafe fn weapon_growth(boma: &mut BattleObjectModuleAccessor, bone: u64, is_mar
     if bone == hash40("haver") || bone == hash40("havel") {
         for weapon in weapons.iter() {
             if let Some(grip) = spot_from(boma, *weapon, bone) {
-                if dot(grip, grip).sqrt() <= GRIP_REACH {
+                if dot(grip, grip).sqrt() <= VarModule::get_float(boma.object(), vars::common::tuning::GRIP_REACH) {
                     return Some((grip, 0.0));
                 }
             }
@@ -535,7 +485,7 @@ unsafe fn grow_box(params: &mut Vec<L2CValue>, size: usize, points: [usize; 2], 
     }
 }
 
-// called as a hitbox comes out (attack.rs): the game leaves a bone's scale out of hitboxes, so a weapon's take its size
+// called as a hitbox comes out (hits.rs): the game leaves a bone's scale out of hitboxes, so a weapon's take its size
 // here, the fighter's and a pinned article's own
 pub unsafe fn weapon_hitbox(boma: &mut BattleObjectModuleAccessor, params: &mut Vec<L2CValue>) {
     if !is_aura_on() {
@@ -567,7 +517,7 @@ pub unsafe fn is_tether_grab(boma: &mut BattleObjectModuleAccessor) -> bool {
     && !held_joints(boma).is_empty()
 }
 
-// called as a tether's grab box comes out (attack.rs): it takes the tether's size
+// called as a tether's grab box comes out (hits.rs): it takes the tether's size
 pub unsafe fn tether_grab(boma: &mut BattleObjectModuleAccessor, params: &mut Vec<L2CValue>) {
     let bone = params[1].get_hash().hash;
     let aura = fighter_aura(boma);
@@ -577,9 +527,9 @@ pub unsafe fn tether_grab(boma: &mut BattleObjectModuleAccessor, params: &mut Ve
 }
 
 // the size of an effect that goes by Aura, like Lucario's hands
-pub fn aura_effect_size(aura: f32) -> f32 {
-    let t = ((aura - MIN_SCALE_AURA) / (MAX_SCALE_AURA - MIN_SCALE_AURA)).clamp(0.0, 1.0);
-    MIN_SCALE + (MAX_SCALE - MIN_SCALE) * t
+pub fn aura_effect_size(object: *mut BattleObject, aura: f32) -> f32 {
+    let t = ((aura - VarModule::get_float(object, vars::common::tuning::MIN_SCALE_AURA)) / (VarModule::get_float(object, vars::common::tuning::MAX_SCALE_AURA) - VarModule::get_float(object, vars::common::tuning::MIN_SCALE_AURA))).clamp(0.0, 1.0);
+    VarModule::get_float(object, vars::common::tuning::MIN_SCALE) + (VarModule::get_float(object, vars::common::tuning::MAX_SCALE) - VarModule::get_float(object, vars::common::tuning::MIN_SCALE)) * t
 }
 
 // a fighter starting a match: their model is looked up again, and they hold nothing
@@ -633,7 +583,7 @@ pub unsafe extern "C" fn aura_fighter_frame(fighter: &mut L2CFighterCommon) {
     }
     let aura = match fixed_aurapower(boma) {
         Some(aura) => aura,
-        None => (percent_aura(DamageModule::damage(boma, 0)) * update_stock_aura(boma)).clamp(BOTTOM, CAP)
+        None => (percent_aura(boma.object(), DamageModule::damage(boma, 0)) * update_stock_aura(boma)).clamp(VarModule::get_float(fighter.battle_object, vars::common::tuning::BOTTOM), VarModule::get_float(fighter.battle_object, vars::common::tuning::CAP))
     };
     VarModule::set_float(boma.object(), vars::common::instance::AURA_POWER, aura);
 
@@ -660,7 +610,26 @@ pub unsafe extern "C" fn aura_fighter_frame(fighter: &mut L2CFighterCommon) {
     for joint in model::body_model(boma).weapons.iter() {
         ModelModule::set_joint_scale(boma, Hash40::new_raw(*joint), &Vector3f::new(aura, aura, aura));
     }
-    size_articles(boma);
+    // sizes every article of one fighter, and forgets the ones gone
+    {
+        let owner: &mut BattleObjectModuleAccessor = boma;
+        let owner_id = owner.battle_object_id;
+        let mut articles = Vec::new();
+        for (id, was_active) in ARTICLES.iter().copied() {
+            if !sv_battle_object::is_active(id) {
+                if !was_active {
+                    articles.push((id, false));
+                }
+                continue;
+            }
+            articles.push((id, true));
+            let boma = &mut *sv_battle_object::module_accessor(id);
+            if boma.get_int(*WEAPON_INSTANCE_WORK_ID_INT_ACTIVATE_FOUNDER_ID) as u32 == owner_id {
+                size_article(boma);
+            }
+        }
+        ARTICLES = articles;
+    }
     for slot in 0..HELD_SLOTS {
         VarModule::countdown_int(boma.object(), vars::common::instance::HELD_FRAME + slot, 0);
     }
@@ -673,7 +642,7 @@ pub unsafe extern "C" fn aura_fighter_frame(fighter: &mut L2CFighterCommon) {
         }
         return;
     }
-    let size = aura_effect_size(aura);
+    let size = aura_effect_size(boma.object(), aura);
     let (joints, pos) = model::body_spot(boma, model::BODY_HANDS);
     for (id, joint) in ids.iter().copied().zip(joints).filter(|(_, joint)| *joint != 0) {
         let handle = keep_effect(boma, id, AURA_EFFECT, Hash40::new_raw(joint), &pos, &Vector3f::zero(), size);

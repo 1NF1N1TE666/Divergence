@@ -50,13 +50,15 @@ unsafe extern "C" fn game_sburst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("samus_supermissile_c2");
     agent.acmd("game_ready", game_ready_c2, Priority::High);
     agent.acmd("game_straight", game_straight_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("samus_supermissile_c3");
     agent.acmd("game_ready", game_ready_c3, Priority::High);
     agent.acmd("game_straight", game_straight_c3, Priority::High);
     agent.acmd("game_sburst", game_sburst_c3, Priority::High);
+    agent.install();
 }

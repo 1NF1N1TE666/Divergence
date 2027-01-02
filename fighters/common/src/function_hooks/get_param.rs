@@ -40,24 +40,6 @@ const HIT_STOP_DELAY_FLICK_MUL: u64 = hash40("hit_stop_delay_flick_mul");
 const HIT_STOP_DELAY_AUTO_MUL: u64 = hash40("hit_stop_delay_auto_mul");
 const DAMAGE_FLY_CORRECTION_MAX: u64 = hash40("damage_fly_correction_max");
 
-// claude code: universal movement rules for fighters' own attributes. `get` reads another attribute the way the hook
-// sees it (slotted values included)
-unsafe fn universal_param(param_type: u64, ret: f32, get: impl Fn(u64) -> f32) -> f32 {
-    match param_type {
-        // fast fall is always fall speed x1.75, whatever the fighter's own is
-        DIVE_SPEED_Y => get(AIR_SPEED_Y_STABLE) * 1.75,
-        GROUND_BRAKE => ret / 3.0,
-        TREAD_JUMP_SPEED_Y_MUL => 1.0,
-        // the short footstool's share of the full one's height, not speed (live_jump_speed)
-        TREAD_MINI_JUMP_SPEED_Y_MUL => 0.5,
-        // the faster of dash and run is the run, the slower is the dash. foxtrotting (re-dashing, `re_dash_frame`) is
-        // control and pivots, running is speed, and the player picks one
-        DASH_SPEED => ret.min(get(RUN_SPEED_MAX)),
-        RUN_SPEED_MAX => ret.max(get(DASH_SPEED)),
-        _ => ret
-    }
-}
-
 // claude code: the speeds the game works out once, at load, worked out live from the current values. None for any other param
 // - footstool jumps (0x6f23e8): full = the fighter's jump speed, short = the speed that reaches its mul (universal_param) of the
 //   full one's height. height grows with speed squared, so it's the jump formula below, solved for the scaled height
@@ -100,7 +82,7 @@ static FLOAT_SEARCH_CODE: &[u8] = &[
 pub unsafe fn get_param_int_hook_divergence(module_accessor: u64, param_type: u64, param_hash: u64) -> i32 {
     let ret = original!()(module_accessor, param_type, param_hash);
     let boma = &mut *(*((module_accessor as *mut u64).offset(1)) as *mut BattleObjectModuleAccessor);
-    // claude code: an airborne footstooled foe never recovers before landing, on every slot (general_statuses/footstool.rs)
+    // claude code: an airborne footstooled foe never recovers before landing, on every slot (general_statuses/air.rs)
     if param_hash == 0 && param_type == TREAD_FALL_RECOVERY_FRAME && boma.is_fighter() {
         return 999999;
     }
@@ -111,7 +93,7 @@ pub unsafe fn get_param_int_hook_divergence(module_accessor: u64, param_type: u6
     if param_hash == 0 && param_type == WALL_JUMP_TYPE && boma.is_fighter() {
         return 1;
     }
-    // claude code: Byleth's up special, their tether, has no wall limit either (general_statuses/walljump.rs)
+    // claude code: Byleth's up special, their tether, has no wall limit either (general_statuses/air.rs)
     if param_type == PARAM_SPECIAL_HI && param_hash == WALL_HIT_MAX && boma.is_fighter() && boma.kind() == *FIGHTER_KIND_MASTER {
         return 999999;
     }
@@ -151,27 +133,40 @@ pub unsafe fn get_param_float_hook_divergence(module_accessor: u64, param_type: 
         }
         // claude code: wall jumps off a tether are weaker, both ways
         if matches!(param_type, PASSIVE_WALL_JUMP_X_SPEED | PASSIVE_WALL_JUMP_Y_SPEED)
-        && crate::fighters::common::general_statuses::walljump::is_tether_wall_jump(boma) {
+        && crate::fighters::common::general_statuses::air::is_tether_wall_jump(boma) {
             return ret / 1.75;
         }
         // claude code: rand_stats' roll, then the universal rules, then the Monado Art that's on (modes)
         let original = original!();
         let fighter = boma as *mut BattleObjectModuleAccessor;
-        let get = |hash| modes::rand_stats::rand_stat(&mut *fighter, hash, match config::slot_param(fighter, hash, 0) {
+        let get = |hash| modes::rand::rand_stat(&mut *fighter, hash, match config::slot_param(fighter, hash, 0) {
             Some(config::Param::Float(value)) => value,
             _ => original(module_accessor, hash, 0)
         });
-        let ret = modes::rand_stats::rand_stat(boma, param_type, ret);
-        let ret = universal_param(param_type, ret, get);
+        let ret = modes::rand::rand_stat(boma, param_type, ret);
+        let ret = {
+            match param_type {
+                // fast fall is always fall speed x1.75, whatever the fighter's own is
+                DIVE_SPEED_Y => get(AIR_SPEED_Y_STABLE) * 1.75,
+                GROUND_BRAKE => ret / 3.0,
+                TREAD_JUMP_SPEED_Y_MUL => 1.0,
+                // the short footstool's share of the full one's height, not speed (live_jump_speed)
+                TREAD_MINI_JUMP_SPEED_Y_MUL => 0.5,
+                // dash and run are one speed, their average to the thousandth
+                DASH_SPEED => ((ret + get(RUN_SPEED_MAX)) * 500.0).round() / 1000.0,
+                RUN_SPEED_MAX => ((ret + get(DASH_SPEED)) * 500.0).round() / 1000.0,
+                _ => ret
+            }
+        };
         return modes::monado_arts::monado_param(boma, param_type, ret);
     }
     if param_type != COMMON {
         return ret;
     }
-    // claude code: an inescapable hit (autolink or set knockback) zeroes the foe's SDI, ASDI and DI
+    // claude code: an inescapable hit (autolink or set knockback) or a freeze zeroes the foe's SDI, ASDI and DI
     // strength until its knockback ends (general_statuses/damage.rs)
     if matches!(param_hash, HIT_STOP_DELAY_FLICK_MUL | HIT_STOP_DELAY_AUTO_MUL | DAMAGE_FLY_CORRECTION_MAX)
-    && crate::fighters::common::general_statuses::damage::is_inescapable(boma) {
+    && crate::fighters::common::general_statuses::damage::is_di_locked(boma) {
         return 0.0;
     }
     // claude code: Monado Arts' Shield art, on the common shield size and regen (modes)

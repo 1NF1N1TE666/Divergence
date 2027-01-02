@@ -59,12 +59,14 @@ unsafe extern "C" fn game_specialhi2_wave(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_drive(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("ike_sword_drive");
     agent.acmd("game_specialhi2", game_specialhi2_drive, Priority::High);
     agent.acmd("game_specialairhi2", game_specialhi2_drive, Priority::High);
-}
+    agent.install();
 
-pub fn install_wave(agent: &mut Agent) {
+    let agent = &mut config::agent("ike_sword_wave");
     agent.acmd("game_specialhi2", game_specialhi2_wave, Priority::High);
     agent.acmd("game_specialairhi2", game_specialhi2_wave, Priority::High);
+    agent.install();
 }

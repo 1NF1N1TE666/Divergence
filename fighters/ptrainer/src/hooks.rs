@@ -1,5 +1,5 @@
 // hook for the mon_lock edit, shared by all three Pokemon. the swap itself is refused as down special is asked for
-// (general_statuses/refused_specials.rs)
+// (general_statuses/specials.rs)
 use super::*;
 
 // a Pokemon's death telling the trainer to send the next one (main 0xf96330)

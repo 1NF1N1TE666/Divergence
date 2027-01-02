@@ -63,20 +63,22 @@ unsafe extern "C" fn sound_flymax(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("robot_beam_wide");
     agent.acmd("game_fly", game_fly_c2, Priority::High);
     agent.acmd("effect_fly", effect_fly, Priority::High);
     agent.acmd("sound_fly", sound_fly, Priority::High);
     agent.acmd("game_flymax", game_flymax_c2, Priority::High);
     agent.acmd("effect_flymax", effect_flymax, Priority::High);
     agent.acmd("sound_flymax", sound_flymax, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("robot_beam_infinite");
     agent.acmd("game_fly", game_fly_c3, Priority::High);
     agent.acmd("effect_fly", effect_fly, Priority::High);
     agent.acmd("sound_fly", sound_fly, Priority::High);
     agent.acmd("game_flymax", game_flymax_c3, Priority::High);
     agent.acmd("effect_flymax", effect_flymax, Priority::High);
     agent.acmd("sound_flymax", sound_flymax, Priority::High);
+    agent.install();
 }

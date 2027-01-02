@@ -1,8 +1,8 @@
-// Sheik's grenade for the customs. customs 2 and 3 throw Dionysus clones of the item (item_params.rs), which read their
+// Sheik's grenade for the customs. customs 2 and 3 throw Dionysus clones of the item (clones.rs), which read their
 // own row of param_explosionbomb (vl.prc). its hitboxes and its blast's timing are in the item's script, the same for
 // every row, so those change here
 use super::*;
-use fighters::common::function_hooks::item_params::{self, ItemRows};
+use fighters::common::function_hooks::clones::{self, ItemRows};
 use smash_rs::app::{AttackData, AttackLRCheck, CollisionSoundLevel};
 
 // customs 2 and 3's blast: damage, angle, knockback growth, base knockback, size, hitlag
@@ -75,7 +75,7 @@ unsafe fn grenade_update(grenade: &mut BattleObjectModuleAccessor, row: usize) {
 
 // makes the clones
 pub fn install() {
-    item_params::register(ItemRows {
+    clones::register_item(ItemRows {
         kind: *ITEM_KIND_EXPLOSIONBOMB,
         owner: *FIGHTER_KIND_SHEIK,
         special: Special::Side,

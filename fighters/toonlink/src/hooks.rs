@@ -1,8 +1,8 @@
 // Toon Link's bombs for his customs. a bomb is an item anyone can grab: each custom pulls out a Dionysus clone of it
-// (item_params.rs), so a bomb stays the custom it was pulled out as. its code always reads row 0 of
+// (clones.rs), so a bomb stays the custom it was pulled out as. its code always reads row 0 of
 // param_toonlinkbomb (vl.prc), so the hooks here move that list to the clone's row while a bomb's own code runs
 use super::*;
-use fighters::common::function_hooks::item_params::{self, ItemRows};
+use fighters::common::function_hooks::clones::{self, ItemRows};
 use skyline::hooks::A64HookFunction;
 
 // what the explosion does for customs 2 to 5: damage, angle, knockback growth, base knockback, size, hitlag
@@ -46,20 +46,20 @@ unsafe fn bomb_spawn(object: *const usize, fighter: *mut BattleObjectModuleAcces
         return original!()(object, fighter);
     }
     let row = config::custom_number(fighter, Special::Down) as usize - 1;
-    item_params::with_row(kind, row, || original!()(object, fighter))
+    clones::with_row(kind, row, || original!()(object, fighter))
 }
 
 // the bomb's size set again
 #[skyline::hook(offset = 0xc2c6a0)]
 unsafe fn bomb_scale(object: *const usize) -> u64 {
     let as_item: extern "C" fn(*const usize) -> *mut BattleObject = std::mem::transmute(*((*object + 0x38) as *const usize));
-    item_params::with_item_row((*as_item(object)).module_accessor, || original!()(object))
+    clones::with_item_row((*as_item(object)).module_accessor, || original!()(object))
 }
 
 // the bomb's throw speed
 #[skyline::hook(offset = 0x165efb0)]
 unsafe fn bomb_throw_speed(handler: u64, bomb: *mut BattleObject, key: i32, value: *mut f32) -> u64 {
-    item_params::with_item_row((*bomb).module_accessor, || original!()(handler, bomb, key, value))
+    clones::with_item_row((*bomb).module_accessor, || original!()(handler, bomb, key, value))
 }
 
 // the bomb's own lua outside its statuses, in lua2cpp_item: (offset, its first instruction, so another game version's
@@ -75,12 +75,12 @@ static mut ORIGINAL_NOTIFY: Option<BombNotify> = None;
 static mut ORIGINALS: [Option<BombClosure>; 6] = [None; 6];
 
 unsafe extern "C" fn bomb_notify(bomb: &mut L2CAgentBase, a: u64, b: u64, c: u64) -> L2CValue {
-    item_params::with_item_row(bomb.module_accessor, || ORIGINAL_NOTIFY.unwrap()(bomb, a, b, c))
+    clones::with_item_row(bomb.module_accessor, || ORIGINAL_NOTIFY.unwrap()(bomb, a, b, c))
 }
 
 unsafe extern "C" fn bomb_closure<const INDEX: usize>(closure: *const *mut L2CAgentBase, a: u64, b: u64, c: u64) -> L2CValue {
     let bomb = &*(*closure.add(1));
-    item_params::with_item_row(bomb.module_accessor, || ORIGINALS[INDEX].unwrap()(closure, a, b, c))
+    clones::with_item_row(bomb.module_accessor, || ORIGINALS[INDEX].unwrap()(closure, a, b, c))
 }
 
 // hooks them once the item nro loads
@@ -103,7 +103,7 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
 }
 
 pub fn install() {
-    item_params::register(ItemRows {
+    clones::register_item(ItemRows {
         kind: *ITEM_KIND_TOONLINKBOMB,
         owner: *FIGHTER_KIND_TOONLINK,
         special: Special::Down,

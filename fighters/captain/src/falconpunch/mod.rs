@@ -2,15 +2,13 @@
 
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::article_clones;
+use fighters::common::function_hooks::clones;
 
 mod acmd;
 
 // installs this file's scripts
 pub fn install() {
-    article_clones::register(*FIGHTER_KIND_CAPTAIN, "captain", *WEAPON_KIND_CAPTAIN_FALCONPUNCH, Special::Neutral, &[(3, "falconpunch_mighty")]);
+    clones::register(*FIGHTER_KIND_CAPTAIN, "captain", *WEAPON_KIND_CAPTAIN_FALCONPUNCH, Special::Neutral, &[(3, "falconpunch_mighty")]);
 
-    let agent = &mut config::agent("captain_falconpunch_mighty");
-    acmd::install_mighty(agent);
-    agent.install();
+    acmd::install();
 }

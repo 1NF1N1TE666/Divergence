@@ -8,8 +8,8 @@
   <float hash="just_shield_reflect_life_mul">1</float>
   <int hash="just_shield_reflect_count_max">999999</int>
   <int hash="reflect_count_max">999999</int>
-  <float hash="damage_frame_mul">0.533333</float>
-  <float hash="hitstop_frame_mul">0.333333</float>
+  <float hash="damage_frame_mul">0.533</float>
+  <float hash="hitstop_frame_mul">0.333</float>
   <float hash="hitstop_frame_add">3</float>
   <float hash="hitstop_frame_max">999999</float>
   <int hash="damage_fly_speed_up_reaction_frame_min">999998</int>

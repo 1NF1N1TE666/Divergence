@@ -4,7 +4,7 @@
 
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::article_clones;
+use fighters::common::function_hooks::clones;
 
 mod acmd;
 
@@ -12,22 +12,6 @@ mod acmd;
 pub static mut HYPER_BOMB: i32 = -1;
 pub static mut SHADOW_BLADE: i32 = -1;
 pub static mut ICE_SLASHER: i32 = -1;
-
-const BOMB_SPEED: f32 = 1.3;
-const BOMB_TOSS: f32 = 2.8;
-const BOMB_GRAVITY: f32 = 0.13;
-const BOMB_SPEED_Y_MAX: f32 = 4.0;
-const BOMB_LIFE: i32 = 90;
-const BOMB_SPIN: f32 = 12.0;
-const BLADE_SPEED: f32 = 2.1;
-const BLADE_LIFE: i32 = 53;
-const BLADE_TURN_BACK: i32 = 25;
-const BLADE_SPIN: f32 = 40.0;
-const ICE_SPEED: f32 = 2.04;
-const ICE_LIFE: i32 = 34;
-const ICE_OFFSET_X: f32 = 10.0;
-const ICE_OFFSET_Y: f32 = 7.3;
-const BURST_FRAMES: i32 = 20;
 
 // Air Shooter's own hit reaction, which keeps it in play. the buster shot's takes it away on a hit
 const AIR_SHOOTER_ON_ATTACK: usize = 0x34d5f80;
@@ -54,18 +38,6 @@ unsafe fn hold(boma: *mut BattleObjectModuleAccessor, rockman: *mut BattleObject
     ModelModule::joint_global_position(rockman, Hash40::new("havel"), &mut hand, false);
     PostureModule::set_pos(boma, &Vector3f::new(hand.x, hand.y, PostureModule::pos_z(rockman)));
     PostureModule::set_lr(boma, PostureModule::lr(rockman));
-}
-
-// the throw's direction: the stick's, in eighths of a turn as with Metal Blade, or straight ahead
-unsafe fn throw_direction(rockman: *mut BattleObjectModuleAccessor) -> (f32, f32) {
-    if !WorkModule::is_flag(rockman, *FIGHTER_ROCKMAN_STATUS_SPECIAL_N_WORK_ID_FLAG_STICK_CHECK_ACCEPT) {
-        return (PostureModule::lr(rockman), 0.0);
-    }
-    let x = WorkModule::get_float(rockman, *FIGHTER_ROCKMAN_STATUS_SPECIAL_N_WORK_ID_FLOAT_STICK_X);
-    let y = WorkModule::get_float(rockman, *FIGHTER_ROCKMAN_STATUS_SPECIAL_N_WORK_ID_FLOAT_STICK_Y);
-    let eighth = std::f32::consts::FRAC_PI_4;
-    let angle = (y.atan2(x) / eighth).round() * eighth;
-    (angle.cos(), angle.sin())
 }
 
 // pre, for all
@@ -103,18 +75,33 @@ unsafe extern "C" fn held_loop(weapon: &mut L2CWeaponCommon) -> L2CValue {
     if !VarModule::is_flag((*rockman).object(), vars::rockman::status::BLADE_THROWN) {
         return 0.into();
     }
-    let (x, y) = throw_direction(rockman);
+    // the throw's direction: the stick's, in eighths of a turn as with Metal Blade, or straight ahead
+    let (x, y) = 'throw_direction: {
+        if !WorkModule::is_flag(rockman, *FIGHTER_ROCKMAN_STATUS_SPECIAL_N_WORK_ID_FLAG_STICK_CHECK_ACCEPT) {
+            break 'throw_direction (PostureModule::lr(rockman), 0.0);
+        }
+        let x = WorkModule::get_float(rockman, *FIGHTER_ROCKMAN_STATUS_SPECIAL_N_WORK_ID_FLOAT_STICK_X);
+        let y = WorkModule::get_float(rockman, *FIGHTER_ROCKMAN_STATUS_SPECIAL_N_WORK_ID_FLOAT_STICK_Y);
+        let eighth = std::f32::consts::FRAC_PI_4;
+        let angle = (y.atan2(x) / eighth).round() * eighth;
+        (angle.cos(), angle.sin())
+    };
     sv_kinetic_energy!(set_stable_speed, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, -1.0, -1.0);
     sv_kinetic_energy!(set_limit_speed, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, -1.0, -1.0);
     MotionModule::change_motion(boma, Hash40::new("regular"), 0.0, 1.0, false, 0.0, false, false);
     if config::custom_number(boma, Special::Neutral) == 2 {
-        set_life(boma, BOMB_LIFE);
-        sv_kinetic_energy!(set_speed, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, x * BOMB_SPEED, (y * BOMB_SPEED + BOMB_TOSS).min(BOMB_SPEED_Y_MAX));
-        sv_kinetic_energy!(set_accel, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, 0.0, -BOMB_GRAVITY);
+        set_life(boma, VarModule::get_int(weapon.battle_object, vars::rockman::tuning::BOMB_LIFE));
+        let bomb_speed = VarModule::get_float(weapon.battle_object, vars::rockman::tuning::BOMB_SPEED);
+        let bomb_toss = VarModule::get_float(weapon.battle_object, vars::rockman::tuning::BOMB_TOSS);
+        let bomb_speed_y_max = VarModule::get_float(weapon.battle_object, vars::rockman::tuning::BOMB_SPEED_Y_MAX);
+        sv_kinetic_energy!(set_speed, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, x * bomb_speed, (y * bomb_speed + bomb_toss).min(bomb_speed_y_max));
+        let bomb_gravity = VarModule::get_float(weapon.battle_object, vars::rockman::tuning::BOMB_GRAVITY);
+        sv_kinetic_energy!(set_accel, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, 0.0, -bomb_gravity);
         weapon.fastshift(L2CValue::Ptr(bomb_loop as *const () as _))
     } else {
-        set_life(boma, BLADE_LIFE);
-        sv_kinetic_energy!(set_speed, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, x * BLADE_SPEED, y * BLADE_SPEED);
+        set_life(boma, VarModule::get_int(weapon.battle_object, vars::rockman::tuning::BLADE_LIFE));
+        let blade_speed = VarModule::get_float(weapon.battle_object, vars::rockman::tuning::BLADE_SPEED);
+        sv_kinetic_energy!(set_speed, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, x * blade_speed, y * blade_speed);
         weapon.fastshift(L2CValue::Ptr(blade_loop as *const () as _))
     }
 }
@@ -122,7 +109,7 @@ unsafe extern "C" fn held_loop(weapon: &mut L2CWeaponCommon) -> L2CValue {
 // stops it and plays its "explode" motion: Hyper Bomb's blast, Ice Slasher's break
 unsafe fn burst(weapon: &mut L2CWeaponCommon) -> L2CValue {
     let boma = weapon.module_accessor;
-    set_life(boma, BURST_FRAMES);
+    set_life(boma, VarModule::get_int(weapon.battle_object, vars::rockman::tuning::BURST_FRAMES));
     sv_kinetic_energy!(set_speed, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, 0.0, 0.0);
     sv_kinetic_energy!(set_accel, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, 0.0, 0.0);
     PostureModule::set_rot(boma, &Vector3f::zero(), 0);
@@ -135,8 +122,8 @@ unsafe fn burst(weapon: &mut L2CWeaponCommon) -> L2CValue {
 unsafe extern "C" fn bomb_loop(weapon: &mut L2CWeaponCommon) -> L2CValue {
     let boma = weapon.module_accessor;
     WorkModule::dec_int(boma, *WEAPON_INSTANCE_WORK_ID_INT_LIFE);
-    PostureModule::set_rot(boma, &Vector3f::new(flight_frame(boma) as f32 * BOMB_SPIN, 0.0, 0.0), 0);
-    if KineticModule::get_sum_speed_y(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN) <= -BOMB_SPEED_Y_MAX {
+    PostureModule::set_rot(boma, &Vector3f::new(flight_frame(boma) as f32 * VarModule::get_float(weapon.battle_object, vars::rockman::tuning::BOMB_SPIN), 0.0, 0.0), 0);
+    if KineticModule::get_sum_speed_y(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN) <= -VarModule::get_float(weapon.battle_object, vars::rockman::tuning::BOMB_SPEED_Y_MAX) {
         sv_kinetic_energy!(set_accel, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, 0.0, 0.0);
     }
     if WorkModule::get_int(boma, *WEAPON_INSTANCE_WORK_ID_INT_LIFE) > 0
@@ -167,8 +154,8 @@ unsafe extern "C" fn blade_loop(weapon: &mut L2CWeaponCommon) -> L2CValue {
         return 0.into();
     }
     WorkModule::dec_int(boma, *WEAPON_INSTANCE_WORK_ID_INT_LIFE);
-    PostureModule::set_rot(boma, &Vector3f::new(flight_frame(boma) as f32 * BLADE_SPIN, 0.0, 0.0), 0);
-    if flight_frame(boma) == BLADE_TURN_BACK {
+    PostureModule::set_rot(boma, &Vector3f::new(flight_frame(boma) as f32 * VarModule::get_float(weapon.battle_object, vars::rockman::tuning::BLADE_SPIN), 0.0, 0.0), 0);
+    if flight_frame(boma) == VarModule::get_int(weapon.battle_object, vars::rockman::tuning::BLADE_TURN_BACK) {
         let x = KineticModule::get_sum_speed_x(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN);
         let y = KineticModule::get_sum_speed_y(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_MAIN);
         sv_kinetic_energy!(set_speed, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, -x, -y);
@@ -185,12 +172,13 @@ unsafe extern "C" fn ice_main(weapon: &mut L2CWeaponCommon) -> L2CValue {
     if let Some(rockman) = config::fighter_of(boma) {
         let lr = PostureModule::lr(rockman);
         PostureModule::set_lr(boma, lr);
-        PostureModule::set_pos(boma, &Vector3f::new(PostureModule::pos_x(rockman) + ICE_OFFSET_X * lr, PostureModule::pos_y(rockman) + ICE_OFFSET_Y, PostureModule::pos_z(rockman)));
+        PostureModule::set_pos(boma, &Vector3f::new(PostureModule::pos_x(rockman) + VarModule::get_float(weapon.battle_object, vars::rockman::tuning::ICE_OFFSET_X) * lr, PostureModule::pos_y(rockman) + VarModule::get_float(weapon.battle_object, vars::rockman::tuning::ICE_OFFSET_Y), PostureModule::pos_z(rockman)));
     }
-    set_life(boma, ICE_LIFE);
+    set_life(boma, VarModule::get_int(weapon.battle_object, vars::rockman::tuning::ICE_LIFE));
     sv_kinetic_energy!(set_stable_speed, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, -1.0, -1.0);
     sv_kinetic_energy!(set_limit_speed, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, -1.0, -1.0);
-    sv_kinetic_energy!(set_speed, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, ICE_SPEED * PostureModule::lr(boma), 0.0);
+    let ice_speed = VarModule::get_float(weapon.battle_object, vars::rockman::tuning::ICE_SPEED);
+    sv_kinetic_energy!(set_speed, weapon, WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, ice_speed * PostureModule::lr(boma), 0.0);
     MotionModule::change_motion(boma, Hash40::new("regular"), 0.0, 1.0, false, 0.0, false, false);
     weapon.fastshift(L2CValue::Ptr(ice_loop as *const () as _))
 }
@@ -230,7 +218,7 @@ pub fn install() {
     unsafe {
         let on_attack = skyline::hooks::getRegionAddress(skyline::hooks::Region::Text) as usize + AIR_SHOOTER_ON_ATTACK;
         let make = |special, number, name| {
-            let (kind, id) = article_clones::register_own(*FIGHTER_KIND_ROCKMAN, "rockman", *WEAPON_KIND_ROCKMAN_ROCKBUSTER, special, number, name);
+            let (kind, id) = clones::register_own(*FIGHTER_KIND_ROCKMAN, "rockman", *WEAPON_KIND_ROCKMAN_ROCKBUSTER, special, number, name);
             if kind >= 0 {
                 smashline::replace_weapon_vtable(kind, smashline::WeaponVtableSlot::WeaponOnAttackMask, on_attack);
             }

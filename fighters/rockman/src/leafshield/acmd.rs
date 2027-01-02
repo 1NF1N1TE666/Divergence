@@ -114,7 +114,8 @@ unsafe extern "C" fn effect_fly_plant(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_skull(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("rockman_skullbarrier");
     agent.acmd("game_shield", acmd_stub, Priority::Low);
     agent.acmd("effect_shield", effect_shield_skull, Priority::Low);
     agent.acmd("game_fly", game_fly_skull, Priority::Low);
@@ -127,9 +128,9 @@ pub fn install_skull(agent: &mut Agent) {
     agent.acmd("effect_flyreverse", effect_fly_skull, Priority::Low);
     agent.acmd("game_startreverse", acmd_stub, Priority::Low);
     agent.acmd("effect_startreverse", effect_start_skull, Priority::Low);
-}
+    agent.install();
 
-pub fn install_plant(agent: &mut Agent) {
+    let agent = &mut config::agent("rockman_plantbarrier");
     agent.acmd("game_shield", game_shield_plant, Priority::Low);
     agent.acmd("effect_shield", effect_shield_plant, Priority::Low);
     agent.acmd("game_fly", game_fly_plant, Priority::Low);
@@ -142,4 +143,5 @@ pub fn install_plant(agent: &mut Agent) {
     agent.acmd("effect_flyreverse", effect_fly_plant, Priority::Low);
     agent.acmd("game_startreverse", game_shield_plant, Priority::Low);
     agent.acmd("effect_startreverse", effect_start_plant, Priority::Low);
+    agent.install();
 }

@@ -9,21 +9,6 @@ pub unsafe fn rocket_jump(fighter: &mut L2CFighterCommon) {
     config::own_status(fighter, Special::Up, *FIGHTER_STATUS_KIND_SPECIAL_HI, up_special_pre as *const (), rocket_main as *const (), rocket_end as *const ());
 }
 
-const START: i32 = 11;
-// startup: ground speed x0.35; air fall speed x0.15 under gravity x0.2
-const START_MUL_X_GROUND: f32 = 0.35;
-const START_MUL_Y_AIR: f32 = 0.15;
-const START_GRAVITY_MUL: f32 = 0.2;
-const FIRE_Y_GROUND: f32 = 3.3;
-// sheet row 34 (0.95) is the air launch as a share of the ground one: 3.3 x 0.95
-const FIRE_Y_AIR: f32 = FIRE_Y_GROUND * 0.95;
-// air control in flight: half the fighter's air acceleration, her usual top air speed
-const ACCEL_MUL: f32 = 0.5;
-const MAX_MUL: f32 = 1.0;
-const LANDING: f32 = 38.0;
-// Sm4sh helpless air speed x0.8, Ultimate raised Warp's to x1.0: same ratio here
-const FALL_X_MUL: f32 = 1.0;
-
 // the move's phases
 const PHASE_START: i32 = 0;
 const PHASE_FLIGHT: i32 = 1;
@@ -36,11 +21,11 @@ unsafe fn start_motion(fighter: &mut L2CFighterCommon, inherit: bool) {
     let (vx, vy) = speed(fighter);
     if ground {
         let brake = WorkModule::get_param_float(boma, hash40("ground_brake"), 0);
-        stop_energy(fighter, if inherit {vx} else {vx * START_MUL_X_GROUND}, 0.0, brake, 0.0, 0.0);
+        stop_energy(fighter, if inherit {vx} else {vx * VarModule::get_float(fighter.battle_object, vars::palutena::tuning::START_MUL_X_GROUND)}, 0.0, brake, 0.0, 0.0);
     } else {
         let gravity = WorkModule::get_param_float(boma, hash40("air_accel_y"), 0);
         let fall = WorkModule::get_param_float(boma, hash40("air_speed_y_stable"), 0);
-        stop_energy(fighter, vx, if inherit {vy} else {vy * START_MUL_Y_AIR}, 0.0, gravity * START_GRAVITY_MUL, fall);
+        stop_energy(fighter, vx, if inherit {vy} else {vy * VarModule::get_float(fighter.battle_object, vars::palutena::tuning::START_MUL_Y_AIR)}, 0.0, gravity * VarModule::get_float(fighter.battle_object, vars::palutena::tuning::START_GRAVITY_MUL), fall);
     }
 }
 
@@ -59,12 +44,12 @@ unsafe extern "C" fn rocket_main_loop(fighter: &mut L2CFighterCommon) -> L2CValu
         if is_situation_changed(boma) {
             start_motion(fighter, true);
         }
-        if count_frame(fighter) >= START {
+        if count_frame(fighter) >= VarModule::get_int(fighter.battle_object, vars::palutena::tuning::ROCKET_JUMP_START) {
             let vx = speed(fighter).0;
             set_phase(fighter, PHASE_FLIGHT);
             VarModule::set_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED, vx);
             MotionModule::change_motion(boma, Hash40::new(if ground {"special_hi3"} else {"special_air_hi3"}), 0.0, 1.0, false, 0.0, false, false);
-            launch(fighter, vx, if ground {FIRE_Y_GROUND} else {FIRE_Y_AIR});
+            launch(fighter, vx, if ground {VarModule::get_float(fighter.battle_object, vars::palutena::tuning::FIRE_Y_GROUND)} else {VarModule::get_float(fighter.battle_object, vars::palutena::tuning::FIRE_Y_AIR)});
         }
         return 0.into();
     }
@@ -72,16 +57,16 @@ unsafe extern "C" fn rocket_main_loop(fighter: &mut L2CFighterCommon) -> L2CValu
         return 0.into();
     }
     if count_frame(fighter) > 2 && ground {
-        landing_special(fighter, LANDING);
+        landing_special(fighter, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::ROCKET_JUMP_LANDING));
         return 0.into();
     }
     let stick = ControlModule::get_stick_x(boma);
-    let max = WorkModule::get_param_float(boma, hash40("air_speed_x_stable"), 0) * MAX_MUL;
+    let max = WorkModule::get_param_float(boma, hash40("air_speed_x_stable"), 0) * VarModule::get_float(fighter.battle_object, vars::palutena::tuning::MAX_MUL);
     let mut speed_x = VarModule::get_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED);
     if stick.abs() > 0.1 {
         let mul = WorkModule::get_param_float(boma, hash40("air_accel_x_mul"), 0);
         let add = WorkModule::get_param_float(boma, hash40("air_accel_x_add"), 0);
-        speed_x += (stick * mul + stick.signum() * add) * ACCEL_MUL;
+        speed_x += (stick * mul + stick.signum() * add) * VarModule::get_float(fighter.battle_object, vars::palutena::tuning::ACCEL_MUL);
     } else {
         let brake = WorkModule::get_param_float(boma, hash40("air_brake_x"), 0);
         speed_x -= speed_x.signum() * brake.min(speed_x.abs());
@@ -90,7 +75,7 @@ unsafe extern "C" fn rocket_main_loop(fighter: &mut L2CFighterCommon) -> L2CValu
     VarModule::set_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED, speed_x);
     sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_STOP, speed_x, 0.0);
     if MotionModule::is_end(boma) {
-        fall_special(fighter, LANDING, FALL_X_MUL);
+        fall_special(fighter, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::ROCKET_JUMP_LANDING), VarModule::get_float(fighter.battle_object, vars::palutena::tuning::ROCKET_JUMP_FALL_X_MUL));
     }
     0.into()
 }

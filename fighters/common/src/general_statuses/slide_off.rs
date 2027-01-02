@@ -1,6 +1,6 @@
 // claude code: slippery edges. every grounded move can slide off an edge: attacks, throws and grab holds keep going in the air,
 // specials restart as their aerial version, and a moveset's own statuses fall. the hooks that call in here are in
-// function_hooks/lua_bind_hook.rs
+// function_hooks/requests.rs
 use super::*;
 
 // true for the ground statuses that slip off edges instead of stopping
@@ -212,7 +212,7 @@ pub unsafe extern "C" fn flying_throw_plunge(fighter: &mut L2CFighterCommon) {
     let air_speed_y_stable = fighter.boma().get_param_float("air_speed_y_stable", "");
     let mut plunge = VarModule::get_float(object, vars::common::status::PLUNGE_SPEED);
     if drop > air_speed_y_stable.max(plunge) {
-        plunge = drop.min(PLUNGE_SPEED_MAX);
+        plunge = drop.min(VarModule::get_float(fighter.battle_object, vars::common::tuning::PLUNGE_SPEED_MAX));
         VarModule::set_float(object, vars::common::status::PLUNGE_SPEED, plunge);
     }
     let rate = MotionModule::rate(fighter.module_accessor);
@@ -250,17 +250,13 @@ pub unsafe extern "C" fn flying_throw_plunge(fighter: &mut L2CFighterCommon) {
 // a plunging throw holds the same way, opponent and all, but only if it drops faster than a fast fall: K. Rool's forward
 // throw just bobs the hip, a little faster than he falls
 // HDR does this by hand per fighter (krool/gaogaen/trail status/attack_lw4.rs), at -12 for the two heavies
-const PLUNGE_RISE_MIN: f32 = 3.0;
-const PLUNGE_HIT_WAIT: f32 = 3.0;
-const PLUNGE_LANDED_HEIGHT: f32 = 2.0;
-const PLUNGE_SPEED_MAX: f32 = 12.0;
 pub unsafe extern "C" fn motion_plunge(fighter: &mut L2CFighterCommon) {
     let object = fighter.battle_object;
     // the effect and sound scripts a plunge put to sleep wake once the pose is let go, the move is over, or no hitbox came with the drop
     if VarModule::is_flag(object, vars::common::instance::PLUNGE_EFFECT_SLEEP)
     && VarModule::get_float(object, vars::common::status::PLUNGE_RATE) == 0.0
     && (VarModule::get_float(object, vars::common::status::PLUNGE_SPEED) == 0.0
-        || MotionModule::frame(fighter.module_accessor) > VarModule::get_float(object, vars::common::status::PLUNGE_DROP_FRAME) + PLUNGE_HIT_WAIT) {
+        || MotionModule::frame(fighter.module_accessor) > VarModule::get_float(object, vars::common::status::PLUNGE_DROP_FRAME) + VarModule::get_float(fighter.battle_object, vars::common::tuning::PLUNGE_HIT_WAIT)) {
         VarModule::off_flag(object, vars::common::instance::PLUNGE_EFFECT_SLEEP);
         MotionAnimcmdModule::set_sleep_effect(fighter.module_accessor, false);
         MotionAnimcmdModule::set_sleep_sound(fighter.module_accessor, false);
@@ -312,8 +308,8 @@ pub unsafe extern "C" fn motion_plunge(fighter: &mut L2CFighterCommon) {
     }
     let drop = last_hip_y - hip_y;
     let air_speed_y_stable = fighter.boma().get_param_float("air_speed_y_stable", "");
-    let is_drop = drop > air_speed_y_stable.max(plunge) && (plunge != 0.0 || peak - start >= PLUNGE_RISE_MIN);
-    let plunge = if is_drop { drop.min(PLUNGE_SPEED_MAX) } else { plunge };
+    let is_drop = drop > air_speed_y_stable.max(plunge) && (plunge != 0.0 || peak - start >= VarModule::get_float(fighter.battle_object, vars::common::tuning::PLUNGE_RISE_MIN));
+    let plunge = if is_drop { drop.min(VarModule::get_float(fighter.battle_object, vars::common::tuning::PLUNGE_SPEED_MAX)) } else { plunge };
     if is_drop {
         VarModule::set_float(object, vars::common::status::PLUNGE_SPEED, plunge);
     }
@@ -334,18 +330,18 @@ pub unsafe extern "C" fn motion_plunge(fighter: &mut L2CFighterCommon) {
     }
     // the pose holds once another frame of its drop would reach the floor, so later script lines wait for the floor. an attack's
     // also holds higher up, once its hitbox is out and the drop stops speeding up, but not for a hitbox long after the drop
-    let is_near_floor = hip_y - start <= drop.clamp(0.0, PLUNGE_SPEED_MAX);
+    let is_near_floor = hip_y - start <= drop.clamp(0.0, VarModule::get_float(fighter.battle_object, vars::common::tuning::PLUNGE_SPEED_MAX));
     let is_ready = if is_throw {
         is_near_floor
     } else {
-        MotionModule::frame(fighter.module_accessor) <= VarModule::get_float(object, vars::common::status::PLUNGE_DROP_FRAME) + PLUNGE_HIT_WAIT
+        MotionModule::frame(fighter.module_accessor) <= VarModule::get_float(object, vars::common::status::PLUNGE_DROP_FRAME) + VarModule::get_float(fighter.battle_object, vars::common::tuning::PLUNGE_HIT_WAIT)
             && if is_drop { is_near_floor } else { is_hitting }
     };
     if is_ready {
         VarModule::set_float(object, vars::common::status::PLUNGE_RATE, rate);
         VarModule::set_float(object, vars::common::status::PLUNGE_HELD_FRAMES, 1.0);
         // a throw's drop often ends in the frame that shows it, on the landing pose: it goes back a frame, to the dive
-        if is_throw && hip_y - start <= PLUNGE_LANDED_HEIGHT {
+        if is_throw && hip_y - start <= VarModule::get_float(fighter.battle_object, vars::common::tuning::PLUNGE_LANDED_HEIGHT) {
             MotionModule::set_frame(fighter.module_accessor, (MotionModule::frame(fighter.module_accessor) - rate).max(0.0), true);
         }
         if is_throw {
@@ -375,15 +371,6 @@ pub unsafe fn keep_slide_off_air(boma: &mut BattleObjectModuleAccessor) {
         lua_bind::FighterKineticEnergyGravity::set_speed(gravity, -fall_speed);
     }
     VarModule::set_float(boma.object(), vars::common::instance::SLIDE_OFF_SPEED_Y, speed_y.max(-fall_speed));
-}
-
-// claude code: a slid-off move's scripts read the situation from the global table too, so it says
-// ground there as well (is_slide_off_air)
-pub unsafe fn slide_off_ground_globals(fighter: &mut L2CFighterCommon) {
-    if is_slide_off_air(fighter.boma()) {
-        fighter.global_table[globals::SITUATION_KIND].assign(&L2CValue::I32(*SITUATION_KIND_GROUND));
-        fighter.global_table[globals::PREV_SITUATION_KIND].assign(&L2CValue::I32(*SITUATION_KIND_GROUND));
-    }
 }
 
 // claude code: runs a slid-off move in the air. attacks end in a fall
@@ -548,12 +535,12 @@ pub unsafe fn slide_off_request(boma: &mut BattleObjectModuleAccessor, status_ki
     // for a generic special is the restart itself, so it goes through, and so does getting hit
     if boma.is_situation(*SITUATION_KIND_AIR)
     && StatusModule::is_situation_changed(boma)
-    && special_lock::special_used_flag(status_kind).is_none()
+    && specials::special_used_flag(status_kind).is_none()
     && (status_kind >= *FIGHTER_STATUS_KIND_SPECIAL_N
         || status_kind == *FIGHTER_STATUS_KIND_FALL
         || status_kind == *FIGHTER_STATUS_KIND_FALL_SPECIAL) {
         if let Some(last) = special_restart(boma) {
-            return Ok(function_hooks::lua_bind_hook::filter_status_request(boma, last));
+            return Ok(function_hooks::requests::filter_status_request(boma, last));
         }
     }
     // a flying throw off the ground before its leap asks for FALL, which lets go of the opponent: it leaps from the air instead
@@ -600,7 +587,7 @@ unsafe fn special_restart(boma: &mut BattleObjectModuleAccessor) -> Option<i32> 
     // SPECIAL_HI_G). an ending status (Falcon's SPECIAL_S_END, SPECIAL_LW_END) would start the whole move
     // over, so it falls. one that's finished or cancellable is ending too
     let split = VarModule::get_int(boma.object(), vars::common::instance::SPECIAL_SPLIT_KIND);
-    let restarts_in_air = special_lock::special_used_flag(last).is_some()
+    let restarts_in_air = specials::special_used_flag(last).is_some()
     && (boma.is_status(last) || (split != 0 && boma.is_status(split)))
     && !MotionModule::is_end(boma)
     && !CancelModule::is_enable_cancel(boma);

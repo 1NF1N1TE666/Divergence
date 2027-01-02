@@ -1134,80 +1134,6 @@ unsafe extern "C" fn game_speciallwhit_c9(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_speciallwhit_c9(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if WorkModule::is_flag(boma, *FIGHTER_EDGE_STATUS_SPECIAL_LW_FLAG_IS_HIT_SHIELD) {
-        if is_excute(agent) {
-            EFFECT_FOLLOW(agent, Hash40::new("sys_attack_speedline"), Hash40::new("top"), 0, 11, -6, 0, 180, 0, 1.2, true);
-        }
-    }
-    if is_excute(agent) {
-        EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield"), true, true);
-    }
-    if PostureModule::lr(boma) < 0.0 {
-        if is_excute(agent) {
-            EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("edge_senkou_shield_success1"), Hash40::new("top"), 0, 21.4, 9, 0, -55, 0, 0.85, true);
-            EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("edge_senkou_shield_success2"), Hash40::new("top"), 0, 18.1, 9, 0, -55, 0, 0.85, true);
-            EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("edge_senkou_shield_success3"), Hash40::new("top"), 0, 14.7, 9, 0, -55, 0, 0.85, true);
-            EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("edge_senkou_shield_success4"), Hash40::new("top"), 0, 11.3, 9, 0, -55, 0, 0.85, true);
-            EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("edge_senkou_shield_success5"), Hash40::new("top"), 0, 8, 9, 0, -55, 0, 0.85, true);
-            EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("edge_senkou_shield_success6"), Hash40::new("top"), 0, 4.7, 9, 0, -55, 0, 0.85, true);
-            EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("edge_senkou_shield_success7"), Hash40::new("top"), 0, 1.3, 9, 0, -55, 0, 0.85, true);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success"), Hash40::new("top"), 0, 13, 9, 0, -55, 0, 0.85, false);
-        }
-        frame(lua_state, 3.0);
-        if is_excute(agent) {
-            EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield_success1"), false, false);
-            EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield_success2"), false, false);
-            EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield_success3"), false, false);
-            EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield_success4"), false, false);
-            EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield_success5"), false, false);
-            EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield_success6"), false, false);
-            EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield_success7"), false, false);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success_end_l"), Hash40::new("top"), 0, 21.4, 9, 0, -55, 0, 0.85, true);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success_end1_l"), Hash40::new("top"), 0, 18.1, 9, 0, -55, 0, 0.85, true);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success_end2_l"), Hash40::new("top"), 0, 14.7, 9, 0, -55, 0, 0.85, true);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success_end3_l"), Hash40::new("top"), 0, 11.3, 9, 0, -55, 0, 0.85, true);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success_end4_l"), Hash40::new("top"), 0, 8, 9, 0, -55, 0, 0.85, true);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success_end5_l"), Hash40::new("top"), 0, 4.7, 9, 0, -55, 0, 0.85, true);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success_end6_l"), Hash40::new("top"), 0, 1.3, 9, 0, -55, 0, 0.85, true);
-        }
-    } else {
-        if is_excute(agent) {
-            EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("edge_senkou_shield_success1"), Hash40::new("top"), 0, 21.4, 9, 0, -125, 0, 0.85, true);
-            EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("edge_senkou_shield_success2"), Hash40::new("top"), 0, 18.1, 9, 0, -125, 0, 0.85, true);
-            EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("edge_senkou_shield_success3"), Hash40::new("top"), 0, 14.7, 9, 0, -125, 0, 0.85, true);
-            EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("edge_senkou_shield_success4"), Hash40::new("top"), 0, 11.3, 9, 0, -125, 0, 0.85, true);
-            EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("edge_senkou_shield_success5"), Hash40::new("top"), 0, 8, 9, 0, -125, 0, 0.85, true);
-            EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("edge_senkou_shield_success6"), Hash40::new("top"), 0, 4.7, 9, 0, -125, 0, 0.85, true);
-            EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("edge_senkou_shield_success7"), Hash40::new("top"), 0, 1.3, 9, 0, -125, 0, 0.85, true);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success"), Hash40::new("top"), 0, 13, 9, 0, -125, 0, 0.85, false);
-        }
-        frame(lua_state, 3.0);
-        if is_excute(agent) {
-            EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield_success1"), false, false);
-            EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield_success2"), false, false);
-            EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield_success3"), false, false);
-            EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield_success4"), false, false);
-            EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield_success5"), false, false);
-            EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield_success6"), false, false);
-            EFFECT_OFF_KIND(agent, Hash40::new("edge_senkou_shield_success7"), false, false);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success_end"), Hash40::new("top"), 0, 21.4, 9, 0, -125, 0, 0.85, true);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success_end1"), Hash40::new("top"), 0, 18.1, 9, 0, -125, 0, 0.85, true);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success_end2"), Hash40::new("top"), 0, 14.7, 9, 0, -125, 0, 0.85, true);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success_end3"), Hash40::new("top"), 0, 11.3, 9, 0, -125, 0, 0.85, true);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success_end4"), Hash40::new("top"), 0, 8, 9, 0, -125, 0, 0.85, true);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success_end5"), Hash40::new("top"), 0, 4.7, 9, 0, -125, 0, 0.85, true);
-            EFFECT_FOLLOW(agent, Hash40::new("edge_senkou_shield_success_end6"), Hash40::new("top"), 0, 1.3, 9, 0, -125, 0, 0.85, true);
-        }
-    }
-    frame(lua_state, 6.0);
-    if is_excute(agent) {
-        LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
-    }
-}
-
 pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "game_speciallw", 2 => game_speciallw_c2, 3 => game_speciallw_c3, 4 => game_speciallw_c4, 5 => game_speciallw_c5, 6 => game_speciallw_c6, 7 => game_speciallw_c7, 8 => game_speciallw_c8, 9 => game_speciallw_c9);
     config::custom_acmd!(agent, Special::Down, "effect_speciallw", 2 => effect_speciallw_c2, 3 => effect_speciallw_c3, 4 => effect_speciallw_c4, 5 => effect_speciallw_c5, 6 => effect_speciallw_c6, 7 => effect_speciallw_c7, 8 => effect_speciallw_c8, 9 => effect_speciallw_c9);
@@ -1217,8 +1143,8 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Down, "effect_specialairlw", 2 => effect_speciallw_c2, 3 => effect_speciallw_c3, 4 => effect_speciallw_c4, 5 => effect_speciallw_c5, 6 => effect_speciallw_c6, 7 => effect_speciallw_c7, 8 => effect_speciallw_c8, 9 => effect_speciallw_c9);
     config::custom_acmd!(agent, Special::Down, "sound_specialairlw", 2 => sound_speciallw_c2, 4 => sound_speciallw_c4);
     config::custom_acmd!(agent, Special::Down, "game_specialairlwhit", 2 => game_speciallwhit_c2, 3 => game_speciallwhit_c3, 4 => game_speciallwhit_c4, 5 => game_speciallwhit_c5, 6 => game_speciallwhit_c6, 7 => game_specialairlwhit_c7, 8 => game_speciallwhit_c8, 9 => game_speciallwhit_c9);
-    config::custom_acmd!(agent, Special::Down, "effect_speciallwhit", 2 => acmd_stub, 7 => effect_speciallwhit_c7, 9 => effect_speciallwhit_c9);
-    config::custom_acmd!(agent, Special::Down, "effect_specialairlwhit", 2 => acmd_stub, 7 => effect_speciallwhit_c7, 9 => effect_speciallwhit_c9);
+    config::custom_acmd!(agent, Special::Down, "effect_speciallwhit", 2 => acmd_stub, 7 => effect_speciallwhit_c7, 9 => effect_speciallwhit_c7);
+    config::custom_acmd!(agent, Special::Down, "effect_specialairlwhit", 2 => acmd_stub, 7 => effect_speciallwhit_c7, 9 => effect_speciallwhit_c7);
     config::custom_acmd!(agent, Special::Down, "sound_speciallwhit", 2 => acmd_stub);
     config::custom_acmd!(agent, Special::Down, "sound_specialairlwhit", 2 => acmd_stub);
 }

@@ -1,5 +1,13 @@
 use super::*;
 use config::Special;
+use crate::fighters::pikachu::acmd::specials::{
+    effect_specialsweak_c3,
+    expression_speciallwhit_c2,
+    game_speciallw_c2,
+    game_speciallw_c3,
+    game_specialsend_c2,
+    game_specialsstart_c3
+};
 
 unsafe extern "C" fn game_specialn_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -126,23 +134,6 @@ unsafe extern "C" fn game_specials_c3(agent: &mut L2CAgentBase) {
         skull_bash_brake(agent, 0.357);
         ATTACK(agent, 0, 0, Hash40::new("top"), 0.55 + (6.6 - 0.55) * charge, 361, 58, 0, 17, 3.2, 0.0, 2.3, 4.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_NO_FLOOR, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_elec"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_ELEC, *ATTACK_REGION_HEAD);
     }
-}
-
-unsafe extern "C" fn game_specialsstart_c3(agent: &mut L2CAgentBase) {
-    FT_MOTION_RATE(agent, 0.7);
-}
-
-unsafe extern "C" fn game_specialsend_c2(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    if is_excute(agent) {
-        notify_event_msc_cmd!(agent, Hash40::new_raw(0x2127e37c07), *GROUND_CLIFF_CHECK_KIND_ALWAYS_BOTH_SIDES);
-        JostleModule::set_status(boma, true);
-    }
-    frame(lua_state, 14.0);
-    FT_MOTION_RATE(agent, 3.0);
-    frame(lua_state, 24.0);
-    FT_MOTION_RATE(agent, 1.0);
 }
 
 unsafe extern "C" fn game_specialairsend_c2(agent: &mut L2CAgentBase) {
@@ -284,13 +275,6 @@ unsafe extern "C" fn effect_specialairsend_c2(agent: &mut L2CAgentBase) {
     config::vanilla_acmd(agent, "effect_specialairsend");
 }
 
-unsafe extern "C" fn effect_specialsweak_c3(agent: &mut L2CAgentBase) {
-    if is_excute(agent) {
-        EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 0, 2, 6.5, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
-    }
-    config::vanilla_acmd(agent, "effect_specialsweak");
-}
-
 unsafe extern "C" fn sound_specials_c3(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -311,10 +295,6 @@ unsafe extern "C" fn sound_specials_c3(agent: &mut L2CAgentBase) {
             PLAY_STATUS(agent, Hash40::new("se_pichu_special_s02_l"));
         }
     }
-}
-
-unsafe extern "C" fn game_speciallw_c2(agent: &mut L2CAgentBase) {
-    FT_MOTION_RATE(agent, 1.2);
 }
 
 unsafe fn thunder_burst(agent: &mut L2CAgentBase, end_rate: f32) {
@@ -345,15 +325,6 @@ unsafe extern "C" fn game_speciallwhit_c2(agent: &mut L2CAgentBase) {
 
 unsafe extern "C" fn game_specialairlwhit_c2(agent: &mut L2CAgentBase) {
     thunder_burst(agent, 2.66667);
-}
-
-unsafe extern "C" fn game_speciallw_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 20.0);
-    if is_excute(agent) {
-        WorkModule::on_flag(boma, *FIGHTER_PIKACHU_STATUS_WORK_ID_FLAG_KAMINARI_GENERATE);
-    }
 }
 
 unsafe extern "C" fn game_speciallwhit_c3(agent: &mut L2CAgentBase) {
@@ -438,14 +409,6 @@ unsafe extern "C" fn sound_speciallw_c3(agent: &mut L2CAgentBase) {
     frame(lua_state, 20.0);
     if is_excute(agent) {
         PLAY_SE(agent, Hash40::new("se_pichu_special_l01"));
-    }
-}
-
-unsafe extern "C" fn expression_speciallwhit_c2(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    if is_excute(agent) {
-        ControlModule::set_rumble(boma, Hash40::new("rbkind_attackll"), 0, false, 0x50000000);
-        QUAKE(agent, *CAMERA_QUAKE_KIND_M);
     }
 }
 

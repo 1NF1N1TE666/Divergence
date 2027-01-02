@@ -40,12 +40,14 @@ unsafe extern "C" fn effect_bound_ice(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_bouncing(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("luigi_fireball_bouncing");
     agent.acmd("game_regular", game_regular_bouncing, Priority::High);
-}
+    agent.install();
 
-pub fn install_ice(agent: &mut Agent) {
+    let agent = &mut config::agent("luigi_fireball_ice");
     agent.acmd("game_regular", game_regular_ice, Priority::High);
     agent.acmd("effect_regular", effect_regular_ice, Priority::High);
     agent.acmd("effect_bound", effect_bound_ice, Priority::High);
+    agent.install();
 }

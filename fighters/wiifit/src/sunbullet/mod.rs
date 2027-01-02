@@ -2,7 +2,7 @@
 
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::article_clones;
+use fighters::common::function_hooks::clones;
 
 mod acmd;
 
@@ -13,8 +13,7 @@ unsafe fn clear_blue_sun(weapon: &mut L2CWeaponCommon) {
 
 // the size of the blue shot's rays: full on a full charge, smaller with the ball below it
 pub unsafe fn shot_scale(boma: *mut BattleObjectModuleAccessor) -> f32 {
-    const FULL: f32 = 0.95;
-    WorkModule::get_float(boma, *WEAPON_WIIFIT_SUNBULLET_INSTANCE_WORK_ID_FLOAT_SHOOT_SCALE) / FULL
+    WorkModule::get_float(boma, *WEAPON_WIIFIT_SUNBULLET_INSTANCE_WORK_ID_FLOAT_SHOOT_SCALE) / VarModule::get_float((*boma).object(), vars::wiifit::tuning::FULL)
 }
 
 // flight start: the game makes the yellow shot here, so the blue one takes its place before it is drawn
@@ -45,7 +44,7 @@ unsafe extern "C" fn shoot_end(weapon: &mut L2CWeaponCommon) -> L2CValue {
 
 // installs this file's scripts and hooks
 pub fn install() {
-    article_clones::register(*FIGHTER_KIND_WIIFIT, "wiifit", *WEAPON_KIND_WIIFIT_SUNBULLET, Special::Neutral, &[(2, "sunbullet_c2"), (3, "sunbullet_c3"), (4, "sunbullet_c4"), (5, "sunbullet_c5"), (6, "sunbullet_c6"), (7, "sunbullet_c7")]);
+    clones::register(*FIGHTER_KIND_WIIFIT, "wiifit", *WEAPON_KIND_WIIFIT_SUNBULLET, Special::Neutral, &[(2, "sunbullet_c2"), (3, "sunbullet_c3"), (4, "sunbullet_c4"), (5, "sunbullet_c5"), (6, "sunbullet_c6"), (7, "sunbullet_c7")]);
 
     let agent = &mut config::agent("wiifit_sunbullet_c2");
     acmd::install_c2(agent);

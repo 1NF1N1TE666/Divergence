@@ -1,9 +1,10 @@
 #![allow(improper_ctypes_definitions)]
-
-// energy hooks: Divergence's own motion energy update replaces the game's, and friction grows with speed above the max
+// movement: kinetic energies, jumps, ground collision and ECB
 use super::*;
 use std::mem::transmute;
 use smash_rs::cpp::simd::{Vector2, Vector3, Vector4};
+
+// energy hooks: Divergence's own motion energy update replaces the game's, and friction grows with speed above the max
 
 // hdr: based on HDR's motion energy rewrite (fighters/common/src/function_hooks/energy/motion.rs and
 // energy/mod.rs): the energy layouts, the game functions below and motion_update's flow. condensed here
@@ -279,11 +280,294 @@ unsafe fn stop_update_divergence(energy: &mut FrictionEnergy, boma: &mut BattleO
     energy.speed_brake = brake;
 }
 
+// hdr: HDR's jump hooks (fighters/common/src/function_hooks/jumps.rs): full hop speed worked out from
+// jump_y, and jumps reading the stick live. the jump speed caps are changed (run_speed_max)
+#[skyline::hook(offset = 0x6d2194, inline)]
+unsafe fn fullhop_initial_y_speed_hook(ctx: &mut skyline::hooks::InlineCtx) {
+    let callable: extern "C" fn(u64, u64, u64) -> f32 = std::mem::transmute(ctx.registers[8].x());
+    let work_module = ctx.registers[0].x();
+    let jump_y = callable(work_module, smash::hash40("jump_y"), 0);
+    let gravity = callable(work_module, smash::hash40("air_accel_y"), 0);
+    let initital_jump_vel = (jump_y * gravity * 2.0).sqrt() + (0.5 * gravity);
+    ctx.registers_f[0].set_s(initital_jump_vel)
+}
+
+// the read's answer is the stick now, not the one the jump kept
+unsafe fn read_stick_live(ctx: &mut skyline::hooks::InlineCtx) {
+    let control_module = ctx.registers[0].x();
+    let boma = *(control_module as *mut *mut BattleObjectModuleAccessor).add(1);
+    let left_stick_x = (*boma).left_stick_x();
+    ctx.registers_f[0].set_s(left_stick_x)
+}
+
+// the read's answer is the fighter's run speed, not their jump speed cap
+unsafe fn cap_at_run_speed(ctx: &mut skyline::hooks::InlineCtx) {
+    let callable: extern "C" fn(u64, u64, u64) -> f32 = std::mem::transmute(ctx.registers[8].x());
+    let run_speed_max = callable(ctx.registers[0].x(), smash::hash40("run_speed_max"), 0);
+    ctx.registers_f[0].set_s(run_speed_max)
+}
+
+// jump stick x, first read: read live
+#[skyline::hook(offset = 0x6ce6d8, inline)]
+unsafe fn jump1_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
+    read_stick_live(ctx);
+}
+
+// jump speed cap, first read: run_speed_max
+#[skyline::hook(offset = 0x6ce70c, inline)]
+unsafe fn jump1_jump_speed_x_max_hook(ctx: &mut skyline::hooks::InlineCtx) {
+    cap_at_run_speed(ctx);
+}
+
+// jump stick x, second read: read live
+#[skyline::hook(offset = 0x6d19c4, inline)]
+unsafe fn jump2_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
+    read_stick_live(ctx);
+}
+
+// jump speed cap, second read: run_speed_max
+#[skyline::hook(offset = 0x6d19f8, inline)]
+unsafe fn jump2_jump_speed_x_max_hook(ctx: &mut skyline::hooks::InlineCtx) {
+    cap_at_run_speed(ctx);
+}
+
+// jump stick x, third read: read live
+#[skyline::hook(offset = 0x6d1b10, inline)]
+unsafe fn jump3_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
+    read_stick_live(ctx);
+}
+
+// jump speed cap, third read: run_speed_max
+#[skyline::hook(offset = 0x6d1b44, inline)]
+unsafe fn jump3_jump_speed_x_max_hook(ctx: &mut skyline::hooks::InlineCtx) {
+    cap_at_run_speed(ctx);
+}
+
+// jump stick x, fourth read: read live
+#[skyline::hook(offset = 0x6d0454, inline)]
+unsafe fn jump4_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
+    read_stick_live(ctx);
+}
+
+// jump speed cap, fourth read: run_speed_max
+#[skyline::hook(offset = 0x6d04e4, inline)]
+unsafe fn jump4_jump_speed_x_max_hook(ctx: &mut skyline::hooks::InlineCtx) {
+    cap_at_run_speed(ctx);
+}
+
+// aerial jump: stick x read live
+#[skyline::hook(offset = 0x6ce7d0, inline)]
+unsafe fn jump_aerial_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
+    read_stick_live(ctx);
+}
+
+// second aerial jump read: stick x read live
+#[skyline::hook(offset = 0x6d05cc, inline)]
+unsafe fn jump_aerial_2_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
+    read_stick_live(ctx);
+}
+
+// third aerial jump read: stick x read live
+#[skyline::hook(offset = 0x6d117c, inline)]
+unsafe fn jump_aerial_3_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
+    read_stick_live(ctx);
+}
+
+// fourth aerial jump read: stick x read live
+#[skyline::hook(offset = 0x6ce28c, inline)]
+unsafe fn jump_aerial_4_stick_x_hook(ctx: &mut skyline::hooks::InlineCtx) {
+    read_stick_live(ctx);
+}
+
+// momentum transfer: jumps and aerials carry ground speed into the air
+
+// hdr: based on HDR's momentum transfer (fighters/common/src/function_hooks/momentum_transfer.rs)
+#[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_status_pre_AttackAir)]
+pub unsafe fn status_pre_AttackAir(fighter: &mut L2CFighterCommon) -> L2CValue {
+    fighter.on_flag(*FIGHTER_INSTANCE_WORK_ID_FLAG_JUMP_NO_LIMIT_ONCE);
+    original!()(fighter)
+}
+
+// collision hooks: ECB measuring, ground landing checks and the BattleObjectSlow link
+
+// claude code: links the game's BattleObjectSlow singleton directly (same way smash_rs links
+// its singletons); no existing crate exposes this one
+extern "C" {
+    #[link_name = "_ZN3lib9SingletonIN3app16BattleObjectSlowEE9instance_E"]
+    static BATTLE_OBJECT_SLOW: *mut smash::app::BattleObjectSlow;
+}
+
+// hdr: the four ECB and landing hooks below are HDR's (fighters/common/src/function_hooks/collision.rs),
+// lightly changed
+#[skyline::hook(offset = 0x45f440)]
+unsafe fn ground_module_ecb_point_calc_hook(ground_module: u64, param_1: *mut *mut Hash40, param_2: *mut f32, param_3: *mut f32, param_4: *mut f32, param_5: *mut f32, param_6: u32) {
+    let boma = *((ground_module + 0x20) as *mut *mut BattleObjectModuleAccessor);
+    if (*boma).is_fighter() { VarModule::on_flag((*boma).object(), vars::common::instance::IS_GETTING_POSITION_FOR_ECB); }
+    call_original!(ground_module, param_1, param_2, param_3, param_4, param_5, 1);
+    if (*boma).is_fighter() {
+        VarModule::off_flag((*boma).object(), vars::common::instance::IS_GETTING_POSITION_FOR_ECB);
+        VarModule::set_float((*boma).object(), vars::common::instance::ECB_BOTTOM_Y_OFFSET, *param_3);
+        let ecb_center_y_offset = ((*param_5 - *param_3) / 2.0) + *param_3;
+        VarModule::set_float((*boma).object(), vars::common::instance::ECB_CENTER_Y_OFFSET, ecb_center_y_offset);
+    }
+    if !(*boma).is_fighter()
+    || VarModule::is_flag((*boma).object(), vars::common::status::DISABLE_ECB_SHIFT)
+    || (*boma).is_status_one_of(&[
+        *FIGHTER_STATUS_KIND_DEMO,
+        *FIGHTER_STATUS_KIND_ENTRY,
+        *FIGHTER_STATUS_KIND_CAPTURE_PULLED,
+        *FIGHTER_STATUS_KIND_CAPTURE_WAIT,
+        *FIGHTER_STATUS_KIND_CAPTURE_DAMAGE,
+        *FIGHTER_STATUS_KIND_THROWN])
+    || !(*boma).is_situation(*SITUATION_KIND_AIR)
+    || (*boma).get_int(*FIGHTER_INSTANCE_WORK_ID_INT_FRAME_IN_AIR) < 9 {
+        *param_3 = 0.0;
+    }
+
+    if (*boma).is_fighter()
+    && !StopModule::is_stop(boma) {
+        let total_y_speed = KineticModule::get_sum_speed_y(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_ALL) - KineticModule::get_sum_speed_y(boma, *KINETIC_ENERGY_RESERVE_ATTRIBUTE_GROUND);
+        if (*boma).is_status(*FIGHTER_STATUS_KIND_ATTACK_AIR) || (
+            (*boma).is_status_one_of(&[
+                *FIGHTER_STATUS_KIND_DAMAGE_FLY,
+                *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_D,
+                *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_JUMP_BOARD,
+                *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_LR,
+                *FIGHTER_STATUS_KIND_DAMAGE_FLY_REFLECT_U,
+                *FIGHTER_STATUS_KIND_DAMAGE_FLY_ROLL,
+                *FIGHTER_STATUS_KIND_DAMAGE_FLY_METEOR
+            ]) && (*boma).status_frame() > 1 
+        ) {
+            if total_y_speed > 0.0 {
+                GroundModule::set_passable_check(boma, true);
+            } else {
+                GroundModule::set_passable_check(boma, false);
+            }
+        }
+    }
+}
+
+// joint position lookup: while the ECB is being measured, returns the position
+// without the offset so the ECB follows the body
+#[skyline::hook(offset = 0x48fc60)]
+unsafe fn model_module_joint_global_position_with_offset_hook(model_module: u64, bone: Hash40, param_3: *mut Vector3f, param_4: *mut Vector3f, param_5: bool) {
+    let boma = *(model_module as *mut *mut BattleObjectModuleAccessor).add(1);
+    if (*boma).is_fighter()
+    && VarModule::is_flag((*boma).object(), vars::common::instance::IS_GETTING_POSITION_FOR_ECB)
+    && bone == Hash40::new("trans") {
+        return;
+    }
+    call_original!(model_module, bone, param_3, param_4, param_5);
+}
+
+// landing check: decides whether a fighter touching a ground line lands on it
+#[skyline::hook(offset = 0x53fe50)]
+unsafe fn groundcollision__processgroundcollisioninfo_check_landing(groundcollisioninfo: *mut f32, groundcollision: u64) {
+    let groundcollisionline = *((groundcollision + 0x320) as *mut u64) as *mut GroundCollisionLine;
+    let groundcollisionline_next = *(groundcollisionline as *mut *mut GroundCollisionLine);
+    let vertex_1_y = *(((groundcollisionline_next as u64) + 0x24) as *mut f32);
+    let vertex_2_y = *(((groundcollisionline_next as u64) + 0x34) as *mut f32);
+    let touch_pos_y = (vertex_1_y + vertex_2_y) / 2.0;
+    let flags = *(groundcollisioninfo.add(0x5d8 / 4) as *mut u32);
+    let is_fighter = flags >> 0x1b & 1 == 0;
+    let is_item = flags >> 0xa & 1 == 0;
+    let situation_kind = *(groundcollisioninfo.add(0x5a0 / 4) as *mut i32);
+    let prev_pos_y = *groundcollisioninfo.add(0x4c4 / 4);
+    let pos_y = *groundcollisioninfo.add(0x634 / 4);
+    let prev_ecb_offset_y = *groundcollisioninfo.add(0x424 / 4);
+    let ecb_offset_y = *groundcollisioninfo.add(0x3d4 / 4);
+
+    if !is_fighter
+    && !is_item
+    && situation_kind == 2
+    && (prev_ecb_offset_y == 0.0 && ecb_offset_y != 0.0)
+    && (prev_pos_y + prev_ecb_offset_y) >= (pos_y + ecb_offset_y)
+    && (pos_y + ecb_offset_y) <= touch_pos_y {
+        *groundcollisioninfo.add(0x420 / 4) = *groundcollisioninfo.add(0x3d0 / 4);
+        *groundcollisioninfo.add(0x424 / 4) = *groundcollisioninfo.add(0x3d4 / 4);
+        *((groundcollision + 0x39f) as *mut bool) = true;
+    } else {
+        *((groundcollision + 0x39f) as *mut bool) = false;
+    };
+
+    call_original!(groundcollisioninfo, groundcollision);
+
+    let prev_touch_pos_y = *groundcollisioninfo.add(0x1A4 / 4);
+    let touch_pos_y = *groundcollisioninfo.add(0xB4 / 4);
+    let ecb_offset_y = *groundcollisioninfo.add(0x3d4 / 4);
+
+    if is_fighter
+    && prev_touch_pos_y == 0.0
+    && touch_pos_y != 0.0
+    && ecb_offset_y != 0.0
+    && lua_bind::BattleObjectSlow::is_adjust(BATTLE_OBJECT_SLOW) {
+        let object_kind = *(groundcollisioninfo.add(0x3ac / 4) as *mut i32);
+        if object_kind == *WEAPON_KIND_PICKEL_TROLLEY { return };
+        *groundcollisioninfo.add(0x634 / 4) = touch_pos_y;
+        *groundcollisioninfo.add(0x3d4 / 4) = 0.0;
+    }
+}
+
+// landing check helper: finds the ground line the ECB lands on, if any
+#[skyline::hook(offset = 0x52d920)]
+unsafe fn groundcollision__processgroundcollisioninfo_check_landing_sub(groundcollision: u64, arg2: *mut u64, prev_ecb_bottom_pos: *mut Vector2f, ecb_bottom_translation: *mut Vector2f, arg5: u64, arg6: u64, arg7: *mut u64) -> *mut GroundCollisionLine {
+    if *((groundcollision + 0x39f) as *mut bool) {
+        return 0 as *mut GroundCollisionLine;
+    }
+    call_original!(groundcollision, arg2, prev_ecb_bottom_pos, ecb_bottom_translation, arg5, arg6, arg7)
+}
+
+// installs the status hooks once the common nro loads
+fn nro_hook(info: &skyline::nro::NroInfo) {
+    if info.name == "common" {
+        skyline::install_hooks!(
+            status_pre_AttackAir
+        );
+    }
+}
+
 // installs this file's hooks
 pub fn install() {
+    skyline::nro::add_hook(nro_hook);
     skyline::install_hooks!(
         motion_update,
         control_update_divergence,
         stop_update_divergence
+    );
+    unsafe {
+        skyline::patching::Patch::in_text(0x6d2194).nop();
+        skyline::patching::Patch::in_text(0x6ce6d8).nop();
+        skyline::patching::Patch::in_text(0x6d19c4).nop();
+        skyline::patching::Patch::in_text(0x6d1b10).nop();
+        skyline::patching::Patch::in_text(0x6d0454).nop();
+        skyline::patching::Patch::in_text(0x6ce7d0).nop();
+        skyline::patching::Patch::in_text(0x6d05cc).nop();
+        skyline::patching::Patch::in_text(0x6d117c).nop();
+        skyline::patching::Patch::in_text(0x6ce28c).nop();
+        skyline::patching::Patch::in_text(0x6ce70c).nop();
+        skyline::patching::Patch::in_text(0x6d19f8).nop();
+        skyline::patching::Patch::in_text(0x6d1b44).nop();
+        skyline::patching::Patch::in_text(0x6d04e4).nop();
+    }
+    skyline::install_hooks!(
+        fullhop_initial_y_speed_hook,
+        jump1_stick_x_hook,
+        jump1_jump_speed_x_max_hook,
+        jump2_stick_x_hook,
+        jump2_jump_speed_x_max_hook,
+        jump3_stick_x_hook,
+        jump3_jump_speed_x_max_hook,
+        jump4_stick_x_hook,
+        jump4_jump_speed_x_max_hook,
+        jump_aerial_stick_x_hook,
+        jump_aerial_2_stick_x_hook,
+        jump_aerial_3_stick_x_hook,
+        jump_aerial_4_stick_x_hook,
+    );
+    skyline::install_hooks!(
+        groundcollision__processgroundcollisioninfo_check_landing,
+        groundcollision__processgroundcollisioninfo_check_landing_sub,
+        ground_module_ecb_point_calc_hook,
+        model_module_joint_global_position_with_offset_hook
     );
 }

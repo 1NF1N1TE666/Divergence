@@ -43,11 +43,13 @@ unsafe extern "C" fn game_shoot1_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("reflet_elwind_c2");
     agent.acmd("game_shoot0", game_shoot0_c2, Priority::High);
     agent.acmd("game_shoot1", game_shoot1_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("reflet_elwind_c3");
     agent.acmd("game_shoot1", game_shoot1_c3, Priority::High);
+    agent.install();
 }

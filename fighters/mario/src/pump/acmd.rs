@@ -69,13 +69,15 @@ unsafe extern "C" fn effect_hold_pressure(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_scalding(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("mario_pump_scalding");
     agent.acmd("effect_light", effect_light_scalding, Priority::High);
     agent.acmd("effect_heavy", effect_heavy_scalding, Priority::High);
-}
+    agent.install();
 
-pub fn install_pressure(agent: &mut Agent) {
+    let agent = &mut config::agent("mario_pump_pressure");
     agent.acmd("effect_hold", effect_hold_pressure, Priority::High);
     agent.acmd("effect_light", effect_light_pressure, Priority::High);
     agent.acmd("effect_heavy", effect_heavy_pressure, Priority::High);
+    agent.install();
 }

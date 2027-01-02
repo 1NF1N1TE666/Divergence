@@ -2,26 +2,19 @@
 use super::*;
 use globals::*;
 
-#[path = "walk-dash-run-turn.rs"]
-pub mod walk_dash_run_turn;
-pub mod air_specials;
-mod attackx4;
+pub mod ground;
+pub mod specials;
 pub mod damage;
-pub mod djc;
-pub mod down;
-mod items;
-mod downdamage;
-pub mod footstool;
+pub mod air;
 pub mod grab;
-pub mod landing;
-pub mod lasso;
-pub mod refused_specials;
 pub mod shield;
-pub mod slam_throw;
 pub mod slide_off;
-pub mod special_lock;
-pub mod super_jump;
-pub mod walljump;
+
+// claude code: in hitlag, taken or dealt. StopModule only knows the kind that freezes the whole fighter; the one their own hit
+// gives them can count down here instead, with their scripts still running (hdr: is_in_hitlag, dynamic/src/ext.rs)
+pub unsafe fn is_hitlag(boma: &mut BattleObjectModuleAccessor) -> bool {
+    StopModule::is_stop(boma) || boma.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_HIT_STOP_ATTACK_SUSPEND_FRAME) > 0
+}
 
 // claude code: held SDI, shared by hitstun (damage.rs) and shield (shield.rs). no mashing: holding the
 // stick past common `hit_stop_delay_stick` nudges the fighter once every `hit_stop_delay_flick_frame`
@@ -58,98 +51,6 @@ pub unsafe fn apply_sdi(fighter: &mut L2CFighterCommon, x: f32, y: f32) {
     pos.x += x;
     pos.y += y;
     PostureModule::set_pos(fighter.module_accessor, &pos);
-}
-
-// claude code: held SDI's counters start over with each hitlag or bounce freeze. runs every frame from
-// sys_line_system_control_fighter (opff.rs)
-pub unsafe fn sdi_reset(fighter: &mut L2CFighterCommon) {
-    if !StopModule::is_stop(fighter.module_accessor)
-    && !damage::is_bounce_freeze(fighter) {
-        VarModule::set_int(fighter.battle_object, vars::common::instance::SDI_COUNT, 0);
-        VarModule::set_int(fighter.battle_object, vars::common::instance::SDI_WAIT, 0);
-    }
-}
-
-// claude code: standard wall jumps per airtime (FIGHTER_INSTANCE_WORK_ID_INT_WALL_JUMP_COUNT, raised by the WALL_JUMP
-// status). the ones off a tether don't count and have no limit (walljump.rs)
-const WALL_JUMP_MAX: i32 = 1;
-
-// claude code: the wall jump test itself, without the fighter's own callback (global 0x31) the hook
-// below runs first. that callback belongs to the statuses that set it up; wall_jump_anytime
-// (walljump.rs) calls this from any air state, where the callback would loop back into the wall
-// jump check and overflow the stack. true = wall jumping now
-pub unsafe fn try_wall_jump(fighter: &mut L2CFighterCommon) -> bool {
-    if fighter.global_table[SITUATION_KIND].get_i32() != *SITUATION_KIND_AIR
-    || fighter.is_status(*FIGHTER_STATUS_KIND_WALL_JUMP)
-    || fighter.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_WALL_JUMP_COUNT) >= WALL_JUMP_MAX
-    || fighter.get_int(*FIGHTER_INSTANCE_WORK_ID_INT_DISABLE_WALL_JUMP_FRAME) > 0 {
-        return false;
-    }
-
-    if fighter.boma().is_button_trigger(Buttons::Jump)
-    && WorkModule::get_param_int(fighter.module_accessor, hash40("wall_jump_type"), 0) == *FIGHTER_WALL_JUMP_TYPE_NORMAL
-    && face_wall(fighter) {
-        // the press is the wall jump's, so it can't also start a double jump this frame
-        ControlModule::clear_command_one(fighter.module_accessor, *FIGHTER_PAD_COMMAND_CATEGORY1, *FIGHTER_PAD_CMD_CAT1_JUMP);
-        ControlModule::clear_command_one(fighter.module_accessor, *FIGHTER_PAD_COMMAND_CATEGORY1, *FIGHTER_PAD_CMD_CAT1_JUMP_BUTTON);
-        fighter.change_status(FIGHTER_STATUS_KIND_WALL_JUMP.into(), true.into());
-        return true;
-    }
-    false
-}
-
-// claude code: Divergence's wall jump input: a wall beside them, upright or
-// slanted up to lasso::WALL_ANGLE_MAX off upright, and a press of the jump button. it replaces vanilla's
-// check (sub_fighter_general_term_is_can_wall_jump, decompiled), which wanted a flick away from
-// the wall (wall_jump_stick_x within wall_jump_flick_x frames), a slow enough speed off it
-// (wall_jump_enable_x_speed), and only took what the engine calls a wall touch (GroundModule::is_touch
-// LEFT/RIGHT + is_attachable), which leaves slanted walls out. the wall is found the way the tether's
-// lasso::wall_hit finds one: a ray, the angle read off the wall's normal, here 4 and 10 units up from
-// their feet and 8 out to each side (all times their scale). the nearest wall wins
-const WALL_REACH: f32 = 8.0;
-const WALL_HEIGHTS: [f32; 2] = [4.0, 10.0];
-
-// true = a wall is beside them, and they're turned to face it, the way a wall jump starts
-unsafe fn face_wall(fighter: &mut L2CFighterCommon) -> bool {
-    let boma = fighter.module_accessor;
-    let scale = PostureModule::scale(boma);
-    let x = PostureModule::pos_x(boma);
-    let mut nearest: Option<(f32, f32)> = None; // (distance, side: 1 = wall on the right)
-    for side in [-1.0f32, 1.0] {
-        for height in WALL_HEIGHTS {
-            let start = Vector2f::new(x, PostureModule::pos_y(boma) + height * scale);
-            let ray = Vector2f::new(WALL_REACH * side * scale, 0.0);
-            if let Some(pos) = lasso::wall_hit(boma, &start, &ray) {
-                let distance = (pos.x - x).abs();
-                if nearest.map_or(true, |(best, _)| distance < best) {
-                    nearest = Some((distance, side));
-                }
-            }
-        }
-    }
-    let Some((_, side)) = nearest else { return false };
-    PostureModule::set_lr(boma, side);
-    PostureModule::update_rot_y_lr(boma);
-    true
-}
-
-// hdr: based on HDR's version (fighters/common/src/general_statuses/mod.rs)
-#[skyline::hook(replace = L2CFighterCommon_sub_transition_group_check_air_wall_jump)]
-unsafe fn sub_transition_group_check_air_wall_jump(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if fighter.global_table[0x31].get_bool() {
-        let callable: extern "C" fn(&mut L2CFighterCommon) -> L2CValue = std::mem::transmute(fighter.global_table[0x31].get_ptr());
-        if callable(fighter).get_bool() {
-            return true.into();
-        }
-    }
-    try_wall_jump(fighter).into()
-}
-
-// claude code: no wall clings for anyone. every wall is a wall jump instead (try_wall_jump
-// above). the game asks this before any fighter clings, so a no here covers every path into ATTACH_WALL
-#[skyline::hook(replace = L2CFighterCommon_sub_fighter_general_term_is_can_attach_wall)]
-unsafe fn sub_fighter_general_term_is_can_attach_wall(_fighter: &mut L2CFighterCommon) -> L2CValue {
-    false.into()
 }
 
 // hdr: HDR's version (fighters/common/src/general_statuses/mod.rs)
@@ -341,30 +242,19 @@ fn nro_hook(info: &skyline::nro::NroInfo) {
             status_FallSub_hook,
             end_pass_ground,
             status_Pass_common_hook,
-            sub_is_dive,
-            sub_transition_group_check_air_wall_jump,
-            sub_fighter_general_term_is_can_attach_wall
+            sub_is_dive
         );
     }
 }
 
 // installs this file's hooks
 pub fn install() {
-    walk_dash_run_turn::install();
-    air_specials::install();
-    attackx4::install();
+    ground::install();
+    specials::install();
     damage::install();
-    djc::install();
-    down::install();
-    items::install();
-    downdamage::install();
-    footstool::install();
-    landing::install();
-    lasso::install();
+    air::install();
+    grab::install();
     shield::install();
-    slam_throw::install();
-    super_jump::install();
-    walljump::install();
 
     skyline::nro::add_hook(nro_hook);
 }

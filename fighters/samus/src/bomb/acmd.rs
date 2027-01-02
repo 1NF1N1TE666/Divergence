@@ -105,15 +105,17 @@ unsafe extern "C" fn game_fall_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("samus_bomb_c2");
     agent.acmd("game_burstattack", game_burstattack_c2, Priority::High);
     agent.acmd("effect_burstattack", effect_burstattack_c2, Priority::High);
     agent.acmd("game_fall", game_fall_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("samus_bomb_c3");
     agent.acmd("game_burstattack", game_burstattack_c3, Priority::High);
     agent.acmd("effect_burstattack", effect_burstattack_c3, Priority::High);
     agent.acmd("sound_burstattack", sound_burstattack_c3, Priority::High);
     agent.acmd("game_fall", game_fall_c3, Priority::High);
+    agent.install();
 }

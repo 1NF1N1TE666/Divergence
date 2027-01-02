@@ -2,19 +2,13 @@
 
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::article_clones;
+use fighters::common::function_hooks::clones;
 
 mod acmd;
 
 // installs this file's scripts
 pub fn install() {
-    article_clones::register(*FIGHTER_KIND_MURABITO, "murabito", *WEAPON_KIND_MURABITO_CLAYROCKET, Special::Side, &[(2, "clayrocket_c2"), (3, "clayrocket_c3")]);
+    clones::register(*FIGHTER_KIND_MURABITO, "murabito", *WEAPON_KIND_MURABITO_CLAYROCKET, Special::Side, &[(2, "clayrocket_c2"), (3, "clayrocket_c3")]);
 
-    let agent = &mut config::agent("murabito_clayrocket_c2");
-    acmd::install_c2(agent);
-    agent.install();
-
-    let agent = &mut config::agent("murabito_clayrocket_c3");
-    acmd::install_c3(agent);
-    agent.install();
+    acmd::install();
 }

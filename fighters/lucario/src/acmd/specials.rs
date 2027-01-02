@@ -580,15 +580,6 @@ unsafe extern "C" fn game_specialairhiend_ride(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_specialhibound_ride(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 5.0);
-    FT_MOTION_RATE(agent, 1.2);
-    frame(lua_state, 20.0);
-    FT_MOTION_RATE(agent, 1.0);
-}
-
 unsafe extern "C" fn game_specialhiend_attack(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -1149,7 +1140,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Up, "effect_specialhimove", 2 => effect_specialhimove_ride, 3 => effect_specialhimove_attack);
     config::custom_acmd!(agent, Special::Up, "game_specialhiend", 2 => game_specialhiend_ride, 3 => game_specialhiend_attack);
     config::custom_acmd!(agent, Special::Up, "game_specialairhiend", 2 => game_specialairhiend_ride, 3 => game_specialairhiend_attack);
-    config::custom_acmd!(agent, Special::Up, "game_specialhibound", 2 => game_specialhibound_ride, 3 => game_specialhibound_attack);
+    config::custom_acmd!(agent, Special::Up, "game_specialhibound", 2 => game_specialhiend_ride, 3 => game_specialhibound_attack);
     config::custom_acmd!(agent, Special::Down, "game_speciallw", 2 => game_speciallw_glancing);
     config::custom_acmd!(agent, Special::Down, "effect_speciallw", 2 => effect_speciallw_glancing);
     config::custom_acmd!(agent, Special::Down, "game_specialairlw", 2 => game_specialairlw_glancing, 3 => game_specialairlw_stunning);

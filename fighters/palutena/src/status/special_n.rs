@@ -9,9 +9,6 @@ pub unsafe fn explosive_flame(fighter: &mut L2CFighterCommon) {
     config::copy_status(fighter, Special::Neutral, *FIGHTER_STATUS_KIND_SPECIAL_S, *FIGHTER_STATUS_KIND_SPECIAL_N);
 }
 
-// the stick past this, the way she faces, is a flick
-const FLICK_STICK: f32 = 0.8;
-
 // opff: Explosive Flame's far version. Ultimate picks it from the side special's flick input, which a neutral
 // input never has, so a flick forward during the startup (before the flame comes out on frame 22) asks for it
 pub unsafe extern "C" fn flame_flick(fighter: &mut L2CFighterCommon) {
@@ -21,7 +18,7 @@ pub unsafe extern "C" fn flame_flick(fighter: &mut L2CFighterCommon) {
     || MotionModule::frame(boma) >= 21.0 {
         return;
     }
-    if ControlModule::get_stick_x(boma) * PostureModule::lr(boma) >= FLICK_STICK {
+    if ControlModule::get_stick_x(boma) * PostureModule::lr(boma) >= VarModule::get_float(fighter.battle_object, vars::palutena::tuning::FLICK_STICK) {
         WorkModule::on_flag(boma, *FIGHTER_PALUTENA_STATUS_SPECIAL_S_FLAG_SMASH);
     }
 }
@@ -35,9 +32,6 @@ pub unsafe fn heavenly_light(fighter: &mut L2CFighterCommon) {
     config::custom_status(fighter, Special::Neutral, *FIGHTER_STATUS_KIND_SPECIAL_N, *LUA_SCRIPT_STATUS_FUNC_STATUS_MAIN, heavenly_main as *const ());
 }
 
-const START: i32 = 20;
-const HOLD_MIN: i32 = 18;
-const HOLD_MAX: i32 = 180;
 // Sm4sh's light is a wall of tall white beams around her. Ours is Pit's entry light recoloured white with pale
 // blue and a few warm beams, looped, as PALUTENA_HEAVEN_LIGHT in her transplant bank (spread and height are set
 // in the bank). Off as its status ends, or by column_off when the status ends any other way.
@@ -45,8 +39,6 @@ const HOLD_MAX: i32 = 180;
 // backlight2 (a flash spreading from her centre) and the start sound se_palutena_special_n03 (= Sm4sh N3_01, which
 // Ult plays as Autoreticle's lock-on) are out
 const COLUMN: &str = "palutena_heaven_light";
-// the light boxes' rehit, read by acmd/specials.rs game_specialn3
-pub const REHIT: i32 = 5;
 
 // the move's phases
 const PHASE_START: i32 = 0;
@@ -99,7 +91,7 @@ unsafe extern "C" fn heavenly_main_loop(fighter: &mut L2CFighterCommon) -> L2CVa
             if t == 12 {
                 macros::EFFECT_FOLLOW_ALPHA(fighter, Hash40::new("palutena_backlight"), Hash40::new("top"), 1, 22, -3, 0, 50, 0, 1, true, 0.6);
             }
-            if t >= START {
+            if t >= VarModule::get_int(fighter.battle_object, vars::palutena::tuning::SPECIAL_N_START) {
                 set_phase(fighter, PHASE_HOLD);
                 set_motion(fighter, false);
             }
@@ -118,7 +110,7 @@ unsafe extern "C" fn heavenly_main_loop(fighter: &mut L2CFighterCommon) -> L2CVa
                 macros::LAST_EFFECT_SET_RATE(fighter, 0.25);
             }
             let held = ControlModule::check_button_on(boma, *CONTROL_PAD_BUTTON_SPECIAL);
-            if t >= HOLD_MAX || (t >= HOLD_MIN && !held) {
+            if t >= VarModule::get_int(fighter.battle_object, vars::palutena::tuning::HOLD_MAX) || (t >= VarModule::get_int(fighter.battle_object, vars::palutena::tuning::HOLD_MIN) && !held) {
                 set_phase(fighter, PHASE_END);
                 set_motion(fighter, false);
                 // light off: column and wand effects gone

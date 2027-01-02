@@ -26,9 +26,11 @@ unsafe extern "C" fn effect_specialsstart_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c3(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("koopajr_kart_c3");
     agent.acmd("effect_specials", effect_specials_c3, Priority::High);
     agent.acmd("effect_specialairs", effect_specials_c3, Priority::High);
     agent.acmd("effect_specialsstart", effect_specialsstart_c3, Priority::High);
     agent.acmd("effect_specialairsstart", effect_specialsstart_c3, Priority::High);
+    agent.install();
 }

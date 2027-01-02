@@ -1,8 +1,8 @@
-// Mega Man's Rush Coil article. Tornado Hold and Beat are Dionysus clones of it (article_clones.rs)
+// Mega Man's Rush Coil article. Tornado Hold and Beat are Dionysus clones of it (clones.rs)
 
 use super::*;
 use config::Special;
-use fighters::common::function_hooks::article_clones;
+use fighters::common::function_hooks::clones;
 
 mod acmd;
 
@@ -46,7 +46,7 @@ unsafe extern "C" fn beat_end(_weapon: &mut L2CWeaponCommon) -> L2CValue {
 
 // makes the clones and installs their scripts and statuses
 pub fn install() {
-    article_clones::register(*FIGHTER_KIND_ROCKMAN, "rockman", *WEAPON_KIND_ROCKMAN_RUSHCOIL, Special::Up, &[(2, "tornadohold"), (3, "beat")]);
+    clones::register(*FIGHTER_KIND_ROCKMAN, "rockman", *WEAPON_KIND_ROCKMAN_RUSHCOIL, Special::Up, &[(2, "tornadohold"), (3, "beat")]);
 
     let agent = &mut config::agent("rockman_tornadohold");
     acmd::install_tornado(agent);

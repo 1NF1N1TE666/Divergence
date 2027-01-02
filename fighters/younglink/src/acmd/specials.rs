@@ -1,11 +1,13 @@
 use super::*;
 use config::Special;
-
-unsafe extern "C" fn game_specialnend_c2(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    FT_MOTION_RATE(agent, 1.5);
-}
+use crate::fighters::link::acmd::specials::{game_speciallw_c2};
+use crate::fighters::toonlink::acmd::specials::{
+    effect_specialairhi_c5,
+    game_speciallw_c3,
+    game_speciallw_c5,
+    game_specialnend_c2,
+    game_specialnend_c4
+};
 
 unsafe extern "C" fn game_specialhistart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
@@ -530,25 +532,6 @@ unsafe extern "C" fn effect_specialairhi_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_speciallw_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 10.0);
-    FT_MOTION_RATE(agent, 8.0);
-    frame(lua_state, 11.0);
-    FT_MOTION_RATE(agent, 1.0);
-    frame(lua_state, 17.0);
-    if is_excute(agent) {
-        WorkModule::on_flag(boma, *FIGHTER_LINK_STATUS_WORK_ID_FLAG_BOMB_GENERATE_LINKBOMB);
-    }
-}
-
-unsafe extern "C" fn game_specialnend_c4(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    FT_MOTION_RATE(agent, 1.2);
-}
-
 unsafe extern "C" fn game_specialhi_c4(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -795,17 +778,6 @@ unsafe extern "C" fn effect_specialhihold_c4(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn game_speciallw_c4(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 0.0);
-    FT_MOTION_RATE(agent, 1.375);
-    frame(lua_state, 17.0);
-    if is_excute(agent) {
-        WorkModule::on_flag(boma, *FIGHTER_LINK_STATUS_WORK_ID_FLAG_BOMB_GENERATE_LINKBOMB);
-    }
-}
-
 unsafe extern "C" fn game_specials1_c5(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -839,59 +811,6 @@ unsafe extern "C" fn game_specialairhi_c5(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 2.0);
 }
 
-unsafe extern "C" fn effect_specialairhi_c5(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 2.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 0, 12, 0, 0, 1.2, true);
-    }
-    frame(lua_state, 5.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind_s"), Hash40::new("top"), 0, 2.5, 0, -12, 90, 0, 1.05, true);
-    }
-    frame(lua_state, 8.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 6.5, 0, -10, 180, 0, 1.2, true);
-    }
-    frame(lua_state, 11.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 0, 12, 0, 0, 1.2, true);
-    }
-    frame(lua_state, 14.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind_s"), Hash40::new("top"), 0, 2.5, 0, -12, 90, 0, 1.05, true);
-    }
-    frame(lua_state, 17.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 6.5, 0, -10, 180, 0, 1.2, true);
-    }
-    frame(lua_state, 20.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 0, 12, 0, 0, 1.2, true);
-    }
-    frame(lua_state, 23.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind_s"), Hash40::new("top"), 0, 2.5, 0, -12, 90, 0, 1.05, true);
-    }
-    frame(lua_state, 26.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 6.5, 0, -10, 180, 0, 1.2, true);
-    }
-    frame(lua_state, 29.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 10, 0, 12, 0, 0, 1.2, true);
-    }
-    frame(lua_state, 32.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind_s"), Hash40::new("top"), 0, 2.5, 0, -12, 90, 0, 1.05, true);
-    }
-    frame(lua_state, 35.0);
-    if is_excute(agent) {
-        EFFECT_FOLLOW(agent, Hash40::new("sys_spin_wind"), Hash40::new("top"), 0, 6.5, 0, -10, 180, 0, 1.2, true);
-    }
-}
-
 unsafe extern "C" fn sound_specialairhi_c5(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -899,17 +818,6 @@ unsafe extern "C" fn sound_specialairhi_c5(agent: &mut L2CAgentBase) {
     if is_excute(agent) {
         PLAY_SE(agent, Hash40::new("vc_younglink_special_h01"));
         PLAY_SE(agent, Hash40::new("se_younglink_005"));
-    }
-}
-
-unsafe extern "C" fn game_speciallw_c5(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 0.0);
-    FT_MOTION_RATE(agent, 0.875);
-    frame(lua_state, 17.0);
-    if is_excute(agent) {
-        WorkModule::on_flag(boma, *FIGHTER_LINK_STATUS_WORK_ID_FLAG_BOMB_GENERATE_LINKBOMB);
     }
 }
 
@@ -925,6 +833,6 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Up, "effect_specialairhi", 3 => effect_specialairhi_c3, 4 => effect_specialairhi_c4, 5 => effect_specialairhi_c5);
     config::custom_acmd!(agent, Special::Up, "effect_specialhihold", 4 => effect_specialhihold_c4);
     config::custom_acmd!(agent, Special::Up, "sound_specialairhi", 5 => sound_specialairhi_c5);
-    config::custom_acmd!(agent, Special::Down, "game_speciallw", 3 => game_speciallw_c3, 4 => game_speciallw_c4, 5 => game_speciallw_c5);
-    config::custom_acmd!(agent, Special::Down, "game_specialairlw", 3 => game_speciallw_c3, 4 => game_speciallw_c4, 5 => game_speciallw_c5);
+    config::custom_acmd!(agent, Special::Down, "game_speciallw", 3 => game_speciallw_c3, 4 => game_speciallw_c2, 5 => game_speciallw_c5);
+    config::custom_acmd!(agent, Special::Down, "game_specialairlw", 3 => game_speciallw_c3, 4 => game_speciallw_c2, 5 => game_speciallw_c5);
 }

@@ -23,12 +23,14 @@ unsafe extern "C" fn effect_start_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c2(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("plizardon_explosion_c2");
     agent.acmd("game_start", game_start_c2, Priority::High);
     agent.acmd("effect_start", effect_start_c2, Priority::High);
-}
+    agent.install();
 
-pub fn install_c3(agent: &mut Agent) {
+    let agent = &mut config::agent("plizardon_explosion_c3");
     agent.acmd("game_start", acmd_stub, Priority::High);
     agent.acmd("effect_start", acmd_stub, Priority::High);
+    agent.install();
 }

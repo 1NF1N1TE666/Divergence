@@ -118,32 +118,6 @@ unsafe extern "C" fn sound_specials_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn sound_specialairs_c2(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 9.0);
-    if is_excute(agent) {
-        PLAY_SE(agent, Hash40::new("se_duckhunt_special_s01"));
-    }
-    wait(lua_state, 7.0);
-    if is_excute(agent) {
-        PLAY_SEQUENCE(agent, Hash40::new("seq_duckhunt_rnd_attack_dog"));
-    }
-}
-
-unsafe extern "C" fn sound_specialairs_c3(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 1.0);
-    if is_excute(agent) {
-        PLAY_SE(agent, Hash40::new("se_duckhunt_special_s01"));
-    }
-    wait(lua_state, 7.0);
-    if is_excute(agent) {
-        PLAY_SEQUENCE(agent, Hash40::new("seq_duckhunt_rnd_attack_dog"));
-    }
-}
-
 unsafe extern "C" fn game_specialhistart_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -400,23 +374,6 @@ unsafe extern "C" fn game_speciallw_c2(agent: &mut L2CAgentBase) {
     FT_MOTION_RATE(agent, 1.0);
 }
 
-unsafe extern "C" fn game_specialairlw_c2(agent: &mut L2CAgentBase) {
-    let boma = agent.boma();
-    let lua_state = agent.lua_state_agent;
-    frame(lua_state, 1.0);
-    FT_MOTION_RATE(agent, 1.5);
-    frame(lua_state, 4.0);
-    if is_excute(agent) {
-        WorkModule::on_flag(boma, *FIGHTER_DUCKHUNT_STATUS_SPECIAL_LW_FLAG_CALL_TRIGGER);
-    }
-    frame(lua_state, 9.0);
-    FT_MOTION_RATE(agent, 1.0);
-    frame(lua_state, 11.0);
-    FT_MOTION_RATE(agent, 2.0);
-    frame(lua_state, 29.0);
-    FT_MOTION_RATE(agent, 1.0);
-}
-
 unsafe extern "C" fn effect_speciallw_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -432,7 +389,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "game_specials", 2 => game_specials_c2, 3 => game_specials_c3);
     config::custom_acmd!(agent, Special::Side, "game_specialairs", 2 => game_specialairs_c2, 3 => game_specialairs_c3);
     config::custom_acmd!(agent, Special::Side, "sound_specials", 2 => sound_specials_c2, 3 => sound_specials_c3);
-    config::custom_acmd!(agent, Special::Side, "sound_specialairs", 2 => sound_specialairs_c2, 3 => sound_specialairs_c3);
+    config::custom_acmd!(agent, Special::Side, "sound_specialairs", 2 => sound_specials_c2, 3 => sound_specials_c3);
     config::custom_acmd!(agent, Special::Up, "game_specialhistart", 2 => game_specialhistart_c2, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Up, "game_specialairhistart", 2 => game_specialhistart_c2, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Up, "game_specialhi", 2 => game_specialhi_c2, 3 => game_specialhi_c3);
@@ -441,7 +398,7 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Up, "effect_specialhiend", 2 => effect_specialhiend_c2);
     config::custom_acmd!(agent, Special::Up, "sound_specialhi", 2 => sound_specialhi_c2, 3 => sound_specialhi_c3);
     config::custom_acmd!(agent, Special::Down, "game_speciallw", 2 => game_speciallw_c2);
-    config::custom_acmd!(agent, Special::Down, "game_specialairlw", 2 => game_specialairlw_c2);
+    config::custom_acmd!(agent, Special::Down, "game_specialairlw", 2 => game_speciallw_c2);
     config::custom_acmd!(agent, Special::Down, "effect_speciallw", 2 => effect_speciallw_c2);
     config::custom_acmd!(agent, Special::Down, "effect_specialairlw", 2 => effect_speciallw_c2, _ => acmd_stub);
 }

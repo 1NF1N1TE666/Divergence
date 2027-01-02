@@ -10,30 +10,6 @@ pub unsafe fn jump_glide(fighter: &mut L2CFighterCommon) {
     config::own_status(fighter, Special::Up, *FIGHTER_STATUS_KIND_SPECIAL_HI, up_special_pre as *const (), glide_main as *const (), glide_end as *const ());
 }
 
-const START: i32 = 16;
-// Sm4sh startup: speed x0.6 / y0.7, then Warp's startup gravity 0.03 to 0.75 (rows 1-3, same in Ultimate)
-const START_MUL_X: f32 = 0.6;
-const START_MUL_Y: f32 = 0.7;
-const START_GRAVITY: f32 = 0.03;
-const START_FALL: f32 = 0.75;
-const LAUNCH_X: f32 = 0.8;
-const LAUNCH_Y_GROUND: f32 = 1.8;
-const LAUNCH_Y_AIR: f32 = 3.5;
-// from the launch: 150 frames, forward speed steered 0.35 to 2.5 by 0.08 a frame past stick 0.3;
-// once she stops rising, gravity 0.01 to a 0.5 fall
-const GLIDE: i32 = 150;
-const STICK: f32 = 0.3;
-const ACCEL: f32 = 0.08;
-const MIN_X: f32 = 0.35;
-const MAX_X: f32 = 2.5;
-const GLIDE_GRAVITY: f32 = 0.01;
-const GLIDE_FALL: f32 = 0.5;
-// Sm4sh row 27 (18 frames): read as the first launch frame an aerial may cancel into
-const AERIAL: i32 = 18;
-const LANDING: f32 = 30.0;
-// Sm4sh helpless air speed x0.8, Ultimate raised Warp's to x1.0: same ratio here
-const FALL_X_MUL: f32 = 1.0;
-
 // the move's phases
 const PHASE_START: i32 = 0;
 const PHASE_GLIDE: i32 = 1;
@@ -47,9 +23,9 @@ unsafe fn start_motion(fighter: &mut L2CFighterCommon, inherit: bool) {
     let (vx, vy) = speed(fighter);
     if ground {
         let brake = WorkModule::get_param_float(boma, hash40("ground_brake"), 0);
-        stop_energy(fighter, if inherit {vx} else {vx * START_MUL_X}, 0.0, brake, 0.0, 0.0);
+        stop_energy(fighter, if inherit {vx} else {vx * VarModule::get_float(fighter.battle_object, vars::palutena::tuning::JUMP_GLIDE_START_MUL_X)}, 0.0, brake, 0.0, 0.0);
     } else {
-        stop_energy(fighter, if inherit {vx} else {vx * START_MUL_X}, if inherit {vy} else {vy * START_MUL_Y}, 0.0, START_GRAVITY, START_FALL);
+        stop_energy(fighter, if inherit {vx} else {vx * VarModule::get_float(fighter.battle_object, vars::palutena::tuning::JUMP_GLIDE_START_MUL_X)}, if inherit {vy} else {vy * VarModule::get_float(fighter.battle_object, vars::palutena::tuning::JUMP_GLIDE_START_MUL_Y)}, 0.0, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::START_GRAVITY), VarModule::get_float(fighter.battle_object, vars::palutena::tuning::START_FALL));
     }
 }
 
@@ -74,11 +50,11 @@ unsafe extern "C" fn glide_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
         if is_situation_changed(boma) {
             start_motion(fighter, true);
         }
-        if count_frame(fighter) >= START {
+        if count_frame(fighter) >= VarModule::get_int(fighter.battle_object, vars::palutena::tuning::JUMP_GLIDE_START) {
             set_phase(fighter, PHASE_GLIDE);
-            VarModule::set_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED, LAUNCH_X);
+            VarModule::set_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::LAUNCH_X));
             MotionModule::change_motion(boma, Hash40::new(if ground {"special_hi2"} else {"special_air_hi2"}), 0.0, 1.0, false, 0.0, false, false);
-            launch(fighter, LAUNCH_X * lr, if ground {LAUNCH_Y_GROUND} else {LAUNCH_Y_AIR});
+            launch(fighter, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::LAUNCH_X) * lr, if ground {VarModule::get_float(fighter.battle_object, vars::palutena::tuning::LAUNCH_Y_GROUND)} else {VarModule::get_float(fighter.battle_object, vars::palutena::tuning::LAUNCH_Y_AIR)});
             macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_wand_light_trace"), false, false);
             macros::EFFECT_FOLLOW(fighter, Hash40::new("palutena_wand_light_trace"), Hash40::new("footr"), 0, 0, 0, 0, 0, 0, 1.3, true);
             EffectModule::enable_sync_init_pos_last(boma);
@@ -92,24 +68,24 @@ unsafe extern "C" fn glide_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
     }
     let t = count_frame(fighter);
     if ground && t > 2 {
-        landing_special(fighter, LANDING);
+        landing_special(fighter, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::JUMP_GLIDE_LANDING));
         return 0.into();
     }
     match phase(fighter) {
         PHASE_GLIDE => {
-            if t >= AERIAL && attack_pressed(fighter) {
+            if t >= VarModule::get_int(fighter.battle_object, vars::palutena::tuning::AERIAL) && (fighter.global_table[PAD_FLAG].get_i32() & *FIGHTER_PAD_FLAG_ATTACK_TRIGGER != 0) {
                 VarModule::on_flag(fighter.battle_object, vars::palutena::instance::JUMP_GLIDE_HELPLESS);
                 fighter.change_status(FIGHTER_STATUS_KIND_ATTACK_AIR.into(), true.into());
                 return 0.into();
             }
             let stick = ControlModule::get_stick_x(boma) * lr;
             let mut speed_x = VarModule::get_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED);
-            if stick > STICK {
-                speed_x += ACCEL;
-            } else if stick < -STICK {
-                speed_x -= ACCEL;
+            if stick > VarModule::get_float(fighter.battle_object, vars::palutena::tuning::STICK) {
+                speed_x += VarModule::get_float(fighter.battle_object, vars::palutena::tuning::ACCEL);
+            } else if stick < -VarModule::get_float(fighter.battle_object, vars::palutena::tuning::STICK) {
+                speed_x -= VarModule::get_float(fighter.battle_object, vars::palutena::tuning::ACCEL);
             }
-            speed_x = speed_x.clamp(MIN_X, MAX_X);
+            speed_x = speed_x.clamp(VarModule::get_float(fighter.battle_object, vars::palutena::tuning::MIN_X), VarModule::get_float(fighter.battle_object, vars::palutena::tuning::MAX_X));
             VarModule::set_float(fighter.battle_object, vars::palutena::status::SPECIAL_SPEED, speed_x);
             // claude code: feathers shed from her wings behind her while gliding (her smashes' palutena_feather, 0.6)
             if t % 12 == 1 {
@@ -118,9 +94,9 @@ unsafe extern "C" fn glide_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
             sv_kinetic_energy!(set_speed, fighter, FIGHTER_KINETIC_ENERGY_ID_STOP, speed_x * lr, 0.0);
             if !VarModule::is_flag(fighter.battle_object, vars::palutena::status::JUMP_GLIDE_FALLING) && speed(fighter).1 <= 0.0 {
                 VarModule::on_flag(fighter.battle_object, vars::palutena::status::JUMP_GLIDE_FALLING);
-                set_gravity(fighter, GLIDE_GRAVITY, GLIDE_FALL);
+                set_gravity(fighter, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::GLIDE_GRAVITY), VarModule::get_float(fighter.battle_object, vars::palutena::tuning::GLIDE_FALL));
             }
-            if t >= GLIDE {
+            if t >= VarModule::get_int(fighter.battle_object, vars::palutena::tuning::GLIDE) {
                 set_phase(fighter, PHASE_END);
                 MotionModule::change_motion(boma, Hash40::new("special_hi2_end"), 0.0, 1.0, false, 0.0, false, false);
                 macros::EFFECT_OFF_KIND(fighter, Hash40::new("palutena_wand_light_trace"), false, false);
@@ -134,7 +110,7 @@ unsafe extern "C" fn glide_main_loop(fighter: &mut L2CFighterCommon) -> L2CValue
         }
         _ => {
             if MotionModule::is_end(boma) {
-                fall_special(fighter, LANDING, FALL_X_MUL);
+                fall_special(fighter, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::JUMP_GLIDE_LANDING), VarModule::get_float(fighter.battle_object, vars::palutena::tuning::JUMP_GLIDE_FALL_X_MUL));
             }
         }
     }
@@ -164,6 +140,6 @@ pub unsafe extern "C" fn helpless_aerial(fighter: &mut L2CFighterCommon) {
     }
     if MotionModule::is_end(boma) || CancelModule::is_enable_cancel(boma) {
         VarModule::off_flag(fighter.battle_object, vars::palutena::instance::JUMP_GLIDE_HELPLESS);
-        fall_special(fighter, LANDING, FALL_X_MUL);
+        fall_special(fighter, VarModule::get_float(fighter.battle_object, vars::palutena::tuning::JUMP_GLIDE_LANDING), VarModule::get_float(fighter.battle_object, vars::palutena::tuning::JUMP_GLIDE_FALL_X_MUL));
     }
 }

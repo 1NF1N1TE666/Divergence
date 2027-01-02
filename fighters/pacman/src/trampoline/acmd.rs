@@ -55,8 +55,10 @@ unsafe extern "C" fn game_break_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c3(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("pacman_trampoline_meteor");
     agent.acmd("game_shake", game_shake_c3, Priority::High);
     agent.acmd("effect_shake", effect_shake_c3, Priority::High);
     agent.acmd("game_break", game_break_c3, Priority::High);
+    agent.install();
 }

@@ -474,16 +474,6 @@ unsafe extern "C" fn effect_speciallwhold_c2(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn effect_speciallwhold_c3(agent: &mut L2CAgentBase) {
-    loop {
-        if is_excute(agent) {
-            EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 2, 10, -13, 0, 0, 0, 1.2, 5, 5, 5, 0, 0, 100, true);
-            EFFECT(agent, Hash40::new("sys_smash_flash"), Hash40::new("top"), 2, 10, 13, 0, 0, 0, 1.2, 5, 5, 5, 0, 0, 100, true);
-        }
-        wait(agent.lua_state_agent, 8.0);
-    }
-}
-
 unsafe extern "C" fn effect_specialnfires_c2(agent: &mut L2CAgentBase) {
     let boma = agent.boma();
     let lua_state = agent.lua_state_agent;
@@ -557,10 +547,10 @@ pub fn install(agent: &mut Agent) {
     config::custom_acmd!(agent, Special::Side, "effect_specialairsend", 2 => effect_specialairsend_c2);
     config::custom_acmd!(agent, Special::Side, "sound_specialairsstart", 2 => sound_specialsstart_c2);
     config::custom_acmd!(agent, Special::Up, "game_specialairhistart", 2 => game_specialhistart_c2, 3 => game_specialhistart_c3, _ => acmd_stub);
-    config::custom_acmd!(agent, Special::Down, "game_specialairlwstartl", 2 => game_specialairlwstart_c2, 3 => game_speciallwstart_c3, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Down, "game_specialairlwstartl", 2 => game_specialnhold_c2, 3 => game_speciallwstart_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Down, "game_specialairlwendl", 2 => game_speciallwend_c2, 3 => game_speciallwend_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Down, "effect_specialairlwendl", 2 => effect_speciallwendl_c2, 3 => effect_speciallwendl_c3);
-    config::custom_acmd!(agent, Special::Down, "game_specialairlwstartr", 2 => game_specialairlwstart_c2, 3 => game_speciallwstart_c3, _ => acmd_stub);
+    config::custom_acmd!(agent, Special::Down, "game_specialairlwstartr", 2 => game_specialnhold_c2, 3 => game_speciallwstart_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Down, "game_specialairlwendr", 2 => game_speciallwend_c2, 3 => game_speciallwend_c3, _ => acmd_stub);
     config::custom_acmd!(agent, Special::Down, "effect_specialairlwendr", 2 => effect_speciallwendr_c2, 3 => effect_speciallwendr_c3);
     config::custom_acmd!(agent, Special::Down, "game_specialairlwhold", 2 => game_speciallwhold_c2, 3 => game_speciallwhold_c3);

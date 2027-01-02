@@ -44,10 +44,12 @@ unsafe extern "C" fn sound_burst_c3(agent: &mut L2CAgentBase) {
     }
 }
 
-pub fn install_c3(agent: &mut Agent) {
+pub fn install() {
+    let agent = &mut config::agent("yoshi_tamago_c3");
     agent.acmd("game_throwed", game_throwed_c3, Priority::High);
     agent.acmd("effect_throwed", acmd_stub, Priority::High);
     agent.acmd("game_burst", game_burst_c3, Priority::High);
     agent.acmd("effect_burst", effect_burst_c3, Priority::High);
     agent.acmd("sound_burst", sound_burst_c3, Priority::High);
+    agent.install();
 }
